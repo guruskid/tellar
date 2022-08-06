@@ -13,6 +13,67 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+// Route::get('/', function () {
+//     return view('welcome');
+// });
+// That is for the default page
 Route::get('/', function () {
-    return view('welcome');
+    return view('index');
+});
+
+Route::get('/data', function () {
+    return view('data');
+});
+
+Route::get('/cabletv', function () {
+    return view('cabletv');
+});
+
+Route::get('/electricity', function () {
+    return view('electricity');
+});
+
+Route::get('/pin', function () {
+    return view('pin');
+});
+
+Route::get('/betting', function () {
+    return view('betting');
+});
+
+Route::get('/about', function () {
+    return view('about');
+});
+
+Route::get('/faq', function () {
+    return view('faq');
+});
+
+Route::get('/contact', function () {
+    return view('contact');
+});
+
+Route::get('/support', function () {
+    return view('support');
+});
+
+// this for Authentication
+Route::get('/login', function () {
+    return view('login');
+});
+
+Route::get('/signup', function () {
+    return view('auth.signup');
+});
+
+Route::get('/forget', function () {
+    return view('auth.forget');
+});
+
+Route::get('/otp', function () {
+    return view('auth.otp');
+});
+
+Route::get('/reset', function () {
+    return view('auth.reset');
 });
