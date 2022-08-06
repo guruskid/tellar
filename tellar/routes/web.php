@@ -59,7 +59,7 @@ Route::get('/support', function () {
 
 // this for Authentication
 Route::get('/login', function () {
-    return view('login');
+    return view('auth.login');
 });
 
 Route::get('/signup', function () {
@@ -76,4 +76,8 @@ Route::get('/otp', function () {
 
 Route::get('/reset', function () {
     return view('auth.reset');
+});
+
+Route::fallback(function () {
+    return view('404');
 });
