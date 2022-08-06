@@ -76,8 +76,8 @@
     =============================== -->
             <nav class="login-signup navbar navbar-expand">
               <ul class="navbar-nav">
-                <li><a href="login.html">Login</a> </li>
-                <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary" href="signup.html">Sign
+                <li><a href="{{ URL('/login')}}">Login</a> </li>
+                <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary" href="{{URL('/signup')}}">Sign
                     Up</a></li>
               </ul>
             </nav>
