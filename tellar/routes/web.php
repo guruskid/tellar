@@ -74,8 +74,20 @@ Route::get('/otp', function () {
     return view('auth.otp');
 });
 
+Route::get('/status', function () {
+    return view('transact.status');
+});
+
 Route::get('/reset', function () {
     return view('auth.reset');
+});
+
+Route::get('account', function () {
+    return view('account.index');
+});
+
+Route::get('account/profile', function () {
+    return view('account.profile');
 });
 
 Route::fallback(function () {

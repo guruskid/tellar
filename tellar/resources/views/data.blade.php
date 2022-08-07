@@ -61,9 +61,10 @@
             <nav class="primary-menu navbar navbar-expand-lg">
               <div id="header-nav" class="collapse navbar-collapse">
                 <ul class="navbar-nav">
-                  <li class="dropdown active"><a href="{{URL('/')}}">Home</a></li>
-                  <li class="dropdown"><a href="{{URL('/faq')}}">Faq</a></li>
-                  <li class="dropdown"><a href="{{URL('/support')}}">Support</a></li>
+                  <li class="active"><a href="{{URL('/')}}">Home</a></li>
+                  <li ><a href="{{URL('/')}}">Status</a></li>
+                  <li ><a href="{{URL('/faq')}}">Faq</a></li>
+                  <li ><a href="{{URL('/support')}}">Support</a></li>
                 </ul>
               </div>
             </nav>
@@ -126,10 +127,6 @@
               <h2 class="text-4 mb-3">Data Subscription</h2>
               <form id="recharge-bill" method="post">
                 <div class="mb-3">
-                  <input type="text" class="form-control" data-bv-field="number" id="mobileNumber" required
-                    placeholder="Enter Mobile Number">
-                </div>
-                <div class="mb-3">
                   <select class="form-select" id="operator" required="">
                     <option value="">Select Your Operator</option>
                     <option>MTN</option>
@@ -138,11 +135,14 @@
                     <option>Airtel</option>
                   </select>
                 </div>
-                <div class="input-group mb-3"> <span class="input-group-text">$</span>
+                {{-- <div class="mb-3">
+                  <input type="text" class="form-control" data-bv-field="number" id="mobileNumber" required
+                    placeholder="Enter Mobile Number">
+                </div> --}}
+                {{-- <div class="input-group mb-3"> <span class="input-group-text">$</span>
                   <input class="form-control" id="amount" placeholder="Enter Amount" required type="text">
-                </div>
-                <div class="d-grid"><a class="btn btn-primary" href="recharge-order-summary.html">Continue to
-                    Recharge</a></div>
+                </div> --}}
+                {{-- <div class="d-grid"><a class="btn btn-primary" href="recharge-order-summary.html">Subscribe</a></div> --}}
               </form>
             </div>
             <!-- Mobile Recharge end -->
