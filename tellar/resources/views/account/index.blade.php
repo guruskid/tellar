@@ -57,9 +57,10 @@
         <nav class="primary-menu navbar navbar-expand-lg">
             <div id="header-nav" class="collapse navbar-collapse">
                 <ul class="navbar-nav">
-                    <li class="dropdown"><a href="{{URL('/')}}">Home</a></li>
-                    <li class="dropdown"><a href="{{URL('/faq')}}">Faq</a></li>
-                    <li class="dropdown"><a href="{{URL('/support')}}">Support</a></li>
+                    <li><a href="{{URL('/')}}">Home</a></li>
+                    <li><a href="{{URL('/status')}}">Status</a></li>
+                    <li><a href="{{URL('/faq')}}">Faq</a></li>
+                    <li><a href="{{URL('/support')}}">Support</a></li>
                 </ul>
             </div>
         </nav>
@@ -80,16 +81,14 @@
                   <ul class="dropdown-menu">
                     <li class="text-center text-3 py-2">Hi, Johne Cary</li>
                     <li class="dropdown-divider mx-n3"></li>
-                    <li><a class="dropdown-item" href="profile.html"><i class="fas fa-user"></i>Personal Information</a>
+                    <li><a class="dropdown-item" href="{{URL('/account/profile')}}"><i class="fas fa-user"></i>Personal Information</a>
                     </li>
-                    <li><a class="dropdown-item" href="profile-favourites.html"><i
+                    <li><a class="dropdown-item" href="{{URL('/account/favourites')}}"><i
                           class="fas fa-bookmark"></i>Favourites</a></li>
-                    <li><a class="dropdown-item" href="profile-cards.html"><i class="fas fa-credit-card"></i>Credit or
-                        Debit Cards</a></li>
-                    <li><a class="dropdown-item" href="profile-orders-history.html"><i class="fas fa-history"></i>Orders
+                    <li><a class="dropdown-item" href="{{URL('/account/history')}}"><i class="fas fa-history"></i>Orders
                         History</a></li>
                     <li class="dropdown-divider mx-n3"></li>
-                    <li><a class="dropdown-item" href="help.html"><i class="fas fa-life-ring"></i>Need Help?</a></li>
+                    <li><a class="dropdown-item" href="{{URL('/help')}}"><i class="fas fa-life-ring"></i>Need Help?</a></li>
                     <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt"></i>Log Out</a></li>
                   </ul>
                 </li>
@@ -110,16 +109,14 @@
             <!-- Nav Link
           ============================================= -->
             <ul class="nav nav-pills alternate flex-lg-column mb-3 mb-lg-0 sticky-top">
-              <li class="nav-item"><a class="nav-link active" href="dashboard.html"><span class="me-2"><i
+              <li class="nav-item"><a class="nav-link active" href="{{URL('/account')}}"><span class="me-2"><i
                       class="fa fa-tachometer" aria-hidden="true"></i></span>DashBoard</a></li>
-              <li class="nav-item"><a class="nav-link" href="profile.html"><span class="me-2"><i
+              <li class="nav-item"><a class="nav-link" href="{{URL('/account/profile')}}"><span class="me-2"><i
                       class="fas fa-user"></i></span>Personal Information</a></li>
-              <li class="nav-item"><a class="nav-link" href="profile-favourites.html"><span class="me-2"><i
+              <li class="nav-item"><a class="nav-link" href="{{URL('/account/favourites')}}"><span class="me-2"><i
                       class="fas fa-bookmark"></i></span>Favourites</a></li>
-              <li class="nav-item"><a class="nav-link" href="profile-orders-history.html"><span class="me-2"><i
+              <li class="nav-item"><a class="nav-link" href="{{URL('/account/history')}}"><span class="me-2"><i
                       class="fas fa-history"></i></span>Orders History</a></li>
-              <li class="nav-item"><a class="nav-link" href="profile-cards.html"><span class="me-2"><i
-                      class="fas fa-credit-card"></i></span>Credit or Debit Cards</a></li>
             </ul>
             <!-- Nav Link end -->
           </div>

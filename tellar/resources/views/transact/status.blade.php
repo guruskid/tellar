@@ -62,7 +62,7 @@
               <div id="header-nav" class="collapse navbar-collapse">
                 <ul class="navbar-nav">
                   <li ><a href="{{URL('/')}}">Home</a></li>
-                  <li ><a href="{{URL('/status')}}">Status</a></li>
+                  <li class="active"><a href="{{URL('/status')}}">Status</a></li>
                   <li ><a href="{{URL('/faq')}}">Faq</a></li>
                   <li ><a href="{{URL('/support')}}">Support</a></li>
                 </ul>

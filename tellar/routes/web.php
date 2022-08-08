@@ -57,6 +57,10 @@ Route::get('/support', function () {
     return view('support');
 });
 
+Route::get('/help', function () {
+    return view('help');
+});
+
 // this for Authentication
 Route::get('/login', function () {
     return view('auth.login');
@@ -88,6 +92,14 @@ Route::get('account', function () {
 
 Route::get('account/profile', function () {
     return view('account.profile');
+});
+
+Route::get('account/favourites', function () {
+    return view('account.favourites');
+});
+
+Route::get('account/history', function () {
+    return view('account.history');
 });
 
 Route::fallback(function () {
