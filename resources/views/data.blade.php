@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no">
+  <link href="images/favicon.png" rel="icon" />
+
+  <title>Tellar - Recharge & Bill Payment</title>
+  <meta name="description" content="Tellar - Recharge & Bill Payment">
+  <meta name="author" content="intellitech.ng">
+
+  <!-- Web Fonts
+============================================= -->
+  <link rel='stylesheet' href='https://fonts.googleapis.com/css?family=Poppins:100,200,300,400,500,600,700,800,900'
+    type='text/css'>
+
+  <!-- Stylesheet
+============================================= -->
+  <link rel="stylesheet" type="text/css" href="{{ URL('vendor/bootstrap/css/bootstrap.min.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css"
+    integrity="sha512-KfkfwYDsLkIlwQp6LFnl8zNdLGxu9YAA1QvwINks4PhcElQSvqcyVLLD9aMhXd13uQjoXtEKNosOWaZqXgel0g=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" type="text/css" href="{{URL('vendor/owl.carousel/assets/owl.carousel.min.css')}}" />
+  <link rel="stylesheet" type="text/css" href="{{URL('vendor/owl.carousel/assets/owl.theme.default.min.css')}}" />
+  <link rel="stylesheet" type="text/css" href="{{ URL('css/stylesheet.css') }}" />
+
+</head>
+
+<body>
+  <!-- Preloader -->
+  <div id="preloader">
+    <div data-loader="dual-ring"></div>
+  </div><!-- Preloader End -->
+
+  <!-- Document Wrapper   
+============================================= -->
+  <div id="main-wrapper">
+
+    <!-- Header
+  ============================================= -->
+    <header id="header">
+      <div class="container">
+        <div class="header-row">
+          <div class="header-column justify-content-start">
+
+            <!-- Logo
+          ============================================= -->
+            <div class="logo">
+              <a href="{{ URL('/')}}"><img src="images/logo.png" alt="Tellar" width="127"
+                  height="29" /></a>
+            </div><!-- Logo end -->
+
+          </div>
+
+          <div class="header-column justify-content-end">
+
+            <!-- Primary Navigation
+          ============================================= -->
+            <nav class="primary-menu navbar navbar-expand-lg">
+              <div id="header-nav" class="collapse navbar-collapse">
+                <ul class="navbar-nav">
+                  <li class="active"><a href="{{URL('/')}}">Home</a></li>
+                  <li ><a href="{{URL('/')}}">Status</a></li>
+                  <li ><a href="{{URL('/faq')}}">Faq</a></li>
+                  <li ><a href="{{URL('/support')}}">Support</a></li>
+                </ul>
+              </div>
+            </nav>
+            <!-- Primary Navigation end -->
+
+            <!-- Collapse Button
+		  =============================== -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#header-nav">
+              <span></span> <span></span> <span></span> </button>
+            <div class="vr mx-2 h-25 my-auto"></div>
+            <!-- Login Signup
+		  =============================== -->
+            <nav class="login-signup navbar navbar-expand">
+              <ul class="navbar-nav">
+                <li><a href="{{ URL('/login')}}">Login</a> </li>
+                <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary" href="{{URL('/signup')}}">Sign
+                    Up</a></li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </header>
+    <!-- Header end -->
+
+    <!-- Content
+  ============================================= -->
+    <div id="content">
+
+      <!-- Secondary Navigation
+    ============================================= -->
+      <div class="bg-secondary">
+        <div class="container">
+          <ul class="nav secondary-nav">
+            <li class="nav-item"> <a class="nav-link" href="{{URL('/')}}"><span><i class="fas fa-mobile-alt"></i></span>
+                Airtime</a> </li>
+            <li class="nav-item"> <a class="nav-link active" href="{{URL('/data')}}"><span><i
+                    class="fab fa-internet-explorer"></i></span>
+                Data</a> </li>
+            <li class="nav-item"> <a class="nav-link" href="{{URL('/cabletv')}}"><span><i class="fas fa-tv"></i></span>
+                CableTv</a> </li>
+            <li class="nav-item"> <a class="nav-link" href="{{URL('/electricity')}}"><span><i
+                    class="fas fa-lightbulb"></i></span> Electricity</a> </li>
+            <li class="nav-item"> <a class="nav-link" href="{{URL('/pin')}}"><span><i class="fas fa-diagnoses"></i></span>
+                Pin</a> </li>
+            <li class="nav-item"> <a class="nav-link" href="{{URL('/betting')}}"><span><i
+                    class="fa-solid fa-futbol"></i></span>
+                Betting</a> </li>
+          </ul>
+        </div>
+      </div><!-- Secondary Navigation end -->
+
+      <section class="container">
+        <div class="bg-white shadow-md rounded p-4">
+          <div class="row g-4">
+
+            <!-- Mobile Recharge
+          ============================================= -->
+            <div class="col-lg-4 col-xxl-5">
+              <h2 class="text-4 mb-3">Data Subscription</h2>
+              <form id="recharge-bill" method="post">
+                <div class="mb-3">
+                  <select class="form-select" id="operator" required="">
+                    <option value="">Select Your Operator</option>
+                    <option>MTN</option>
+                    <option>GLO</option>
+                    <option>9 Mobile</option>
+                    <option>Airtel</option>
+                  </select>
+                </div>
+                {{-- <div class="mb-3">
+                  <input type="text" class="form-control" data-bv-field="number" id="mobileNumber" required
+                    placeholder="Enter Mobile Number">
+                </div> --}}
+                {{-- <div class="input-group mb-3"> <span class="input-group-text">$</span>
+                  <input class="form-control" id="amount" placeholder="Enter Amount" required type="text">
+                </div> --}}
+                {{-- <div class="d-grid"><a class="btn btn-primary" href="recharge-order-summary.html">Subscribe</a></div> --}}
+              </form>
+            </div>
+            <!-- Mobile Recharge end -->
+
+            <!-- Slideshow
+          ============================================= -->
+            <div class="col-lg-8 col-xxl-7">
+              <div class="owl-carousel owl-theme slideshow single-slider" data-animateout="fadeOut"
+                data-animatein="fadeIn" data-autoplay="true" data-loop="true" data-autoheight="true" data-nav="true"
+                data-items="1">
+                <div class="item"><img class="img-fluid" src="{{URL('images/slider/banner-1.jpg')}}"
+                      alt="banner 1" /></div>
+                <div class="item"><img class="img-fluid" src="{{URL('images/slider/banner-2.jpg')}}"
+                      alt="banner 2" /></div>
+              </div>
+            </div>
+            <!-- Slideshow end -->
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Partners
+    ============================================= -->
+      <div class="section">
+        <div class="container">
+          <ul class="nav nav-tabs justify-content-xl-center" id="myPartners" role="tablist">
+            <li class="nav-item"> <a class="nav-link active" id="operator-one-tab" data-bs-toggle="tab"
+                href="#operator-one" role="tab" aria-controls="operator-one" aria-selected="true">Airtime &amp;
+                Data</a> </li>
+            <li class="nav-item"> <a class="nav-link" id="operator-two-tab" data-bs-toggle="tab" href="#operator-two"
+                role="tab" aria-controls="operator-two" aria-selected="false">Cable TV</a> </li>
+            <li class="nav-item"> <a class="nav-link" id="operator-three-tab" data-bs-toggle="tab"
+                href="#operator-three" role="tab" aria-controls="operator-three" aria-selected="false">Electricity</a>
+            </li>
+          </ul>
+          <div class="tab-content mt-4" id="myPartnersContent">
+            <div class="tab-pane fade active show" id="operator-one" role="tabpanel" aria-labelledby="operator-one-tab">
+              <div class="brands-grid">
+                <div class="row">
+                  <div class="col-4 col-sm-3 col-md-2 col-lg text-center"><img width="180"
+                      class="img-fluid border rounded-circle" src="{{URL('images/brands/operator/mtncom.svg')}}" alt="Brands">
+                  </div>
+                  <div class="col-4 col-sm-3 col-md-2 col-lg text-center"><img class="img-fluid"
+                      src="{{URL('images/brands/operator/9mobile.png')}}" alt="Brands">
+                  </div>
+                  <div class="col-4 col-sm-3 col-md-2 col-lg text-center"><img class="img-fluid border rounded-circle"
+                      src="{{URL('images/brands/operator/airtel.png')}}" alt="Brands"></div>
+                  <div class="col-4 col-sm-3 col-md-2 col-lg text-center"><img width="100"
+                      class="img-fluid border rounded-circle" src="{{URL('images/brands/operator/glo.png')}}" alt="Brands"></div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane fade" id="operator-two" role="tabpanel" aria-labelledby="operator-two-tab">
+              <div class="brands-grid">
+                <div class="row">
+                  <div class="col-4 col-sm-2 col-lg text-center"><img class="img-fluid w-50"
+                      src="{{URL('images/brands/operator/dstv.jpg')}}" alt="Brands"></div>
+                  <div class="col-4 col-sm-2 col-lg text-center"><img class="img-fluid w-75"
+                      src="{{URL('images/brands/operator/gotv.png')}}" alt="Brands"></div>
+                  <div class="col-4 col-sm-2 col-lg text-center"><img class="img-fluid w-75"
+                      src="{{URL('images/brands/operator/Startimes.jpg')}}" alt="Brands"></div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane fade" id="operator-three" role="tabpanel" aria-labelledby="operator-three-tab">
+              <div class="owl-carousel owl-theme" data-autoplay="true" data-loop="true" data-margin="20"
+                data-items-xs="2" data-items-sm="3" data-items-md="4" data-items-lg="6">
+                <div class="item"><img class="img-fluid mt-5" src="{{URL('images/brands/operator/PHED.png')}}" alt="PHED" /></div>
+                <div class="item"><img class="img-fluid w-100 p-3 mt-0" src="{{URL('images/brands/operator/IKEDC.png')}}"
+                    alt="IKEDC" />
+                </div>
+                <div class="item"><img class="img-fluid mt-5" src="{{URL('images/brands/operator/AEDC.png')}}" alt="AEDC" /></div>
+                <div class="item"><img class="img-fluid w-100 p-3" src="{{URL('images/brands/operator/EEDC.png')}}" alt="EEDC" />
+                </div>
+                <div class="item"><img class="img-fluid mt-5" src="{{URL('images/brands/operator/IBEDC.png')}}" alt="IBEDC" />
+                </div>
+                <div class="item"><img class="img-fluid mt-3" src="{{URL('images/brands/operator/JED.png')}}" alt="JED" /></div>
+                <div class="item"><img class="img-fluid mt-5" src="{{URL('images/brands/operator/KAEDCO.png')}}" alt="KAEDCO" />
+                </div>
+                <div class="item"><img class="img-fluid mt-5" src="{{URL('images/brands/operator/KEDCO.png')}}" alt="KEDCO" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Partners end -->
+
+    </div>
+    <!-- Content end -->
+
+    <!-- Footer
+  ============================================= -->
+    <footer id="footer">
+      <section class="section bg-white shadow-md pt-4 pb-3">
+        <div class="container">
+          <div class="row">
+            <div class="col-sm-6 col-md-4">
+              <div class="featured-box text-center">
+                <div class="featured-box-icon"> <i class="fas fa-lock"></i> </div>
+                <h4>100% Secure Payments</h4>
+                <p>Moving your card details to a much more secured place.</p>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+              <div class="featured-box text-center">
+                <div class="featured-box-icon"> <i class="fas fa-thumbs-up"></i> </div>
+                <h4>Trust pay</h4>
+                <p>100% Payment Protection. Easy Return Policy.</p>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+              <div class="featured-box text-center">
+                <div class="featured-box-icon"> <i class="far fa-life-ring"></i> </div>
+                <h4>24X7 Support</h4>
+                <p>We're here to help. Have a query and need help ? <a href="{{URL('/support')}}">Click here</a></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="container">
+        <div class="footer-copyright">
+          <ul class="nav justify-content-center">
+            <li class="nav-item"> <a class="nav-link active" href="{{URL('/about')}}">About Us</a> </li>
+            <li class="nav-item"> <a class="nav-link" href="{{URL('/faq')}}">Faq</a> </li>
+            <li class="nav-item"> <a class="nav-link" href="{{URL('/contact')}}">Contact</a> </li>
+            <li class="nav-item"> <a class="nav-link" href="{{URL('/support')}}">Support</a> </li>
+          </ul>
+          <p class="copyright-text">Copyright © {{ now()->year }}. All Rights Reserved.</p>
+        </div>
+      </div>
+    </footer>
+    <!-- Footer end -->
+
+  </div><!-- Document Wrapper end -->
+
+  <!-- Back to Top
+============================================= -->
+  <a id="back-to-top" data-toggle="tooltip" title="Back to Top" href="javascript:void(0)"><i
+      class="fa fa-chevron-up"></i></a>
+
+
+  <!-- Script -->
+  <script src="{{URL('vendor/jquery/jquery.min.js')}}"></script>
+  <script src="{{URL('vendor/bootstrap/js/bootstrap.bundle.min.js')}}"></script>
+  <script src="{{URL('vendor/owl.carousel/owl.carousel.min.js')}}"></script>
+  <script src="{{URL('js/theme.js')}}"></script>
+
+</body>
+
+</html>

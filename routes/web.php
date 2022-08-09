@@ -1,0 +1,119 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| contains the "web" middleware group. Now create something great!
+|
+*/
+
+// Route::get('/', function () {
+//     return view('welcome');
+// });
+// That is for the default page
+Route::get('/', function () {
+    return view('index');
+});
+
+Route::get('/data', function () {
+    return view('data');
+});
+
+Route::get('/cabletv', function () {
+    return view('cabletv');
+});
+
+Route::get('/electricity', function () {
+    return view('electricity');
+});
+
+Route::get('/pin', function () {
+    return view('pin');
+});
+
+Route::get('/betting', function () {
+    return view('betting');
+});
+
+Route::get('/about', function () {
+    return view('about');
+});
+
+Route::get('/faq', function () {
+    return view('faq');
+});
+
+Route::get('/contact', function () {
+    return view('contact');
+});
+
+Route::get('/support', function () {
+    return view('support');
+});
+
+Route::get('/help', function () {
+    return view('help');
+});
+
+// this for Authentication
+Route::get('/login', function () {
+    return view('auth.login');
+});
+
+Route::get('/signup', function () {
+    return view('auth.signup');
+});
+
+Route::get('/forget', function () {
+    return view('auth.forget');
+});
+
+Route::get('/otp', function () {
+    return view('auth.otp');
+});
+
+Route::get('/status', function () {
+    return view('settle.status');
+});
+
+Route::get('/reset', function () {
+    return view('auth.reset');
+});
+
+Route::get('/recharge-order-summary', function () {
+    return view('settle.recharge-order-summary');
+});
+
+Route::get('/recharge-payment-success', function () {
+    return view('settle.recharge-payment-success');
+});
+
+Route::get('/recharge-payment', function () {
+    return view('settle.recharge-payment');
+});
+
+Route::get('account', function () {
+    return view('account.index');
+});
+
+Route::get('account/profile', function () {
+    return view('account.profile');
+});
+
+Route::get('account/favourites', function () {
+    return view('account.favourites');
+});
+
+Route::get('account/history', function () {
+    return view('account.history');
+});
+
+Route::fallback(function () {
+    return view('404');
+});
