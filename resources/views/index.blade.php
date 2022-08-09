@@ -80,9 +80,9 @@
 		  =============================== -->
                         <nav class="login-signup navbar navbar-expand">
                             <ul class="navbar-nav">
-                                <li><a href="{{ URL('/login')}}">Login</a> </li>
+                                <li><a href="{{ Route('login')}}">Login</a> </li>
                                 <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
-                                        href="{{URL('/signup')}}">Sign
+                                        href="{{Route('signup')}}">Sign
                                         Up</a></li>
                             </ul>
                         </nav>

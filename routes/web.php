@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth;
+use Faker\Guesser\Name;
 
 /*
 |--------------------------------------------------------------------------
@@ -62,12 +63,13 @@ Route::get('/help', function () {
     return view('help');
 });
 
-Route::get('/login', [Auth::class, 'login']);
-Route::get('/signup', [Auth::class, 'signup']);
-Route::get('/forget', [Auth::class, 'forget']);
-Route::get('/otp', [Auth::class, 'otp']);
-Route::get('/reset', [Auth::class, 'reset']);
-Route::get('/logout', [Auth::class, 'logout']);
+Route::get('/login', [Auth::class, 'login'])->name('login');
+Route::get('/signup', [Auth::class, 'signup'])->name('signup');
+Route::get('/forget', [Auth::class, 'forget'])->name('forget');
+Route::get('/otp', [Auth::class, 'otp'])->name('otp');
+Route::get('/reset', [Auth::class, 'reset'])->name('reset');
+Route::get('/logout', [Auth::class, 'logout'])->name('logout');
+Route::post('/save', [Auth::class, 'save'])->name('save');
 
 Route::get('/status', function () {
     return view('transact.index');

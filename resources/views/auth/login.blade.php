@@ -76,7 +76,7 @@
     =============================== -->
             <nav class="login-signup navbar navbar-expand">
               <ul class="navbar-nav">
-                <li><a href="{{ URL('/login')}}">Login</a> </li>
+                <li><a href="{{ URL('login')}}">Login</a> </li>
                 <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary" href="{{URL('/signup')}}">Sign
                     Up</a></li>
               </ul>
@@ -99,12 +99,13 @@
                 <li class="nav-item"> <a class="nav-link text-5 lh-lg" href="{{URL('/signup')}}">Sign Up</a> </li>
               </ul>
               <p class="text-4 fw-300 text-muted text-center mb-4">We are glad to see you again!</p>
-              <form id="loginForm" method="post">
+              <form action="{{Route('save')}}" method="post">
+                @csrf
                 <div class="mb-3">
-                  <input type="email" class="form-control" id="emailAddress" required placeholder="Mobile or Email">
+                  <input type="email" class="form-control" name="account" required placeholder="Mobile or Email">
                 </div>
                 <div class="mb-3">
-                  <input type="password" class="form-control" id="loginPassword" required placeholder="Password">
+                  <input type="password" class="form-control" name="password" required placeholder="Password">
                 </div>
                 <div class="row my-4">
                   <div class="col">

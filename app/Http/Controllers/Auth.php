@@ -32,4 +32,10 @@ class Auth extends Controller
     {
         return view('auth.reset');
     }
+
+    function save(Request $request)
+    {
+        // return view('auth.save');
+        return $request->input();
+    }
 }
