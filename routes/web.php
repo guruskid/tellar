@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth;
 
 /*
 |--------------------------------------------------------------------------
@@ -61,29 +62,15 @@ Route::get('/help', function () {
     return view('help');
 });
 
-// this for Authentication
-Route::get('/login', function () {
-    return view('auth.login');
-});
-
-Route::get('/signup', function () {
-    return view('auth.signup');
-});
-
-Route::get('/forget', function () {
-    return view('auth.forget');
-});
-
-Route::get('/otp', function () {
-    return view('auth.otp');
-});
+Route::get('/login', [Auth::class, 'login']);
+Route::get('/signup', [Auth::class, 'signup']);
+Route::get('/forget', [Auth::class, 'forget']);
+Route::get('/otp', [Auth::class, 'otp']);
+Route::get('/reset', [Auth::class, 'reset']);
+Route::get('/logout', [Auth::class, 'logout']);
 
 Route::get('/status', function () {
-    return view('settle.status');
-});
-
-Route::get('/reset', function () {
-    return view('auth.reset');
+    return view('transact.index');
 });
 
 Route::get('/recharge-order-summary', function () {
