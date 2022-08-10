@@ -92,14 +92,14 @@
     <div id="content">
       <div class="container pt-5 pb-4">
         <div class="row">
-          <div class="col-md-9 col-lg-7 col-xl-5 mx-auto">
+          <div class="col-md-9 col-lg-7 col-xl-6 mx-auto">
             <div class="bg-white shadow-md rounded p-3 pt-sm-4 pb-sm-5 px-sm-5">
               <ul class="nav nav-tabs nav-justified mb-4" role="tablist">
                 <li class="nav-item"> <a class="nav-link text-5 lh-lg active">Login</a> </li>
                 <li class="nav-item"> <a class="nav-link text-5 lh-lg" href="{{URL('/signup')}}">Sign Up</a> </li>
               </ul>
               <p class="text-4 fw-300 text-muted text-center mb-4">We are glad to see you again!</p>
-              <form action="{{Route('save')}}" method="post">
+              <form action="{{Route('loginSave')}}" method="post">
                 @csrf
                 <div class="mb-3">
                   <input type="email" class="form-control" name="account" required placeholder="Mobile or Email">

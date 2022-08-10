@@ -33,9 +33,22 @@ class Auth extends Controller
         return view('auth.reset');
     }
 
-    function save(Request $request)
+    function login_save(Request $request)
     {
         // return view('auth.save');
         return $request->input();
+    }
+
+    function signup_save(Request $request)
+    {
+        // return view('auth.save');
+        // return $request->input();
+        $request->validate([
+            'fName' => 'required',
+            'lName' => 'required',
+            'email' => 'required|email',
+            'password' => 'required|min:6|max:20',
+            'confirmPassword' => 'required|min:6|max:20|same:password',
+        ]);
     }
 }

@@ -69,7 +69,8 @@ Route::get('/forget', [Auth::class, 'forget'])->name('forget');
 Route::get('/otp', [Auth::class, 'otp'])->name('otp');
 Route::get('/reset', [Auth::class, 'reset'])->name('reset');
 Route::get('/logout', [Auth::class, 'logout'])->name('logout');
-Route::post('/save', [Auth::class, 'save'])->name('save');
+Route::post('/login_save', [Auth::class, 'login_save'])->name('loginSave');
+Route::post('/signup_save', [Auth::class, 'signup_save'])->name('signupSave');
 
 Route::get('/status', function () {
     return view('transact.index');
