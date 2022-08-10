@@ -64,13 +64,13 @@ Route::get('/help', function () {
 });
 
 Route::get('/login', [Auth::class, 'login'])->name('login');
+Route::post('login_save', [Auth::class, 'login_save'])->name('loginSave');
 Route::get('/signup', [Auth::class, 'signup'])->name('signup');
+Route::post('signup_save', [Auth::class, 'signup_save'])->name('signupSave');
 Route::get('/forget', [Auth::class, 'forget'])->name('forget');
 Route::get('/otp', [Auth::class, 'otp'])->name('otp');
 Route::get('/reset', [Auth::class, 'reset'])->name('reset');
 Route::get('/logout', [Auth::class, 'logout'])->name('logout');
-Route::post('/login_save', [Auth::class, 'login_save'])->name('loginSave');
-Route::post('/signup_save', [Auth::class, 'signup_save'])->name('signupSave');
 
 Route::get('/status', function () {
     return view('transact.index');

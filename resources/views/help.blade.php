@@ -41,8 +41,7 @@
           
           <!-- Logo
           ============================================= -->
-          <div class="logo me-2 me-lg-3"> <a href="{{ URL('/')}}"><img src="images/logo.png" alt="Tellar" width="127"
-            height="29" /></a> </div>
+          <div class="logo me-2 me-lg-3"> <a href="{{ URL('/')}}"><img src="images/logo.png" alt="Tellar" width="120" /></a> </div>
           <!-- Logo end --> 
           
         </div>

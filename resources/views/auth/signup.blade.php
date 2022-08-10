@@ -46,8 +46,7 @@
                         <!-- Logo
         ============================================= -->
                         <div class="logo">
-                            <a href="{{ URL('/')}}"><img src="images/logo.png" alt="Tellar" width="127"
-                                    height="29" /></a>
+                            <a href="{{ URL('/')}}"><img src="images/logo.png" alt="Tellar" width="120" /></a>
                         </div><!-- Logo end -->
 
                     </div>
@@ -60,6 +59,7 @@
                             <div id="header-nav" class="collapse navbar-collapse">
                                 <ul class="navbar-nav">
                                     <li class="dropdown"><a href="{{URL('/')}}">Home</a></li>
+                                    <li ><a href="{{URL('/status')}}">Status</a></li>
                                     <li class="dropdown"><a href="{{URL('/faq')}}">Faq</a></li>
                                     <li class="dropdown"><a href="{{URL('/support')}}">Support</a></li>
                                 </ul>

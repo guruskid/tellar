@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no">
-    <link href="images/favicon.png" rel="icon" />
+    <link href="{{URL('/images/favicon.png')}}" rel="icon" />
     <title>Profile - Recharge & Bill Payment</title>
     <meta name="description" content="Tellar - Recharge & Bill Payment">
 
@@ -46,10 +46,7 @@
 
                         <!-- Logo
           ============================================= -->
-                        <div class="logo me-2 me-lg-3">
-                            <div class="logo me-2 me-lg-3"> <a href="{{ URL('/')}}"><img src="images/logo.png"
-                                        alt="Tellar" width="127" height="29" /></a> </div>
-                        </div>
+          <div class="logo me-2 me-lg-3"> <a href="{{ URL('/')}}"><img src="{{URL('images/logo.png')}}" alt="Tellar" width="120" /></a></div>
                         <!-- Logo end -->
 
                     </div>
