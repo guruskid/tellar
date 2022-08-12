@@ -6,7 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no">
   <link href="images/favicon.png" rel="icon" />
-  <title>Order Summary - Recharge & Bill Payment, Booking HTML5 Template</title>
+  <title>Order Summary - Recharge & Bill Payment</title>
   <meta name="description" content="Tellar - Recharge & Bill Payment">
 
   <!-- Web Fonts
@@ -61,7 +61,7 @@
                 <ul class="navbar-nav">
                     <li class="active"><a href="{{URL('/')}}">Home</a></li>
                     <li ><a href="{{URL('/status')}}">Status</a></li>
-                    <li ><a href="{{URL('/faq')}}">Faq</a></li>
+                    <li ><a href="{{URL('/faq')}}">FAQs</a></li>
                     <li ><a href="{{URL('/support')}}">Support</a></li>
                 </ul>
             </div>

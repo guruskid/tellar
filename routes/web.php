@@ -21,30 +21,11 @@ use Faker\Guesser\Name;
 // That is for the default page
 Route::get('/', function () {
     return view('index');
+    // return view('coming');
 });
 
-Route::get('/data', function () {
-    return view('data');
-});
-
-Route::get('/cabletv', function () {
-    return view('cabletv');
-});
-
-Route::get('/electricity', function () {
-    return view('electricity');
-});
-
-Route::get('/pin', function () {
-    return view('pin');
-});
-
-Route::get('/betting', function () {
-    return view('betting');
-});
-
-Route::get('/about', function () {
-    return view('about');
+Route::get('/coming', function () {
+    return view('coming');
 });
 
 Route::get('/faq', function () {
