@@ -525,33 +525,33 @@
         <!-- Footer
   ============================================= -->
         <footer id="footer">
-            <section class="section bg-white shadow-md pt-4 pb-3">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-sm-6 col-md-4">
-                            <div class="featured-box text-center">
-                                <div class="featured-box-icon"> <i class="fas fa-lock"></i> </div>
-                                <h4>100% Secure Payments</h4>
-                                <p>Moving your card details to a much more secured place.</p>
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-4">
-                            <div class="featured-box text-center">
-                                <div class="featured-box-icon"> <i class="fas fa-thumbs-up"></i> </div>
-                                <h4>Trust pay</h4>
-                                <p>100% Payment Protection. Easy Return Policy.</p>
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-4">
-                            <div class="featured-box text-center">
-                                <div class="featured-box-icon"> <i class="far fa-life-ring"></i> </div>
-                                <h4>24X7 Support</h4>
-                                <p>We're here to help. Have a query and need help ? <a href="{{URL('/support')}}">Click
-                                        here</a></p>
-                            </div>
-                        </div>
+            <section class="section py-2">
+              <div class="container">
+                <div class="row g-4">
+                  <div class="col-sm-6 col-md-4">
+                    <div class="featured-box border bg-white rounded style-3">
+                      <div class="featured-box-icon h-100 border-end"> <i class="fas fa-lock"></i> </div>
+                      <h4 class="mt-3">Secure Payments</h4>
+                      <p class="text-muted">Moving your card details to a much more secured place.</p>
                     </div>
+                  </div>
+                  <div class="col-sm-6 col-md-4">
+                    <div class="featured-box border bg-white rounded style-3">
+                      <div class="featured-box-icon h-100 border-end"> <i class="fas fa-thumbs-up"></i> </div>
+                      <h4 class="mt-3">Trust pay</h4>
+                      <p class="text-muted">100% Payment Protection. Easy Return Policy.</p>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-md-4">
+                    <div class="featured-box border bg-white rounded style-3">
+                      <div class="featured-box-icon h-100 border-end"> <i class="far fa-life-ring"></i> </div>
+                      <h4 class="mt-3">24X7 Support</h4>
+                      <p class="text-muted">We're here to help. Have a query and need help ? <a href="{{URL('/support')}}">Click
+                        here</a></p>
+                    </div>
+                  </div>
                 </div>
+              </div>
             </section>
             {{-- <div class="container">
                 <div class="footer-copyright">
