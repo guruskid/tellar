@@ -94,6 +94,17 @@
         <div class="row">
           <div class="col-md-9 col-lg-7 col-xl-6 mx-auto">
             <div class="bg-white shadow-md rounded p-3 pt-sm-4 pb-sm-5 px-sm-5">
+              @if (Session::has('success'))
+                  <div class="alert alert-success">
+                    {{ Session::get('success') }}
+                  </div>
+              @endif
+
+              @if (Session::has('error'))
+                  <div class="alert alert-danger">
+                    {{ Session::get('error') }}
+                  </div>
+              @endif
               <ul class="nav nav-tabs nav-justified mb-4" role="tablist">
                 <li class="nav-item"> <a class="nav-link text-5 lh-lg active">Login</a> </li>
                 <li class="nav-item"> <a class="nav-link text-5 lh-lg" href="{{URL('/signup')}}">Sign Up</a> </li>
@@ -102,10 +113,12 @@
               <form action="{{Route('loginSave')}}" method="post">
                 @csrf
                 <div class="mb-3">
-                  <input type="email" class="form-control" name="account" required placeholder="Mobile or Email">
+                  <input type="email" class="form-control" name="account" placeholder="Mobile or Email" value="{{ old('account')}}">
+                  <span class="text-danger">{{ $errors->first('account')}}</span>
                 </div>
                 <div class="mb-3">
-                  <input type="password" class="form-control" name="password" required placeholder="Password">
+                  <input type="password" class="form-control" name="password" placeholder="Password">
+                  <span class="text-danger">{{ $errors->first('password')}}</span>
                 </div>
                 <div class="row my-4">
                   <div class="col">
@@ -121,23 +134,7 @@
                   <button class="btn btn-primary" type="submit">Login</button>
                 </div>
               </form>
-              <div class="d-flex align-items-center my-3">
-                <hr class="flex-grow-1">
-                <span class="mx-2 text-2 text-muted">Or Login with Social Profile</span>
-                <hr class="flex-grow-1">
-              </div>
-              <div class="d-flex  flex-column align-items-center mb-3">
-                <ul class="social-icons social-icons-colored social-icons-circle">
-                  <li class="social-icons-facebook"><a href="#" data-bs-toggle="tooltip" title="Log In with Facebook"><i
-                        class="fab fa-facebook-f"></i></a></li>
-                  <li class="social-icons-twitter"><a href="#" data-bs-toggle="tooltip" title="Log In with Twitter"><i
-                        class="fab fa-twitter"></i></a></li>
-                  <li class="social-icons-google"><a href="#" data-bs-toggle="tooltip" title="Log In with Google"><i
-                        class="fab fa-google"></i></a></li>
-                  <li class="social-icons-linkedin"><a href="#" data-bs-toggle="tooltip" title="Log In with Linkedin"><i
-                        class="fab fa-linkedin-in"></i></a></li>
-                </ul>
-              </div>
+              
               <p class="text-2 text-center mb-0">New to Tellar? <a class="btn-link" href="{{URL('/signup')}}">Sign Up</a></p>
             </div>
           </div>

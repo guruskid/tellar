@@ -96,6 +96,11 @@
                 <div class="row">
                     <div class="col-md-9 col-lg-7 col-xl-6 mx-auto">
                         <div class="bg-white shadow-md rounded p-3 pt-sm-4 pb-sm-5 px-sm-5">
+                            @if (Session::has('success'))
+                            <div class="alert alert-danger">
+                                {{ Session::get('error') }}
+                            </div>
+                            @endif
                             <ul class="nav nav-tabs nav-justified mb-4" role="tablist">
                                 <li class="nav-item"> <a class="nav-link text-5 lh-lg" href="{{URL('login')}}">Log
                                         In</a>
@@ -109,30 +114,37 @@
                                     <div class="col-md-6">
                                         <div class="mb-3">
                                             <input type="text" class="form-control" name="fName"
-                                                placeholder="Your First Name">
+                                                placeholder="Your First Name" value="{{ old('fName')}}">
+                                                <span class="text-danger">{{ $errors->first('fName')}}</span>
                                         </div>
+                                        {{-- <span class="text-danger">@error('fName'){{$message}}@enderror</span> --}}
                                     </div>
                                     <div class="col-md-6">
                                         <div class="mb-3">
                                             <input type="text" class="form-control" name="lName"
-                                                placeholder="Your Last Name">
+                                                placeholder="Your Last Name" value="{{ old('lName')}}">
+                                                <span class="text-danger">{{ $errors->first('lName')}}</span>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="mb-3">
-                                    <input type="email" class="form-control" name="email" placeholder="Email Id">
+                                    <input type="email" class="form-control" name="email" placeholder="Email Id" value="{{ old('email')}}">
+                                    <span class="text-danger">{{ $errors->first('email')}}</span>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="mb-3">
                                             <input type="password" class="form-control" name="password"
                                                 placeholder="Password">
+                                                <span class="text-danger">{{ $errors->first('password')}}</span>
                                         </div>
                                     </div>
+
                                     <div class="col-md-6">
                                         <div class="mb-3">
                                             <input type="password" class="form-control" name="confirmPassword"
                                                 placeholder="Confirm Password">
+                                                <span class="text-danger">{{ $errors->first('confirmPassword')}}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -145,23 +157,6 @@
                                     <button class="btn btn-primary" type="submit">Sign Up</button>
                                 </div>
                             </form>
-                            <div class="d-flex align-items-center my-3">
-                                <hr class="flex-grow-1">
-                                <span class="mx-2 text-2 text-muted">Or Sign Up with Social Profile</span>
-                                <hr class="flex-grow-1">
-                            </div>
-                            <div class="d-flex  flex-column align-items-center mb-3">
-                                <ul class="social-icons social-icons-colored social-icons-circle">
-                                    <li class="social-icons-facebook"><a href="#" data-bs-toggle="tooltip"
-                                            title="Sign Up with Facebook"><i class="fab fa-facebook-f"></i></a></li>
-                                    <li class="social-icons-twitter"><a href="#" data-bs-toggle="tooltip"
-                                            title="Sign Up with Twitter"><i class="fab fa-twitter"></i></a></li>
-                                    <li class="social-icons-google"><a href="#" data-bs-toggle="tooltip"
-                                            title="Sign Up with Google"><i class="fab fa-google"></i></a></li>
-                                    <li class="social-icons-linkedin"><a href="#" data-bs-toggle="tooltip"
-                                            title="Sign Up with Linkedin"><i class="fab fa-linkedin-in"></i></a></li>
-                                </ul>
-                            </div>
                             <p class="text-2 text-center mb-0">Already have an account? <a class="btn-link"
                                     href="{{URL('/login')}}">Log
                                     In</a></p>

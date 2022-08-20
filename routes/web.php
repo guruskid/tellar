@@ -52,6 +52,7 @@ Route::get('/forget', [Auth::class, 'forget'])->name('forget');
 Route::get('/otp', [Auth::class, 'otp'])->name('otp');
 Route::get('/reset', [Auth::class, 'reset'])->name('reset');
 Route::get('/logout', [Auth::class, 'logout'])->name('logout');
+Route::get('/account', [Auth::class, 'account'])->name('account');
 
 Route::get('/status', function () {
     return view('transact.index');
@@ -69,9 +70,9 @@ Route::get('/recharge-payment', function () {
     return view('settle.recharge-payment');
 });
 
-Route::get('account', function () {
-    return view('account.index');
-});
+// Route::get('account', function () {
+//     return view('account.index');
+// });
 
 Route::get('account/profile', function () {
     return view('account.profile');

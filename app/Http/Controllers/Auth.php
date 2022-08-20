@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 class Auth extends Controller
 {
@@ -33,10 +35,32 @@ class Auth extends Controller
         return view('auth.reset');
     }
 
+    function account()
+    {
+        return view('account.index');
+    }
+
     function login_save(Request $request)
     {
         // return view('auth.save');
-        return $request->input();
+        // return $request->input();
+        $request->validate([
+            'account' => 'required|email',
+            'password' => 'required|min:6|max:12',
+        ]);
+
+        $user = User::where('email', $request->input('account'))->first();
+
+        if ($user) {
+            if (Hash::check($request->input('password'), $user->password)) {
+                $request->session()->put('user', $user);
+                return redirect()->route('account');
+            } else {
+                return redirect()->route('login')->with('error', 'Password is incorrect');
+            }
+        } else {
+            return redirect()->route('login')->with('error', 'Account is not found');
+        }
     }
 
     function signup_save(Request $request)
@@ -46,9 +70,23 @@ class Auth extends Controller
         $request->validate([
             'fName' => 'required',
             'lName' => 'required',
-            'email' => 'required|email',
-            'password' => 'required|min:6|max:20',
-            'confirmPassword' => 'required|min:6|max:20|same:password',
+            'email' => 'required|email|unique:users',
+            'password' => 'required|min:6|max:12|same:confirmPassword',
+            'confirmPassword' => 'required|min:6|max:12|same:password',
         ]);
+
+        // return $request->input();
+        $user = new User();
+        $user->fName = $request->input('fName');
+        $user->lName = $request->input('lName');
+        $user->email = $request->input('email');
+        $user->password = bcrypt($request->input('password'));
+        $user->save();
+
+        if ($user) {
+            return redirect()->route('login')->with('success', 'Account created successfully');
+        } else {
+            return redirect()->route('signup')->with('error', 'Something went wrong');
+        }
     }
 }
