@@ -76,9 +76,15 @@
     =============================== -->
             <nav class="login-signup navbar navbar-expand">
               <ul class="navbar-nav">
-                <li><a href="{{ URL('login')}}">Login</a> </li>
-                <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary" href="{{URL('/signup')}}">Sign
-                    Up</a></li>
+                @if (Session::has('LogUser'))
+                <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
+                  href="{{Route('account')}}">Dashboard</a></li>
+                  @else
+                  <li><a href="{{ Route('login')}}">Login</a> </li>
+                  <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
+                          href="{{Route('signup')}}">Sign
+                          Up</a></li>
+                @endif
               </ul>
             </nav>
           </div>
@@ -103,6 +109,12 @@
               @if (Session::has('error'))
                   <div class="alert alert-danger">
                     {{ Session::get('error') }}
+                  </div>
+              @endif
+
+              @if (Session::has('message'))
+                  <div class="alert alert-warning">
+                    {{ Session::get('message') }}
                   </div>
               @endif
               <ul class="nav nav-tabs nav-justified mb-4" role="tablist">
@@ -134,7 +146,6 @@
                   <button class="btn btn-primary" type="submit">Login</button>
                 </div>
               </form>
-              
               <p class="text-2 text-center mb-0">New to Tellar? <a class="btn-link" href="{{URL('/signup')}}">Sign Up</a></p>
             </div>
           </div>

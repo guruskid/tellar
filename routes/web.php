@@ -15,25 +15,12 @@ use Faker\Guesser\Name;
 |
 */
 
-// Route::get('/', function () {
-//     return view('welcome');
-// });
-// That is for the default page
-Route::get('/', function () {
-    return view('index');
-    // return view('coming');
-});
-
 Route::get('/coming', function () {
     return view('coming');
 });
 
 Route::get('/faq', function () {
     return view('faq');
-});
-
-Route::get('/contact', function () {
-    return view('contact');
 });
 
 Route::get('/support', function () {
@@ -43,19 +30,22 @@ Route::get('/support', function () {
 Route::get('/help', function () {
     return view('help');
 });
-
-Route::get('/login', [Auth::class, 'login'])->name('login');
+Route::get('/', [Auth::class, 'index'])->name('/');
 Route::post('login_save', [Auth::class, 'login_save'])->name('loginSave');
-Route::get('/signup', [Auth::class, 'signup'])->name('signup');
 Route::post('signup_save', [Auth::class, 'signup_save'])->name('signupSave');
 Route::get('/forget', [Auth::class, 'forget'])->name('forget');
 Route::get('/otp', [Auth::class, 'otp'])->name('otp');
 Route::get('/reset', [Auth::class, 'reset'])->name('reset');
 Route::get('/logout', [Auth::class, 'logout'])->name('logout');
-Route::get('/account', [Auth::class, 'account'])->name('account');
+Route::get('/status', [Auth::class, 'status'])->name('status');
 
-Route::get('/status', function () {
-    return view('transact.index');
+Route::group(['middleware' => ['AuthCheck']], function () {
+    Route::get('/login', [Auth::class, 'login'])->name('login');
+    Route::get('/signup', [Auth::class, 'signup'])->name('signup');
+    Route::get('/account', [Auth::class, 'account'])->name('account');
+    Route::get('/profile', [Auth::class, 'profile'])->name('profile');
+    Route::get('/favourites', [Auth::class, 'favourites'])->name('favourites');
+    Route::get('/history', [Auth::class, 'history'])->name('history');
 });
 
 Route::get('/recharge-order-summary', function () {
@@ -68,22 +58,6 @@ Route::get('/recharge-payment-success', function () {
 
 Route::get('/recharge-payment', function () {
     return view('settle.recharge-payment');
-});
-
-// Route::get('account', function () {
-//     return view('account.index');
-// });
-
-Route::get('account/profile', function () {
-    return view('account.profile');
-});
-
-Route::get('account/favourites', function () {
-    return view('account.favourites');
-});
-
-Route::get('account/history', function () {
-    return view('account.history');
 });
 
 Route::fallback(function () {

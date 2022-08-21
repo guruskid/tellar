@@ -82,7 +82,7 @@
                                         title="My Profile"><span class="d-none d-sm-inline-block">My Profile</span>
                                         <span class="user-icon ms-sm-2"><i class="fas fa-user"></i></span></a>
                                     <ul class="dropdown-menu">
-                                        <li class="text-center text-3 py-2">Hi, Johne Cary</li>
+                                        <li class="text-center text-3 py-2">Hi, {{$LogUserInfo['fName']}} {{$LogUserInfo['lName']}}</li>
                                         <li class="dropdown-divider mx-n3"></li>
                                         <li><a class="dropdown-item" href="{{URL('/account/profile')}}"><i
                                                     class="fas fa-user"></i>Personal Information</a>
@@ -95,7 +95,7 @@
                                         <li class="dropdown-divider mx-n3"></li>
                                         <li><a class="dropdown-item" href="{{URL('/help')}}"><i
                                                     class="fas fa-life-ring"></i>Need Help?</a></li>
-                                        <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt"></i>Log
+                                        <li><a class="dropdown-item" href="{{ route('logout')}}"><i class="fas fa-sign-out-alt"></i>Log
                                                 Out</a></li>
                                     </ul>
                                 </li>
@@ -133,6 +133,7 @@
                             <!-- Orders History
           ============================================= -->
                             <h4 class="mb-4">Dashboard</h4>
+                            <h1>{{ $LogUserInfo['email']}}</h1>
                             <hr class="mx-n4">
 
 
