@@ -127,7 +127,11 @@
                                 <div class="col-lg-4 col-xxl-5">
                                     <h2 class="text-4 mb-3">Airtime Recharge</h2>
                                     <form id="recharge-bill" method="post">
-                                        <div class="mb-3">
+                                      <div class="mb-3">
+                                          <input type="text" class="form-control" data-bv-field="number" id="mobileNumber"
+                                              required placeholder="Enter Mobile Number">
+                                      </div>
+                                        {{-- <div class="mb-3">
                                             <select class="form-select" id="operator" required="">
                                                 <option value="">Select Your Operator</option>
                                                 <option>MTN</option>
@@ -135,12 +139,8 @@
                                                 <option>9 Mobile</option>
                                                 <option>Airtel</option>
                                             </select>
-                                        </div>
-                                        {{-- <div class="mb-3">
-                                            <input type="text" class="form-control" data-bv-field="number" id="mobileNumber"
-                                                required placeholder="Enter Mobile Number">
-                                        </div>
-                                        <div class="input-group mb-3"> <span class="input-group-text">$</span>
+                                        </div> --}}
+                                        {{-- <div class="input-group mb-3"> <span class="input-group-text">$</span>
                                             <input class="form-control" id="amount" placeholder="Enter Amount" required
                                                 type="text">
                                         </div>

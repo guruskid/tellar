@@ -104,7 +104,7 @@ class Auth extends Controller
         if ($user) {
             if (Hash::check($request->input('password'), $user->password)) {
                 $request->session()->put('LogUser', $user);
-                return redirect()->route('account');
+                return redirect()->route('/');
             } else {
                 return redirect()->route('login')->with('error', 'Password is incorrect');
             }

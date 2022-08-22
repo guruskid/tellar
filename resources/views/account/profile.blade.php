@@ -46,7 +46,8 @@
 
                         <!-- Logo
           ============================================= -->
-          <div class="logo me-2 me-lg-3"> <a href="{{ URL('/')}}"><img src="{{URL('images/logo.png')}}" alt="Tellar" width="120" /></a></div>
+                        <div class="logo me-2 me-lg-3"> <a href="{{ URL('/')}}"><img src="{{URL('images/logo.png')}}"
+                                    alt="Tellar" width="120" /></a></div>
                         <!-- Logo end -->
 
                     </div>
@@ -74,27 +75,31 @@
                         <div class="vr mx-2 h-25 my-auto"></div>
                         <!-- Login Signup
 		  =============================== -->
-          <nav class="login-signup navbar navbar-expand">
-            <ul class="navbar-nav">
-              <li class="profile dropdown active"><a class="pe-0 dropdown-toggle" href="#" title="My Profile"><span
-                    class="d-none d-sm-inline-block">My Profile</span> <span class="user-icon ms-sm-2"><i
-                      class="fas fa-user"></i></span></a>
-                <ul class="dropdown-menu">
-                  <li class="text-center text-3 py-2">Hi, Johne Cary</li>
-                  <li class="dropdown-divider mx-n3"></li>
-                  <li><a class="dropdown-item" href="{{URL('/account/profile')}}"><i class="fas fa-user"></i>Personal Information</a>
-                  </li>
-                  <li><a class="dropdown-item" href="{{URL('/account/favourites')}}"><i
-                        class="fas fa-bookmark"></i>Favourites</a></li>
-                  <li><a class="dropdown-item" href="{{URL('/account/history')}}"><i class="fas fa-history"></i>Orders
-                      History</a></li>
-                  <li class="dropdown-divider mx-n3"></li>
-                  <li><a class="dropdown-item" href="{{URL('/help')}}"><i class="fas fa-life-ring"></i>Need Help?</a></li>
-                  <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt"></i>Log Out</a></li>
-                </ul>
-              </li>
-            </ul>
-          </nav>
+                        <nav class="login-signup navbar navbar-expand">
+                            <ul class="navbar-nav">
+                                <li class="profile dropdown active"><a class="pe-0 dropdown-toggle" href="#"
+                                        title="My Profile"><span class="d-none d-sm-inline-block">My Profile</span>
+                                        <span class="user-icon ms-sm-2"><i class="fas fa-user"></i></span></a>
+                                    <ul class="dropdown-menu">
+                                        <li class="text-center text-3 py-2">Hi, {{ucfirst($LogUserInfo['fName'])}} {{ucfirst($LogUserInfo['lName'])}}</li>
+                                        <li class="dropdown-divider mx-n3"></li>
+                                        <li><a class="dropdown-item" href="{{URL('profile')}}"><i
+                                                    class="fas fa-user"></i>Personal Information</a>
+                                        </li>
+                                        <li><a class="dropdown-item" href="{{URL('favourites')}}"><i
+                                                    class="fas fa-bookmark"></i>Favourites</a></li>
+                                        <li><a class="dropdown-item" href="{{URL('history')}}"><i
+                                                    class="fas fa-history"></i>Orders
+                                                History</a></li>
+                                        <li class="dropdown-divider mx-n3"></li>
+                                        <li><a class="dropdown-item" href="{{URL('/help')}}"><i
+                                                    class="fas fa-life-ring"></i>Need Help?</a></li>
+                                        <li><a class="dropdown-item" href="{{ route('logout')}}"><i class="fas fa-sign-out-alt"></i>Log
+                                                Out</a></li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </nav>
                     </div>
                 </div>
             </div>
@@ -109,16 +114,17 @@
                     <div class="col-lg-3">
                         <!-- Nav Link
           ============================================= -->
-          <ul class="nav nav-pills alternate flex-lg-column mb-3 mb-lg-0 sticky-top">
-            <li class="nav-item"><a class="nav-link" href="{{URL('/account')}}"><span class="me-2"><i
-                    class="fa fa-tachometer" aria-hidden="true"></i></span>DashBoard</a></li>
-            <li class="nav-item"><a class="nav-link active" href="{{URL('/account/profile')}}"><span class="me-2"><i
-                    class="fas fa-user"></i></span>Personal Information</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{URL('/account/favourites')}}"><span class="me-2"><i
-                    class="fas fa-bookmark"></i></span>Favourites</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{URL('/account/history')}}"><span class="me-2"><i
-                    class="fas fa-history"></i></span>Orders History</a></li>
-          </ul>
+                        <ul class="nav nav-pills alternate flex-lg-column mb-3 mb-lg-0 sticky-top">
+                            <li class="nav-item"><a class="nav-link" href="{{URL('account')}}"><span
+                                        class="me-2"><i class="fa fa-tachometer"
+                                            aria-hidden="true"></i></span>DashBoard</a></li>
+                            <li class="nav-item"><a class="nav-link active" href="{{URL('profile')}}"><span class="me-2"><i
+                                            class="fas fa-user"></i></span>Personal Information</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{URL('favourites')}}"><span class="me-2"><i
+                                            class="fas fa-bookmark"></i></span>Favourites</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{URL('history')}}"><span class="me-2"><i
+                                            class="fas fa-history"></i></span>Orders History</a></li>
+                        </ul>
                         <!-- Nav Link end -->
                     </div>
                     <div class="col-lg-9">
@@ -465,7 +471,7 @@
                                     <!-- Personal Information end -->
                                 </div>
                             </div>
-                            <div class="tab-pane fade" id="card-info" role="tabpanel" aria-labelledby="changepass-tab"> 
+                            <div class="tab-pane fade" id="card-info" role="tabpanel" aria-labelledby="changepass-tab">
                                 <div class="bg-white shadow-md rounded p-4">
 
                                     <!-- Credit or Debit Cards
@@ -473,173 +479,217 @@
                                     <h4 class="mb-4">Credit or Debit Cards</h4>
                                     <hr class="mx-n4 mb-4">
                                     <div class="row g-4">
-                                      <div class="col-12 col-md-6 col-lg-4">
-                                        <div class="account-card account-card-primary text-white rounded p-3">
-                                          <p class="text-4">XXXX-XXXX-XXXX-4151</p>
-                                          <p class="d-flex align-items-center"> <span
-                                              class="account-card-expire text-uppercase d-inline-block opacity-6 me-2">Valid<br>
-                                              thru<br>
-                                            </span> <span class="text-4 opacity-9">07/24</span> <span
-                                              class="bg-white text-0 text-body fw-500 rounded-pill d-inline-block px-2 lh-base opacity-8 ms-auto">Primary</span>
-                                          </p>
-                                          <p class="d-flex align-items-center m-0"> <span class="text-uppercase fw-500">Johne Cary</span> <img
-                                              class="ms-auto" src="images/payment/visa.png" alt="visa" title=""> </p>
-                                          <div class="account-card-overlay rounded"> <a href="#" data-bs-target="#edit-card-details"
-                                              data-bs-toggle="modal" class="text-light btn-link mx-2"><span class="me-1"><i
-                                                  class="fas fa-edit"></i></span>Edit</a> <a href="#" class="text-light btn-link mx-2"><span
-                                                class="me-1"><i class="fas fa-minus-circle"></i></span>Remove</a> </div>
+                                        <div class="col-12 col-md-6 col-lg-4">
+                                            <div class="account-card account-card-primary text-white rounded p-3">
+                                                <p class="text-4">XXXX-XXXX-XXXX-4151</p>
+                                                <p class="d-flex align-items-center"> <span
+                                                        class="account-card-expire text-uppercase d-inline-block opacity-6 me-2">Valid<br>
+                                                        thru<br>
+                                                    </span> <span class="text-4 opacity-9">07/24</span> <span
+                                                        class="bg-white text-0 text-body fw-500 rounded-pill d-inline-block px-2 lh-base opacity-8 ms-auto">Primary</span>
+                                                </p>
+                                                <p class="d-flex align-items-center m-0"> <span
+                                                        class="text-uppercase fw-500">Johne Cary</span> <img
+                                                        class="ms-auto" src="images/payment/visa.png" alt="visa"
+                                                        title=""> </p>
+                                                <div class="account-card-overlay rounded"> <a href="#"
+                                                        data-bs-target="#edit-card-details" data-bs-toggle="modal"
+                                                        class="text-light btn-link mx-2"><span class="me-1"><i
+                                                                class="fas fa-edit"></i></span>Edit</a> <a href="#"
+                                                        class="text-light btn-link mx-2"><span class="me-1"><i
+                                                                class="fas fa-minus-circle"></i></span>Remove</a> </div>
+                                            </div>
                                         </div>
-                                      </div>
-                                      <div class="col-12 col-md-6 col-lg-4">
-                                        <div class="account-card text-white rounded p-3">
-                                          <p class="text-4">XXXX-XXXX-XXXX-6296</p>
-                                          <p class="d-flex align-items-center"> <span
-                                              class="account-card-expire text-uppercase d-inline-block opacity-6 me-2">Valid<br>
-                                              thru<br>
-                                            </span> <span class="text-4 opacity-9">07/23</span> </p>
-                                          <p class="d-flex align-items-center m-0"> <span class="text-uppercase fw-500">Johne Cary</span> <img
-                                              class="ms-auto" src="images/payment/mastercard.png" alt="mastercard" title=""> </p>
-                                          <div class="account-card-overlay rounded"> <a href="#" data-bs-target="#edit-card-details"
-                                              data-bs-toggle="modal" class="text-light btn-link mx-2"><span class="me-1"><i
-                                                  class="fas fa-edit"></i></span>Edit</a> <a href="#" class="text-light btn-link mx-2"><span
-                                                class="me-1"><i class="fas fa-minus-circle"></i></span>Remove</a> </div>
+                                        <div class="col-12 col-md-6 col-lg-4">
+                                            <div class="account-card text-white rounded p-3">
+                                                <p class="text-4">XXXX-XXXX-XXXX-6296</p>
+                                                <p class="d-flex align-items-center"> <span
+                                                        class="account-card-expire text-uppercase d-inline-block opacity-6 me-2">Valid<br>
+                                                        thru<br>
+                                                    </span> <span class="text-4 opacity-9">07/23</span> </p>
+                                                <p class="d-flex align-items-center m-0"> <span
+                                                        class="text-uppercase fw-500">Johne Cary</span> <img
+                                                        class="ms-auto" src="images/payment/mastercard.png"
+                                                        alt="mastercard" title=""> </p>
+                                                <div class="account-card-overlay rounded"> <a href="#"
+                                                        data-bs-target="#edit-card-details" data-bs-toggle="modal"
+                                                        class="text-light btn-link mx-2"><span class="me-1"><i
+                                                                class="fas fa-edit"></i></span>Edit</a> <a href="#"
+                                                        class="text-light btn-link mx-2"><span class="me-1"><i
+                                                                class="fas fa-minus-circle"></i></span>Remove</a> </div>
+                                            </div>
                                         </div>
-                                      </div>
-                                      <div class="col-12 col-md-6 col-lg-4">
-                                        <div class="account-card text-white rounded p-3">
-                                          <p class="text-4">XXXX-XXXX-XXXX-6296</p>
-                                          <p class="d-flex align-items-center"> <span
-                                              class="account-card-expire text-uppercase d-inline-block opacity-6 me-2">Valid<br>
-                                              thru<br>
-                                            </span> <span class="text-4 opacity-9">07/23</span> </p>
-                                          <p class="d-flex align-items-center m-0"> <span class="text-uppercase fw-500">Johne Cary</span> <img
-                                              class="ms-auto" src="images/payment/mastercard.png" alt="mastercard" title=""> </p>
-                                          <div class="account-card-overlay rounded"> <a href="#" data-bs-target="#edit-card-details"
-                                              data-bs-toggle="modal" class="text-light btn-link mx-2"><span class="me-1"><i
-                                                  class="fas fa-edit"></i></span>Edit</a> <a href="#" class="text-light btn-link mx-2"><span
-                                                class="me-1"><i class="fas fa-minus-circle"></i></span>Remove</a> </div>
+                                        <div class="col-12 col-md-6 col-lg-4">
+                                            <div class="account-card text-white rounded p-3">
+                                                <p class="text-4">XXXX-XXXX-XXXX-6296</p>
+                                                <p class="d-flex align-items-center"> <span
+                                                        class="account-card-expire text-uppercase d-inline-block opacity-6 me-2">Valid<br>
+                                                        thru<br>
+                                                    </span> <span class="text-4 opacity-9">07/23</span> </p>
+                                                <p class="d-flex align-items-center m-0"> <span
+                                                        class="text-uppercase fw-500">Johne Cary</span> <img
+                                                        class="ms-auto" src="images/payment/mastercard.png"
+                                                        alt="mastercard" title=""> </p>
+                                                <div class="account-card-overlay rounded"> <a href="#"
+                                                        data-bs-target="#edit-card-details" data-bs-toggle="modal"
+                                                        class="text-light btn-link mx-2"><span class="me-1"><i
+                                                                class="fas fa-edit"></i></span>Edit</a> <a href="#"
+                                                        class="text-light btn-link mx-2"><span class="me-1"><i
+                                                                class="fas fa-minus-circle"></i></span>Remove</a> </div>
+                                            </div>
                                         </div>
-                                      </div>
-                                      <div class="col-12 col-md-6 col-lg-4"> <a href="" data-bs-target="#add-new-card-details"
-                                          data-bs-toggle="modal"
-                                          class="account-card-new d-flex align-items-center rounded h-100 p-3 mb-4 mb-lg-0">
-                                          <p class="w-100 text-center lh-base py-3 my-4"> <span class="text-3"><i
-                                                class="fas fa-plus-circle"></i></span> <span class="d-block text-body text-3">Add New
-                                              Card</span> </p>
-                                        </a> </div>
+                                        <div class="col-12 col-md-6 col-lg-4"> <a href=""
+                                                data-bs-target="#add-new-card-details" data-bs-toggle="modal"
+                                                class="account-card-new d-flex align-items-center rounded h-100 p-3 mb-4 mb-lg-0">
+                                                <p class="w-100 text-center lh-base py-3 my-4"> <span class="text-3"><i
+                                                            class="fas fa-plus-circle"></i></span> <span
+                                                        class="d-block text-body text-3">Add New
+                                                        Card</span> </p>
+                                            </a> </div>
                                     </div>
                                     <!-- Edit Card Details Modal
                                   ================================== -->
                                     <div id="edit-card-details" class="modal fade" role="dialog" aria-hidden="true">
-                                      <div class="modal-dialog modal-dialog-centered" role="document">
-                                        <div class="modal-content">
-                                          <div class="modal-header">
-                                            <h5 class="modal-title fw-400">Update Card</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                          </div>
-                                          <div class="modal-body p-4">
-                                            <form id="updateCard" method="post">
-                                              <div class="row g-3">
-                                                <div class="col-12">
-                                                  <label class="form-label" for="edircardNumber">Card Number</label>
-                                                  <div class="input-group"> <span class="input-group-text"><img class="ms-auto"
-                                                        src="images/payment/visa.png" alt="visa" title=""></span>
-                                                    <input type="text" class="form-control" data-bv-field="edircardNumber" id="edircardNumber"
-                                                      disabled value="XXXXXXXXXXXX4151" placeholder="Card Number">
-                                                  </div>
+                                        <div class="modal-dialog modal-dialog-centered" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title fw-400">Update Card</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                        aria-label="Close"></button>
                                                 </div>
-                                                <div class="col-lg-6">
-                                                  <label class="form-label" for="editexpiryDate">Expiry Date</label>
-                                                  <input id="editexpiryDate" type="text" class="form-control" data-bv-field="editexpiryDate"
-                                                    required value="07/24" placeholder="MM/YY">
+                                                <div class="modal-body p-4">
+                                                    <form id="updateCard" method="post">
+                                                        <div class="row g-3">
+                                                            <div class="col-12">
+                                                                <label class="form-label" for="edircardNumber">Card
+                                                                    Number</label>
+                                                                <div class="input-group"> <span
+                                                                        class="input-group-text"><img class="ms-auto"
+                                                                            src="images/payment/visa.png" alt="visa"
+                                                                            title=""></span>
+                                                                    <input type="text" class="form-control"
+                                                                        data-bv-field="edircardNumber"
+                                                                        id="edircardNumber" disabled
+                                                                        value="XXXXXXXXXXXX4151"
+                                                                        placeholder="Card Number">
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-6">
+                                                                <label class="form-label" for="editexpiryDate">Expiry
+                                                                    Date</label>
+                                                                <input id="editexpiryDate" type="text"
+                                                                    class="form-control" data-bv-field="editexpiryDate"
+                                                                    required value="07/24" placeholder="MM/YY">
+                                                            </div>
+                                                            <div class="col-lg-6">
+                                                                <label class="form-label" for="editcvvNumber">CVV <span
+                                                                        class="text-info ms-1" data-bs-toggle="tooltip"
+                                                                        title="For Visa/Mastercard, the three-digit CVV number is printed on the signature panel on the back of the card immediately after the card's account number. For American Express, the four-digit CVV number is printed on the front of the card above the card account number."><i
+                                                                            class="fas fa-question-circle"></i></span></label>
+                                                                <input id="editcvvNumber" type="password"
+                                                                    class="form-control" data-bv-field="editcvvNumber"
+                                                                    required value="321" placeholder="CVV (3 digits)">
+                                                            </div>
+                                                            <div class="col-12">
+                                                                <label class="form-label" for="editcardHolderName">Card
+                                                                    Holder Name</label>
+                                                                <input type="text" class="form-control"
+                                                                    data-bv-field="editcardHolderName"
+                                                                    id="editcardHolderName" required
+                                                                    value="Smith Rhodes" placeholder="Card Holder Name">
+                                                            </div>
+                                                            <div class="col-12 d-grid mt-4">
+                                                                <button class="btn btn-primary" type="submit">Update
+                                                                    Card</button>
+                                                            </div>
+                                                        </div>
+                                                    </form>
                                                 </div>
-                                                <div class="col-lg-6">
-                                                  <label class="form-label" for="editcvvNumber">CVV <span class="text-info ms-1"
-                                                      data-bs-toggle="tooltip"
-                                                      title="For Visa/Mastercard, the three-digit CVV number is printed on the signature panel on the back of the card immediately after the card's account number. For American Express, the four-digit CVV number is printed on the front of the card above the card account number."><i
-                                                        class="fas fa-question-circle"></i></span></label>
-                                                  <input id="editcvvNumber" type="password" class="form-control" data-bv-field="editcvvNumber"
-                                                    required value="321" placeholder="CVV (3 digits)">
-                                                </div>
-                                                <div class="col-12">
-                                                  <label class="form-label" for="editcardHolderName">Card Holder Name</label>
-                                                  <input type="text" class="form-control" data-bv-field="editcardHolderName"
-                                                    id="editcardHolderName" required value="Smith Rhodes" placeholder="Card Holder Name">
-                                                </div>
-                                                <div class="col-12 d-grid mt-4">
-                                                  <button class="btn btn-primary" type="submit">Update Card</button>
-                                                </div>
-                                              </div>
-                                            </form>
-                                          </div>
+                                            </div>
                                         </div>
-                                      </div>
                                     </div>
                                     <!-- Add New Card Details Modal
                                 ================================== -->
                                     <div id="add-new-card-details" class="modal fade" role="dialog" aria-hidden="true">
-                                      <div class="modal-dialog modal-dialog-centered" role="document">
-                                        <div class="modal-content">
-                                          <div class="modal-header">
-                                            <h5 class="modal-title fw-400">Add a Card</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                          </div>
-                                          <div class="modal-body p-4">
-                                            <form id="addCard" method="post">
-                                              <div class="btn-group d-flex mb-3" role="group">
-                                                <input type="radio" class="btn-check" name="options" id="option1" autocomplete="off" checked>
-                                                <label class="btn btn-outline-secondary btn-sm shadow-none w-100" for="option1">Debit</label>
-                                                <input type="radio" class="btn-check" name="options" id="option2" autocomplete="off">
-                                                <label class="btn btn-outline-secondary btn-sm shadow-none w-100" for="option2">Credit</label>
-                                              </div>
-                                              <div class="row g-3">
-                                                <div class="col-12">
-                                                  <div>
-                                                    <label for="cardType" class="form-label">Card Type</label>
-                                                    <select id="cardType" class="form-select" required="">
-                                                      <option value="">Card Type</option>
-                                                      <option>Visa</option>
-                                                      <option>MasterCard</option>
-                                                      <option>American Express</option>
-                                                      <option>Discover</option>
-                                                    </select>
-                                                  </div>
+                                        <div class="modal-dialog modal-dialog-centered" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title fw-400">Add a Card</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                        aria-label="Close"></button>
                                                 </div>
-                                                <div class="col-12">
-                                                  <label for="cardNumber" class="form-label">Card Number</label>
-                                                  <input type="text" class="form-control" data-bv-field="cardnumber" id="cardNumber" required
-                                                    value="" placeholder="Card Number">
+                                                <div class="modal-body p-4">
+                                                    <form id="addCard" method="post">
+                                                        <div class="btn-group d-flex mb-3" role="group">
+                                                            <input type="radio" class="btn-check" name="options"
+                                                                id="option1" autocomplete="off" checked>
+                                                            <label
+                                                                class="btn btn-outline-secondary btn-sm shadow-none w-100"
+                                                                for="option1">Debit</label>
+                                                            <input type="radio" class="btn-check" name="options"
+                                                                id="option2" autocomplete="off">
+                                                            <label
+                                                                class="btn btn-outline-secondary btn-sm shadow-none w-100"
+                                                                for="option2">Credit</label>
+                                                        </div>
+                                                        <div class="row g-3">
+                                                            <div class="col-12">
+                                                                <div>
+                                                                    <label for="cardType" class="form-label">Card
+                                                                        Type</label>
+                                                                    <select id="cardType" class="form-select"
+                                                                        required="">
+                                                                        <option value="">Card Type</option>
+                                                                        <option>Visa</option>
+                                                                        <option>MasterCard</option>
+                                                                        <option>American Express</option>
+                                                                        <option>Discover</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-12">
+                                                                <label for="cardNumber" class="form-label">Card
+                                                                    Number</label>
+                                                                <input type="text" class="form-control"
+                                                                    data-bv-field="cardnumber" id="cardNumber" required
+                                                                    value="" placeholder="Card Number">
+                                                            </div>
+                                                            <div class="col-lg-6">
+                                                                <label for="expiryDate" class="form-label">Expiry
+                                                                    Date</label>
+                                                                <input id="expiryDate" type="text" class="form-control"
+                                                                    data-bv-field="expiryDate" required value=""
+                                                                    placeholder="MM/YY">
+                                                            </div>
+                                                            <div class="col-lg-6">
+                                                                <label for="cvvNumber" class="form-label">CVV <span
+                                                                        class="text-info ms-1" data-bs-toggle="tooltip"
+                                                                        title="For Visa/Mastercard, the three-digit CVV number is printed on the signature panel on the back of the card immediately after the card's account number. For American Express, the four-digit CVV number is printed on the front of the card above the card account number."><i
+                                                                            class="fas fa-question-circle"></i></span></label>
+                                                                <input id="cvvNumber" type="password"
+                                                                    class="form-control" data-bv-field="cvvnumber"
+                                                                    required value="" placeholder="CVV (3 digits)">
+                                                            </div>
+                                                            <div class="col-12">
+                                                                <label for="cardHolderName" class="form-label">Card
+                                                                    Holder Name</label>
+                                                                <input type="text" class="form-control"
+                                                                    data-bv-field="cardholdername" id="cardHolderName"
+                                                                    required value="" placeholder="Card Holder Name">
+                                                            </div>
+                                                            <div class="col-12 d-grid mt-4">
+                                                                <button class="btn btn-primary" type="submit">Add
+                                                                    Card</button>
+                                                            </div>
+                                                        </div>
+                                                    </form>
                                                 </div>
-                                                <div class="col-lg-6">
-                                                  <label for="expiryDate" class="form-label">Expiry Date</label>
-                                                  <input id="expiryDate" type="text" class="form-control" data-bv-field="expiryDate" required
-                                                    value="" placeholder="MM/YY">
-                                                </div>
-                                                <div class="col-lg-6">
-                                                  <label for="cvvNumber" class="form-label">CVV <span class="text-info ms-1"
-                                                      data-bs-toggle="tooltip"
-                                                      title="For Visa/Mastercard, the three-digit CVV number is printed on the signature panel on the back of the card immediately after the card's account number. For American Express, the four-digit CVV number is printed on the front of the card above the card account number."><i
-                                                        class="fas fa-question-circle"></i></span></label>
-                                                  <input id="cvvNumber" type="password" class="form-control" data-bv-field="cvvnumber"
-                                                    required value="" placeholder="CVV (3 digits)">
-                                                </div>
-                                                <div class="col-12">
-                                                  <label for="cardHolderName" class="form-label">Card Holder Name</label>
-                                                  <input type="text" class="form-control" data-bv-field="cardholdername" id="cardHolderName"
-                                                    required value="" placeholder="Card Holder Name">
-                                                </div>
-                                                <div class="col-12 d-grid mt-4">
-                                                  <button class="btn btn-primary" type="submit">Add Card</button>
-                                                </div>
-                                              </div>
-                                            </form>
-                                          </div>
+                                            </div>
                                         </div>
-                                      </div>
                                     </div>
                                     <!-- Credit or Debit Cards End -->
-                      
-                                  </div>
+
+                                </div>
                             </div>
                             <div class="tab-pane fade" id="changepass" role="tabpanel" aria-labelledby="changepass-tab">
                                 <div class="bg-white shadow-md rounded p-4">
@@ -786,20 +836,29 @@
         <footer id="footer">
             <div class="container">
                 <div class="row footer-copyright">
-                  <div class="col-lg align-items-center">
-                    <p class="copyright-text text-center text-lg-start mt-0 mb-2 mb-lg-0">Copyright © {{ now()->year }}. All Rights Reserved.</p>
-                  </div>
-                  <div class="col-lg d-flex align-items-center align-items-lg-end flex-column">
-                    <ul class="social-icons social-icons-sm social-icons-colored">
-                      <li class="social-icons-facebook"><a data-bs-toggle="tooltip" href="http://www.facebook.com/" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a></li>
-                      <li class="social-icons-twitter"><a data-bs-toggle="tooltip" href="http://www.twitter.com/" target="_blank" title="Twitter"><i class="fab fa-twitter"></i></a></li>
-                      <li class="social-icons-linkedin"><a data-bs-toggle="tooltip" href="http://www.linkedin.com/" target="_blank" title="Linkedin"><i class="fab fa-linkedin-in"></i></a></li>
-                      <li class="social-icons-youtube"><a data-bs-toggle="tooltip" href="http://www.youtube.com/" target="_blank" title="Youtube"><i class="fab fa-youtube"></i></a></li>
-                      <li class="social-icons-instagram"><a data-bs-toggle="tooltip" href="http://www.instagram.com/" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a></li>
-                    </ul>
-                  </div>
+                    <div class="col-lg align-items-center">
+                        <p class="copyright-text text-center text-lg-start mt-0 mb-2 mb-lg-0">Copyright ©
+                            {{ now()->year }}. All Rights Reserved.</p>
+                    </div>
+                    <div class="col-lg d-flex align-items-center align-items-lg-end flex-column">
+                        <ul class="social-icons social-icons-sm social-icons-colored">
+                            <li class="social-icons-facebook"><a data-bs-toggle="tooltip"
+                                    href="http://www.facebook.com/" target="_blank" title="Facebook"><i
+                                        class="fab fa-facebook-f"></i></a></li>
+                            <li class="social-icons-twitter"><a data-bs-toggle="tooltip" href="http://www.twitter.com/"
+                                    target="_blank" title="Twitter"><i class="fab fa-twitter"></i></a></li>
+                            <li class="social-icons-linkedin"><a data-bs-toggle="tooltip"
+                                    href="http://www.linkedin.com/" target="_blank" title="Linkedin"><i
+                                        class="fab fa-linkedin-in"></i></a></li>
+                            <li class="social-icons-youtube"><a data-bs-toggle="tooltip" href="http://www.youtube.com/"
+                                    target="_blank" title="Youtube"><i class="fab fa-youtube"></i></a></li>
+                            <li class="social-icons-instagram"><a data-bs-toggle="tooltip"
+                                    href="http://www.instagram.com/" target="_blank" title="Instagram"><i
+                                        class="fab fa-instagram"></i></a></li>
+                        </ul>
+                    </div>
                 </div>
-              </div>
+            </div>
         </footer>
         <!-- Footer end -->
 

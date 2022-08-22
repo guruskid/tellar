@@ -33,15 +33,18 @@ Route::get('/help', function () {
 Route::get('/', [Auth::class, 'index'])->name('/');
 Route::post('login_save', [Auth::class, 'login_save'])->name('loginSave');
 Route::post('signup_save', [Auth::class, 'signup_save'])->name('signupSave');
-Route::get('/forget', [Auth::class, 'forget'])->name('forget');
-Route::get('/otp', [Auth::class, 'otp'])->name('otp');
-Route::get('/reset', [Auth::class, 'reset'])->name('reset');
 Route::get('/logout', [Auth::class, 'logout'])->name('logout');
 Route::get('/status', [Auth::class, 'status'])->name('status');
 
 Route::group(['middleware' => ['AuthCheck']], function () {
+    // For Login and Registration Page
     Route::get('/login', [Auth::class, 'login'])->name('login');
     Route::get('/signup', [Auth::class, 'signup'])->name('signup');
+    Route::get('/forget', [Auth::class, 'forget'])->name('forget');
+    Route::get('/otp', [Auth::class, 'otp'])->name('otp');
+    Route::get('/reset', [Auth::class, 'reset'])->name('reset');
+
+    // For Account 
     Route::get('/account', [Auth::class, 'account'])->name('account');
     Route::get('/profile', [Auth::class, 'profile'])->name('profile');
     Route::get('/favourites', [Auth::class, 'favourites'])->name('favourites');

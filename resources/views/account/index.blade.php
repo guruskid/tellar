@@ -82,14 +82,14 @@
                                         title="My Profile"><span class="d-none d-sm-inline-block">My Profile</span>
                                         <span class="user-icon ms-sm-2"><i class="fas fa-user"></i></span></a>
                                     <ul class="dropdown-menu">
-                                        <li class="text-center text-3 py-2">Hi, {{$LogUserInfo['fName']}} {{$LogUserInfo['lName']}}</li>
+                                        <li class="text-center text-3 py-2">Hi, {{ucfirst($LogUserInfo['fName'])}} {{ucfirst($LogUserInfo['lName'])}}</li>
                                         <li class="dropdown-divider mx-n3"></li>
-                                        <li><a class="dropdown-item" href="{{URL('/account/profile')}}"><i
+                                        <li><a class="dropdown-item" href="{{URL('profile')}}"><i
                                                     class="fas fa-user"></i>Personal Information</a>
                                         </li>
-                                        <li><a class="dropdown-item" href="{{URL('/account/favourites')}}"><i
+                                        <li><a class="dropdown-item" href="{{URL('favourites')}}"><i
                                                     class="fas fa-bookmark"></i>Favourites</a></li>
-                                        <li><a class="dropdown-item" href="{{URL('/account/history')}}"><i
+                                        <li><a class="dropdown-item" href="{{URL('history')}}"><i
                                                     class="fas fa-history"></i>Orders
                                                 History</a></li>
                                         <li class="dropdown-divider mx-n3"></li>
@@ -116,15 +116,17 @@
                         <!-- Nav Link
           ============================================= -->
                         <ul class="nav nav-pills alternate flex-lg-column mb-3 mb-lg-0 sticky-top">
-                            <li class="nav-item"><a class="nav-link active" href="{{URL('/account')}}"><span
+                            <li class="nav-item"><a class="nav-link active" href="{{URL('account')}}"><span
                                         class="me-2"><i class="fa fa-tachometer"
                                             aria-hidden="true"></i></span>DashBoard</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('/account/profile')}}"><span
+                            <li class="nav-item"><a class="nav-link" href="{{URL('profile')}}"><span
                                         class="me-2"><i class="fas fa-user"></i></span>Personal Information</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('/account/favourites')}}"><span
+                            <li class="nav-item"><a class="nav-link" href="{{URL('favourites')}}"><span
                                         class="me-2"><i class="fas fa-bookmark"></i></span>Favourites</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('/account/history')}}"><span
+                            <li class="nav-item"><a class="nav-link" href="{{URL('history')}}"><span
                                         class="me-2"><i class="fas fa-history"></i></span>Orders History</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{URL('logout')}}"><span
+                                        class="me-2"><i class="fas fa-sign-out-alt"></i></span>Logout</a></li>
                         </ul>
                         <!-- Nav Link end -->
                     </div>
@@ -133,7 +135,6 @@
                             <!-- Orders History
           ============================================= -->
                             <h4 class="mb-4">Dashboard</h4>
-                            <h1>{{ $LogUserInfo['email']}}</h1>
                             <hr class="mx-n4">
 
 
