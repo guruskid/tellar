@@ -61,9 +61,9 @@
                             <div id="header-nav" class="collapse navbar-collapse">
                                 <ul class="navbar-nav">
                                     <li class="active"><a href="{{URL('/')}}">Home</a></li>
-                                    <li ><a href="{{URL('/status')}}">Status</a></li>
-                                    <li ><a href="{{URL('/faq')}}">FAQs</a></li>
-                                    <li ><a href="{{URL('/support')}}">Support</a></li>
+                                    <li><a href="{{URL('/status')}}">Status</a></li>
+                                    <li><a href="{{URL('/faq')}}">FAQs</a></li>
+                                    <li><a href="{{URL('/support')}}">Support</a></li>
                                 </ul>
                             </div>
                         </nav>
@@ -79,15 +79,15 @@
 		  =============================== -->
                         <nav class="login-signup navbar navbar-expand">
                             <ul class="navbar-nav">
-                              @if (Session::has('LogUser'))
-                              <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
-                                href="{{Route('account')}}">Dashboard</a></li>
+                                @if (Session::has('LogUser'))
+                                <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
+                                        href="{{Route('account')}}">Dashboard</a></li>
                                 @else
                                 <li><a href="{{ Route('login')}}">Login</a> </li>
                                 <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
                                         href="{{Route('signup')}}">Sign
                                         Up</a></li>
-                              @endif
+                                @endif
                             </ul>
                         </nav>
                     </div>
@@ -105,32 +105,44 @@
             <div class="bg-secondary">
                 <div class="container">
                     <ul class="nav nav-tabs border-bottom style-3" id="myTab" role="tablist">
-                        <li class="nav-item"> <a class="nav-link active" id="airtime-tab" data-bs-toggle="tab" href="#airtime" role="tab" aria-controls="airtime" aria-selected="true"><span><i class="fas fa-mobile-alt"></i></span> Airtime</a> </li>
-                        <li class="nav-item"> <a class="nav-link" id="data-tab" data-bs-toggle="tab" href="#data" role="tab" aria-controls="data" aria-selected="false"><span><i class="fab fa-internet-explorer"></i></span> Data</a> </li>
-                        <li class="nav-item"> <a class="nav-link" id="cabletv-tab" data-bs-toggle="tab" href="#cabletv" role="tab" aria-controls="cabletv" aria-selected="false"><span><i class="fas fa-tv"></i></span> Cable Tv</a> </li>
-                        <li class="nav-item"> <a class="nav-link" id="electric-tab" data-bs-toggle="tab" href="#electric" role="tab" aria-controls="electric" aria-selected="false"><span><i class="fas fa-lightbulb"></i></span> Electricity</a> </li>
-                        <li class="nav-item"> <a class="nav-link" id="pin-tab" data-bs-toggle="tab" href="#pin" role="tab" aria-controls="pin" aria-selected="false"><span><i class="fas fa-diagnoses"></i></span> Pin</a> </li>
-                        <li class="nav-item"> <a class="nav-link" id="bet-tab" data-bs-toggle="tab" href="#bet" role="tab" aria-controls="bet" aria-selected="false"><span><i class="fa-solid fa-futbol"></i></span> Betting</a> </li>
-                      </ul>
+                        <li class="nav-item"> <a class="nav-link active" id="airtime-tab" data-bs-toggle="tab"
+                                href="#airtime" role="tab" aria-controls="airtime" aria-selected="true"><span><i
+                                        class="fas fa-mobile-alt"></i></span> Airtime</a> </li>
+                        <li class="nav-item"> <a class="nav-link" id="data-tab" data-bs-toggle="tab" href="#data"
+                                role="tab" aria-controls="data" aria-selected="false"><span><i
+                                        class="fab fa-internet-explorer"></i></span> Data</a> </li>
+                        <li class="nav-item"> <a class="nav-link" id="cabletv-tab" data-bs-toggle="tab" href="#cabletv"
+                                role="tab" aria-controls="cabletv" aria-selected="false"><span><i
+                                        class="fas fa-tv"></i></span> Cable Tv</a> </li>
+                        <li class="nav-item"> <a class="nav-link" id="electric-tab" data-bs-toggle="tab"
+                                href="#electric" role="tab" aria-controls="electric" aria-selected="false"><span><i
+                                        class="fas fa-lightbulb"></i></span> Electricity</a> </li>
+                        <li class="nav-item"> <a class="nav-link" id="pin-tab" data-bs-toggle="tab" href="#pin"
+                                role="tab" aria-controls="pin" aria-selected="false"><span><i
+                                        class="fas fa-diagnoses"></i></span> Pin</a> </li>
+                        <li class="nav-item"> <a class="nav-link" id="bet-tab" data-bs-toggle="tab" href="#bet"
+                                role="tab" aria-controls="bet" aria-selected="false"><span><i
+                                        class="fa-solid fa-futbol"></i></span> Betting</a> </li>
+                    </ul>
                 </div>
             </div>
             <!-- Secondary Navigation end -->
-            <div id="myTabContent" class="tab-content pt-4 pb-2"> 
+            <div id="myTabContent" class="tab-content pt-4 pb-2">
                 <!-- Airtime start -->
-                <div class="tab-pane fade show active" id="airtime" role="tabpanel" aria-labelledby="airtime-tab"> 
+                <div class="tab-pane fade show active" id="airtime" role="tabpanel" aria-labelledby="airtime-tab">
                     <section class="container">
                         <div class="bg-white shadow-md rounded p-4">
                             <div class="row g-4">
-        
+
                                 <!-- Mobile Recharge
                   ============================================= -->
                                 <div class="col-lg-4 col-xxl-5">
                                     <h2 class="text-4 mb-3">Airtime Recharge</h2>
                                     <form id="recharge-bill" method="post">
-                                      <div class="mb-3">
-                                          <input type="text" class="form-control" data-bv-field="number" id="mobileNumber"
-                                              required placeholder="Enter Mobile Number">
-                                      </div>
+                                        <div class="mb-3">
+                                            <input type="text" class="form-control" data-bv-field="number"
+                                                id="mobileNumber" required placeholder="Enter Mobile Number">
+                                        </div>
                                         {{-- <div class="mb-3">
                                             <select class="form-select" id="operator" required="">
                                                 <option value="">Select Your Operator</option>
@@ -149,21 +161,21 @@
                                     </form>
                                 </div>
                                 <!-- Mobile Recharge end -->
-        
+
                                 <!-- Slideshow
                   ============================================= -->
                                 <div class="col-lg-8 col-xxl-7">
-                                    <div class="owl-carousel owl-theme slideshow single-slider" data-animateout="fadeOut"
-                                        data-animatein="fadeIn" data-autoplay="true" data-loop="true" data-autoheight="true"
-                                        data-nav="true" data-items="1">
-                                        <div class="item"><img class="img-fluid" src="{{URL('images/slider/banner-1.jpg')}}"
-                                                alt="banner 1" /></div>
-                                        <div class="item"><img class="img-fluid" src="{{URL('images/slider/banner-2.jpg')}}"
-                                                alt="banner 2" /></div>
+                                    <div class="owl-carousel owl-theme slideshow single-slider"
+                                        data-animateout="fadeOut" data-animatein="fadeIn" data-autoplay="true"
+                                        data-loop="true" data-autoheight="true" data-nav="true" data-items="1">
+                                        <div class="item"><img class="img-fluid"
+                                                src="{{URL('images/slider/banner-1.jpg')}}" alt="banner 1" /></div>
+                                        <div class="item"><img class="img-fluid"
+                                                src="{{URL('images/slider/banner-2.jpg')}}" alt="banner 2" /></div>
                                     </div>
                                 </div>
                                 <!-- Slideshow end -->
-        
+
                             </div>
                         </div>
                     </section>
@@ -171,133 +183,133 @@
                 <!-- Airtime end -->
 
                 <!-- Data start -->
-                <div class="tab-pane fade" id="data" role="tabpanel" aria-labelledby="data-tab"> 
+                <div class="tab-pane fade" id="data" role="tabpanel" aria-labelledby="data-tab">
                     <section class="container">
                         <div class="bg-white shadow-md rounded p-4">
-                          <div class="row g-4">
-                
-                            <!-- Mobile Recharge
+                            <div class="row g-4">
+
+                                <!-- Mobile Recharge
                           ============================================= -->
-                            <div class="col-lg-4 col-xxl-5">
-                              <h2 class="text-4 mb-3">Data Subscription</h2>
-                              <form id="recharge-bill" method="post">
-                                <div class="mb-3">
-                                  <select class="form-select" id="operator" required="">
-                                    <option value="">Select Your Operator</option>
-                                    <option>MTN</option>
-                                    <option>GLO</option>
-                                    <option>9 Mobile</option>
-                                    <option>Airtel</option>
-                                  </select>
-                                </div>
-                                {{-- <div class="mb-3">
+                                <div class="col-lg-4 col-xxl-5">
+                                    <h2 class="text-4 mb-3">Data Subscription</h2>
+                                    <form id="recharge-bill" method="post">
+                                        <div class="mb-3">
+                                            <select class="form-select" id="operator" required="">
+                                                <option value="">Select Your Operator</option>
+                                                <option>MTN</option>
+                                                <option>GLO</option>
+                                                <option>9 Mobile</option>
+                                                <option>Airtel</option>
+                                            </select>
+                                        </div>
+                                        {{-- <div class="mb-3">
                                   <input type="text" class="form-control" data-bv-field="number" id="mobileNumber" required
                                     placeholder="Enter Mobile Number">
                                 </div> --}}
-                                {{-- <div class="input-group mb-3"> <span class="input-group-text">$</span>
+                                        {{-- <div class="input-group mb-3"> <span class="input-group-text">$</span>
                                   <input class="form-control" id="amount" placeholder="Enter Amount" required type="text">
                                 </div> --}}
-                                {{-- <div class="d-grid"><a class="btn btn-primary" href="recharge-order-summary.html">Subscribe</a></div> --}}
-                              </form>
-                            </div>
-                            <!-- Mobile Recharge end -->
-                
-                            <!-- Slideshow
+                                        {{-- <div class="d-grid"><a class="btn btn-primary" href="recharge-order-summary.html">Subscribe</a></div> --}}
+                                    </form>
+                                </div>
+                                <!-- Mobile Recharge end -->
+
+                                <!-- Slideshow
                           ============================================= -->
-                            <div class="col-lg-8 col-xxl-7">
-                              <div class="owl-carousel owl-theme slideshow single-slider" data-animateout="fadeOut"
-                                data-animatein="fadeIn" data-autoplay="true" data-loop="true" data-autoheight="true" data-nav="true"
-                                data-items="1">
-                                <div class="item"><img class="img-fluid" src="{{URL('images/slider/banner-1.jpg')}}"
-                                      alt="banner 1" /></div>
-                                <div class="item"><img class="img-fluid" src="{{URL('images/slider/banner-2.jpg')}}"
-                                      alt="banner 2" /></div>
-                              </div>
+                                <div class="col-lg-8 col-xxl-7">
+                                    <div class="owl-carousel owl-theme slideshow single-slider"
+                                        data-animateout="fadeOut" data-animatein="fadeIn" data-autoplay="true"
+                                        data-loop="true" data-autoheight="true" data-nav="true" data-items="1">
+                                        <div class="item"><img class="img-fluid"
+                                                src="{{URL('images/slider/banner-1.jpg')}}" alt="banner 1" /></div>
+                                        <div class="item"><img class="img-fluid"
+                                                src="{{URL('images/slider/banner-2.jpg')}}" alt="banner 2" /></div>
+                                    </div>
+                                </div>
+                                <!-- Slideshow end -->
+
                             </div>
-                            <!-- Slideshow end -->
-                
-                          </div>
                         </div>
-                      </section>
+                    </section>
                 </div>
                 <!-- Data end -->
 
                 <!-- Cable Tv start -->
-                <div class="tab-pane fade" id="cabletv" role="tabpanel" aria-labelledby="cabletv-tab"> 
+                <div class="tab-pane fade" id="cabletv" role="tabpanel" aria-labelledby="cabletv-tab">
                     <section class="container">
                         <div class="bg-white shadow-md rounded p-4">
-                          <div class="row g-4">
-                
-                            <!-- Mobile Recharge
+                            <div class="row g-4">
+
+                                <!-- Mobile Recharge
                           ============================================= -->
-                            <div class="col-lg-4 col-xxl-5">
-                              <h2 class="text-4 mb-3">Cable TV Subscription</h2>
-                              <form id="recharge-bill" method="post">
-                                <div class="mb-3">
-                                  <select class="form-select" id="operator" required="">
-                                    <option value="">Select Your Provider</option>
-                                    <option>Dstv</option>
-                                    <option>Gotv</option>
-                                    <option>TSTV</option>
-                                    <option>Startime</option>
-                                  </select>
-                                </div>
-                                {{-- <div class="mb-3">
+                                <div class="col-lg-4 col-xxl-5">
+                                    <h2 class="text-4 mb-3">Cable TV Subscription</h2>
+                                    <form id="recharge-bill" method="post">
+                                        <div class="mb-3">
+                                            <select class="form-select" id="operator" required="">
+                                                <option value="">Select Your Provider</option>
+                                                <option>Dstv</option>
+                                                <option>Gotv</option>
+                                                <option>TSTV</option>
+                                                <option>Startime</option>
+                                            </select>
+                                        </div>
+                                        {{-- <div class="mb-3">
                                   <input type="text" class="form-control" data-bv-field="number" id="mobileNumber" required
                                     placeholder="Enter Mobile Number">
                                 </div> --}}
-                                {{-- <div class="input-group mb-3"> <span class="input-group-text">$</span>
+                                        {{-- <div class="input-group mb-3"> <span class="input-group-text">$</span>
                                   <input class="form-control" id="amount" placeholder="Enter Amount" required type="text">
                                 </div> --}}
-                                {{-- <div class="d-grid"><a class="btn btn-primary" href="recharge-order-summary.html">Subscribe</a></div> --}}
-                              </form>
-                            </div>
-                            <!-- Mobile Recharge end -->
-                
-                            <!-- Slideshow
+                                        {{-- <div class="d-grid"><a class="btn btn-primary" href="recharge-order-summary.html">Subscribe</a></div> --}}
+                                    </form>
+                                </div>
+                                <!-- Mobile Recharge end -->
+
+                                <!-- Slideshow
                           ============================================= -->
-                            <div class="col-lg-8 col-xxl-7">
-                              <div class="owl-carousel owl-theme slideshow single-slider" data-animateout="fadeOut"
-                                data-animatein="fadeIn" data-autoplay="true" data-loop="true" data-autoheight="true" data-nav="true"
-                                data-items="1">
-                                <div class="item"><img class="img-fluid" src="{{URL('images/slider/banner-1.jpg')}}"
-                                      alt="banner 1" /></div>
-                                <div class="item"><img class="img-fluid" src="{{URL('images/slider/banner-2.jpg')}}"
-                                      alt="banner 2" /></div>
-                              </div>
+                                <div class="col-lg-8 col-xxl-7">
+                                    <div class="owl-carousel owl-theme slideshow single-slider"
+                                        data-animateout="fadeOut" data-animatein="fadeIn" data-autoplay="true"
+                                        data-loop="true" data-autoheight="true" data-nav="true" data-items="1">
+                                        <div class="item"><img class="img-fluid"
+                                                src="{{URL('images/slider/banner-1.jpg')}}" alt="banner 1" /></div>
+                                        <div class="item"><img class="img-fluid"
+                                                src="{{URL('images/slider/banner-2.jpg')}}" alt="banner 2" /></div>
+                                    </div>
+                                </div>
+                                <!-- Slideshow end -->
+
                             </div>
-                            <!-- Slideshow end -->
-                
-                          </div>
                         </div>
-                      </section>
+                    </section>
                 </div>
                 <!-- Cable Tv End -->
 
                 <!-- Electricity start -->
-                <div class="tab-pane fade" id="electric" role="tabpanel" aria-labelledby="electric-tab"> 
+                <div class="tab-pane fade" id="electric" role="tabpanel" aria-labelledby="electric-tab">
                     <section class="container">
                         <div class="bg-white shadow-md rounded p-4">
-                          <div class="row g-4">
-                
-                            <!-- Mobile Recharge
+                            <div class="row g-4">
+
+                                <!-- Mobile Recharge
                           ============================================= -->
-                            <div class="col-lg-4 col-xxl-5">
-                              <h2 class="text-4 mb-3">Electricity Subscription</h2>
-                              <form id="recharge-bill" method="post">
-                                <div class="mb-3">
-                                  <select class="form-select" id="operator" required="">
-                                    <option value="">Select Your Operator</option>
-                                    <option>PHED</option>
-                                    <option>AEDC</option>
-                                    <option>EEDC</option>
-                                    <option>IBEDC</option>
-                                    <option>JED</option>
-                                    <option>KAEDCO</option>
-                                    <option>KEDCO</option>
-                                  </select>
-                                </div>
-                                {{-- <div class="mb-3">
+                                <div class="col-lg-4 col-xxl-5">
+                                    <h2 class="text-4 mb-3">Electricity Subscription</h2>
+                                    <form id="recharge-bill" method="post">
+                                        <div class="mb-3">
+                                            <select class="form-select" id="operator" required="">
+                                                <option value="">Select Your Operator</option>
+                                                <option>PHED</option>
+                                                <option>AEDC</option>
+                                                <option>EEDC</option>
+                                                <option>IBEDC</option>
+                                                <option>JED</option>
+                                                <option>KAEDCO</option>
+                                                <option>KEDCO</option>
+                                            </select>
+                                        </div>
+                                        {{-- <div class="mb-3">
                                   <input type="text" class="form-control" data-bv-field="number" id="mobileNumber" required
                                     placeholder="Meter Number">
                                 </div>
@@ -309,138 +321,142 @@
                                   <input class="form-control" id="amount" placeholder="Enter Amount" required type="text">
                                 </div>
                                 <div class="d-grid"><a class="btn btn-primary" href="recharge-order-summary.html">Recharge</a></div> --}}
-                              </form>
-                            </div>
-                            <!-- Mobile Recharge end -->
-                
-                            <!-- Slideshow
+                                    </form>
+                                </div>
+                                <!-- Mobile Recharge end -->
+
+                                <!-- Slideshow
                           ============================================= -->
-                            <div class="col-lg-8 col-xxl-7">
-                              <div class="owl-carousel owl-theme slideshow single-slider" data-animateout="fadeOut"
-                                data-animatein="fadeIn" data-autoplay="true" data-loop="true" data-autoheight="true" data-nav="true"
-                                data-items="1">
-                                <div class="item"><img class="img-fluid" src="{{URL('images/slider/banner-1.jpg')}}"
-                                      alt="banner 1" /></div>
-                                <div class="item"><img class="img-fluid" src="{{URL('images/slider/banner-2.jpg')}}"
-                                      alt="banner 2" /></div>
-                              </div>
+                                <div class="col-lg-8 col-xxl-7">
+                                    <div class="owl-carousel owl-theme slideshow single-slider"
+                                        data-animateout="fadeOut" data-animatein="fadeIn" data-autoplay="true"
+                                        data-loop="true" data-autoheight="true" data-nav="true" data-items="1">
+                                        <div class="item"><img class="img-fluid"
+                                                src="{{URL('images/slider/banner-1.jpg')}}" alt="banner 1" /></div>
+                                        <div class="item"><img class="img-fluid"
+                                                src="{{URL('images/slider/banner-2.jpg')}}" alt="banner 2" /></div>
+                                    </div>
+                                </div>
+                                <!-- Slideshow end -->
+
                             </div>
-                            <!-- Slideshow end -->
-                
-                          </div>
                         </div>
-                      </section>
+                    </section>
                 </div>
                 <!-- Electricity end -->
 
                 <!-- Pin start -->
-                <div class="tab-pane fade" id="pin" role="tabpanel" aria-labelledby="pin-tab"> 
+                <div class="tab-pane fade" id="pin" role="tabpanel" aria-labelledby="pin-tab">
                     <section class="container">
                         <div class="bg-white shadow-md rounded p-4">
-                          <div class="row g-4">
-                
-                            <!-- Mobile Recharge
+                            <div class="row g-4">
+
+                                <!-- Mobile Recharge
                           ============================================= -->
-                            <div class="col-lg-4 col-xxl-5">
-                              <h2 class="text-4 mb-3">Examinaton and School Pin</h2>
-                              <form id="recharge-bill" method="post">
-                                <div class="mb-3">
-                                  <select class="form-select" id="operator" required="">
-                                    <option value="">Select Your Operator</option>
-                                    <option>WAEC Result Check</option>
-                                    <option>NECO Result Check</option>
-                                    <option>NABTEB Result Check</option>
-                                    <option>JAMB Regstration</option>
-                                    <option>WAEC GCE Regitration</option>
-                                  </select>
+                                <div class="col-lg-4 col-xxl-5">
+                                    <h2 class="text-4 mb-3">Examinaton and School Pin</h2>
+                                    <form id="recharge-bill" method="post">
+                                        <div class="mb-3">
+                                            <select class="form-select" id="operator" required="">
+                                                <option value="">Select Your Operator</option>
+                                                <option>WAEC Result Check</option>
+                                                <option>NECO Result Check</option>
+                                                <option>NABTEB Result Check</option>
+                                                <option>JAMB Regstration</option>
+                                                <option>WAEC GCE Regitration</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <input type="text" class="form-control" data-bv-field="number"
+                                                id="mobileNumber" required placeholder="Enter Mobile Number">
+                                        </div>
+                                        <div class="input-group mb-3"> <span class="input-group-text">$</span>
+                                            <input class="form-control" id="amount" placeholder="Enter Amount" required
+                                                type="text">
+                                        </div>
+                                        <div class="d-grid"><a class="btn btn-primary"
+                                                href="recharge-order-summary.html">Continue to
+                                                Recharge</a></div>
+                                    </form>
                                 </div>
-                                <div class="mb-3">
-                                  <input type="text" class="form-control" data-bv-field="number" id="mobileNumber" required
-                                    placeholder="Enter Mobile Number">
-                                </div>
-                                <div class="input-group mb-3"> <span class="input-group-text">$</span>
-                                  <input class="form-control" id="amount" placeholder="Enter Amount" required type="text">
-                                </div>
-                                <div class="d-grid"><a class="btn btn-primary" href="recharge-order-summary.html">Continue to
-                                    Recharge</a></div>
-                              </form>
-                            </div>
-                            <!-- Mobile Recharge end -->
-                
-                            <!-- Slideshow
+                                <!-- Mobile Recharge end -->
+
+                                <!-- Slideshow
                           ============================================= -->
-                            <div class="col-lg-8 col-xxl-7">
-                              <div class="owl-carousel owl-theme slideshow single-slider" data-animateout="fadeOut"
-                                data-animatein="fadeIn" data-autoplay="true" data-loop="true" data-autoheight="true" data-nav="true"
-                                data-items="1">
-                                <div class="item"><img class="img-fluid" src="{{URL('images/slider/banner-1.jpg')}}"
-                                      alt="banner 1" /></div>
-                                <div class="item"><img class="img-fluid" src="{{URL('images/slider/banner-2.jpg')}}"
-                                      alt="banner 2" /></div>
-                              </div>
+                                <div class="col-lg-8 col-xxl-7">
+                                    <div class="owl-carousel owl-theme slideshow single-slider"
+                                        data-animateout="fadeOut" data-animatein="fadeIn" data-autoplay="true"
+                                        data-loop="true" data-autoheight="true" data-nav="true" data-items="1">
+                                        <div class="item"><img class="img-fluid"
+                                                src="{{URL('images/slider/banner-1.jpg')}}" alt="banner 1" /></div>
+                                        <div class="item"><img class="img-fluid"
+                                                src="{{URL('images/slider/banner-2.jpg')}}" alt="banner 2" /></div>
+                                    </div>
+                                </div>
+                                <!-- Slideshow end -->
+
                             </div>
-                            <!-- Slideshow end -->
-                
-                          </div>
                         </div>
-                      </section>
+                    </section>
                 </div>
                 <!-- Pin end -->
 
                 <!-- Bet start -->
-                <div class="tab-pane fade" id="bet" role="tabpanel" aria-labelledby="bet-tab"> 
+                <div class="tab-pane fade" id="bet" role="tabpanel" aria-labelledby="bet-tab">
                     <section class="container">
                         <div class="bg-white shadow-md rounded p-4">
-                          <div class="row g-4">
-                
-                            <!-- Mobile Recharge
+                            <div class="row g-4">
+
+                                <!-- Mobile Recharge
                           ============================================= -->
-                            <div class="col-lg-4 col-xxl-5">
-                              <h2 class="text-4 mb-3">Betting Top Up</h2>
-                              <form id="recharge-bill" method="post">
-                                <div class="mb-3">
-                                  <input type="text" class="form-control" data-bv-field="number" id="mobileNumber" required
-                                    placeholder="Enter Mobile Number">
+                                <div class="col-lg-4 col-xxl-5">
+                                    <h2 class="text-4 mb-3">Betting Top Up</h2>
+                                    <form id="recharge-bill" method="post">
+                                        <div class="mb-3">
+                                            <input type="text" class="form-control" data-bv-field="number"
+                                                id="mobileNumber" required placeholder="Enter Mobile Number">
+                                        </div>
+                                        <div class="mb-3">
+                                            <select class="form-select" id="operator" required="">
+                                                <option value="">Select Your Operator</option>
+                                                <option>MTN</option>
+                                                <option>GLO</option>
+                                                <option>9 Mobile</option>
+                                                <option>Airtel</option>
+                                            </select>
+                                        </div>
+                                        <div class="input-group mb-3"> <span class="input-group-text">$</span>
+                                            <input class="form-control" id="amount" placeholder="Enter Amount" required
+                                                type="text">
+                                        </div>
+                                        <div class="d-grid"><a class="btn btn-primary"
+                                                href="recharge-order-summary.html">Continue to
+                                                Recharge</a></div>
+                                    </form>
                                 </div>
-                                <div class="mb-3">
-                                  <select class="form-select" id="operator" required="">
-                                    <option value="">Select Your Operator</option>
-                                    <option>MTN</option>
-                                    <option>GLO</option>
-                                    <option>9 Mobile</option>
-                                    <option>Airtel</option>
-                                  </select>
-                                </div>
-                                <div class="input-group mb-3"> <span class="input-group-text">$</span>
-                                  <input class="form-control" id="amount" placeholder="Enter Amount" required type="text">
-                                </div>
-                                <div class="d-grid"><a class="btn btn-primary" href="recharge-order-summary.html">Continue to
-                                    Recharge</a></div>
-                              </form>
-                            </div>
-                            <!-- Mobile Recharge end -->
-                
-                            <!-- Slideshow
+                                <!-- Mobile Recharge end -->
+
+                                <!-- Slideshow
                           ============================================= -->
-                            <div class="col-lg-8 col-xxl-7">
-                              <div class="owl-carousel owl-theme slideshow single-slider" data-animateout="fadeOut"
-                                data-animatein="fadeIn" data-autoplay="true" data-loop="true" data-autoheight="true" data-nav="true"
-                                data-items="1">
-                                <div class="item"><img class="img-fluid" src="{{URL('images/slider/banner-1.jpg')}}"
-                                      alt="banner 1" /></div>
-                                <div class="item"><img class="img-fluid" src="{{URL('images/slider/banner-2.jpg')}}"
-                                      alt="banner 2" /></div>
-                              </div>
+                                <div class="col-lg-8 col-xxl-7">
+                                    <div class="owl-carousel owl-theme slideshow single-slider"
+                                        data-animateout="fadeOut" data-animatein="fadeIn" data-autoplay="true"
+                                        data-loop="true" data-autoheight="true" data-nav="true" data-items="1">
+                                        <div class="item"><img class="img-fluid"
+                                                src="{{URL('images/slider/banner-1.jpg')}}" alt="banner 1" /></div>
+                                        <div class="item"><img class="img-fluid"
+                                                src="{{URL('images/slider/banner-2.jpg')}}" alt="banner 2" /></div>
+                                    </div>
+                                </div>
+                                <!-- Slideshow end -->
+
                             </div>
-                            <!-- Slideshow end -->
-                
-                          </div>
                         </div>
-                      </section>
+                    </section>
                 </div>
                 <!-- Bet end -->
             </div>
-            
+
 
             <!-- Partners
     ============================================= -->
@@ -531,62 +547,69 @@
   ============================================= -->
         <footer id="footer">
             <section class="section py-2">
-              <div class="container">
-                <div class="row g-4">
-                  <div class="col-sm-6 col-md-4">
-                    <div class="featured-box border bg-white rounded style-3">
-                      <div class="featured-box-icon h-100 border-end"> <i class="fas fa-lock"></i> </div>
-                      <h4 class="mt-3">Secure Payments</h4>
-                      <p class="text-muted">Moving your card details to a much more secured place.</p>
+                <div class="container">
+                    <div class="row g-4">
+                        <div class="col-sm-6 col-md-4">
+                            <div class="featured-box border bg-white rounded style-3">
+                                <div class="featured-box-icon h-100 border-end"> <i class="fas fa-lock"></i> </div>
+                                <h4 class="mt-3">Secure Payments</h4>
+                                <p class="text-muted">Moving your card details to a much more secured place.</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4">
+                            <div class="featured-box border bg-white rounded style-3">
+                                <div class="featured-box-icon h-100 border-end"> <i class="fas fa-thumbs-up"></i> </div>
+                                <h4 class="mt-3">Trust pay</h4>
+                                <p class="text-muted">100% Payment Protection. Easy Return Policy.</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4">
+                            <div class="featured-box border bg-white rounded style-3">
+                                <div class="featured-box-icon h-100 border-end"> <i class="far fa-life-ring"></i> </div>
+                                <h4 class="mt-3">24X7 Support</h4>
+                                <p class="text-muted">We're here to help. Have a query and need help ? <a
+                                        href="{{URL('/support')}}">Click
+                                        here</a></p>
+                            </div>
+                        </div>
                     </div>
-                  </div>
-                  <div class="col-sm-6 col-md-4">
-                    <div class="featured-box border bg-white rounded style-3">
-                      <div class="featured-box-icon h-100 border-end"> <i class="fas fa-thumbs-up"></i> </div>
-                      <h4 class="mt-3">Trust pay</h4>
-                      <p class="text-muted">100% Payment Protection. Easy Return Policy.</p>
-                    </div>
-                  </div>
-                  <div class="col-sm-6 col-md-4">
-                    <div class="featured-box border bg-white rounded style-3">
-                      <div class="featured-box-icon h-100 border-end"> <i class="far fa-life-ring"></i> </div>
-                      <h4 class="mt-3">24X7 Support</h4>
-                      <p class="text-muted">We're here to help. Have a query and need help ? <a href="{{URL('/support')}}">Click
-                        here</a></p>
-                    </div>
-                  </div>
                 </div>
-              </div>
             </section>
             {{-- <div class="container">
                 <div class="footer-copyright">
                     <ul class="nav justify-content-center">
                         <li class="nav-item"> <a class="nav-link active" href="{{URL('/about')}}">About Us</a> </li>
-                        <li class="nav-item"> <a class="nav-link" href="{{URL('/faq')}}">Faq</a> </li>
-                        <li class="nav-item"> <a class="nav-link" href="{{URL('/contact')}}">Contact</a> </li>
-                        <li class="nav-item"> <a class="nav-link" href="{{URL('/support')}}">Support</a> </li>
-                    </ul>
-                    <p class="copyright-text">Copyright © {{ now()->year }}. All Rights Reserved.</p>
-                </div>
-            </div> --}}
-            <div class="container">
-                <div class="row footer-copyright">
-                  <div class="col-lg align-items-center">
-                    <p class="copyright-text text-center text-lg-start mt-0 mb-2 mb-lg-0">Copyright © {{ now()->year }}. All Rights Reserved.</p>
-                  </div>
-                  <div class="col-lg d-flex align-items-center align-items-lg-end flex-column">
-                    <ul class="social-icons social-icons-sm social-icons-colored">
-                      <li class="social-icons-facebook"><a data-bs-toggle="tooltip" href="http://www.facebook.com/" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a></li>
-                      <li class="social-icons-twitter"><a data-bs-toggle="tooltip" href="http://www.twitter.com/" target="_blank" title="Twitter"><i class="fab fa-twitter"></i></a></li>
-                      <li class="social-icons-linkedin"><a data-bs-toggle="tooltip" href="http://www.linkedin.com/" target="_blank" title="Linkedin"><i class="fab fa-linkedin-in"></i></a></li>
-                      <li class="social-icons-youtube"><a data-bs-toggle="tooltip" href="http://www.youtube.com/" target="_blank" title="Youtube"><i class="fab fa-youtube"></i></a></li>
-                      <li class="social-icons-instagram"><a data-bs-toggle="tooltip" href="http://www.instagram.com/" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a></li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-        </footer>
-        <!-- Footer end -->
+            <li class="nav-item"> <a class="nav-link" href="{{URL('/faq')}}">Faq</a> </li>
+            <li class="nav-item"> <a class="nav-link" href="{{URL('/contact')}}">Contact</a> </li>
+            <li class="nav-item"> <a class="nav-link" href="{{URL('/support')}}">Support</a> </li>
+            </ul>
+            <p class="copyright-text">Copyright © {{ now()->year }}. All Rights Reserved.</p>
+    </div>
+    </div> --}}
+    <div class="container">
+        <div class="row footer-copyright">
+            <div class="col-lg align-items-center">
+                <p class="copyright-text text-center text-lg-start mt-0 mb-2 mb-lg-0">Copyright © {{ now()->year }}. All
+                    Rights Reserved.</p>
+            </div>
+            <div class="col-lg d-flex align-items-center align-items-lg-end flex-column">
+                <ul class="social-icons social-icons-sm social-icons-colored">
+                    <li class="social-icons-facebook"><a data-bs-toggle="tooltip" href="http://www.facebook.com/"
+                            target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a></li>
+                    <li class="social-icons-twitter"><a data-bs-toggle="tooltip" href="http://www.twitter.com/"
+                            target="_blank" title="Twitter"><i class="fab fa-twitter"></i></a></li>
+                    <li class="social-icons-linkedin"><a data-bs-toggle="tooltip" href="http://www.linkedin.com/"
+                            target="_blank" title="Linkedin"><i class="fab fa-linkedin-in"></i></a></li>
+                    <li class="social-icons-youtube"><a data-bs-toggle="tooltip" href="http://www.youtube.com/"
+                            target="_blank" title="Youtube"><i class="fab fa-youtube"></i></a></li>
+                    <li class="social-icons-instagram"><a data-bs-toggle="tooltip" href="http://www.instagram.com/"
+                            target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    </footer>
+    <!-- Footer end -->
 
     </div><!-- Document Wrapper end -->
 
