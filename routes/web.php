@@ -33,6 +33,7 @@ Route::get('/help', function () {
 Route::get('/', [Auth::class, 'index'])->name('/');
 Route::post('login_save', [Auth::class, 'login_save'])->name('loginSave');
 Route::post('signup_save', [Auth::class, 'signup_save'])->name('signupSave');
+Route::post('forget_save', [Auth::class, 'forget_save'])->name('forgetSave');
 Route::get('/status', [Auth::class, 'status'])->name('status');
 
 Route::group(['middleware' => ['AuthCheck']], function () {

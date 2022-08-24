@@ -163,4 +163,30 @@ class Auth extends Controller
             return redirect()->route('signup')->with('error', 'Something went wrong');
         }
     }
+
+    function forget_save(Request $request)
+    {
+        // return view('auth.save');
+        // return $request->input();
+        $request->validate(
+            [
+                'emnum' => 'required|email',
+            ],
+
+            [
+                'email.required' => 'Please enter your email address',
+                // 'email.email' => 'Please enter a valid email address',
+                // 'email.number' => 'Please enter your phone number',
+            ]
+
+        );
+
+        $user = User::where('email' || 'number', $request->input('emnum'))->first();
+
+        if ($user) {
+            return redirect()->route('otp')->with('success', 'OTP sent to your email');
+        } else {
+            return redirect()->route('forget')->with('error', 'We don\'t recognize this email');
+        }
+    }
 }

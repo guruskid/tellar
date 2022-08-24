@@ -100,13 +100,27 @@
         <div class="row">
           <div class="col-md-9 col-lg-7 col-xl-5 mx-auto">
             <div class="bg-white shadow-md rounded p-3 pt-sm-4 pb-sm-5 px-sm-5">
+              @if (Session::has('success'))
+              <div class="alert alert-success">
+                {{ Session::get('success') }}
+              </div>
+              @endif
+
+              @if (Session::has('error'))
+              <div class="alert alert-danger">
+                {{ Session::get('error') }}
+              </div>
+              @endif
               <h3 class="text-center mt-3 mb-4">Forgot your password?</h3>
               <p class="text-center text-3 text-muted">Enter your Email or Mobile and we’ll help you reset your
                 password.</p>
-              <form id="forgotForm" class="form-border" method="post">
+              <form action="{{ route('forgetSave')}}" class="form-border" method="post">
+                @csrf
                 <div class="mb-3">
-                  <input type="text" class="form-control" id="emailAddress" required
+                  <input type="text" class="form-control" name="emnum"
                     placeholder="Enter Email or Mobile Number">
+                    <span class="text-danger">{{ $errors->first('ennum')}}</span>
+                    <span class="text-danger">mksnkndajk</span>
                 </div>
                 <div class="d-grid my-4">
                   <button class="btn btn-primary" type="submit">Continue</button>
