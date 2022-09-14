@@ -117,17 +117,15 @@
               <form action="{{ route('forgetSave')}}" class="form-border" method="post">
                 @csrf
                 <div class="mb-3">
-                  <input type="text" class="form-control" name="emnum"
+                  <input type="email" class="form-control" name="email"
                     placeholder="Enter Email or Mobile Number">
-                    <span class="text-danger">{{ $errors->first('ennum')}}</span>
-                    <span class="text-danger">mksnkndajk</span>
+                    <span class="text-danger">{{ $errors->first('email')}}</span>
                 </div>
                 <div class="d-grid my-4">
                   <button class="btn btn-primary" type="submit">Continue</button>
                 </div>
               </form>
-              <p class="text-center mb-0"><a class="btn-link" href="{{URL('/login')}}">Return to Log In</a> <span
-                  class="text-muted mx-3">|</span> <a class="btn-link" href="{{URL('/otp')}}">Request OTP</a></p>
+              <p class="text-center mb-0"><a class="btn-link" href="{{URL('/login')}}">Return to Log In</a></p>
             </div>
           </div>
         </div>
@@ -138,33 +136,6 @@
     <!-- Footer
   ============================================= -->
     <footer id="footer">
-      <section class="section bg-white shadow-md pt-4 pb-3">
-        <div class="container">
-          <div class="row">
-            <div class="col-sm-6 col-md-4">
-              <div class="featured-box text-center">
-                <div class="featured-box-icon"> <i class="fas fa-lock"></i> </div>
-                <h4>100% Secure Payments</h4>
-                <p>Moving your card details to a much more secured place.</p>
-              </div>
-            </div>
-            <div class="col-sm-6 col-md-4">
-              <div class="featured-box text-center">
-                <div class="featured-box-icon"> <i class="fas fa-thumbs-up"></i> </div>
-                <h4>Trust pay</h4>
-                <p>100% Payment Protection. Easy Return Policy.</p>
-              </div>
-            </div>
-            <div class="col-sm-6 col-md-4">
-              <div class="featured-box text-center">
-                <div class="featured-box-icon"> <i class="far fa-life-ring"></i> </div>
-                <h4>24X7 Support</h4>
-                <p>We're here to help. Have a query and need help ? <a href="{{URL('/support')}}">Click here</a></p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
       <div class="container">
         <div class="row footer-copyright">
           <div class="col-lg align-items-center">

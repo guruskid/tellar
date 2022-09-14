@@ -1,7 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Mail;
 use App\Http\Controllers\Auth;
+use App\Mail\Mailer;
 use Faker\Guesser\Name;
 
 /*
@@ -34,6 +36,7 @@ Route::get('/', [Auth::class, 'index'])->name('/');
 Route::post('login_save', [Auth::class, 'login_save'])->name('loginSave');
 Route::post('signup_save', [Auth::class, 'signup_save'])->name('signupSave');
 Route::post('forget_save', [Auth::class, 'forget_save'])->name('forgetSave');
+Route::post('otp_save', [Auth::class, 'otp_save'])->name('otpSave');
 Route::get('/status', [Auth::class, 'status'])->name('status');
 
 Route::group(['middleware' => ['AuthCheck']], function () {
@@ -66,4 +69,22 @@ Route::get('/recharge-payment', function () {
 
 Route::fallback(function () {
     return view('404');
+});
+
+// Route::get('/test', function () {
+//     // return view('template.otp');
+//     $mailData = [
+//         "name" => "Bright Robert",
+//     ]
+// });
+
+Route::get('/test', function () {
+    // return view('template.otp');
+    $mailData = [
+        "name" => "Bright Robert",
+    ];
+
+    // Mail::to("configureall@gmail.com")->send(new Otp($mailData));
+    // Mail::to("configureall@gmail.com")->send(new Otp($mailData));
+    Mail::to('configureall@gmail.com')->send(new Mailer($mailData));
 });

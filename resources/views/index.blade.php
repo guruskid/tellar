@@ -110,7 +110,9 @@
                                         class="fas fa-mobile-alt"></i></span> Airtime</a> </li>
                         <li class="nav-item"> <a class="nav-link" id="data-tab" data-bs-toggle="tab" href="#data"
                                 role="tab" aria-controls="data" aria-selected="false"><span><i
-                                        class="fab fa-internet-explorer"></i></span> Data</a> </li>
+                                        class="fab fa-internet-explorer position-relative"><span
+                                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                            style="font-size: 9px">New</span></i></span> Data </a></li>
                         <li class="nav-item"> <a class="nav-link" id="cabletv-tab" data-bs-toggle="tab" href="#cabletv"
                                 role="tab" aria-controls="cabletv" aria-selected="false"><span><i
                                         class="fas fa-tv"></i></span> Cable Tv</a> </li>

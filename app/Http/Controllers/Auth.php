@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\Mailer;
+use Carbon\Carbon;
 
 class Auth extends Controller
 {
@@ -122,6 +125,7 @@ class Auth extends Controller
                 'fName' => 'required|min:3|max:10|regex:/^([^0-9]*)$/',
                 'lName' => 'required|min:3|max:10|regex:/^([^0-9]*)$/',
                 'email' => 'required|email|unique:users',
+                'number' => 'required|digits:11|unique:users',
                 'password' => 'required|min:6|max:12|same:confirmPassword',
                 'confirmPassword' => 'required|min:6|max:12|same:password',
             ],
@@ -138,6 +142,9 @@ class Auth extends Controller
                 'email.required' => 'Email is required',
                 'email.email' => 'Email is invalid',
                 'email.unique' => 'Email is already in use',
+                'number.required' => 'Phone Number is required',
+                'number.digits' => 'Phone Number must be 11 digits',
+                'number.unique' => 'Phone Number is already in use',
                 'password.required' => 'Password is required',
                 'password.min' => 'Password must be at least 6 characters',
                 'password.max' => 'Password must be less than 12 characters',
@@ -154,10 +161,12 @@ class Auth extends Controller
         $user->fName = $request->input('fName');
         $user->lName = $request->input('lName');
         $user->email = $request->input('email');
+        $user->number = $request->input('number');
         $user->password = bcrypt($request->input('password'));
         $user->save();
 
         if ($user) {
+            Mail::to($request->input('email'))->send(new Mailer($request->input('fName')));
             return redirect()->route('login')->with('success', 'Account created successfully');
         } else {
             return redirect()->route('signup')->with('error', 'Something went wrong');
@@ -170,7 +179,7 @@ class Auth extends Controller
         // return $request->input();
         $request->validate(
             [
-                'emnum' => 'required|email',
+                'email' => 'required|email',
             ],
 
             [
@@ -181,12 +190,80 @@ class Auth extends Controller
 
         );
 
-        $user = User::where('email' || 'number', $request->input('emnum'))->first();
+        $user = User::where('email', $request->input('email'))->first();
 
         if ($user) {
             return redirect()->route('otp')->with('success', 'OTP sent to your email');
         } else {
             return redirect()->route('forget')->with('error', 'We don\'t recognize this email');
+        }
+    }
+
+    function otp_save(Request $request)
+    {
+        // return view('auth.save');
+        // return $request->input();
+        $request->validate(
+            [
+                'otp' => 'required|min:6|max:6',
+            ],
+
+            [
+                'otp.required' => 'Please enter your OTP',
+                'otp.min' => 'OTP must be at least 6 characters',
+                'otp.max' => 'OTP must be less than 6 characters',
+            ]
+        );
+        $user = User::where('email', $request->input('email'))->first();
+        if ($user) {
+            if ($user->otp == $request->input('otp')) {
+                return redirect()->route('reset')->with('success', 'Password reset successfully');
+            } else {
+                return redirect()->route('otp')->with('error', 'OTP is incorrect');
+            }
+        } else {
+            return redirect()->route('otp')->with('error', 'We don\'t recognize this email');
+        }
+    }
+
+    function genOTP($otp)
+    {
+        $user = User::where('email', $otp)->first();
+
+        $now = Carbon::now();
+    }
+
+    function reset_save(Request $request)
+    {
+        // return view('auth.save');
+        // return $request->input();
+        $request->validate(
+            [
+                'password' => 'required|min:6|max:12|same:confirmPassword',
+                'confirmPassword' => 'required|min:6|max:12|same:password',
+            ],
+
+            [
+                'password.required' => 'Password is required',
+                'password.min' => 'Password must be at least 6 characters',
+                'password.max' => 'Password must be less than 12 characters',
+                'password.same' => 'Password and confirm password must be the same',
+                'confirmPassword.required' => 'Confirm password is required',
+                'confirmPassword.min' => 'Confirm password must be at least 6 characters',
+                'confirmPassword.max' => 'Confirm password must be less than 12 characters',
+                'confirmPassword.same' => 'Confirm password and password must be the same',
+            ]
+        );
+
+        // return $request->input();
+        $user = User::where('email', $request->input('email'))->first();
+        $user->password = bcrypt($request->input('password'));
+        $user->save();
+
+        if ($user) {
+            return redirect()->route('login')->with('success', 'Password reset successfully');
+        } else {
+            return redirect()->route('reset')->with('error', 'Something went wrong');
         }
     }
 }

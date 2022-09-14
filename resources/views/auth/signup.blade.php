@@ -131,11 +131,20 @@
                                                 <span class="text-danger">{{ $errors->first('lName')}}</span>
                                         </div>
                                     </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <input type="email" class="form-control" name="email" placeholder="Email Id" value="{{ old('email')}}">
+                                            <span class="text-danger">{{ $errors->first('email')}}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <input type="number" class="form-control" name="number" placeholder="Phone Number" value="{{ old('number')}}">
+                                            <span class="text-danger">{{ $errors->first('number')}}</span>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="mb-3">
-                                    <input type="email" class="form-control" name="email" placeholder="Email Id" value="{{ old('email')}}">
-                                    <span class="text-danger">{{ $errors->first('email')}}</span>
-                                </div>
+                                
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="mb-3">
