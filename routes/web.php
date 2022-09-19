@@ -86,5 +86,5 @@ Route::get('/test', function () {
 
     // Mail::to("configureall@gmail.com")->send(new Otp($mailData));
     // Mail::to("configureall@gmail.com")->send(new Otp($mailData));
-    Mail::to('configureall@gmail.com')->send(new Mailer($mailData));
+    Mail::to('configureall@gmail.com')->send(new Mailer($mailData, 'template.otp', 'SEND OTP'));
 });

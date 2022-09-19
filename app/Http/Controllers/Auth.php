@@ -166,7 +166,7 @@ class Auth extends Controller
         $user->save();
 
         if ($user) {
-            Mail::to($request->input('email'))->send(new Mailer($request->input('fName')));
+            // Mail::to($request->input('email'))->send(new Mailer($request->input('fName')));
             return redirect()->route('login')->with('success', 'Account created successfully');
         } else {
             return redirect()->route('signup')->with('error', 'Something went wrong');
@@ -193,6 +193,8 @@ class Auth extends Controller
         $user = User::where('email', $request->input('email'))->first();
 
         if ($user) {
+            Mail::to($request->input('email'))->send(new Mailer($user->fName, 'template.otp', 'OTP'));
+            // Mail::subject('Password Reset')->to('configureall@gmail.com')->view('mails.forget');
             return redirect()->route('otp')->with('success', 'OTP sent to your email');
         } else {
             return redirect()->route('forget')->with('error', 'We don\'t recognize this email');

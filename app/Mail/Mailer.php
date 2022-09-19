@@ -16,10 +16,11 @@ class Mailer extends Mailable
      *
      * @return void
      */
-    public function __construct($mailData)
+    public function __construct($mailData, $viewType, $subject)
     {
-        //
         $this->mailData = $mailData;
+        $this->viewType = $viewType;
+        $this->subject = $subject;
     }
 
     /**
@@ -30,6 +31,7 @@ class Mailer extends Mailable
     public function build()
     {
         // return $this->view('view.name');
-        return $this->subject('OTP')->view('template.otp');
+        // return $this->subject('OTP')->view($this->viewType);
+        return $this->subject($this->subject)->view($this->viewType);
     }
 }
