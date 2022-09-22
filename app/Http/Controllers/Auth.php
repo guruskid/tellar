@@ -190,6 +190,19 @@ class Auth extends Controller
 
         );
 
+        function otpGen()
+        {
+            $now = Carbon::now();
+            $otp = $now->format('dmy') . rand(1000, 9999);
+            return $otp;
+
+            if ($now->addMinutes(10) < $now) {
+                return $otp;
+            } else {
+                return otpGen();
+            }
+        }
+
         $user = User::where('email', $request->input('email'))->first();
 
         if ($user) {
@@ -226,13 +239,6 @@ class Auth extends Controller
         } else {
             return redirect()->route('otp')->with('error', 'We don\'t recognize this email');
         }
-    }
-
-    function genOTP($otp)
-    {
-        $user = User::where('email', $otp)->first();
-
-        $now = Carbon::now();
     }
 
     function reset_save(Request $request)
