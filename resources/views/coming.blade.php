@@ -60,8 +60,8 @@
       <div class="row mt-5">
         <div class="col-lg-10 mx-auto">
           <h1 class="text-muted text-8">Stay focused, expect something</h1>
-          <h1 class="text-25 fw-800">HOOGE!</h1>
-          <div class="text-8 text-white rounded d-inline-block bg-danger fw-600 py-3 px-4 mb-5">is coming Soon!</div>
+          <h1 class="text-25 fw-800">HOOGE!!</h1>
+          <div class="text-8 text-white rounded d-inline-block bg-danger fw-600 py-3 px-4 mb-5">is coming soon</div>
           {{-- <h2 class="text-10 mb-5">Our new <u class="text-primary">Recharge</u> & <u class="text-primary">Bill Payment</u> and <u class="text-primary">Booking</u> website is on its way.</h2> --}}
         </div>
       </div>
