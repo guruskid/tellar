@@ -17,9 +17,9 @@ use Faker\Guesser\Name;
 |
 */
 
-Route::get('/coming', function () {
-    return view('coming');
-});
+// Route::get('/coming', function () {
+//     return view('coming');
+// });
 
 Route::get('/faq', function () {
     return view('faq');
@@ -32,7 +32,12 @@ Route::get('/support', function () {
 Route::get('/help', function () {
     return view('help');
 });
-Route::get('/', [Auth::class, 'index'])->name('/');
+// Route::get('/', [Auth::class, 'index'])->name('/');
+
+Route::any('{query}', function () {
+    return view('coming');
+})->where('query', '.*');
+
 Route::post('login_save', [Auth::class, 'login_save'])->name('loginSave');
 Route::post('signup_save', [Auth::class, 'signup_save'])->name('signupSave');
 Route::post('forget_save', [Auth::class, 'forget_save'])->name('forgetSave');
@@ -67,9 +72,9 @@ Route::get('/recharge-payment', function () {
     return view('settle.recharge-payment');
 });
 
-Route::fallback(function () {
-    return view('404');
-});
+// Route::fallback(function () {
+//     return view('404');
+// });
 
 // Route::get('/test', function () {
 //     // return view('template.otp');
