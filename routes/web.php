@@ -32,11 +32,11 @@ Route::get('/support', function () {
 Route::get('/help', function () {
     return view('help');
 });
-// Route::get('/', [Auth::class, 'index'])->name('/');
+Route::get('/', [Auth::class, 'index'])->name('/');
 
-Route::any('{query}', function () {
-    return view('coming');
-})->where('query', '.*');
+// Route::any('{query}', function () {
+//     return view('coming');
+// })->where('query', '.*');
 
 Route::post('login_save', [Auth::class, 'login_save'])->name('loginSave');
 Route::post('signup_save', [Auth::class, 'signup_save'])->name('signupSave');
