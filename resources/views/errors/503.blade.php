@@ -28,8 +28,17 @@
 
     <!-- Preloader -->
     <div id="preloader">
-        <div data-loader="dual-ring"></div>
-    </div>
+        <div id="status">
+            <div class="spinner-chase">
+                <div class="chase-dot"></div>
+                <div class="chase-dot"></div>
+                <div class="chase-dot"></div>
+                <div class="chase-dot"></div>
+                <div class="chase-dot"></div>
+                <div class="chase-dot"></div>
+            </div>
+        </div>
+      </div>
     <!-- Preloader End -->
 
     <div id="main-wrapper" class="h-100">
