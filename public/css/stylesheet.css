@@ -2889,7 +2889,7 @@ html[dir="rtl"] .accordion.accordion-flush.arrow-end .accordion-header .accordio
     }
 }
 
-@media (min-width: 992px) {
+/* @media (min-width: 992px) {
     .nav-pills.flex-lg-column.alternate .nav-link {
         position: relative;
     }
@@ -2916,7 +2916,7 @@ html[dir="rtl"] .accordion.accordion-flush.arrow-end .accordion-header .accordio
     .nav-pills.flex-lg-column.alternate .nav-link.active:before {
         opacity: 1;
     }
-}
+} */
 
 @media (min-width: 1200px) {
     .nav-pills.flex-xl-column.alternate .nav-link {

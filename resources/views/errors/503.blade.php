@@ -54,24 +54,6 @@
                                     width="120" /></a> </div>
                         <!-- Logo end -->
                     </div>
-                    <div class="header-column justify-content-end">
-                        <div class="d-flex flex-column">
-                            <ul class="social-icons social-icons-colored justify-content-center">
-                                <li class="social-icons-twitter"><a data-bs-toggle="tooltip"
-                                        href="http://www.twitter.com/" target="_blank" title="Twitter"><i
-                                            class="fab fa-twitter"></i></a></li>
-                                <li class="social-icons-facebook"><a data-bs-toggle="tooltip"
-                                        href="http://www.facebook.com/" target="_blank" title="Facebook"><i
-                                            class="fab fa-facebook-f"></i></a></li>
-                                <li class="social-icons-google"><a data-bs-toggle="tooltip"
-                                        href="http://www.google.com/" target="_blank" title="Google"><i
-                                            class="fab fa-google"></i></a></li>
-                                <li class="social-icons-instagram"><a data-bs-toggle="tooltip"
-                                        href="http://www.instagram.com/" target="_blank" title="Instagram"><i
-                                            class="fab fa-instagram"></i></a></li>
-                            </ul>
-                        </div>
-                    </div>
                 </div>
             </div>
         </header>
@@ -81,7 +63,15 @@
             <div class="container text-center my-auto py-5">
                 <div class="row mt-5">
                     <div class="col-lg-10 mx-auto">
-                        <h1>We&rsquo;ll be back soon!</h1>
+                        <div class="row justify-content-center">
+                            <div class="col-sm-4">
+                                <div class="maintenance-img">
+                                    <img src="{{URL('images/maintenance.png')}}" alt="" class="img-fluid mx-auto d-block">
+                                </div>
+                            </div>
+                        </div>
+                        <h2 class="mt-5">We&rsquo;ll be back soon!</h2>
+                        {{-- <img src="{{URL('simages/maintenance.png')}}" class="img-fluid mx-auto d-block" alt=""> --}}
                         <div>
                             <p class="text-6 text-muted">We apologize for the inconvenience, but right now we&rsquo;re
                                 undertaking some maintenance. we&rsquo;ll soon be back online!</p>

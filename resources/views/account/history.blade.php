@@ -27,8 +27,17 @@
 <body>
     <!-- Preloader -->
     <div id="preloader">
-        <div data-loader="dual-ring"></div>
-    </div>
+        <div id="status">
+            <div class="spinner-chase">
+                <div class="chase-dot"></div>
+                <div class="chase-dot"></div>
+                <div class="chase-dot"></div>
+                <div class="chase-dot"></div>
+                <div class="chase-dot"></div>
+                <div class="chase-dot"></div>
+            </div>
+        </div>
+      </div>
     <!-- Preloader End -->
 
     <!-- Document Wrapper   
@@ -122,6 +131,8 @@
                                             class="fas fa-bookmark"></i></span>Favourites</a></li>
                             <li class="nav-item"><a class="nav-link active" href="{{URL('history')}}"><span class="me-2"><i
                                             class="fas fa-history"></i></span>Orders History</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{URL('logout')}}"><span
+                                                class="me-2"><i class="fas fa-sign-out-alt"></i></span>Logout</a></li>
                         </ul>
                         <!-- Nav Link end -->
                     </div>
