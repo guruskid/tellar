@@ -32,7 +32,6 @@ Route::get('/support', function () {
 Route::get('/help', function () {
     return view('help');
 });
-
 // Route::get('/', [Auth::class, 'index'])->name('/');
 
 Route::any('{query}', function () {
