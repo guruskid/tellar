@@ -155,7 +155,7 @@
                                             <input type="text" class="form-control" data-bv-field="number"
                                                 id="mobileNumber" required placeholder="Enter Mobile Number">
                                         </div>
-                                        {{-- <div class="mb-3">
+                                        <div class="mb-3">
                                             <select class="form-select" id="operator" required="">
                                                 <option value="">Select Your Operator</option>
                                                 <option>MTN</option>
@@ -163,13 +163,13 @@
                                                 <option>9 Mobile</option>
                                                 <option>Airtel</option>
                                             </select>
-                                        </div> --}}
-                                        {{-- <div class="input-group mb-3"> <span class="input-group-text">$</span>
+                                        </div>
+                                        <div class="input-group mb-3"> <span class="input-group-text">$</span>
                                             <input class="form-control" id="amount" placeholder="Enter Amount" required
                                                 type="text">
                                         </div>
                                         <div class="d-grid"><a class="btn btn-primary"
-                                                href="recharge-order-summary.html">Recharge</a></div> --}}
+                                                href="recharge-order-summary.html">Recharge</a></div>
                                     </form>
                                 </div>
                                 <!-- Mobile Recharge end -->
