@@ -42,7 +42,7 @@
     <table class="main-table" height="100%" style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; font-family:'Roboto', sans-serif; padding-left:0; padding-right:0; padding-top:0; padding-bottom:0; margin:20px auto 10px; padding:0; height:100%; width:80%; max-width:600px" width="80%">
       <tr>
         <td align="center" class="top" style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; font-family:'Roboto', sans-serif; padding-left:0; padding-right:0; padding-top:72px; padding-bottom:48px" valign="top">
-          <a data-click-track-id="3182" href="#" style="color:#3999c1 !important" title="SimilarWeb"><img alt="Similar Web" class="1ex" height="auto" src="{{URL('images/logo.png')}}" style="height:auto; line-height:100%; border:0; outline:none; text-decoration:none" width="159" /></a>
+          <a data-click-track-id="3182" href="#" style="color:#3999c1 !important"><img alt="Logo" class="1ex" height="auto" src="{{URL('images/logo.png')}}" style="height:auto; line-height:100%; border:0; outline:none; text-decoration:none" width="159" /></a>
         </td>
       </tr>
       <tr>
@@ -59,7 +59,7 @@
                         <table class="row" style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; font-family:'Roboto', sans-serif; padding-left:0; padding-right:0; padding-top:0; padding-bottom:0; width:100%" width="100%">
                           <tr>
                             <td style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; padding-left:0; padding-right:0; padding-top:0; padding-bottom:0; font-family:'Roboto', sans-serif; font-size:24px; line-height:38px; color:#1B2653">
-                              <span style="font-weight: bold; color: #0071cc;">Hi Smiles Davis,</span>
+                              <span style="font-weight: bold; color: #0071cc;">Hi {{ ucfirst($mailData['fname']).' '.ucfirst($mailData['lname'])}},</span>
                             </td>
                           </tr>
                           <tr>
@@ -67,12 +67,12 @@
                           </tr>
                           <tr>
                             <td style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; font-family:'Roboto', sans-serif; padding-left:0; padding-right:0; color:#2A3E52; padding-top:16px; padding-bottom:0px">
-                              If you didn't request for OTP (One Time Password) to reset your account password, decline this email or please contact <a href="mailto:support@similarweb.com" style="color:#4F8DF9 !important; text-decoration:none" target="_blank">support@similarweb.com</a>
+                              If you didn't request for OTP (One Time Password) to reset your account password, decline this email or please contact <a href="mailto:support@similarweb.com" style="color:#4F8DF9 !important; text-decoration:none" target="_blank">support@tellar.ng</a>
                             </td>
                           </tr>
                           <tr>
                             <td align="center" style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; font-family:'Roboto', sans-serif; padding-left:0; padding-right:0; padding-bottom:0; color:#000; font-weight:bold; font-size:24px; padding-top:24px; text-align:center">
-                              650050
+                              {{$mailData['OTP']}}
                             </td>
                           </tr>
                           <tr>

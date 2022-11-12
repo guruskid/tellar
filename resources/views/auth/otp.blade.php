@@ -107,29 +107,46 @@
         <div class="row">
           <div class="col-md-9 col-lg-7 col-xl-5 mx-auto">
             <div class="bg-white shadow-md rounded p-3 pt-sm-4 pb-sm-5 px-sm-5">
+              @if (Session::has('success'))
+              <div class="alert alert-success">
+                {{ Session::get('success') }}
+              </div>
+              @endif
+
+              @if (Session::has('error'))
+              <div class="alert alert-danger">
+                {{ Session::get('error') }}
+              </div>
+              @endif
               <h3 class="text-center mt-3 mb-4">Two-Step Verification</h3>
               <p class="text-center"><img class="img-fluid" src="images/otp-icon.png" alt="verification"></p>
               <p class="text-muted text-3 text-center">Please enter the OTP (one time password) to verify your account.
                 A Code has been sent to <span class="text-dark text-4">+1*******179</span></p>
-              <form id="otp-screen" class="form-border" method="post">
+              <form action="{{ route('otpSave')}}" class="form-border" method="post">
+                @csrf
                 <div class="row gx-3">
                   <div class="col">
-                    <input type="text" class="form-control text-center text-6 px-0 py-2" maxlength="1" required
+                    <input type="text" name="otp" class="form-control text-center text-6 px-0 py-2" maxlength="1"
                       autocomplete="off">
                   </div>
                   <div class="col">
-                    <input type="text" class="form-control text-center text-6 px-0 py-2" maxlength="1" required
+                    <input type="text" name="otp" class="form-control text-center text-6 px-0 py-2" maxlength="1"
                       autocomplete="off">
                   </div>
                   <div class="col">
-                    <input type="text" class="form-control text-center text-6 px-0 py-2" maxlength="1" required
+                    <input type="text" name="otp" class="form-control text-center text-6 px-0 py-2" maxlength="1"
                       autocomplete="off">
                   </div>
                   <div class="col">
-                    <input type="text" class="form-control text-center text-6 px-0 py-2" maxlength="1" required
+                    <input type="text" name="otp" class="form-control text-center text-6 px-0 py-2" maxlength="1"
+                      autocomplete="off">
+                  </div>
+                  <div class="col">
+                    <input type="text" name="otp" class="form-control text-center text-6 px-0 py-2" maxlength="1"
                       autocomplete="off">
                   </div>
                 </div>
+                <div class="text-danger mt-3">{{$errors->first('otp')}}</div>
                 <div class="d-grid my-4">
                   <button class="btn btn-primary" type="submit">Verify</button>
                 </div>

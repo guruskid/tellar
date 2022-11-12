@@ -127,7 +127,7 @@
                 @csrf
                 <div class="mb-3">
                   <input type="email" class="form-control" name="email"
-                    placeholder="Enter Email or Mobile Number">
+                    placeholder="Enter Email">
                     <span class="text-danger">{{ $errors->first('email')}}</span>
                 </div>
                 <div class="d-grid my-4">

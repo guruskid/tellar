@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\Mailer;
+use App\Models\Verification;
 use Carbon\Carbon;
 
 class Auth extends Controller
@@ -190,28 +191,40 @@ class Auth extends Controller
 
         );
 
-        function otpGen()
-        {
-            $now = Carbon::now();
-            $otp = $now->format('dmy') . rand(1000, 9999);
-            return $otp;
-
-            if ($now->addMinutes(10) < $now) {
-                return $otp;
-            } else {
-                return otpGen();
-            }
-        }
-
+        $OTP = $this->generateOtp($request->email);
         $user = User::where('email', $request->input('email'))->first();
 
+        $mailData = [
+            'fname' => $user->fName,
+            'lname' => $user->lName,
+            'OTP' => $OTP,
+        ];
+
         if ($user) {
-            Mail::to($request->input('email'))->send(new Mailer($user->fName, 'template.otp', 'OTP'));
+            Mail::to($request->input('email'))->send(new Mailer($mailData, 'template.otp', 'OTP'));
             // Mail::subject('Password Reset')->to('configureall@gmail.com')->view('mails.forget');
             return redirect()->route('otp')->with('success', 'OTP sent to your email');
         } else {
             return redirect()->route('forget')->with('error', 'We don\'t recognize this email');
         }
+    }
+
+    function generateOtp($input)
+    {
+        $user = User::where('email', $input)->first();
+        $verifyOtp = Verification::where('user_id', $user->id)->latest()->first();
+
+        $now = Carbon::now();
+
+        if ($verifyOtp && $now->isBefore($verifyOtp->expires_at)) {
+            return $verifyOtp->otp;
+        }
+
+        return Verification::create([
+            'user_id' => $user->id,
+            'otp' => $otp = rand(12345, 99999),
+            'expires_at' => $now->addMinutes(10),
+        ]);
     }
 
     function otp_save(Request $request)
@@ -220,25 +233,34 @@ class Auth extends Controller
         // return $request->input();
         $request->validate(
             [
-                'otp' => 'required|min:6|max:6',
+                'user_id' => 'required|exists:users,id',
+                'otp' => 'required',
             ],
 
             [
-                'otp.required' => 'Please enter your OTP',
-                'otp.min' => 'OTP must be at least 6 characters',
-                'otp.max' => 'OTP must be less than 6 characters',
+                'otp.required' => 'Please enter your One Time Password (OTP)'
             ]
         );
-        $user = User::where('email', $request->input('email'))->first();
-        if ($user) {
-            if ($user->otp == $request->input('otp')) {
-                return redirect()->route('reset')->with('success', 'Password reset successfully');
-            } else {
-                return redirect()->route('otp')->with('error', 'OTP is incorrect');
-            }
+
+
+        $validate = Verification::where('user_id', $request->user_id)->where('otp', $request->otp)->first();
+        $now = Carbon::now();
+
+        if ($validate && $now->isAfter($validate->expires_at)) {
+            return redirect()->route('otp')->with('error', 'OTP has expired');
         } else {
-            return redirect()->route('otp')->with('error', 'We don\'t recognize this email');
+            return redirect()->route('reset')->with('success', 'OTP verified successfully');
         }
+        // $user = User::where('email', $request->input('email'))->first();
+        // if ($user) {
+        //     if ($user->otp == $request->input('otp')) {
+        //         return redirect()->route('reset')->with('success', 'Password reset successfully');
+        //     } else {
+        //         return redirect()->route('otp')->with('error', 'OTP is incorrect');
+        //     }
+        // } else {
+        //     return redirect()->route('otp')->with('error', 'We don\'t recognize this email');
+        // }
     }
 
     function reset_save(Request $request)
