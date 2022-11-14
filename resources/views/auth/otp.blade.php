@@ -124,28 +124,8 @@
                 A Code has been sent to <span class="text-dark text-4">+1*******179</span></p>
               <form action="{{ route('otpSave')}}" class="form-border" method="post">
                 @csrf
-                <div class="row gx-3">
-                  <div class="col">
-                    <input type="text" name="otp" class="form-control text-center text-6 px-0 py-2" maxlength="1"
-                      autocomplete="off">
-                  </div>
-                  <div class="col">
-                    <input type="text" name="otp" class="form-control text-center text-6 px-0 py-2" maxlength="1"
-                      autocomplete="off">
-                  </div>
-                  <div class="col">
-                    <input type="text" name="otp" class="form-control text-center text-6 px-0 py-2" maxlength="1"
-                      autocomplete="off">
-                  </div>
-                  <div class="col">
-                    <input type="text" name="otp" class="form-control text-center text-6 px-0 py-2" maxlength="1"
-                      autocomplete="off">
-                  </div>
-                  <div class="col">
-                    <input type="text" name="otp" class="form-control text-center text-6 px-0 py-2" maxlength="1"
-                      autocomplete="off">
-                  </div>
-                </div>
+                {{-- <input type="hidden" name="user_id" value="{{$user_id}}"> --}}
+                <input type="text" name="otp" class="form-control text-center text-3 px-0 py-2 @error('otp') is-invalid @enderror" placeholder="One Time Password (OTP)">
                 <div class="text-danger mt-3">{{$errors->first('otp')}}</div>
                 <div class="d-grid my-4">
                   <button class="btn btn-primary" type="submit">Verify</button>

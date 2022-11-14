@@ -14,62 +14,62 @@ class Auth extends Controller
 {
     //
 
-    function index()
+    public function index()
     {
         // $data = ['LogUserInfo' => User::where('id', '=', session('LogUser')->id)->first()];
         return view('index');
     }
 
-    function login()
+    public function login()
     {
         return view('auth.login');
     }
 
-    function signup()
+    public function signup()
     {
         return view('auth.signup');
     }
 
-    function forget()
+    public function forget()
     {
         return view('auth.forget');
     }
 
-    function otp()
+    public function otp()
     {
         return view('auth.otp');
     }
 
-    function reset()
+    public function reset()
     {
         return view('auth.reset');
     }
 
-    function account()
+    public function account()
     {
         $data = ['LogUserInfo' => User::where('id', '=', session('LogUser')->id)->first()];
         return view('account.index', $data);
     }
 
-    function profile()
+    public function profile()
     {
         $data = ['LogUserInfo' => User::where('id', '=', session('LogUser')->id)->first()];
         return view('account.profile', $data);
     }
 
-    function favourites()
+    public function favourites()
     {
         $data = ['LogUserInfo' => User::where('id', '=', session('LogUser')->id)->first()];
         return view('account.favourites', $data);
     }
 
-    function history()
+    public function history()
     {
         $data = ['LogUserInfo' => User::where('id', '=', session('LogUser')->id)->first()];
         return view('account.history', $data);
     }
 
-    function logout()
+    public function logout()
     {
         if (session()->has('LogUser')) {
             session()->forget('LogUser');
@@ -78,12 +78,12 @@ class Auth extends Controller
         // session()->forget('LogUser');
     }
 
-    function status()
+    public function status()
     {
         return view('transact.index');
     }
 
-    function login_save(Request $request)
+    public function login_save(Request $request)
     {
         // return view('auth.save');
         // return $request->input();
@@ -117,7 +117,7 @@ class Auth extends Controller
         }
     }
 
-    function signup_save(Request $request)
+    public function signup_save(Request $request)
     {
         // return view('auth.save');
         // return $request->input();
@@ -174,7 +174,7 @@ class Auth extends Controller
         }
     }
 
-    function forget_save(Request $request)
+    public function forget_save(Request $request)
     {
         // return view('auth.save');
         // return $request->input();
@@ -209,7 +209,7 @@ class Auth extends Controller
         }
     }
 
-    function generateOtp($input)
+    public function generateOtp($input)
     {
         $user = User::where('email', $input)->first();
         $verifyOtp = Verification::where('user_id', $user->id)->latest()->first();
@@ -227,30 +227,41 @@ class Auth extends Controller
         ]);
     }
 
-    function otp_save(Request $request)
+    public function otp_save(Request $request)
     {
         // return view('auth.save');
         // return $request->input();
         $request->validate(
             [
                 'user_id' => 'required|exists:users,id',
-                'otp' => 'required',
+                'otp' => 'required|numeric|digits:5',
             ],
 
             [
-                'otp.required' => 'Please enter your One Time Password (OTP)'
+                'otp.required' => 'Please enter your One Time Password (OTP)',
+                'otp.exists' => 'OTP is invalid',
+                'otp.numeric' => 'OTP is invalid',
+
             ]
         );
 
+        // $input = $request->input('otp');
+        // dd($input);
+
+        // $user = User::where('email', $request->input('account'))->first();
 
         $validate = Verification::where('user_id', $request->user_id)->where('otp', $request->otp)->first();
         $now = Carbon::now();
 
         if ($validate && $now->isAfter($validate->expires_at)) {
-            return redirect()->route('otp')->with('error', 'OTP has expired');
-        } else {
-            return redirect()->route('reset')->with('success', 'OTP verified successfully');
+            return redirect()->route('forget')->with('error', 'OTP has expired');
         }
+
+        // else {
+        //     return redirect()->route('reset')->with('success', 'OTP verified successfully');
+        // }
+
+        $user = User::where('id', $request->user_id)->first();
         // $user = User::where('email', $request->input('email'))->first();
         // if ($user) {
         //     if ($user->otp == $request->input('otp')) {
@@ -263,7 +274,7 @@ class Auth extends Controller
         // }
     }
 
-    function reset_save(Request $request)
+    public function reset_save(Request $request)
     {
         // return view('auth.save');
         // return $request->input();

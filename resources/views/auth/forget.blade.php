@@ -126,7 +126,7 @@
               <form action="{{ route('forgetSave')}}" class="form-border" method="post">
                 @csrf
                 <div class="mb-3">
-                  <input type="email" class="form-control" name="email"
+                  <input type="email" class="form-control @error('email') is-invalid @enderror" name="email"
                     placeholder="Enter Email">
                     <span class="text-danger">{{ $errors->first('email')}}</span>
                 </div>

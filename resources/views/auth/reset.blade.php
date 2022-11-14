@@ -113,11 +113,11 @@
               <p class="text-center text-3 text-muted">Enter your New Password that you want to Use.</p>
               <form id="forgotForm" class="form-border" method="post">
                 <div class="mb-3">
-                  <input type="password" class="form-control" id="password" required
+                  <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" required
                     placeholder="Password">
                 </div>
                 <div class="mb-3">
-                  <input type="password" class="form-control" id="passwordConfirm" required
+                  <input type="password" class="form-control @error('passwordConfirm') is-invalid @enderror" id="passwordConfirm" required
                     placeholder="Confirm Password">
                 </div>
                 <div class="d-grid my-4">

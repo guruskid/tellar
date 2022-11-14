@@ -134,11 +134,11 @@
               <form action="{{Route('loginSave')}}" method="post">
                 @csrf
                 <div class="mb-3">
-                  <input type="email" class="form-control" name="account" placeholder="Mobile or Email" value="{{ old('account')}}">
+                  <input type="email" class="form-control @error('account') is-invalid @enderror" name="account" placeholder="Mobile or Email" value="{{ old('account')}}">
                   <span class="text-danger">{{ $errors->first('account')}}</span>
                 </div>
                 <div class="mb-3">
-                  <input type="password" class="form-control" name="password" placeholder="Password">
+                  <input type="password" class="form-control @error('password') is-invalid @enderror" name="password" placeholder="Password">
                   <span class="text-danger">{{ $errors->first('password')}}</span>
                 </div>
                 <div class="row my-4">

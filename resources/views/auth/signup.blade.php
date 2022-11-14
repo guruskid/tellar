@@ -127,7 +127,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="mb-3">
-                                            <input type="text" class="form-control" name="fName"
+                                            <input type="text" class="form-control @error('fName') is-invalid @enderror" name="fName"
                                                 placeholder="Your First Name" value="{{ old('fName')}}">
                                                 <span class="text-danger">{{ $errors->first('fName')}}</span>
                                         </div>
@@ -135,20 +135,20 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="mb-3">
-                                            <input type="text" class="form-control" name="lName"
+                                            <input type="text" class="form-control @error('lName') is-invalid @enderror" name="lName"
                                                 placeholder="Your Last Name" value="{{ old('lName')}}">
                                                 <span class="text-danger">{{ $errors->first('lName')}}</span>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="mb-3">
-                                            <input type="email" class="form-control" name="email" placeholder="Email Id" value="{{ old('email')}}">
+                                            <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" placeholder="Email Id" value="{{ old('email')}}">
                                             <span class="text-danger">{{ $errors->first('email')}}</span>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="mb-3">
-                                            <input type="number" class="form-control" name="number" placeholder="Phone Number" value="{{ old('number')}}">
+                                            <input type="number" class="form-control @error('number') is-invalid @enderror" name="number" placeholder="Phone Number" value="{{ old('number')}}">
                                             <span class="text-danger">{{ $errors->first('number')}}</span>
                                         </div>
                                     </div>
@@ -157,7 +157,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="mb-3">
-                                            <input type="password" class="form-control" name="password"
+                                            <input type="password" class="form-control @error('password') is-invalid @enderror" name="password"
                                                 placeholder="Password">
                                                 <span class="text-danger">{{ $errors->first('password')}}</span>
                                         </div>
@@ -165,7 +165,7 @@
 
                                     <div class="col-md-6">
                                         <div class="mb-3">
-                                            <input type="password" class="form-control" name="confirmPassword"
+                                            <input type="password" class="form-control @error('confirmPassword') is-invalid @enderror" name="confirmPassword"
                                                 placeholder="Confirm Password">
                                                 <span class="text-danger">{{ $errors->first('confirmPassword')}}</span>
                                         </div>
