@@ -131,7 +131,7 @@
                   <button class="btn btn-primary" type="submit">Verify</button>
                 </div>
               </form>
-              <p class="text-2 text-center">Not received your code? <a class="btn-link" href="#">Resend code</a></p>
+              <p class="text-2 text-center">Not received your code? <a class="btn-link" href="{{URL()->previous()}}">Resend code</a></p>
               {{-- <p class="text-2 text-center mb-0"><a class="btn-link" href="#">Call me</a></p> --}}
             </div>
           </div>

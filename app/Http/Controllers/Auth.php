@@ -204,6 +204,7 @@ class Auth extends Controller
             Mail::to($request->input('email'))->send(new Mailer($mailData, 'template.otp', 'OTP'));
             // Mail::subject('Password Reset')->to('configureall@gmail.com')->view('mails.forget');
             return redirect()->route('otp')->with('success', 'OTP sent to your email');
+            // redirect() - back();
         } else {
             return redirect()->route('forget')->with('error', 'We don\'t recognize this email');
         }
@@ -222,7 +223,7 @@ class Auth extends Controller
 
         return Verification::create([
             'user_id' => $user->id,
-            'otp' => $otp = rand(12345, 99999),
+            'otp' => rand(12345, 99999),
             'expires_at' => $now->addMinutes(10),
         ]);
     }
