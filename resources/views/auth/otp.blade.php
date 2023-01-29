@@ -120,12 +120,11 @@
               @endif
               <h3 class="text-center mt-3 mb-4">Two-Step Verification</h3>
               <p class="text-center"><img class="img-fluid" src="images/otp-icon.png" alt="verification"></p>
-              <p class="text-muted text-3 text-center">Please enter the OTP (one time password) to verify your account.
-                A Code has been sent to <span class="text-dark text-4">+1*******179</span></p>
+              <p class="text-muted text-3 text-center">Please enter the OTP sent to you to verify your account.</p>
               <form action="{{ route('otpSave')}}" class="form-border" method="post">
                 @csrf
                 {{-- <input type="hidden" name="user_id" value="{{$user_id}}"> --}}
-                <input type="text" name="otp" class="form-control text-center text-3 px-0 py-2 @error('otp') is-invalid @enderror" placeholder="One Time Password (OTP)">
+                <input type="number" name="otp" class="form-control text-center text-3 px-0 py-2 @error('otp') is-invalid @enderror" placeholder="One Time Password (OTP)">
                 <div class="text-danger mt-3">{{$errors->first('otp')}}</div>
                 <div class="d-grid my-4">
                   <button class="btn btn-primary" type="submit">Verify</button>

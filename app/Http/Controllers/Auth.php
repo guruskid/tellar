@@ -203,7 +203,7 @@ class Auth extends Controller
         if ($user) {
             Mail::to($request->input('email'))->send(new Mailer($mailData, 'template.otp', 'OTP'));
             // Mail::subject('Password Reset')->to('configureall@gmail.com')->view('mails.forget');
-            return redirect()->route('otp')->with('success', 'OTP sent to your email');
+            return redirect()->route('otp')->with('success', 'OTP sent successfully, Please check your inbox or spam folder');
             // redirect() - back();
         } else {
             return redirect()->route('forget')->with('error', 'We don\'t recognize this email');
