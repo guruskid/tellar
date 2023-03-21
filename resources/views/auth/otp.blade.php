@@ -124,7 +124,7 @@
               <form action="{{ route('otpSave')}}" class="form-border" method="post">
                 @csrf
                 {{-- <input type="hidden" name="user_id" value="{{$user_id}}"> --}}
-                <input type="number" name="otp" class="form-control text-center text-3 px-0 py-2 @error('otp') is-invalid @enderror" placeholder="One Time Password (OTP)">
+                <input type="text" name="otp" class="form-control text-center text-3 px-0 py-2 @error('otp') is-invalid @enderror" placeholder="One Time Password (OTP)">
                 <div class="text-danger mt-3">{{$errors->first('otp')}}</div>
                 <div class="d-grid my-4">
                   <button class="btn btn-primary" type="submit">Verify</button>
@@ -145,7 +145,7 @@
       <div class="container">
         <div class="row footer-copyright">
           <div class="col-lg align-items-center">
-            <p class="copyright-text text-center text-lg-start mt-0 mb-2 mb-lg-0">Copyright © {{ now()->year }}. All Rights Reserved.</p>
+            <p class="copyright-text text-center text-lg-start mt-0 mb-2 mb-lg-0">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
           </div>
           <div class="col-lg d-flex align-items-center align-items-lg-end flex-column">
             <ul class="social-icons social-icons-sm social-icons-colored">

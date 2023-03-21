@@ -384,7 +384,7 @@
       <div class="container">
         <div class="row footer-copyright">
           <div class="col-lg align-items-center">
-            <p class="copyright-text text-center text-lg-start mt-0 mb-2 mb-lg-0">Copyright © {{ now()->year }}. All Rights Reserved.</p>
+            <p class="copyright-text text-center text-lg-start mt-0 mb-2 mb-lg-0">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
           </div>
           <div class="col-lg d-flex align-items-center align-items-lg-end flex-column">
             <ul class="social-icons social-icons-sm social-icons-colored">

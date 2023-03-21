@@ -241,7 +241,8 @@ class Auth extends Controller
             [
                 'otp.required' => 'Please enter your One Time Password (OTP)',
                 'otp.exists' => 'OTP is invalid',
-                'otp.numeric' => 'OTP is invalid',
+                'otp.numeric' => 'Only 5 Digits are allowed',
+                'otp.digits' => 'OTP must be 5 digits',
 
             ]
         );

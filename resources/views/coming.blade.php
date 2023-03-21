@@ -87,7 +87,7 @@
       </div> --}}
     </div>
     <div class="container-fluid shadow bg-white py-2">
-      <p class="text-center text-muted mb-0">Copyright © {{ now()->year }}. All Rights Reserved.</p>
+      <p class="text-center text-muted mb-0">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
     </div>
   </section>
 </div>
