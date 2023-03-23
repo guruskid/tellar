@@ -322,19 +322,8 @@
   ============================================= -->
             <footer id="footer">
                 <div class="container">
-                    <div class="row footer-copyright">
-                      <div class="col-lg align-items-center">
-                        <p class="copyright-text text-center text-lg-start mt-0 mb-2 mb-lg-0">Copyright © {{ now()->year }}. All Rights Reserved.</p>
-                      </div>
-                      <div class="col-lg d-flex align-items-center align-items-lg-end flex-column">
-                        <ul class="social-icons social-icons-sm social-icons-colored">
-                          <li class="social-icons-facebook"><a data-bs-toggle="tooltip" href="http://www.facebook.com/" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a></li>
-                          <li class="social-icons-twitter"><a data-bs-toggle="tooltip" href="http://www.twitter.com/" target="_blank" title="Twitter"><i class="fab fa-twitter"></i></a></li>
-                          <li class="social-icons-linkedin"><a data-bs-toggle="tooltip" href="http://www.linkedin.com/" target="_blank" title="Linkedin"><i class="fab fa-linkedin-in"></i></a></li>
-                          <li class="social-icons-youtube"><a data-bs-toggle="tooltip" href="http://www.youtube.com/" target="_blank" title="Youtube"><i class="fab fa-youtube"></i></a></li>
-                          <li class="social-icons-instagram"><a data-bs-toggle="tooltip" href="http://www.instagram.com/" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a></li>
-                        </ul>
-                      </div>
+                    <div class="footer-copyright">
+                      <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
                     </div>
                   </div>
             </footer>
