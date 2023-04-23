@@ -20,9 +20,9 @@ class Auth extends Controller
         return view('index');
     }
 
-    public function login()
+    public function signin()
     {
-        return view('auth.login');
+        return view('auth.signin');
     }
 
     public function signup()
@@ -83,7 +83,7 @@ class Auth extends Controller
         return view('transact.index');
     }
 
-    public function login_save(Request $request)
+    public function signin_save(Request $request)
     {
         // return view('auth.save');
         // return $request->input();
@@ -110,10 +110,10 @@ class Auth extends Controller
                 $request->session()->put('LogUser', $user);
                 return redirect()->route('/');
             } else {
-                return redirect()->route('login')->with('error', 'Password is incorrect');
+                return redirect()->route('signin')->with('error', 'Password is incorrect');
             }
         } else {
-            return redirect()->route('login')->with('error', 'We don\'t recognize this email');
+            return redirect()->route('signin')->with('error', 'We don\'t recognize this email');
         }
     }
 
@@ -168,7 +168,7 @@ class Auth extends Controller
 
         if ($user) {
             // Mail::to($request->input('email'))->send(new Mailer($request->input('fName')));
-            return redirect()->route('login')->with('success', 'Account created successfully');
+            return redirect()->route('signin')->with('success', 'Account created successfully');
         } else {
             return redirect()->route('signup')->with('error', 'Something went wrong');
         }
@@ -288,7 +288,7 @@ class Auth extends Controller
         $user->save();
 
         if ($user) {
-            return redirect()->route('login')->with('success', 'Password reset successfully');
+            return redirect()->route('signin')->with('success', 'Password reset successfully');
         } else {
             return redirect()->route('reset')->with('error', 'Something went wrong');
         }

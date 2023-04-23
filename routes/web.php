@@ -38,7 +38,7 @@ Route::get('/', [Auth::class, 'index'])->name('/');
 //     return view('coming');
 // })->where('query', '.*');
 
-Route::post('login_save', [Auth::class, 'login_save'])->name('loginSave');
+Route::post('signin_save', [Auth::class, 'signin_save'])->name('signinSave');
 Route::post('signup_save', [Auth::class, 'signup_save'])->name('signupSave');
 Route::post('forget_save', [Auth::class, 'forget_save'])->name('forgetSave');
 Route::post('otp_save', [Auth::class, 'otp_save'])->name('otpSave');
@@ -46,7 +46,7 @@ Route::get('/status', [Auth::class, 'status'])->name('status');
 
 Route::group(['middleware' => ['AuthCheck']], function () {
     // For Login and Registration Page
-    Route::get('/login', [Auth::class, 'login'])->name('login');
+    Route::get('/signin', [Auth::class, 'signin'])->name('signin');
     Route::get('/signup', [Auth::class, 'signup'])->name('signup');
     Route::get('/logout', [Auth::class, 'logout'])->name('logout');
     Route::get('/forget ', [Auth::class, 'forget'])->name('forget');

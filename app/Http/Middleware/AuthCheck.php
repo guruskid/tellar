@@ -17,17 +17,17 @@ class AuthCheck
      */
     public function handle(Request $request, Closure $next)
     {
-        // if (!session()->has('LogUser') && $request->path() != 'login') {
-        //     return redirect('login')->with('message', 'Please login first');
+        // if (!session()->has('LogUser') && $request->path() != 'signin') {
+        //     return redirect('signin')->with('message', 'Please signin first');
         // }
-        if (!session()->has('LogUser') and !in_array($request->path(), ['login', 'signup', 'forget', 'otp', 'reset'])) {
-            return redirect('login')->with('message', 'Please login first');
+        if (!session()->has('LogUser') and !in_array($request->path(), ['signin', 'signup', 'forget', 'otp', 'reset'])) {
+            return redirect('signin')->with('message', 'Please signin first');
         }
 
-        // if (!session()->has('LoggedUser') && ($request->path() != 'auth/login' && $request->path() != 'auth/register')) {
-        //     return redirect('auth/login')->with('fail', 'You must be logged in');
+        // if (!session()->has('LoggedUser') && ($request->path() != 'auth/signin' && $request->path() != 'auth/register')) {
+        //     return redirect('auth/signin')->with('fail', 'You must be logged in');
         // }
-        if (session()->has('LogUser') and in_array($request->path(), ['login', 'signup', 'forget', 'otp', 'reset'])) {
+        if (session()->has('LogUser') and in_array($request->path(), ['signin', 'signup', 'forget', 'otp', 'reset'])) {
             // return redirect('');
             return redirect('/');
         }

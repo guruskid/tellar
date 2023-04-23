@@ -127,11 +127,11 @@
                   </div>
               @endif
               <ul class="nav nav-tabs nav-justified mb-4" role="tablist">
-                <li class="nav-item"> <a class="nav-link text-5 lh-lg active">Login</a> </li>
-                <li class="nav-item"> <a class="nav-link text-5 lh-lg" href="{{URL('/signup')}}">Sign Up</a> </li>
+                <li class="nav-item"> <a class="nav-link text-5 lh-lg active">Sign In</a> </li>
+                <li class="nav-item"> <a class="nav-link text-5 lh-lg" href="{{URL('signup')}}">Sign Up</a> </li>
               </ul>
               <p class="text-4 fw-300 text-muted text-center mb-4">We are glad to see you again!</p>
-              <form action="{{Route('loginSave')}}" method="post">
+              <form action="{{Route('signinSave')}}" method="post">
                 @csrf
                 <div class="mb-3">
                   <input type="email" class="form-control @error('account') is-invalid @enderror" name="account" placeholder="Mobile or Email" value="{{ old('account')}}">
@@ -152,7 +152,7 @@
                   </div>
                 </div>
                 <div class="d-grid my-4">
-                  <button class="btn btn-primary" type="submit">Login</button>
+                  <button class="btn btn-primary" type="submit">Sign In</button>
                 </div>
               </form>
               <p class="text-2 text-center mb-0">New to Tellar? <a class="btn-link" href="{{URL('/signup')}}">Sign Up</a></p>

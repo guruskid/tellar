@@ -91,7 +91,7 @@
                 <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
                   href="{{Route('account')}}">Dashboard</a></li>
                   @else
-                  <li><a href="{{ Route('login')}}">Login</a> </li>
+                  <li><a href="{{ route('signin')}}">Sign In</a> </li>
                   <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
                           href="{{Route('signup')}}">Sign
                           Up</a></li>

@@ -90,7 +90,7 @@
                                 <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
                                   href="{{Route('account')}}">Dashboard</a></li>
                                   @else
-                                  <li><a href="{{ Route('login')}}">Login</a> </li>
+                                  <li><a href="{{ route('signin')}}">Sign In</a> </li>
                                   <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
                                           href="{{Route('signup')}}">Sign
                                           Up</a></li>
@@ -116,8 +116,7 @@
                             </div>
                             @endif
                             <ul class="nav nav-tabs nav-justified mb-4" role="tablist">
-                                <li class="nav-item"> <a class="nav-link text-5 lh-lg" href="{{URL('login')}}">Log
-                                        In</a>
+                                <li class="nav-item"> <a class="nav-link text-5 lh-lg" href="{{URL('signin')}}">Sign In</a>
                                 </li>
                                 <li class="nav-item"> <a class="nav-link text-5 lh-lg active">Sign Up</a> </li>
                             </ul>
@@ -181,8 +180,7 @@
                                 </div>
                             </form>
                             <p class="text-2 text-center mb-0">Already have an account? <a class="btn-link"
-                                    href="{{URL('/login')}}">Log
-                                    In</a></p>
+                                    href="{{URL('signin')}}">Sign In</a></p>
                         </div>
                     </div>
                 </div>
