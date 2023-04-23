@@ -201,7 +201,7 @@ class Auth extends Controller
         ];
 
         if ($user) {
-            Mail::to($request->input('email'))->send(new Mailer($mailData, 'template.otp', 'OTP (One Time Password)'));
+            Mail::to($request->input('email'))->send(new Mailer($mailData, 'template.otp', 'OTP'));
             // Mail::subject('Password Reset')->to('configureall@gmail.com')->view('mails.forget');
             return redirect()->route('otp')->with('success', 'OTP sent successfully, Please check your inbox or spam folder');
             // redirect() - back();
@@ -247,17 +247,33 @@ class Auth extends Controller
             ]
         );
 
+        // $input = $request->input('otp');
+        // dd($input);
+
+        // $user = User::where('email', $request->input('account'))->first();
+
         $validate = Verification::where('user_id', $request->user_id)->where('otp', $request->otp)->first();
         $now = Carbon::now();
 
         if ($validate && $now->isAfter($validate->expires_at)) {
             return redirect()->route('forget')->with('error', 'OTP has expired');
-        } elseif (!$validate) {
-            # code...
-            return redirect()->route('forget')->with('error', 'OTP is invalid');
         }
 
+        // else {
+        //     return redirect()->route('reset')->with('success', 'OTP verified successfully');
+        // }
+
         $user = User::where('id', $request->user_id)->first();
+        // $user = User::where('email', $request->input('email'))->first();
+        // if ($user) {
+        //     if ($user->otp == $request->input('otp')) {
+        //         return redirect()->route('reset')->with('success', 'Password reset successfully');
+        //     } else {
+        //         return redirect()->route('otp')->with('error', 'OTP is incorrect');
+        //     }
+        // } else {
+        //     return redirect()->route('otp')->with('error', 'We don\'t recognize this email');
+        // }
     }
 
     public function reset_save(Request $request)

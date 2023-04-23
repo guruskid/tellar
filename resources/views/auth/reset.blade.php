@@ -134,9 +134,47 @@
     <!-- Footer
   ============================================= -->
     <footer id="footer">
+      <section class="section bg-white shadow-md pt-4 pb-3">
+        <div class="container">
+          <div class="row">
+            <div class="col-sm-6 col-md-4">
+              <div class="featured-box text-center">
+                <div class="featured-box-icon"> <i class="fas fa-lock"></i> </div>
+                <h4>100% Secure Payments</h4>
+                <p>Moving your card details to a much more secured place.</p>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+              <div class="featured-box text-center">
+                <div class="featured-box-icon"> <i class="fas fa-thumbs-up"></i> </div>
+                <h4>Trust pay</h4>
+                <p>100% Payment Protection. Easy Return Policy.</p>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+              <div class="featured-box text-center">
+                <div class="featured-box-icon"> <i class="far fa-life-ring"></i> </div>
+                <h4>24X7 Support</h4>
+                <p>We're here to help. Have a query and need help ? <a href="{{URL('/support')}}">Click here</a></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
       <div class="container">
-        <div class="footer-copyright">
-          <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
+        <div class="row footer-copyright">
+          <div class="col-lg align-items-center">
+            <p class="copyright-text text-center text-lg-start mt-0 mb-2 mb-lg-0">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
+          </div>
+          <div class="col-lg d-flex align-items-center align-items-lg-end flex-column">
+            <ul class="social-icons social-icons-sm social-icons-colored">
+              <li class="social-icons-facebook"><a data-bs-toggle="tooltip" href="http://www.facebook.com/" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a></li>
+              <li class="social-icons-twitter"><a data-bs-toggle="tooltip" href="http://www.twitter.com/" target="_blank" title="Twitter"><i class="fab fa-twitter"></i></a></li>
+              <li class="social-icons-linkedin"><a data-bs-toggle="tooltip" href="http://www.linkedin.com/" target="_blank" title="Linkedin"><i class="fab fa-linkedin-in"></i></a></li>
+              <li class="social-icons-youtube"><a data-bs-toggle="tooltip" href="http://www.youtube.com/" target="_blank" title="Youtube"><i class="fab fa-youtube"></i></a></li>
+              <li class="social-icons-instagram"><a data-bs-toggle="tooltip" href="http://www.instagram.com/" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a></li>
+            </ul>
+          </div>
         </div>
       </div>
     </footer>
