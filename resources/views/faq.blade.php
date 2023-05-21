@@ -85,7 +85,7 @@
     =============================== -->
             <nav class="login-signup navbar navbar-expand">
               <ul class="navbar-nav">
-                @if (Session::has('LogUser'))
+                {{-- @if (Session::has('LogUser'))
                 <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
                   href="{{Route('account')}}">Dashboard</a></li>
                   @else
@@ -93,7 +93,23 @@
                   <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
                           href="{{Route('signup')}}">Sign
                           Up</a></li>
-                @endif
+                @endif --}}
+
+                @guest
+                    @if (Route::has('signin'))
+                        <li><a href="{{ route('signin')}}">Sign In</a> </li>
+                    @endif
+
+                    @if (Route::has('signup'))
+                        <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
+                                    href="{{Route('signup')}}">Sign
+                                    Up</a></li>
+                    @endif
+                    
+                @else
+                    <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
+                    href="{{Route('account')}}">Dashboard</a></li>
+                @endguest
               </ul>
             </nav>
           </div>

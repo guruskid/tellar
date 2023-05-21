@@ -14,21 +14,21 @@ class Auth extends Controller
 {
     //
 
-    public function index()
-    {
-        // $data = ['LogUserInfo' => User::where('id', '=', session('LogUser')->id)->first()];
-        return view('index');
-    }
+    // public function index()
+    // {
+    //     // $data = ['LogUserInfo' => User::where('id', '=', session('LogUser')->id)->first()];
+    //     return view('index');
+    // }
 
-    public function signin()
-    {
-        return view('auth.signin');
-    }
+    // public function signin()
+    // {
+    //     return view('auth.signin');
+    // }
 
-    public function signup()
-    {
-        return view('auth.signup');
-    }
+    // public function signup()
+    // {
+    //     return view('auth.signup');
+    // }
 
     public function forget()
     {
@@ -78,10 +78,10 @@ class Auth extends Controller
         // session()->forget('LogUser');
     }
 
-    public function status()
-    {
-        return view('transact.index');
-    }
+    // public function status()
+    // {
+    //     return view('transact.index');
+    // }
 
     public function signin_save(Request $request)
     {

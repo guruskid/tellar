@@ -78,7 +78,7 @@
 		  =============================== -->
           <nav class="login-signup navbar navbar-expand">
             <ul class="navbar-nav">
-              @if (Session::has('LogUser'))
+              {{-- @if (Session::has('LogUser'))
               <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
                 href="{{Route('account')}}">Dashboard</a></li>
                 @else
@@ -86,7 +86,23 @@
                 <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
                         href="{{Route('signup')}}">Sign
                         Up</a></li>
-              @endif
+              @endif --}}
+
+              @guest
+                    @if (Route::has('signin'))
+                        <li><a href="{{ route('signin')}}">Sign In</a> </li>
+                    @endif
+
+                    @if (Route::has('signup'))
+                        <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
+                                    href="{{Route('signup')}}">Sign
+                                    Up</a></li>
+                    @endif
+                    
+                @else
+                    <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
+                    href="{{Route('account')}}">Dashboard</a></li>
+              @endguest
             </ul>
         </nav>
         </div>
@@ -242,7 +258,7 @@
                 <div class="col text-center text-sm-start">
                   <div class="">
                     <h5 class="text-3 text-body">Can't find what you're looking for?</h5>
-                    <p class="text-muted mb-0">We want to answer all of your queries. Get in touch and we'll get back to you as soon as we can. <a class="btn-link" href="">Contact us<span class="text-1 ms-1"><i class="fas fa-chevron-right"></i></span></a></p>
+                    <p class="text-muted mb-0">We want to answer all of your queries. Get in touch and we'll get back to you as soon as we can. <a class="btn-link" href="{{URL('/support')}}">Contact us<span class="text-1 ms-1"><i class="fas fa-chevron-right"></i></span></a></p>
                   </div>
                 </div>
               </div>

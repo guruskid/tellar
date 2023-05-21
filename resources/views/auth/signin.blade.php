@@ -6,7 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no">
   <link href="images/favicon.png" rel="icon" />
-  <title>Login - Recharge & Bill Payment</title>
+  <title>Sign In - Recharge & Bill Payment</title>
   <meta name="description" content="Tellar - Recharge & Bill Payment">
 
   <!-- Web Fonts
@@ -67,10 +67,10 @@
         <nav class="primary-menu navbar navbar-expand-lg">
             <div id="header-nav" class="collapse navbar-collapse">
               <ul class="navbar-nav">
-                <li class="dropdown"><a href="{{URL('/')}}">Home</a></li>
+                <li><a href="{{URL('/')}}">Home</a></li>
                 <li ><a href="{{URL('/status')}}">Status</a></li>
-                <li class="dropdown"><a href="{{URL('/faq')}}">FAQs</a></li>
-                <li class="dropdown"><a href="{{URL('/support')}}">Support</a></li>
+                <li><a href="{{URL('/faq')}}">FAQs</a></li>
+                <li><a href="{{URL('/support')}}">Support</a></li>
               </ul>
             </div>
           </nav>
@@ -131,10 +131,10 @@
                 <li class="nav-item"> <a class="nav-link text-5 lh-lg" href="{{URL('signup')}}">Sign Up</a> </li>
               </ul>
               <p class="text-4 fw-300 text-muted text-center mb-4">We are glad to see you again!</p>
-              <form action="{{Route('signinSave')}}" method="post">
+              <form action="{{Route('signin')}}" method="post">
                 @csrf
                 <div class="mb-3">
-                  <input type="email" class="form-control @error('account') is-invalid @enderror" name="account" placeholder="Mobile or Email" value="{{ old('account')}}">
+                  <input type="text" class="form-control @error('account') is-invalid @enderror" name="account" placeholder="Mobile or Email" value="{{ old('account')}}">
                   <span class="text-danger">{{ $errors->first('account')}}</span>
                 </div>
                 <div class="mb-3">

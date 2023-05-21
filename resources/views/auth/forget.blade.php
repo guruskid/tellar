@@ -123,7 +123,7 @@
               <h3 class="text-center mt-3 mb-4">Forgot your password?</h3>
               <p class="text-center text-3 text-muted">Enter your Email or Mobile and we’ll help you reset your
                 password.</p>
-              <form action="{{ route('forgetSave')}}" class="form-border" method="post">
+              <form action="{{ route('forget')}}" class="form-border" method="post">
                 @csrf
                 <div class="mb-3">
                   <input type="email" class="form-control @error('email') is-invalid @enderror" name="email"
@@ -134,7 +134,7 @@
                   <button class="btn btn-primary" type="submit">Continue</button>
                 </div>
               </form>
-              <p class="text-center mb-0"><a class="btn-link" href="{{URL('/login')}}">Return to Log In</a></p>
+              <p class="text-center mb-0"><a class="btn-link" href="{{URL('signin')}}">Return to Log In</a></p>
             </div>
           </div>
         </div>
