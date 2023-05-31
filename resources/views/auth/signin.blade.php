@@ -85,15 +85,21 @@
     =============================== -->
             <nav class="login-signup navbar navbar-expand">
               <ul class="navbar-nav">
-                @if (Session::has('LogUser'))
-                <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
-                  href="{{Route('account')}}">Dashboard</a></li>
-                  @else
-                  <li><a href="{{ URL('signin')}}">Sign In</a> </li>
-                  <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
-                          href="{{URL('signup')}}">Sign
-                          Up</a></li>
-                @endif
+                @guest
+                    @if (Route::has('signin'))
+                        <li><a href="{{ route('signin')}}">Sign In</a> </li>
+                    @endif
+
+                    @if (Route::has('signup'))
+                        <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
+                                    href="{{Route('signup')}}">Sign
+                                    Up</a></li>
+                    @endif
+                    
+                @else
+                    <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
+                    href="{{Route('account')}}">Dashboard</a></li>
+                @endguest
               </ul>
             </nav>
           </div>
@@ -144,8 +150,8 @@
                 <div class="row my-4">
                   <div class="col">
                     <div class="form-check text-3">
-                      <input id="remember-me" name="remember" class="form-check-input" type="checkbox">
-                      <label class="form-check-label text-2" for="remember-me">Remember Me</label>
+                      <input id="remember-me" name="remember" class="form-check-input" type="checkbox" {{ old('remember') ? 'checked' : '' }}>
+                      <label class="form-check-label text-2" for="remember-me" >{{ __('Remember Me') }}</label>
                     </div>
                   </div>
                   <div class="col text-2 text-end"><a class="btn-link" href="{{URL('/forget')}}">Forgot Password ?</a>

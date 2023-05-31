@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Http\Request;
+use App\Models\User;
+use Illuminate\Support\Carbon;
 
 class OtpController extends Controller
 {
@@ -18,9 +21,9 @@ class OtpController extends Controller
     |
     */
 
-    public function showOtpform()
+    public function showOtpform($id)
     {
-        return view('auth.otp');
+        return view('auth.otp')->with('id', $id);
     }
 
     public function verifyOtp(Request $request)
@@ -33,13 +36,17 @@ class OtpController extends Controller
             'otp.digits' => 'OTP must be 6 digits',
         ]);
 
-        $otp = $request->otp;
-        $session_otp = session('otp');
+        $otp = Session::get('otp');
+        $otp_time = Session::get('otp_time');
 
-        if ($otp == $session_otp) {
-            return redirect()->route('reset');
+        if ($otp == $request->otp) {
+            if ($otp_time > now()) {
+                return redirect()->route('reset-password')->with('success', 'OTP verified successfully');
+            } else {
+                return redirect('forget')->with('error', 'OTP has expired, please try again');
+            }
         } else {
-            return redirect()->back()->with('error', 'Invalid OTP');
+            return redirect()->back()->with('error', 'OTP does not match, please try again');
         }
     }
 }

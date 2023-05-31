@@ -85,15 +85,21 @@
     =============================== -->
             <nav class="login-signup navbar navbar-expand">
               <ul class="navbar-nav">
-                @if (Session::has('LogUser'))
-                <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
-                  href="{{Route('account')}}">Dashboard</a></li>
-                  @else
-                  <li><a href="{{ route('signin')}}">Sign In</a> </li>
-                  <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
-                          href="{{Route('signup')}}">Sign
-                          Up</a></li>
-                @endif
+                @guest
+                    @if (Route::has('signin'))
+                        <li><a href="{{ route('signin')}}">Sign In</a> </li>
+                    @endif
+
+                    @if (Route::has('signup'))
+                        <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
+                                    href="{{Route('signup')}}">Sign
+                                    Up</a></li>
+                    @endif
+                    
+                @else
+                    <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
+                    href="{{Route('account')}}">Dashboard</a></li>
+                @endguest
               </ul>
             </nav>
           </div>
@@ -126,9 +132,9 @@
               <form action="{{ route('forget')}}" class="form-border" method="post">
                 @csrf
                 <div class="mb-3">
-                  <input type="email" class="form-control @error('email') is-invalid @enderror" name="email"
-                    placeholder="Enter Email">
-                    <span class="text-danger">{{ $errors->first('email')}}</span>
+                  <input type="text" class="form-control @error('account') is-invalid @enderror" name="account"
+                    placeholder="Enter Email or Mobile number">
+                    <span class="text-danger">{{ $errors->first('account')}}</span>
                 </div>
                 <div class="d-grid my-4">
                   <button class="btn btn-primary" type="submit">Continue</button>

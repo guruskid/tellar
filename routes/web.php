@@ -101,6 +101,7 @@ Auth::routes([
     'login' => false,
     'register' => false,
     'logout' => false,
+    // 'reset' => false,
 ]);
 
 Route::get('/', function () {
@@ -120,15 +121,15 @@ Route::get('signup', [App\Http\Controllers\Auth\RegisterController::class, 'show
 Route::post('signup', [App\Http\Controllers\Auth\RegisterController::class, 'register'])->name('signup');
 
 // Sign Out Route...
-Route::get('signout', [App\Http\Controllers\Auth\LoginController::class, 'logout'])->name('signout');
+Route::any('signout', [App\Http\Controllers\Auth\LoginController::class, 'logout'])->name('signout');
 
 // give me forget password route and view
-Route::get('forget', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'showLinkRequestForm']);
+Route::get('forget', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'showLinkRequestForm'])->middleware('guest')->name('forget');
 Route::post('forget', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'sendResetLinkEmail'])->name('forget');
 
 // give me otp route and view
-Route::get('otp', [App\Http\Controllers\Auth\OtpController::class, 'showOtpForm']);
-Route::post('otp', [App\Http\Controllers\Auth\OtpController::class, 'verifyOtp'])->name('otp');
+Route::get('otp/{id}', [App\Http\Controllers\Auth\OtpController::class, 'showOtpForm'])->middleware('guest');
+Route::post('/otp', [App\Http\Controllers\Auth\OtpController::class, 'verifyOtp'])->name('otp');
 
 // give me reset password route and view
 Route::get('reset/{token}', [App\Http\Controllers\Auth\ResetPasswordController::class, 'showResetForm'])->name('reset');

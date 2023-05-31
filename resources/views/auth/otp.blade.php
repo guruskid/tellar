@@ -54,7 +54,7 @@
 
             <!-- Logo
           ============================================= -->
-            <div class="logo me-2 me-lg-3"> <a href="{{ URL('/')}}"><img src="images/logo.png" alt="Tellar" width="120" /></a> </div>
+            <div class="logo me-2 me-lg-3"> <a href="{{ URL('/')}}"><img src="{{ URL('/images/logo.png')}}" alt="Tellar" width="120" /></a> </div>
             <!-- Logo end -->
 
           </div>
@@ -83,15 +83,21 @@
 		  =============================== -->
             <nav class="login-signup navbar navbar-expand">
               <ul class="navbar-nav">
-                @if (Session::has('LogUser'))
-                <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
-                  href="{{Route('account')}}">Dashboard</a></li>
-                  @else
-                  <li><a href="{{ route('signin')}}">Sign In</a> </li>
-                  <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
-                          href="{{Route('signup')}}">Sign
-                          Up</a></li>
-                @endif
+                @guest
+                    @if (Route::has('signin'))
+                        <li><a href="{{ route('signin')}}">Sign In</a> </li>
+                    @endif
+
+                    @if (Route::has('signup'))
+                        <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
+                                    href="{{Route('signup')}}">Sign
+                                    Up</a></li>
+                    @endif
+                    
+                @else
+                    <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
+                    href="{{Route('account')}}">Dashboard</a></li>
+                @endguest
               </ul>
             </nav>
           </div>
@@ -119,11 +125,11 @@
               </div>
               @endif
               <h3 class="text-center mt-3 mb-4">Two-Step Verification</h3>
-              <p class="text-center"><img class="img-fluid" src="images/otp-icon.png" alt="verification"></p>
+              <p class="text-center"><img class="img-fluid" src="{{ URL('/images/otp-icon.png')}}" alt="verification"></p>
               <p class="text-muted text-3 text-center">Please enter the OTP sent to you to verify your account.</p>
               <form action="{{ route('otp')}}" class="form-border" method="post">
                 @csrf
-                {{-- <input type="hidden" name="user_id" value="{{$user_id}}"> --}}
+                <input type="hidden" name="id" value="{{$id}}">
                 <input type="text" name="otp" class="form-control text-center text-3 px-0 py-2 @error('otp') is-invalid @enderror" placeholder="One Time Password (OTP)">
                 <div class="text-danger mt-3">{{$errors->first('otp')}}</div>
                 <div class="d-grid my-4">
