@@ -55,7 +55,7 @@
             <!-- Logo
         ============================================= -->
             <div class="logo">
-              <a href="{{ URL('/')}}"><img src="images/logo.png" alt="Tellar" width="120" /></a>
+              <a href="{{ URL('/')}}"><img src="{{ URL('/images/logo.png')}}" alt="Tellar" width="120" /></a>
             </div><!-- Logo end -->
 
           </div>
@@ -115,16 +115,37 @@
         <div class="row">
           <div class="col-md-9 col-lg-7 col-xl-5 mx-auto">
             <div class="bg-white shadow-md rounded p-3 pt-sm-4 pb-sm-5 px-sm-5">
+              @if (Session::has('success'))
+                  <div class="alert alert-success">
+                    {{ Session::get('success') }}
+                  </div>
+              @endif
+
+              @if (Session::has('error'))
+                  <div class="alert alert-danger">
+                    {{ Session::get('error') }}
+                  </div>
+              @endif
+
+              @if (Session::has('message'))
+                  <div class="alert alert-warning">
+                    {{ Session::get('message') }}
+                  </div>
+              @endif
               <h3 class="text-center mt-3 mb-4">Reset your password?</h3>
               <p class="text-center text-3 text-muted">Enter your New Password that you want to Use.</p>
-              <form id="forgotForm" class="form-border" method="post">
+              <form action="{{ Route('reset') }}" class="form-border" method="post">
+                @csrf
                 <div class="mb-3">
-                  <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" required
+                  <input type="hidden" name="id" value="{{$id}}}">
+                  <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" id="password"
                     placeholder="Password">
+                    <span class="text-danger">{{$errors->first('password')}}</span>
                 </div>
                 <div class="mb-3">
-                  <input type="password" class="form-control @error('passwordConfirm') is-invalid @enderror" id="passwordConfirm" required
+                  <input type="password" name="passwordConfirm" class="form-control @error('passwordConfirm') is-invalid @enderror" id="passwordConfirm"
                     placeholder="Confirm Password">
+                    <span class="text-danger">{{$errors->first('passwordConfirm')}}</span>
                 </div>
                 <div class="d-grid my-4">
                   <button class="btn btn-primary" type="submit">Save</button>

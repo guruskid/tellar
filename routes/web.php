@@ -101,6 +101,9 @@ Auth::routes([
     'login' => false,
     'register' => false,
     'logout' => false,
+    'verify' => false,
+    'password' => false,
+    'confirm' => false,
     // 'reset' => false,
 ]);
 
@@ -124,19 +127,19 @@ Route::post('signup', [App\Http\Controllers\Auth\RegisterController::class, 'reg
 Route::any('signout', [App\Http\Controllers\Auth\LoginController::class, 'logout'])->name('signout');
 
 // give me forget password route and view
-Route::get('forget', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'showLinkRequestForm'])->middleware('guest')->name('forget');
+Route::get('forget', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'showLinkRequestForm'])->middleware('guest');
 Route::post('forget', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'sendResetLinkEmail'])->name('forget');
 
 // give me otp route and view
 Route::get('otp/{id}', [App\Http\Controllers\Auth\OtpController::class, 'showOtpForm'])->middleware('guest');
-Route::post('/otp', [App\Http\Controllers\Auth\OtpController::class, 'verifyOtp'])->name('otp');
+Route::post('otp', [App\Http\Controllers\Auth\OtpController::class, 'verifyOtp'])->name('otp');
 
 // give me reset password route and view
-Route::get('reset/{token}', [App\Http\Controllers\Auth\ResetPasswordController::class, 'showResetForm'])->name('reset');
+Route::get('reset/{id}', [App\Http\Controllers\Auth\ResetPasswordController::class, 'showResetForm'])->middleware('guest');
 Route::post('reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('reset');
 
 
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+// Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
 Route::get('/account', function () {
     return view('account.index');

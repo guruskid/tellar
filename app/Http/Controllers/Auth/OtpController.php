@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Http\Request;
-use App\Models\User;
-use Illuminate\Support\Carbon;
 
 class OtpController extends Controller
 {
@@ -41,12 +39,12 @@ class OtpController extends Controller
 
         if ($otp == $request->otp) {
             if ($otp_time > now()) {
-                return redirect()->route('reset-password')->with('success', 'OTP verified successfully');
+                return redirect('reset/' . $request->id)->with('success', 'OTP verified successfully');
             } else {
                 return redirect('forget')->with('error', 'OTP has expired, please try again');
             }
         } else {
-            return redirect()->back()->with('error', 'OTP does not match, please try again');
+            return redirect()->back()->with('error', 'OTP does not match, please check and try again');
         }
     }
 }
