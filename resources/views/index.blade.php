@@ -125,23 +125,23 @@
                         <li class="nav-item"> <a class="nav-link active" id="airtime-tab" data-bs-toggle="tab"
                                 href="#airtime" role="tab" aria-controls="airtime" aria-selected="true"><span><i
                                         class="fas fa-mobile-alt"></i></span> Airtime</a> </li>
-                        <li class="nav-item"> <a class="nav-link" id="data-tab" data-bs-toggle="tab" href="#data"
+                        {{-- <li class="nav-item"> <a class="nav-link" id="data-tab" data-bs-toggle="tab" href="#data"
                                 role="tab" aria-controls="data" aria-selected="false"><span><i
                                         class="fab fa-internet-explorer position-relative"><span
                                             class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                                            style="font-size: 9px">New</span></i></span> Data </a></li>
-                        <li class="nav-item"> <a class="nav-link" id="cabletv-tab" data-bs-toggle="tab" href="#cabletv"
+                                            style="font-size: 9px">New</span></i></span> Data </a></li> --}}
+                        {{-- <li class="nav-item"> <a class="nav-link" id="cabletv-tab" data-bs-toggle="tab" href="#cabletv"
                                 role="tab" aria-controls="cabletv" aria-selected="false"><span><i
-                                        class="fas fa-tv"></i></span> Cable Tv</a> </li>
-                        <li class="nav-item"> <a class="nav-link" id="electric-tab" data-bs-toggle="tab"
+                                        class="fas fa-tv"></i></span> Cable Tv</a> </li> --}}
+                        {{-- <li class="nav-item"> <a class="nav-link" id="electric-tab" data-bs-toggle="tab"
                                 href="#electric" role="tab" aria-controls="electric" aria-selected="false"><span><i
-                                        class="fas fa-lightbulb"></i></span> Electricity</a> </li>
-                        <li class="nav-item"> <a class="nav-link" id="pin-tab" data-bs-toggle="tab" href="#pin"
+                                        class="fas fa-lightbulb"></i></span> Electricity</a> </li> --}}
+                        {{-- <li class="nav-item"> <a class="nav-link" id="pin-tab" data-bs-toggle="tab" href="#pin"
                                 role="tab" aria-controls="pin" aria-selected="false"><span><i
-                                        class="fas fa-diagnoses"></i></span> Pin</a> </li>
-                        <li class="nav-item"> <a class="nav-link" id="bet-tab" data-bs-toggle="tab" href="#bet"
+                                        class="fas fa-diagnoses"></i></span> Pin</a> </li> --}}
+                        {{-- <li class="nav-item"> <a class="nav-link" id="bet-tab" data-bs-toggle="tab" href="#bet"
                                 role="tab" aria-controls="bet" aria-selected="false"><span><i
-                                        class="fa-solid fa-futbol"></i></span> Betting</a> </li>
+                                        class="fa-solid fa-futbol"></i></span> Betting</a> </li> --}}
                     </ul>
                 </div>
             </div>
@@ -161,22 +161,25 @@
                                         <div class="mb-3">
                                             <input type="text" class="form-control" data-bv-field="number"
                                                 id="mobileNumber" required placeholder="Enter Mobile Number">
+                                                <span class="small" id="errornum"></span>
                                         </div>
                                         <div class="mb-3">
-                                            <select class="form-select" id="operator" required="">
-                                                <option value="">Select Your Operator</option>
-                                                <option>MTN</option>
-                                                <option>GLO</option>
-                                                <option>9 Mobile</option>
-                                                <option>Airtel</option>
+                                            <select class="form-select" id="operator">
+                                                <option value="" selected disabled>Select Your Operator</option>
+                                                <option value="MTN">MTN</option>
+                                                <option value="GLO">GLO</option>
+                                                <option value="9 Mobile">9 Mobile</option>
+                                                <option value="Airtel">Airtel</option>
                                             </select>
                                         </div>
-                                        <div class="input-group mb-3"> <span class="input-group-text">$</span>
-                                            <input class="form-control" id="amount" placeholder="Enter Amount" required
+                                        <div class="input-group mb-3" id="amount"> <span class="input-group-text">&#x20A6;</span>
+                                            <input class="form-control" placeholder="Enter Amount" required
                                                 type="text">
+                                            </div>
+                                            <span class="small" id="erroram"></span>
+                                        <div class="d-grid">
+                                            <a class="btn btn-primary" id="recharge" href="recharge-order-summary.html">Recharge Now</a>
                                         </div>
-                                        <div class="d-grid"><a class="btn btn-primary"
-                                                href="recharge-order-summary.html">Recharge</a></div>
                                     </form>
                                 </div>
                                 <!-- Mobile Recharge end -->
@@ -594,17 +597,6 @@
                     </div>
                 </div>
             </section>
-            {{-- <div class="container">
-                <div class="footer-copyright">
-                    <ul class="nav justify-content-center">
-                        <li class="nav-item"> <a class="nav-link active" href="{{URL('/about')}}">About Us</a> </li>
-            <li class="nav-item"> <a class="nav-link" href="{{URL('/faq')}}">Faq</a> </li>
-            <li class="nav-item"> <a class="nav-link" href="{{URL('/contact')}}">Contact</a> </li>
-            <li class="nav-item"> <a class="nav-link" href="{{URL('/support')}}">Support</a> </li>
-            </ul>
-            <p class="copyright-text">Copyright © {{ now()->year }}. All Rights Reserved.</p>
-    </div>
-    </div> --}}
     <div class="container">
         <div class="footer-copyright">
           <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
@@ -626,6 +618,61 @@
     <script src="{{URL('vendor/bootstrap/js/bootstrap.bundle.min.js')}}"></script>
     <script src="{{URL('vendor/owl.carousel/owl.carousel.min.js')}}"></script>
     <script src="{{URL('js/theme.js')}}"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('#operator').hide();
+            $('#amount').hide();
+            $('#recharge').hide();
+            $('#errornum').hide();
+            $('#erroram').hide();
+            // $('#check').hide();
+            
+            $('#mobileNumber').on('input', function() {
+                const inputLength = $(this).val().length;
+
+                if (inputLength < 11) {
+                    $('#error').addClass('text-danger').html('11 digits are required').show();
+                    $('#operator').hide();
+                } else if (inputLength > 11) {
+                    $('#error').addClass('text-danger').html('11 digits are required').show();
+                    $('#operator').hide();
+                } else if (inputLength === 11) {
+                    $('#error').hide();
+                    $('#operator').show();
+                }
+            });
+
+
+            $('#operator').on('change', function() {
+                const selectedOperator = $(this).val();
+
+                if (selectedOperator === 'MTN' || selectedOperator === 'GLO' || selectedOperator === '9 Mobile' || selectedOperator === 'Airtel') {
+                    $('#amount').show();
+                    // $('#recharge').show();
+                } else {
+                    $('#amount').hide();
+                    $('#recharge').hide();
+                }
+            });
+
+
+            $('#amount').on('input', function() {
+                const inputAmount = $(this).val();
+                const minimumAmount = 100;
+                const errorElement = $('#erroram');
+                const rechargeElement = $('#recharge');
+
+                if (inputAmount < minimumAmount) {
+                    errorElement.show().addClass('text-danger').html(`Minimum amount is &#x20A6;${minimumAmount}`);
+                    rechargeElement.hide();
+                } else if (inputAmount => minimumAmount) {
+                    errorElement.hide();
+                    rechargeElement.show();
+                } 
+            });
+        });
+    </script>
 
 </body>
 
