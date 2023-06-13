@@ -172,11 +172,11 @@
                                                 <option value="Airtel">Airtel</option>
                                             </select>
                                         </div>
-                                        <div class="input-group mb-3" id="amount"> <span class="input-group-text">&#x20A6;</span>
-                                            <input class="form-control" placeholder="Enter Amount" required
-                                                type="text">
-                                            </div>
-                                            <span class="small" id="erroram"></span>
+                                        <div class="input-group mb-3" id="amountField"> 
+                                            <span class="input-group-text">&#x20A6;</span>
+                                            <input class="form-control" id="amount" placeholder="Enter Amount" type="text">
+                                        </div>
+                                        <span class="small" id="erroram"></span>
                                         <div class="d-grid">
                                             <a class="btn btn-primary" id="recharge" href="recharge-order-summary.html">Recharge Now</a>
                                         </div>
@@ -621,54 +621,61 @@
 
     <script>
         $(document).ready(function () {
-            $('#operator').hide();
-            $('#amount').hide();
-            $('#recharge').hide();
-            $('#errornum').hide();
-            $('#erroram').hide();
-            // $('#check').hide();
+            const operator = $('#operator').hide();
+            const amount = $('#amount').hide();
+            const recharge = $('#recharge').hide();
+            const mobileNumber = $('#mobileNumber');
+            const errorNum = $('#errornum').hide();
+            const errorAm = $('#erroram').hide();
+            const amountField = $('#amountField').hide();
             
-            $('#mobileNumber').on('input', function() {
+            mobileNumber.on('input', function() {
                 const inputLength = $(this).val().length;
 
                 if (inputLength < 11) {
-                    $('#error').addClass('text-danger').html('11 digits are required').show();
-                    $('#operator').hide();
+                    errorNum.addClass('text-danger').html('11 digits are required').show();
+                    operator.hide();
+                    amount.hide();
+                    errorAm.hide();
+                    amountField.hide();
+                    recharge.hide();
                 } else if (inputLength > 11) {
-                    $('#error').addClass('text-danger').html('11 digits are required').show();
-                    $('#operator').hide();
+                    errorNum.addClass('text-danger').html('11 digits are required').show();
+                    operator.hide();
+                    amount.hide();
+                    errorAm.hide();
                 } else if (inputLength === 11) {
-                    $('#error').hide();
-                    $('#operator').show();
+                    errorNum.hide();
+                    operator.show();
                 }
             });
 
 
-            $('#operator').on('change', function() {
+            operator.on('change', function() {
                 const selectedOperator = $(this).val();
 
                 if (selectedOperator === 'MTN' || selectedOperator === 'GLO' || selectedOperator === '9 Mobile' || selectedOperator === 'Airtel') {
-                    $('#amount').show();
-                    // $('#recharge').show();
+                    amount.show();
+                    amountField.show();
                 } else {
-                    $('#amount').hide();
-                    $('#recharge').hide();
+                    amount.hide();
+                    recharge.hide();
+                    amountField.hide();
                 }
             });
 
 
-            $('#amount').on('input', function() {
+            amount.on('input', function() {
                 const inputAmount = $(this).val();
                 const minimumAmount = 100;
-                const errorElement = $('#erroram');
-                const rechargeElement = $('#recharge');
 
                 if (inputAmount < minimumAmount) {
-                    errorElement.show().addClass('text-danger').html(`Minimum amount is &#x20A6;${minimumAmount}`);
-                    rechargeElement.hide();
-                } else if (inputAmount => minimumAmount) {
-                    errorElement.hide();
-                    rechargeElement.show();
+                    errorAm.show().addClass('text-danger').html(`Minimum amount is &#x20A6;${minimumAmount}`);
+                    recharge.hide();
+                } else {
+                    errorAm.hide();
+                    recharge.show();
+
                 } 
             });
         });
