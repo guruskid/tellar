@@ -157,14 +157,15 @@
                   ============================================= -->
                                 <div class="col-lg-4 col-xxl-5">
                                     <h2 class="text-4 mb-3">Airtime Recharge</h2>
-                                    <form id="recharge-bill" method="post">
+                                    <form id="recharge-bill" method="GET" action="{{route('recharge-airtime')}}">
+                                        @csrf
                                         <div class="mb-3">
                                             <input type="text" class="form-control" data-bv-field="number"
-                                                id="mobileNumber" required placeholder="Enter Mobile Number">
+                                                id="mobileNumber" name="number" placeholder="Enter Mobile Number">
                                                 <span class="small" id="errornum"></span>
                                         </div>
                                         <div class="mb-3">
-                                            <select class="form-select" id="operator">
+                                            <select class="form-select" id="operator" name="network">
                                                 <option value="" selected disabled>Select Your Operator</option>
                                                 <option value="MTN">MTN</option>
                                                 <option value="GLO">GLO</option>
@@ -174,11 +175,13 @@
                                         </div>
                                         <div class="input-group mb-3" id="amountField"> 
                                             <span class="input-group-text">&#x20A6;</span>
-                                            <input class="form-control" id="amount" placeholder="Enter Amount" type="text">
+                                            <input class="form-control" id="amount" name="amount" placeholder="Enter Amount" type="text">
                                         </div>
                                         <span class="small" id="erroram"></span>
                                         <div class="d-grid">
-                                            <a class="btn btn-primary" id="recharge" href="recharge-order-summary.html">Recharge Now</a>
+                                            {{-- <a class="btn btn-primary" id="recharge" href="{{URL('recharge-airtime')}}">Recharge Now</a> --}}
+                                            {{-- <input type="submit" value="Recharge Now" id="recharge" class="btn btn-primary"> --}}
+                                            <button type="submit" class="btn btn-primary" id="recharge">Recharge Now</button>
                                         </div>
                                     </form>
                                 </div>
@@ -601,7 +604,7 @@
         <div class="footer-copyright">
           <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
         </div>
-      </div>
+    </div>
     </footer>
     <!-- Footer end -->
 

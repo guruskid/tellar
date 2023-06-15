@@ -138,6 +138,9 @@ Route::post('otp', [App\Http\Controllers\Auth\OtpController::class, 'verifyOtp']
 Route::get('reset/{id}', [App\Http\Controllers\Auth\ResetPasswordController::class, 'showResetForm'])->middleware('guest');
 Route::post('reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('reset');
 
+// airtime route and view
+Route::get('recharge-airtime', [App\Http\Controllers\transactController::class, 'showAirtimeOrder'])->name('recharge-airtime');
+Route::get('recharge-airtime-payment', [App\Http\Controllers\transactController::class, 'showAirtimePayment']);
 
 // Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
