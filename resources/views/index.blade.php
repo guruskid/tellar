@@ -487,80 +487,26 @@
     ============================================= -->
             <div class="section">
                 <div class="container">
-                    <ul class="nav nav-tabs justify-content-xl-center" id="myPartners" role="tablist">
-                        <li class="nav-item"> <a class="nav-link active" id="operator-one-tab" data-bs-toggle="tab"
-                                href="#operator-one" role="tab" aria-controls="operator-one"
-                                aria-selected="true">Airtime &amp;
-                                Data</a> </li>
-                        <li class="nav-item"> <a class="nav-link" id="operator-two-tab" data-bs-toggle="tab"
-                                href="#operator-two" role="tab" aria-controls="operator-two" aria-selected="false">Cable
-                                TV</a> </li>
-                        <li class="nav-item"> <a class="nav-link" id="operator-three-tab" data-bs-toggle="tab"
-                                href="#operator-three" role="tab" aria-controls="operator-three"
-                                aria-selected="false">Electricity</a>
-                        </li>
-                    </ul>
-                    <div class="tab-content mt-4" id="myPartnersContent">
-                        <div class="tab-pane fade active show" id="operator-one" role="tabpanel"
-                            aria-labelledby="operator-one-tab">
-                            <div class="brands-grid">
-                                <div class="row">
-                                    <div class="col-4 col-sm-3 col-md-2 col-lg text-center"><img width="180"
-                                            class="img-fluid border rounded-circle"
-                                            src="{{URL('images/brands/operator/mtncom.svg')}}" alt="Brands">
-                                    </div>
-                                    <div class="col-4 col-sm-3 col-md-2 col-lg text-center"><img class="img-fluid"
-                                            src="{{URL('images/brands/operator/9mobile.png')}}" alt="Brands">
-                                    </div>
-                                    <div class="col-4 col-sm-3 col-md-2 col-lg text-center"><img
-                                            class="img-fluid border rounded-circle"
-                                            src="{{URL('images/brands/operator/airtel.png')}}" alt="Brands"></div>
-                                    <div class="col-4 col-sm-3 col-md-2 col-lg text-center"><img width="100"
-                                            class="img-fluid border rounded-circle"
-                                            src="{{URL('images/brands/operator/glo.png')}}" alt="Brands"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="tab-pane fade" id="operator-two" role="tabpanel" aria-labelledby="operator-two-tab">
-                            <div class="brands-grid">
-                                <div class="row">
-                                    <div class="col-4 col-sm-2 col-lg text-center"><img class="img-fluid w-50"
-                                            src="{{URL('images/brands/operator/dstv.png')}}" alt="Brands"></div>
-                                    <div class="col-4 col-sm-2 col-lg text-center"><img class="img-fluid w-75"
-                                            src="{{URL('images/brands/operator/gotv.png')}}" alt="Brands"></div>
-                                    <div class="col-4 col-sm-2 col-lg text-center"><img class="img-fluid w-75"
-                                            src="{{URL('images/brands/operator/Startimes.png')}}" alt="Brands"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="tab-pane fade" id="operator-three" role="tabpanel"
-                            aria-labelledby="operator-three-tab">
-                            <div class="owl-carousel owl-theme" data-autoplay="true" data-loop="true" data-margin="20"
-                                data-items-xs="2" data-items-sm="3" data-items-md="4" data-items-lg="6">
-                                <div class="item"><img class="img-fluid mt-5"
-                                        src="{{URL('images/brands/operator/PHED.png')}}" alt="PHED" /></div>
-                                <div class="item"><img class="img-fluid w-100 p-3 mt-0"
-                                        src="{{URL('images/brands/operator/IKEDC.png')}}" alt="IKEDC" />
-                                </div>
-                                <div class="item"><img class="img-fluid mt-5"
-                                        src="{{URL('images/brands/operator/AEDC.png')}}" alt="AEDC" /></div>
-                                <div class="item"><img class="img-fluid w-100 p-3"
-                                        src="{{URL('images/brands/operator/EEDC.png')}}" alt="EEDC" />
-                                </div>
-                                <div class="item"><img class="img-fluid mt-5"
-                                        src="{{URL('images/brands/operator/IBEDC.png')}}" alt="IBEDC" />
-                                </div>
-                                <div class="item"><img class="img-fluid mt-3"
-                                        src="{{URL('images/brands/operator/JED.png')}}" alt="JED" /></div>
-                                <div class="item"><img class="img-fluid mt-5"
-                                        src="{{URL('images/brands/operator/KAEDCO.png')}}" alt="KAEDCO" />
-                                </div>
-                                <div class="item"><img class="img-fluid mt-5"
-                                        src="{{URL('images/brands/operator/KEDCO.png')}}" alt="KEDCO" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    
+                    <hr>
+                    <div class="owl-carousel owl-theme" data-autoplay="true" data-loop="true" data-margin="50" data-items-xs="2" data-items-sm="3" data-items-md="4" data-items-lg="6">
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/mtn.png')}}" alt="MTN" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/9mobile.png')}}" alt="9 Mobile" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/airtel.png')}}" alt="Airtel" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/glo.png')}}" alt="Glo" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/dstv.png')}}" alt="DSTV" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/gotv.png')}}" alt="GOTV" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/Startimes.png')}}" alt="Startimes" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/JED.png')}}" alt="JED" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/KAEDCO.png')}}" alt="KAEDCO" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/KEDCO.png')}}" alt="KEDCO" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/PHED.png')}}" alt="PHED" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/IKEDC.png')}}" alt="IKEDC" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/AEDC.png')}}" alt="AEDC" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/EEDC.png')}}" alt="EEDC" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/IBEDC.png')}}" alt="IBEDC" /></a></div>
+                      </div>
+                    <hr>
                 </div>
             </div>
             <!-- Partners end -->
