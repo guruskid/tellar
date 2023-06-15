@@ -55,7 +55,7 @@
                         <!-- Logo
         ============================================= -->
                         <div class="logo">
-                            <a href="{{ URL('/')}}"><img src="images/logo.png" alt="Tellar" width="120" /></a>
+                            <a href="{{ URL('/')}}"><img src="{{ URL('/images/logo.png')}}" alt="Tellar" width="120" /></a>
                         </div><!-- Logo end -->
 
                     </div>

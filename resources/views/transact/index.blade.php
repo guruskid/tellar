@@ -57,7 +57,7 @@
             <!-- Logo
         ============================================= -->
             <div class="logo">
-              <a href="{{ URL('/')}}"><img src="images/logo.png" alt="Tellar" width="120" /></a>
+              <a href="{{ URL('/')}}"><img src="{{ URL('/images/logo.png')}}" alt="Tellar" width="120" /></a>
             </div><!-- Logo end -->
 
           </div>
@@ -87,16 +87,6 @@
     =============================== -->
             <nav class="login-signup navbar navbar-expand">
               <ul class="navbar-nav">
-                {{-- @if (Session::has('LogUser'))
-                <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
-                  href="{{Route('account')}}">Dashboard</a></li>
-                  @else
-                  <li><a href="{{ route('signin')}}">Sign In</a> </li>
-                  <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
-                          href="{{Route('signup')}}">Sign
-                          Up</a></li>
-                @endif --}}
-
                 @guest
                     @if (Route::has('signin'))
                         <li><a href="{{ route('signin')}}">Sign In</a> </li>

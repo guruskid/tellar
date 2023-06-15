@@ -58,7 +58,7 @@
                         <!-- Logo
           ============================================= -->
                         <div class="logo">
-                            <a href="{{ URL('/')}}"><img src="images/logo.png" alt="Tellar" width="120" /></a>
+                            <a href="{{ URL('/')}}"><img src="{{ URL('/images/logo.png')}}" alt="Tellar" width="120" /></a>
                         </div><!-- Logo end -->
 
                     </div>
@@ -487,8 +487,6 @@
     ============================================= -->
             <div class="section">
                 <div class="container">
-                    
-                    <hr>
                     <div class="owl-carousel owl-theme" data-autoplay="true" data-loop="true" data-margin="50" data-items-xs="2" data-items-sm="3" data-items-md="4" data-items-lg="6">
                         <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/mtn.png')}}" alt="MTN" /></a></div>
                         <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/9mobile.png')}}" alt="9 Mobile" /></a></div>
@@ -506,7 +504,6 @@
                         <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/EEDC.png')}}" alt="EEDC" /></a></div>
                         <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/IBEDC.png')}}" alt="IBEDC" /></a></div>
                       </div>
-                    <hr>
                 </div>
             </div>
             <!-- Partners end -->
