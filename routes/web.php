@@ -70,7 +70,7 @@ Auth::routes([
 
 Route::get('/', function () {
     return view('index');
-})->name('page');
+});
 
 Route::get('status', function () {
     return view('transact.index');
@@ -121,8 +121,10 @@ Route::post('reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 
 Route::get('recharge-airtime', [App\Http\Controllers\transactController::class, 'showAirtimeOrder'])->name('recharge-airtime');
 Route::get('recharge-airtime-payment', [App\Http\Controllers\transactController::class, 'showAirtimePayment']);
 
-// Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
-
-Route::get('/account', function () {
-    return view('account.index');
-})->name('account');
+// account route and view
+Route::middleware('auth')->group(function () {
+    Route::get('account', [App\Http\Controllers\accountController::class, 'account'])->name('account');
+    Route::get('account/profile', [App\Http\Controllers\accountController::class, 'accountProfile']);
+    Route::get('account/favorites', [App\Http\Controllers\accountController::class, 'accountFavorite']);
+    Route::get('account/history', [App\Http\Controllers\accountController::class, 'accountHistory']);
+});

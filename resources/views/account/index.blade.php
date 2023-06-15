@@ -91,21 +91,20 @@
                                         title="My Profile"><span class="d-none d-sm-inline-block">My Profile</span>
                                         <span class="user-icon ms-sm-2"><i class="fas fa-user"></i></span></a>
                                     <ul class="dropdown-menu">
-                                        <li class="text-center text-3 py-2">Hi, {{ucfirst($LogUserInfo['fName'])}} {{ucfirst($LogUserInfo['lName'])}}</li>
+                                        <li class="text-center text-3 py-2">Hi, {{ucfirst(Auth::user()->fName)}} {{ucfirst(Auth::user()->lName)}}</li>
                                         <li class="dropdown-divider mx-n3"></li>
-                                        <li><a class="dropdown-item" href="{{URL('profile')}}"><i
+                                        <li><a class="dropdown-item" href="{{URL('account/profile')}}"><i
                                                     class="fas fa-user"></i>Personal Information</a>
                                         </li>
-                                        <li><a class="dropdown-item" href="{{URL('favourites')}}"><i
+                                        <li><a class="dropdown-item" href="{{URL('account/favorites')}}"><i
                                                     class="fas fa-bookmark"></i>Favourites</a></li>
-                                        <li><a class="dropdown-item" href="{{URL('history')}}"><i
+                                        <li><a class="dropdown-item" href="{{URL('account/history')}}"><i
                                                     class="fas fa-history"></i>Orders
                                                 History</a></li>
                                         <li class="dropdown-divider mx-n3"></li>
                                         <li><a class="dropdown-item" href="{{URL('/help')}}"><i
                                                     class="fas fa-life-ring"></i>Need Help?</a></li>
-                                        <li><a class="dropdown-item" href="{{ route('logout')}}"><i class="fas fa-sign-out-alt"></i>Log
-                                                Out</a></li>
+                                        <li><a class="dropdown-item" href="{{ route('signout')}}"><i class="fas fa-sign-out-alt"></i>Sign Out</a></li>
                                     </ul>
                                 </li>
                             </ul>
@@ -128,14 +127,14 @@
                             <li class="nav-item"><a class="nav-link active" href="{{URL('account')}}"><span
                                         class="me-2"><i class="fa fa-tachometer"
                                             aria-hidden="true"></i></span>DashBoard</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('profile')}}"><span
+                            <li class="nav-item"><a class="nav-link" href="{{URL('account/profile')}}"><span
                                         class="me-2"><i class="fas fa-user"></i></span>Personal Information</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('favourites')}}"><span
+                            <li class="nav-item"><a class="nav-link" href="{{URL('account/favorites')}}"><span
                                         class="me-2"><i class="fas fa-bookmark"></i></span>Favourites</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('history')}}"><span
+                            <li class="nav-item"><a class="nav-link" href="{{URL('account/history')}}"><span
                                         class="me-2"><i class="fas fa-history"></i></span>Orders History</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('logout')}}"><span
-                                        class="me-2"><i class="fas fa-sign-out-alt"></i></span>Logout</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{URL('signout')}}"><span
+                                        class="me-2"><i class="fas fa-sign-out-alt"></i></span>Sign Out</a></li>
                         </ul>
                         <!-- Nav Link end -->
                     </div>

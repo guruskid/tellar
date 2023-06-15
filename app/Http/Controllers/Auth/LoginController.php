@@ -60,10 +60,10 @@ class LoginController extends Controller
 
         // login the user with the inputted credentials
         if (auth()->attempt(['email' => $request->account, 'password' => $request->password])) {
-            return redirect()->route('page');
+            return redirect()->route('/');
             // dd('email');
         } elseif (auth()->attempt(['number' => $request->account, 'password' => $request->password])) {
-            return redirect()->route('page');
+            return redirect()->route('/');
         } else {
             return redirect()->back()->with('error', 'Invalid credentials');
         }
