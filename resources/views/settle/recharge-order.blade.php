@@ -191,7 +191,7 @@
                   <button class="btn btn-secondary" type="submit">Apply</button>
                 </div>
               </div> --}}
-              <div class="d-grid mt-4"><a href="{{URL('recharge-payment')}}" class="btn btn-primary">Make Payment</a></div>
+              <div class="d-grid mt-4"><a href="{{route('pay', [ $number, $network, $amount])}}" class="btn btn-primary">Make Payment</a></div>
             </div>
           </div>
         </div>

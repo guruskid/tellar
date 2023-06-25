@@ -38,7 +38,7 @@
                 <div class="chase-dot"></div>
             </div>
         </div>
-      </div>
+    </div>
     <!-- Preloader End -->
 
     <!-- Document Wrapper   
@@ -91,7 +91,8 @@
                                         title="My Profile"><span class="d-none d-sm-inline-block">My Profile</span>
                                         <span class="user-icon ms-sm-2"><i class="fas fa-user"></i></span></a>
                                     <ul class="dropdown-menu">
-                                        <li class="text-center text-3 py-2">Hi, {{ucfirst(Auth::user()->fName)}} {{ucfirst(Auth::user()->lName)}}</li>
+                                        <li class="text-center text-3 py-2">Hi, {{ucfirst(Auth::user()->fName)}}
+                                            {{ucfirst(Auth::user()->lName)}}</li>
                                         <li class="dropdown-divider mx-n3"></li>
                                         <li><a class="dropdown-item" href="{{URL('account/profile')}}"><i
                                                     class="fas fa-user"></i>Personal Information</a>
@@ -104,7 +105,8 @@
                                         <li class="dropdown-divider mx-n3"></li>
                                         <li><a class="dropdown-item" href="{{URL('/help')}}"><i
                                                     class="fas fa-life-ring"></i>Need Help?</a></li>
-                                        <li><a class="dropdown-item" href="{{ route('signout')}}"><i class="fas fa-sign-out-alt"></i>Sign Out</a></li>
+                                        <li><a class="dropdown-item" href="{{ route('signout')}}"><i
+                                                    class="fas fa-sign-out-alt"></i>Sign Out</a></li>
                                     </ul>
                                 </li>
                             </ul>
@@ -133,8 +135,8 @@
                                         class="me-2"><i class="fas fa-bookmark"></i></span>Favourites</a></li>
                             <li class="nav-item"><a class="nav-link" href="{{URL('account/history')}}"><span
                                         class="me-2"><i class="fas fa-history"></i></span>Orders History</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('signout')}}"><span
-                                        class="me-2"><i class="fas fa-sign-out-alt"></i></span>Sign Out</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{URL('signout')}}"><span class="me-2"><i
+                                            class="fas fa-sign-out-alt"></i></span>Sign Out</a></li>
                         </ul>
                         <!-- Nav Link end -->
                     </div>
@@ -142,173 +144,86 @@
                         <div class="bg-white shadow-md rounded p-4">
                             <!-- Orders History
           ============================================= -->
-                            <h4 class="mb-4">Dashboard</h4>
+                            <h6>Dashboard</h6>
+                            <h4 class="mb-4">Welcome, {{ucfirst(Auth::user()->fName).' '.ucfirst(Auth::user()->lName)}}!</h4>
                             <hr class="mx-n4">
 
+                            <div class="row">
+                                <div class="col-6 col-sm-6 bg-white shadow-md rounded p-3">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6 class="text-muted">Wallet Balance</h6>
+                                            <p class="text-5">&#x20A6;250</p>
+                                        </div>
+                                        <div class="col-md-6 mt-3 text-end">
+                                            <button class="btn btn-sm btn-primary">Top Up</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-sm-6 bg-white shadow-md rounded p-3">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6 class="text-muted"> Total Transactions </h6>
+                                            <p class="text-5">0</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
 
-                            <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
-                                <li class="nav-item"> <a class="nav-link active" id="first-tab" data-bs-toggle="tab"
-                                        href="#first" role="tab" aria-controls="first" aria-selected="true">All</a>
-                                </li>
-                                <li class="nav-item"> <a class="nav-link" id="second-tab" data-bs-toggle="tab"
-                                        href="#second" role="tab" aria-controls="second" aria-selected="false">Recharge
-                                        & Bill Payment</a> </li>
-                            </ul>
-                            <div class="tab-content my-3" id="myTabContent">
-                                <div class="tab-pane fade show active" id="first" role="tabpanel"
-                                    aria-labelledby="first-tab">
-                                    <div class="table-responsive-md">
-                                        <table class="table table-hover border">
-                                            <thead>
-                                                <tr>
-                                                    <th>Date</th>
-                                                    <th>Description</th>
-                                                    <th>Order ID</th>
-                                                    <th class="text-center">Status</th>
-                                                    <th class="text-end">Amount</th>
-                                                    <th class="text-center"></th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td class="align-middle">06/06/2018</td>
-                                                    <td class="align-middle"><img
-                                                            src="images/brands/operator/vodafone.jpg"
-                                                            class="img-thumbnail d-inline-flex me-1"> <span
-                                                            class="text-1 d-inline-flex">Recharge of
-                                                            Vodafone Mobile 9696969696</span></td>
-                                                    <td class="align-middle">5286977475</td>
-                                                    <td class="align-middle text-center"><i
-                                                            class="fas fa-check-circle text-4 text-success"
-                                                            data-bs-toggle="tooltip"
-                                                            title="Your order is Successful"></i></td>
-                                                    <td class="align-middle text-end">$150</td>
-                                                    <td class="align-middle text-center"><a href="#"
-                                                            data-bs-toggle="tooltip" title="Repeat Order"><i
-                                                                class="fas fa-redo-alt"></i></a></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="align-middle">31/05/2018</td>
-                                                    <td class="align-middle"><img
-                                                            src="images/brands/operator/vodafone.jpg"
-                                                            class="img-thumbnail d-inline-flex me-1"> <span
-                                                            class="text-1 d-inline-flex">Bill Payment
-                                                            of Vodafone Mobile 9898989898</span></td>
-                                                    <td class="align-middle">1072317951</td>
-                                                    <td class="align-middle text-center"><i
-                                                            class="fas fa-ellipsis-h text-4 text-info"
-                                                            data-bs-toggle="tooltip"
-                                                            title="Your order is in Progress"></i></td>
-                                                    <td class="align-middle text-end">$99</td>
-                                                    <td class="align-middle text-center"></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="align-middle">21/05/2018</td>
-                                                    <td class="align-middle"><img
-                                                            src="images/brands/operator/vodafone.jpg"
-                                                            class="img-thumbnail d-inline-flex me-1"> <span
-                                                            class="text-1 d-inline-flex">Recharge of
-                                                            Vodafone Mobile 9898989898</span></td>
-                                                    <td class="align-middle">3079317986</td>
-                                                    <td class="align-middle text-center"><i
-                                                            class="fas fa-times-circle text-4 text-danger"
-                                                            data-bs-toggle="tooltip" title="Your order is Failed"></i>
-                                                    </td>
-                                                    <td class="align-middle text-end">$280</td>
-                                                    <td class="align-middle text-center"><a href="#"
-                                                            data-bs-toggle="tooltip" title="Retry Order"><i
-                                                                class="fas fa-redo-alt "></i></a></td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <div class="text-center pt-3"><a href="#"
-                                            class="btn btn-outline-primary shadow-none">View More</a>
-                                    </div>
+                            <hr class="mx-n4">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr class="text-muted">
+                                            <th>#</th>
+                                            <th>Transction ID</th>
+                                            <th>Service</th>
+                                            <th>Amount</th>
+                                            <th>Date & Time</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    {{-- <tbody>
+                                        <tr>
+                                            <th scope="row">1</th>
+                                            <td>1072317951</td>
+                                            <td>Mtn Airtime</td>
+                                            <td class="align-middle">$150</td>
+                                            <td class="align-middle">21/05/2018</td>
+                                            <td class="align-middle"><i class="fas fa-check-circle text-4 text-success"
+                                                    data-bs-toggle="tooltip" title="Your order is Successful"></i></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">1</th>
+                                            <td>1072317951</td>
+                                            <td>Mtn Data</td>
+                                            <td class="align-middle">$150</td>
+                                            <td class="align-middle">21/05/2018</td>
+                                            <td class="align-middle"><i class="fas fa-ellipsis-h text-4 text-info"
+                                                    data-bs-toggle="tooltip" title="Your order is in Progress"></i></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">1</th>
+                                            <td>1072317951</td>
+                                            <td>Glo Data</td>
+                                            <td class="align-middle">$150</td>
+                                            <td class="align-middle">21/05/2018</td>
+                                            <td class="align-middle"><i class="fas fa-times-circle text-4 text-danger"
+                                                    data-bs-toggle="tooltip" title="Your order is Failed"></i>
+                                            </td>
+                                        </tr>
+                                    </tbody> --}}
+                                    
+                                </table>
+                                <div class="text-center">
+                                    {{-- <li class='fa fa-frown text-danger text-25'></li>
+                                    <li class='fa fa-thinking text-danger text-25'></li>
+                                        <br> --}}
+                                    <p class="text-muted text-5">No Transaction found!</p>
                                 </div>
-                                <div class="tab-pane fade" id="second" role="tabpanel" aria-labelledby="second-tab">
-                                    <div class="table-responsive-md">
-                                        <table class="table table-hover border">
-                                            <thead>
-                                                <tr>
-                                                    <th>Date</th>
-                                                    <th>Description</th>
-                                                    <th>Order ID</th>
-                                                    <th class="text-center">Status</th>
-                                                    <th class="text-end">Amount</th>
-                                                    <th class="text-center"></th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td class="align-middle">06/06/2018</td>
-                                                    <td class="align-middle"><img
-                                                            src="images/brands/operator/vodafone.jpg"
-                                                            class="img-thumbnail d-inline-flex me-1"> <span
-                                                            class="text-1 d-inline-flex">Recharge of
-                                                            Vodafone Mobile 9696969696</span></td>
-                                                    <td class="align-middle">5286977475</td>
-                                                    <td class="align-middle text-center"><i
-                                                            class="fas fa-check-circle text-4 text-success"
-                                                            data-bs-toggle="tooltip"
-                                                            title="Your order is Successful"></i></td>
-                                                    <td class="align-middle text-end">$150</td>
-                                                    <td class="align-middle text-center"><a href="#"
-                                                            data-bs-toggle="tooltip" title="Repeat Order"><i
-                                                                class="fas fa-redo-alt"></i></a></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="align-middle">31/05/2018</td>
-                                                    <td class="align-middle"><img
-                                                            src="images/brands/operator/vodafone.jpg"
-                                                            class="img-thumbnail d-inline-flex me-1"> <span
-                                                            class="text-1 d-inline-flex">Recharge of
-                                                            Vodafone Mobile 9898989898</span></td>
-                                                    <td class="align-middle">1072317951</td>
-                                                    <td class="align-middle text-center"><i
-                                                            class="fas fa-ellipsis-h text-4 text-info"
-                                                            data-bs-toggle="tooltip"
-                                                            title="Your order is in Progress"></i></td>
-                                                    <td class="align-middle text-end">$99</td>
-                                                    <td class="align-middle text-center"></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="align-middle">21/05/2018</td>
-                                                    <td class="align-middle"><img
-                                                            src="images/brands/operator/vodafone.jpg"
-                                                            class="img-thumbnail d-inline-flex me-1"> <span
-                                                            class="text-1 d-inline-flex">Recharge of
-                                                            Vodafone Mobile 9898989898</span></td>
-                                                    <td class="align-middle">3079317986</td>
-                                                    <td class="align-middle text-center"><i
-                                                            class="fas fa-times-circle text-4 text-danger"
-                                                            data-bs-toggle="tooltip" title="Your order is Failed"></i>
-                                                    </td>
-                                                    <td class="align-middle text-end">$280</td>
-                                                    <td class="align-middle text-center"><a href="#"
-                                                            data-bs-toggle="tooltip" title="Retry Order"><i
-                                                                class="fas fa-redo-alt "></i></a></td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                                <div class="tab-pane fade" id="third" role="tabpanel" aria-labelledby="third-tab">
-                                    <div class="table-responsive-md">
-                                        <table class="table table-hover border">
-                                            <thead>
-                                                <tr>
-                                                    <th>Date</th>
-                                                    <th>Description</th>
-                                                    <th>Order ID</th>
-                                                    <th class="text-center">Status</th>
-                                                    <th class="text-end">Amount</th>
-                                                    <th class="text-center"></th>
-                                                </tr>
-                                            </thead>
-                                        </table>
-                                    </div>
-                                </div>
+                                {{-- <div class="text-center pt-3"><a href="#"
+                                        class="btn btn-outline-primary shadow-none">View More</a>
+                                </div> --}}
                             </div>
                             <!-- Orders History end -->
                         </div>
@@ -322,9 +237,9 @@
             <footer id="footer">
                 <div class="container">
                     <div class="footer-copyright">
-                      <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
+                        <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
                     </div>
-                  </div>
+                </div>
             </footer>
             <!-- Footer end -->
 

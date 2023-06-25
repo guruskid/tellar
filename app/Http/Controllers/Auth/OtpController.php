@@ -21,7 +21,12 @@ class OtpController extends Controller
 
     public function showOtpform($id)
     {
-        return view('auth.otp')->with('id', $id);
+        // return view('auth.otp')->with('id', $id);
+        if (!$id) {
+            return redirect()->back();
+        } else {
+            return view('auth.otp')->with('id', $id);
+        }
     }
 
     public function verifyOtp(Request $request)

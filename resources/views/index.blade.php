@@ -157,7 +157,7 @@
                   ============================================= -->
                                 <div class="col-lg-4 col-xxl-5">
                                     <h2 class="text-4 mb-3">Airtime Recharge</h2>
-                                    <form id="recharge-bill" method="GET" action="{{route('recharge-airtime')}}">
+                                    <form id="recharge-bill" method="GET" action="{{Route('recharge')}}">
                                         @csrf
                                         <div class="mb-3">
                                             <input type="text" class="form-control" data-bv-field="number"
