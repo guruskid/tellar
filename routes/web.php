@@ -22,9 +22,9 @@ use Faker\Guesser\Name;
 //     return view('coming');
 // });
 
-Route::any('{query}', function () {
-    return view('coming');
-})->where('query', '.*');
+// Route::any('{query}', function () {
+//     return view('coming');
+// })->where('query', '.*');
 
 Route::get('/faq', function () {
     return view('faq');
