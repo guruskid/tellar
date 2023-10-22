@@ -69,7 +69,6 @@
                 <ul class="navbar-nav">
                     <li class="dropdown"><a href="{{URL('/')}}">Home</a></li>
                     <li ><a href="{{URL('/status')}}">Status</a></li>
-                    <li class="dropdown"><a href="{{URL('/faq')}}">FAQs</a></li>
                     <li class="dropdown"><a href="{{URL('/support')}}">Support</a></li>
                 </ul>
             </div>

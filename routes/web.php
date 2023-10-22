@@ -26,16 +26,8 @@ use Faker\Guesser\Name;
 //     return view('coming');
 // })->where('query', '.*');
 
-Route::get('/faq', function () {
-    return view('faq');
-});
-
 Route::get('/support', function () {
     return view('support');
-});
-
-Route::get('/help', function () {
-    return view('help');
 });
 
 

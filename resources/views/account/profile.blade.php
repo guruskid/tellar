@@ -69,7 +69,6 @@
                                 <ul class="navbar-nav">
                                     <li><a href="{{URL('/')}}">Home</a></li>
                                     <li><a href="{{URL('/status')}}">Status</a></li>
-                                    <li><a href="{{URL('/faq')}}">FAQs</a></li>
                                     <li><a href="{{URL('/support')}}">Support</a></li>
                                 </ul>
                             </div>
@@ -142,9 +141,9 @@
                             <li class="nav-item"> <a class="nav-link active" id="profile-info-tab" data-bs-toggle="tab"
                                     href="#profile-info" role="tab" aria-controls="profile-info"
                                     aria-selected="true">Profile</a> </li>
-                            <li class="nav-item"> <a class="nav-link" id="card-info-tab" data-bs-toggle="tab"
+                            {{-- <li class="nav-item"> <a class="nav-link" id="card-info-tab" data-bs-toggle="tab"
                                     href="#card-info" role="tab" aria-controls="card-info" aria-selected="true">Card
-                                    Info</a> </li>
+                                    Info</a> </li> --}}
                             <li class="nav-item"> <a class="nav-link" id="changepass-tab" data-bs-toggle="tab"
                                     href="#changepass" role="tab" aria-controls="changepass"
                                     aria-selected="false">Change Password</a> </li>
@@ -163,41 +162,24 @@
                                         <div class="col-lg-8">
                                             <form id="personalInformation" method="post">
                                                 <div class="mb-3">
-                                                    <div class="form-check form-check-inline">
-                                                        <input id="male" name="profile" class="form-check-input"
-                                                            checked="" required type="radio">
-                                                        <label class="form-check-label" for="male">Male</label>
-                                                    </div>
-                                                    <div class="form-check form-check-inline">
-                                                        <input id="female" name="profile" class="form-check-input"
-                                                            required type="radio">
-                                                        <label class="form-check-label" for="female">Female</label>
-                                                    </div>
-                                                </div>
-                                                <div class="mb-3">
                                                     <label class="form-label" for="fullName">Full Name</label>
-                                                    <input type="text" value="Johne Cary" class="form-control"
-                                                        data-bv-field="fullName" id="fullName" required
-                                                        placeholder="Full Name">
+                                                    <input type="text" value="{{ucfirst(Auth::user()->fName)}} {{ucfirst(Auth::user()->lName)}}" disabled class="form-control">
                                                 </div>
                                                 <div class="mb-3">
                                                     <label class="form-label" for="mobileNumber">Mobile Number</label>
-                                                    <input type="text" value="9898989898" class="form-control"
-                                                        data-bv-field="mobilenumber" id="mobileNumber" required
-                                                        placeholder="Mobile Number">
+                                                    <input type="text" value="{{ucfirst(Auth::user()->number)}}" disabled class="form-control">
                                                 </div>
                                                 <div class="mb-3">
                                                     <label class="form-label" for="emailID">Email ID</label>
-                                                    <input type="text" value="jhonecary2018@gmail.com"
-                                                        class="form-control" data-bv-field="emailid" id="emailID"
-                                                        required placeholder="Email ID">
+                                                    <input type="text" value="{{ucfirst(Auth::user()->email)}}"
+                                                        class="form-control" disabled>
                                                 </div>
-                                                <div class="mb-3">
+                                                {{-- <div class="mb-3">
                                                     <label class="form-label" for="birthDate">Date of Birth</label>
                                                     <input id="birthDate" value="06-09-2002" type="text"
                                                         class="form-control" required placeholder="Date of Birth">
-                                                </div>
-                                                <div class="mb-3">
+                                                </div> --}}
+                                                {{-- <div class="mb-3">
                                                     <label class="form-label" for="inputCountry">Country</label>
                                                     <select class="form-select" id="inputCountry" name="country_id">
                                                         <option value=""> --- Please Select --- </option>
@@ -457,8 +439,8 @@
                                                         <option value="238">Zambia</option>
                                                         <option value="239">Zimbabwe</option>
                                                     </select>
-                                                </div>
-                                                <button class="btn btn-primary" type="submit">Update Now</button>
+                                                </div> --}}
+                                                {{-- <button class="btn btn-primary" type="submit">Update Now</button> --}}
                                             </form>
                                         </div>
                                         <div class="col-lg-4 mt-4 mt-lg-0 ">

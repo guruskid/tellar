@@ -70,7 +70,6 @@
                                 <ul class="navbar-nav">
                                     <li><a href="{{URL('/')}}">Home</a></li>
                                     <li><a href="{{URL('/status')}}">Status</a></li>
-                                    <li><a href="{{URL('/faq')}}">FAQs</a></li>
                                     <li><a href="{{URL('/support')}}">Support</a></li>
                                 </ul>
                             </div>
@@ -145,31 +144,33 @@
                             <!-- Orders History
           ============================================= -->
                             <h6>Dashboard</h6>
-                            <h4 class="mb-4">Welcome, {{ucfirst(Auth::user()->fName).' '.ucfirst(Auth::user()->lName)}}!</h4>
+                            <h4 class="mb-4">Welcome, {{ucfirst(Auth::user()->fName).' '.ucfirst(Auth::user()->lName)}}!
+                            </h4>
                             <hr class="mx-n4">
 
                             <div class="row">
-                                <div class="col-6 col-sm-6 bg-white shadow-md rounded p-3">
+                                <!-- Account Balance Column -->
+                                <div class="col-md-6 col-sm-12 bg-white shadow-md rounded p-3">
                                     <div class="row">
-                                        <div class="col-md-6">
-                                            <h6 class="text-muted">Wallet Balance</h6>
+                                        <div class="col-6 col-sm-6">
+                                            <h6 class="text-muted">Funded Balance</h6>
                                             <p class="text-5">&#x20A6;250</p>
                                         </div>
-                                        <div class="col-md-6 mt-3 text-end">
-                                            <button class="btn btn-sm btn-primary">Top Up</button>
+                                        <div class="col-6 col-sm-6">
+                                            <h6 class="text-muted">Available Balance</h6>
+                                            <p class="text-5">&#x20A6;250</p>
                                         </div>
                                     </div>
+                                    <button class="btn btn-primary w-100 mt-3">Top Up</button>
                                 </div>
-                                <div class="col-6 col-sm-6 bg-white shadow-md rounded p-3">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <h6 class="text-muted"> Total Transactions </h6>
-                                            <p class="text-5">0</p>
-                                        </div>
-                                    </div>
+                            
+                                <!-- Total Transactions Column -->
+                                <div class="col-md-6 col-sm-12 bg-white shadow-md rounded p-3 mt-3 mt-sm-0">
+                                    <h6 class="text-muted">Total Transactions</h6>
+                                    <p class="text-5">0</p>
                                 </div>
                             </div>
-
+                            
                             <hr class="mx-n4">
                             <div class="table-responsive">
                                 <table class="table table-hover">
@@ -213,7 +214,7 @@
                                             </td>
                                         </tr>
                                     </tbody> --}}
-                                    
+
                                 </table>
                                 <div class="text-center">
                                     {{-- <li class='fa fa-frown text-danger text-25'></li>

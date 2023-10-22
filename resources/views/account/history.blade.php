@@ -67,7 +67,6 @@
                                 <ul class="navbar-nav">
                                     <li><a href="{{URL('/')}}">Home</a></li>
                                     <li><a href="{{URL('/status')}}">Status</a></li>
-                                    <li><a href="{{URL('/faq')}}">FAQs</a></li>
                                     <li><a href="{{URL('/support')}}">Support</a></li>
                                 </ul>
                             </div>
