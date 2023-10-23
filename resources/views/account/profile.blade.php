@@ -452,7 +452,7 @@
                                                     Read our <a href="#">Privacy Policy</a>.</p>
                                                 <hr class="mx-n4">
                                                 <h3 class="text-4 mb-3">Billing Enquiries</h3>
-                                                <p class="mb-0">Do not hesitate to reach our <a href="#">support
+                                                <p class="mb-0">Do not hesitate to reach our <a href="{{ URL('support') }}">support
                                                         team</a> if you have any
                                                     queries.
                                                 </p>
@@ -723,7 +723,7 @@
                                                     Read our <a href="#">Privacy Policy</a>.</p>
                                                 <hr class="mx-n4">
                                                 <h3 class="text-4 mb-3">Billing Enquiries</h3>
-                                                <p class="mb-0">Do not hesitate to reach our <a href="#">support
+                                                <p class="mb-0">Do not hesitate to reach our <a href="{{ URL('support')}}">support
                                                         team</a> if you have any
                                                     queries.
                                                 </p>
