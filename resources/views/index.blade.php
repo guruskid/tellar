@@ -177,6 +177,15 @@
                                             <input class="form-control" id="amount" name="amount" placeholder="Enter Amount" type="text">
                                         </div>
                                         <span class="small" id="erroram"></span>
+                                        <div class="input-group mb-3" id="emailField">
+                                            <span class="input-group-text">@</span>
+                                            @if (Auth::user())
+                                                <input type="email" class="form-control" id="email" name="email" value="{{Auth::user()->email}}" readonly="readonly">
+                                            @else
+                                                <input type="email" class="form-control" id="email" name="email" placeholder="Enter Email">
+                                            @endif
+                                        </div>
+                                        <span class="small" id="errorem"></span>
                                         <div class="d-grid">
                                             {{-- <a class="btn btn-primary" id="recharge" href="{{URL('recharge-airtime')}}">Recharge Now</a> --}}
                                             {{-- <input type="submit" value="Recharge Now" id="recharge" class="btn btn-primary"> --}}
@@ -568,13 +577,18 @@
         $(document).ready(function () {
             const operator = $('#operator').hide();
             const amount = $('#amount').hide();
+            const email = $('#email').hide();
             const recharge = $('#recharge').hide();
             const mobileNumber = $('#mobileNumber');
             const errorNum = $('#errornum').hide();
             const errorAm = $('#erroram').hide();
+            const errorem = $('#errorem').hide();
             const amountField = $('#amountField').hide();
+            const emailField = $('#emailField').hide();
+            const authUser = "{{Auth::user()}}";
             
             mobileNumber.on('input', function() {
+                enterPressed = false;
                 const inputLength = $(this).val().length;
 
                 if (inputLength < 11) {
@@ -583,6 +597,7 @@
                     amount.hide();
                     errorAm.hide();
                     amountField.hide();
+                    emailField.hide();
                     recharge.hide();
                 } else if (inputLength > 11) {
                     errorNum.addClass('text-danger').html('11 digits are required').show();
@@ -590,8 +605,14 @@
                     amount.hide();
                     errorAm.hide();
                 } else if (inputLength === 11) {
-                    errorNum.hide();
-                    operator.show();
+                    if(authUser) {
+                        errorNum.hide();
+                        recharge.show();
+                        operator.show();
+                    } else {
+                        errorNum.hide();
+                        operator.show();
+                    }
                 }
             });
 
@@ -602,6 +623,7 @@
                 if (selectedOperator === 'MTN' || selectedOperator === 'GLO' || selectedOperator === '9 Mobile' || selectedOperator === 'Airtel') {
                     amount.show();
                     amountField.show();
+                    emailField.hide();
                 } else {
                     amount.hide();
                     recharge.hide();
@@ -619,9 +641,24 @@
                     recharge.hide();
                 } else {
                     errorAm.hide();
-                    recharge.show();
+                    emailField.show();
+                    email.show();
+                    // recharge.show();
 
                 } 
+            });
+
+            email.on('input', function() {
+                const inputEmail = $(this).val();
+                const filter = /^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+
+                if(!filter.test(inputEmail)) {
+                    errorem.show().addClass('text-danger').html('Enter a valid email');
+                    recharge.hide();
+                } else {
+                    errorem.hide();
+                    recharge.show();
+                }
             });
         });
     </script>

@@ -70,7 +70,6 @@
                 <ul class="navbar-nav">
                     <li class="active"><a href="{{URL('/')}}">Home</a></li>
                     <li ><a href="{{URL('/status')}}">Status</a></li>
-                    <li ><a href="{{URL('/faq')}}">FAQs</a></li>
                     <li ><a href="{{URL('/support')}}">Support</a></li>
                 </ul>
             </div>
@@ -171,6 +170,10 @@
                 <p class="col-sm text-muted mb-0 mb-sm-3">Amount:</p>
                 <p class="col-sm text-sm-end fw-500">&#x20A6;{{$amount}}</p>
               </div>
+              <div class="row">
+                <p class="col-sm text-muted mb-0 mb-sm-3">Email:</p>
+                <p class="col-sm text-sm-end fw-500">{{$email}}</p>
+              </div>
               {{-- <div class="row">
                 <p class="col-12 text-muted mb-0">Plan Description:</p>
                 <p class="col-12 text-1">Local calls free & STD calls free & Roaming Incoming & Outgoing calls free &
@@ -179,7 +182,7 @@
               <div class="bg-light-4 rounded p-3">
                 <div class="row">
                   <div class="col-sm text-3 fw-600">Payment Amount:</div>
-                  <div class="col-sm text-sm-end text-5 fw-500">&#x20A6;150</div>
+                  <div class="col-sm text-sm-end text-5 fw-500">&#x20A6;{{$amount}}</div>
                 </div>
               </div>
               {{-- <p class="text-center my-4"><a class="btn-link" data-bs-toggle="collapse" href="#couponCode"
@@ -191,7 +194,7 @@
                   <button class="btn btn-secondary" type="submit">Apply</button>
                 </div>
               </div> --}}
-              <div class="d-grid mt-4"><a href="{{route('pay', [ $number, $network, $amount])}}" class="btn btn-primary">Make Payment</a></div>
+              <div class="d-grid mt-4"><a href="{{route('pay', [ $number, $network, $amount, $email])}}" class="btn btn-primary">Make Payment</a></div>
             </div>
           </div>
         </div>
