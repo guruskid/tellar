@@ -19,6 +19,7 @@ class transactController extends Controller
         $amount = $request->input('amount');
         $email = $request->input('email');
 
+
         if ($number == null || $network == null || $amount == null || $email == null) {
             return redirect()->back();
         }
