@@ -34,7 +34,7 @@ class transactController extends Controller
             $paystack = new Paystack();
 
             $paymentData = [
-                'amount' => $amount,  // Replace with the amount you want to charge
+                'amount' => $amount . '00',  // Replace with the amount you want to charge
                 'email' => $email, // Replace with the customer's email
                 'metadata' => json_encode(['order_id' => '12345']), // Replace with relevant metadata
                 'subject' => 'Airtime',
