@@ -60,12 +60,16 @@ class transactController extends Controller
 
     public function showPaymentSuccess()
     {
-
         return view('settle.payment-success');
     }
 
     public function showAirtimePaymentSuccess()
     {
         return view('settle.recharge-payment-success');
+    }
+
+    public function showDataPaymentSuccess()
+    {
+        return view('settle.data-payment-success');
     }
 }
