@@ -58,13 +58,14 @@ class transactController extends Controller
         }
     }
 
-    public function showAirtimePayment()
+    public function showPaymentSuccess()
     {
-        // $number = $request->input('number');
-        // $network = $request->input('network');
-        // $amount = $request->input('amount');
 
-        // return view('settle.recharge-order-summary', compact('number', 'network', 'amount'));
-        return view('settle.recharge-payment');
+        return view('settle.payment-success');
+    }
+
+    public function showAirtimePaymentSuccess()
+    {
+        return view('settle.recharge-payment-success');
     }
 }

@@ -133,7 +133,7 @@
           <!-- Steps Progress bar end -->
           <div class="col-lg-12 text-center mt-5">
             <p class="text-success text-16 lh-1"><i class="fas fa-check-circle"></i></p>
-            <h2 class="text-8">Recharge Successful</h2>
+            <h2 class="text-8">Transaction Done Successful</h2>
             <p class="lead">We are processing the same and you will be notified via email.</p>
           </div>
           <div class="col-md-8 col-lg-6 col-xl-5 mx-auto">
