@@ -24,7 +24,7 @@ class transactController extends Controller
             return redirect()->back();
         }
 
-        return view('settle.recharge-order', compact('number', 'network', 'amount', 'email'));
+        return view('settle.order', compact('number', 'network', 'amount', 'email'));
         // return view('settle.recharge-order', );
     }
 

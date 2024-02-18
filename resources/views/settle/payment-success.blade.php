@@ -71,7 +71,6 @@
                                 <ul class="navbar-nav">
                                     <li class="active"><a href="{{URL('/')}}">Home</a></li>
                                     <li><a href="{{URL('/status')}}">Status</a></li>
-                                    <li><a href="{{URL('/faq')}}">FAQs</a></li>
                                     <li><a href="{{URL('/support')}}">Support</a></li>
                                 </ul>
                             </div>
@@ -148,7 +147,7 @@
                     <div class="col-lg-12 text-center mt-5">
                         <p class="text-success text-16 lh-1"><i class="fas fa-check-circle"></i></p>
                         <h2 class="text-8">Transaction Done Successful</h2>
-                        <p class="lead">We are processing the same and you will be notified via email.</p>
+                        <p class="lead">We are processing the payment you will be notified.</p>
                     </div>
                     <div class="col-md-8 col-lg-6 col-xl-5 mx-auto">
                         <div class="bg-white shadow-sm rounded p-4 p-lg-5 mb-4">
@@ -175,7 +174,8 @@
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Customer Name</div>
-                                <div class="col-sm text-sm-end fw-600">{{ucfirst(Auth::user()->fName)}} {{ucfirst(Auth::user()->lName)}}</div>
+                                <div class="col-sm text-sm-end fw-600">{{ucfirst(Auth::user()->fName)}}
+                                    {{ucfirst(Auth::user()->lName)}}</div>
                             </div>
                             @endif
                             <hr>
@@ -189,8 +189,8 @@
                 class="btn-link text-muted mx-3 my-2 align-items-center d-inline-flex"><span class="text-5 me-2"><i
                     class="fas fa-print"></i></span>Print Receipt</a> <a href="#"
                 class="btn-link text-muted mx-3 my-2 align-items-center d-inline-flex"><span class="text-5 me-2"><i
-                    class="far fa-envelope"></i></span>Email Receipt</a> --}} <p class="mt-4 mb-0"><a href="#"
-                                    class="btn btn-primary">Make another Recharge</a></p>
+                    class="far fa-envelope"></i></span>Email Receipt</a> --}} <p class="mt-4 mb-0"><a
+                                    href="{{URL('/')}}" class="btn btn-primary">Home</a></p>
                         </div>
                     </div>
                 </div>
@@ -201,9 +201,9 @@
   ============================================= -->
             <footer id="footer">
                 <div class="container">
-                  <div class="footer-copyright">
-                    <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
-                  </div>
+                    <div class="footer-copyright">
+                        <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
+                    </div>
                 </div>
             </footer>
             <!-- Footer end -->

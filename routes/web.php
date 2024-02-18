@@ -114,8 +114,8 @@ Route::get('reset/{id}', [App\Http\Controllers\Auth\ResetPasswordController::cla
 Route::post('reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('reset');
 
 // airtime route and view
-Route::get('recharge-airtime', [App\Http\Controllers\transactController::class, 'showAirtimeOrder'])->name('recharge');
-Route::get('recharge-airtime-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\transactController::class, 'processAirtime'])->name('pay');
+Route::get('order', [App\Http\Controllers\transactController::class, 'showAirtimeOrder'])->name('recharge');
+Route::get('order-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\transactController::class, 'processAirtime'])->name('pay');
 Route::get('payment-success', [App\Http\Controllers\transactController::class, 'showPaymentSuccess']);
 Route::get('recharge-payment-success', [App\Http\Controllers\transactController::class, 'showAirtimePaymentSuccess']);
 Route::get('data-payment-success', [App\Http\Controllers\transactController::class, 'showDataPaymentSuccess']);
