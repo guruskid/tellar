@@ -75,6 +75,7 @@ Route::get('status', function () {
 Route::get('status/details', function () {
     return view('transact.details');
 });
+Route::get('status/{id}', [App\Http\Controllers\transactController::class, 'showStatus'])->name('status');
 
 // Route::get('status/{id}', function () {
 //     return view('transact.status');
@@ -88,6 +89,9 @@ Route::get('status/details', function () {
 //     return view('transact.details');
 // });
 
+Route::get('/check', function () {
+    return view('settle.recharge-payment');
+});
 
 
 // Sign In Routes...
@@ -114,10 +118,14 @@ Route::get('reset/{id}', [App\Http\Controllers\Auth\ResetPasswordController::cla
 Route::post('reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('reset');
 
 // airtime route and view
-Route::get('order', [App\Http\Controllers\transactController::class, 'showAirtimeOrder'])->name('recharge');
-Route::get('order-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\transactController::class, 'processAirtime'])->name('pay');
 Route::get('payment-success', [App\Http\Controllers\transactController::class, 'showPaymentSuccess']);
-Route::get('recharge-payment-success', [App\Http\Controllers\transactController::class, 'showAirtimePaymentSuccess']);
+Route::get('airtime', [App\Http\Controllers\transactController::class, 'showAirtimeOrder'])->name('airtime');
+Route::get('airtime-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\transactController::class, 'processAirtime'])->name('pay');
+Route::get('airtime-payment-success', [App\Http\Controllers\transactController::class, 'showAirtimePaymentSuccess']);
+
+// data route and view
+Route::get('data', [App\Http\Controllers\transactController::class, 'showDataOrder'])->name('data');
+Route::get('data-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\transactController::class, 'processData'])->name('data-pay');
 Route::get('data-payment-success', [App\Http\Controllers\transactController::class, 'showDataPaymentSuccess']);
 
 // account route and view

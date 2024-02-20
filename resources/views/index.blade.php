@@ -41,7 +41,7 @@
                 <div class="chase-dot"></div>
             </div>
         </div>
-      </div>
+    </div>
     <!-- Preloader End -->
 
     <!-- Document Wrapper   
@@ -58,7 +58,8 @@
                         <!-- Logo
           ============================================= -->
                         <div class="logo">
-                            <a href="{{ URL('/')}}"><img src="{{ URL('/images/logo.png')}}" alt="Tellar" width="120" /></a>
+                            <a href="{{ URL('/')}}"><img src="{{ URL('/images/logo.png')}}" alt="Tellar"
+                                    width="120" /></a>
                         </div><!-- Logo end -->
 
                     </div>
@@ -90,19 +91,19 @@
                             <ul class="navbar-nav">
 
                                 @guest
-                                    @if (Route::has('signin'))
-                                        <li><a href="{{ route('signin')}}">Sign In</a> </li>
-                                    @endif
+                                @if (Route::has('signin'))
+                                <li><a href="{{ route('signin')}}">Sign In</a> </li>
+                                @endif
 
-                                    @if (Route::has('signup'))
-                                        <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
-                                                    href="{{Route('signup')}}">Sign
-                                                    Up</a></li>
-                                    @endif
-                                    
+                                @if (Route::has('signup'))
+                                <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
+                                        href="{{Route('signup')}}">Sign
+                                        Up</a></li>
+                                @endif
+
                                 @else
-                                    <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
-                                    href="{{Route('account')}}">Dashboard</a></li>
+                                <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
+                                        href="{{Route('account')}}">Dashboard</a></li>
                                 @endguest
                             </ul>
                         </nav>
@@ -121,14 +122,14 @@
             <div class="bg-secondary">
                 <div class="container">
                     <ul class="nav nav-tabs border-bottom style-3" id="myTab" role="tablist">
-                        <li class="nav-item"> <a class="nav-link active" id="airtime-tab" data-bs-toggle="tab"
-                                href="#airtime" role="tab" aria-controls="airtime" aria-selected="true"><span><i
+                        <li class="nav-item"> <a class="nav-link" id="airtime-tab" data-bs-toggle="tab" href="#airtime"
+                                role="tab" aria-controls="airtime" aria-selected="true"><span><i
                                         class="fas fa-mobile-alt"></i></span> Airtime</a> </li>
-                        {{-- <li class="nav-item"> <a class="nav-link" id="data-tab" data-bs-toggle="tab" href="#data"
+                        <li class="nav-item"> <a class="nav-link active" id="data-tab" data-bs-toggle="tab" href="#data"
                                 role="tab" aria-controls="data" aria-selected="false"><span><i
                                         class="fab fa-internet-explorer position-relative"><span
                                             class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                                            style="font-size: 9px">New</span></i></span> Data </a></li> --}}
+                                            style="font-size: 9px">New</span></i></span> Data </a></li>
                         {{-- <li class="nav-item"> <a class="nav-link" id="cabletv-tab" data-bs-toggle="tab" href="#cabletv"
                                 role="tab" aria-controls="cabletv" aria-selected="false"><span><i
                                         class="fas fa-tv"></i></span> Cable Tv</a> </li> --}}
@@ -147,7 +148,7 @@
             <!-- Secondary Navigation end -->
             <div id="myTabContent" class="tab-content pt-4 pb-2">
                 <!-- Airtime start -->
-                <div class="tab-pane fade show active" id="airtime" role="tabpanel" aria-labelledby="airtime-tab">
+                <div class="tab-pane fade" id="airtime" role="tabpanel" aria-labelledby="airtime-tab">
                     <section class="container">
                         <div class="bg-white shadow-md rounded p-4">
                             <div class="row g-4">
@@ -155,13 +156,13 @@
                                 <!-- Mobile Recharge
                   ============================================= -->
                                 <div class="col-lg-4 col-xxl-5">
-                                    <h2 class="text-4 mb-3">Airtime Recharge</h2>
-                                    <form id="recharge-bill" method="GET" action="{{Route('recharge')}}">
+                                    <h2 class="text-4 mb-3">Airtime Top Up</h2>
+                                    <form method="GET" action="{{Route('airtime')}}">
                                         @csrf
                                         <div class="mb-3">
                                             <input type="text" class="form-control" data-bv-field="number"
                                                 id="mobileNumber" name="number" placeholder="Enter Mobile Number">
-                                                <span class="small" id="errornum"></span>
+                                            <span class="small" id="errornum"></span>
                                         </div>
                                         <div class="mb-3">
                                             <select class="form-select" id="operator" name="network">
@@ -172,24 +173,25 @@
                                                 <option value="Airtel">Airtel</option>
                                             </select>
                                         </div>
-                                        <div class="input-group mb-3" id="amountField"> 
+                                        <div class="input-group mb-3" id="amountField">
                                             <span class="input-group-text">&#x20A6;</span>
-                                            <input class="form-control" id="amount" name="amount" placeholder="Enter Amount" type="text">
+                                            <input class="form-control" id="amount" name="amount"
+                                                placeholder="Enter Amount" type="text">
                                         </div>
                                         <span class="small" id="erroram"></span>
                                         <div class="input-group mb-3" id="emailField">
                                             <span class="input-group-text">@</span>
                                             @if (Auth::user())
-                                                <input type="email" class="form-control" id="email" name="email" value="{{Auth::user()->email}}" readonly="readonly">
+                                            <input type="email" class="form-control" id="email" name="email"
+                                                value="{{Auth::user()->email}}" readonly="readonly">
                                             @else
-                                                <input type="email" class="form-control" id="email" name="email" placeholder="Enter Email">
+                                            <input type="email" class="form-control" id="email" name="email"
+                                                placeholder="Enter Email">
                                             @endif
                                         </div>
                                         <span class="small" id="errorem"></span>
                                         <div class="d-grid">
-                                            {{-- <a class="btn btn-primary" id="recharge" href="{{URL('recharge-airtime')}}">Recharge Now</a> --}}
-                                            {{-- <input type="submit" value="Recharge Now" id="recharge" class="btn btn-primary"> --}}
-                                            <button type="submit" class="btn btn-primary" id="recharge">Recharge Now</button>
+                                            <button type="submit" class="btn btn-primary" id="recharge">Recharge</button>
                                         </div>
                                     </form>
                                 </div>
@@ -216,7 +218,7 @@
                 <!-- Airtime end -->
 
                 <!-- Data start -->
-                <div class="tab-pane fade" id="data" role="tabpanel" aria-labelledby="data-tab">
+                <div class="tab-pane fade show active" id="data" role="tabpanel" aria-labelledby="data-tab">
                     <section class="container">
                         <div class="bg-white shadow-md rounded p-4">
                             <div class="row g-4">
@@ -224,25 +226,42 @@
                                 <!-- Mobile Recharge
                           ============================================= -->
                                 <div class="col-lg-4 col-xxl-5">
-                                    <h2 class="text-4 mb-3">Data Subscription</h2>
-                                    <form id="recharge-bill" method="post">
+                                    <h2 class="text-4 mb-3">Data Top Up</h2>
+                                    <form method="GET" action="{{Route('data')}}">
+                                        @csrf
                                         <div class="mb-3">
-                                            <select class="form-select" id="operator" required="">
-                                                <option value="">Select Your Operator</option>
-                                                <option>MTN</option>
-                                                <option>GLO</option>
-                                                <option>9 Mobile</option>
-                                                <option>Airtel</option>
+                                            <select class="form-select" id="dataOperator" name="network">
+                                                <option value="" selected disabled>Select Your Network</option>
+                                                <option value="MTN">MTN</option>
+                                                <option value="GLO">GLO</option>
+                                                <option value="9 Mobile">9 Mobile</option>
+                                                <option value="Airtel">Airtel</optionudo>
                                             </select>
                                         </div>
-                                        {{-- <div class="mb-3">
-                                  <input type="text" class="form-control" data-bv-field="number" id="mobileNumber" required
-                                    placeholder="Enter Mobile Number">
-                                </div> --}}
-                                        {{-- <div class="input-group mb-3"> <span class="input-group-text">$</span>
-                                  <input class="form-control" id="amount" placeholder="Enter Amount" required type="text">
-                                </div> --}}
-                                        {{-- <div class="d-grid"><a class="btn btn-primary" href="recharge-order-summary.html">Subscribe</a></div> --}}
+                                        <div class="mb-3">
+                                            <input type="text" class="form-control" data-bv-field="number" id="dataMobileNumber" placeholder="Enter Mobile Number">
+                                            <span class="small" id="dataErrornum"></span>
+                                        </div>
+                                        <div class="input-group mb-3" id="dataAmountField">
+                                            <span class="input-group-text">&#x20A6;</span>
+                                            <input class="form-control" id="dataAmount" placeholder="Enter Amount" type="text">
+                                        </div>
+                                        <span class="small" id="dataErroram"></span>
+                                        <div class="input-group mb-3" id="dataEmailField">
+                                            <span class="input-group-text">@</span>
+                                            @if (Auth::user())
+                                            <input type="email" class="form-control" id="dataEmail" name="dataemail"
+                                                value="{{Auth::user()->email}}" readonly="readonly">
+                                            @else
+                                            <input type="email" class="form-control" id="dataEmail" name="dataemail"
+                                                placeholder="Enter Email">
+                                            @endif
+                                        </div>
+                                        <span class="small" id="dataErrorem"></span>
+                                        {{-- <div class="d-grid"><a class="btn btn-primary">Top Up</a></div> --}}
+                                        <div class="d-grid">
+                                            <button type="submit" class="btn btn-primary" id="dataTopup">Top Up</button>
+                                        </div>
                                     </form>
                                 </div>
                                 <!-- Mobile Recharge end -->
@@ -495,23 +514,39 @@
     ============================================= -->
             <div class="section">
                 <div class="container">
-                    <div class="owl-carousel owl-theme" data-autoplay="true" data-loop="true" data-margin="50" data-items-xs="2" data-items-sm="3" data-items-md="4" data-items-lg="6">
-                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/mtn.png')}}" alt="MTN" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/9mobile.png')}}" alt="9 Mobile" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/airtel.png')}}" alt="Airtel" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/glo.png')}}" alt="Glo" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/dstv.png')}}" alt="DSTV" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/gotv.png')}}" alt="GOTV" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/Startimes.png')}}" alt="Startimes" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/JED.png')}}" alt="JED" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/KAEDCO.png')}}" alt="KAEDCO" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/KEDCO.png')}}" alt="KEDCO" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/PHED.png')}}" alt="PHED" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/IKEDC.png')}}" alt="IKEDC" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/AEDC.png')}}" alt="AEDC" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/EEDC.png')}}" alt="EEDC" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/IBEDC.png')}}" alt="IBEDC" /></a></div>
-                      </div>
+                    <div class="owl-carousel owl-theme" data-autoplay="true" data-loop="true" data-margin="50"
+                        data-items-xs="2" data-items-sm="3" data-items-md="4" data-items-lg="6">
+                        <div class="item"><a href="#"><img class="img-fluid"
+                                    src="{{URL('images/brands/operator/mtn.png')}}" alt="MTN" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid"
+                                    src="{{URL('images/brands/operator/9mobile.png')}}" alt="9 Mobile" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid"
+                                    src="{{URL('images/brands/operator/airtel.png')}}" alt="Airtel" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid"
+                                    src="{{URL('images/brands/operator/glo.png')}}" alt="Glo" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid"
+                                    src="{{URL('images/brands/operator/dstv.png')}}" alt="DSTV" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid"
+                                    src="{{URL('images/brands/operator/gotv.png')}}" alt="GOTV" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid"
+                                    src="{{URL('images/brands/operator/Startimes.png')}}" alt="Startimes" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid"
+                                    src="{{URL('images/brands/operator/JED.png')}}" alt="JED" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid"
+                                    src="{{URL('images/brands/operator/KAEDCO.png')}}" alt="KAEDCO" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid"
+                                    src="{{URL('images/brands/operator/KEDCO.png')}}" alt="KEDCO" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid"
+                                    src="{{URL('images/brands/operator/PHED.png')}}" alt="PHED" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid"
+                                    src="{{URL('images/brands/operator/IKEDC.png')}}" alt="IKEDC" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid"
+                                    src="{{URL('images/brands/operator/AEDC.png')}}" alt="AEDC" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid"
+                                    src="{{URL('images/brands/operator/EEDC.png')}}" alt="EEDC" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid"
+                                    src="{{URL('images/brands/operator/IBEDC.png')}}" alt="IBEDC" /></a></div>
+                    </div>
                 </div>
             </div>
             <!-- Partners end -->
@@ -551,13 +586,13 @@
                     </div>
                 </div>
             </section>
-    <div class="container">
-        <div class="footer-copyright">
-          <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
-        </div>
-    </div>
-    </footer>
-    <!-- Footer end -->
+            <div class="container">
+                <div class="footer-copyright">
+                    <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
+                </div>
+            </div>
+        </footer>
+        <!-- Footer end -->
 
     </div><!-- Document Wrapper end -->
 
@@ -575,6 +610,7 @@
 
     <script>
         $(document).ready(function () {
+            // Airtime Top Up
             const operator = $('#operator').hide();
             const amount = $('#amount').hide();
             const email = $('#email').hide();
@@ -586,8 +622,20 @@
             const amountField = $('#amountField').hide();
             const emailField = $('#emailField').hide();
             const authUser = "{{Auth::user()}}";
-            
-            mobileNumber.on('input', function() {
+
+            // Data Yop Up
+            const dataOperator = $('#dataOperator');
+            const dataAmount = $('#dataAmount');
+            const dataEmail = $('#dataEmail').hide();
+            const dataTopup = $('#dataTopup').hide();
+            const dataMobileNumber = $('#dataMobileNumber').hide();
+            const dataErrorNum = $('#dataErrornum').hide();
+            const dataErrorAm = $('#dataErroram').hide();
+            const dataErrorem = $('#dataErrorem').hide();
+            const dataAmountField = $('#dataAmountField').hide();
+            const dataEmailField = $('#dataEmailField').hide();
+
+            mobileNumber.on('input', function () {
                 enterPressed = false;
                 const inputLength = $(this).val().length;
 
@@ -605,9 +653,9 @@
                     amount.hide();
                     errorAm.hide();
                 } else if (inputLength === 11) {
-                    if(authUser) {
+                    if (authUser) {
                         errorNum.hide();
-                        recharge.show();
+                        // recharge.show();
                         operator.show();
                     } else {
                         errorNum.hide();
@@ -617,10 +665,11 @@
             });
 
 
-            operator.on('change', function() {
+            operator.on('change', function () {
                 const selectedOperator = $(this).val();
 
-                if (selectedOperator === 'MTN' || selectedOperator === 'GLO' || selectedOperator === '9 Mobile' || selectedOperator === 'Airtel') {
+                if (selectedOperator === 'MTN' || selectedOperator === 'GLO' || selectedOperator ===
+                    '9 Mobile' || selectedOperator === 'Airtel') {
                     amount.show();
                     amountField.show();
                     emailField.hide();
@@ -632,12 +681,13 @@
             });
 
 
-            amount.on('input', function() {
+            amount.on('input', function () {
                 const inputAmount = $(this).val();
                 const minimumAmount = 100;
 
                 if (inputAmount < minimumAmount) {
-                    errorAm.show().addClass('text-danger').html(`Minimum amount is &#x20A6;${minimumAmount}`);
+                    errorAm.show().addClass('text-danger').html(
+                        `Minimum amount is &#x20A6;${minimumAmount}`);
                     recharge.hide();
                 } else {
                     errorAm.hide();
@@ -645,14 +695,14 @@
                     email.show();
                     // recharge.show();
 
-                } 
+                }
             });
 
-            email.on('input', function() {
+            email.on('input', function () {
                 const inputEmail = $(this).val();
                 const filter = /^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;
 
-                if(!filter.test(inputEmail)) {
+                if (!filter.test(inputEmail)) {
                     errorem.show().addClass('text-danger').html('Enter a valid email');
                     recharge.hide();
                 } else {
@@ -660,6 +710,68 @@
                     recharge.show();
                 }
             });
+
+            // Data Top Up
+            dataOperator.on('change', function () {
+                const dataNetwork = $(this).val();
+
+                if (['9 Mobile', 'Airtel', 'MTN', 'GLO'].includes(dataNetwork)) {
+                    dataMobileNumber.show();
+                    // dataTopup.hide();
+                } else {
+                    dataMobileNumber.hide();
+                }
+                
+            });
+
+            dataMobileNumber.on('input', function () {
+                // alert('hello');
+                const dataInputNumber = $(this).val().length;
+                const dataMinimumNumber = 11;
+
+                if (dataInputNumber !== dataMinimumNumber) {
+                    dataErrorNum.show().addClass('text-danger').html(`${dataMinimumNumber} digits are required`);
+                } else {
+                    dataErrorNum.hide();
+                    dataAmountField.show();
+                    dataAmount.show();
+                    // alert('hello');
+                }
+            });
+
+            dataAmount.on('input', function () {
+                const dataInputAmount = $(this).val();
+                const dataMinimumAmount = 100;
+
+                if (dataInputAmount < dataMinimumAmount) {
+                    dataErrorAm.show().addClass('text-danger').html(`Minimum amount is &#x20A6;${dataMinimumAmount}`);
+                    dataTopup.hide();
+                    dataEmailField.hide();
+                    dataEmail.hide();
+                } else {
+                    dataErrorAm.hide();
+                    dataEmailField.show();
+                    dataEmail.show();
+                    // dataTopup.show();
+                }
+            })
+
+            if (!authUser) {
+                dataEmail.on('input', function () {
+                    const dataInputEmail = $(this).val();
+                    const filter = /^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+
+                    if (!filter.test(dataInputEmail)) {
+                        dataErrorem.show().addClass('text-danger').html('Enter a valid email');
+                        dataTopup.hide();
+                    } else {
+                        dataErrorem.hide();
+                        dataTopup.show();
+                    }
+                });
+            } else {
+                dataTopup.show();
+            }
         });
     </script>
 

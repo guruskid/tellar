@@ -24,8 +24,7 @@ class transactController extends Controller
             return redirect()->back();
         }
 
-        return view('settle.order', compact('number', 'network', 'amount', 'email'));
-        // return view('settle.recharge-order', );
+        return view('settle.airtime-order', compact('number', 'network', 'amount', 'email'));
     }
 
     public function processAirtime($number, $network, $amount, $email)
@@ -65,7 +64,7 @@ class transactController extends Controller
 
     public function showAirtimePaymentSuccess()
     {
-        return view('settle.recharge-payment-success');
+        return view('settle.airtime-payment-success');
     }
 
     public function showDataPaymentSuccess()

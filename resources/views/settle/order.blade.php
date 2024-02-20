@@ -146,7 +146,7 @@
                     <!-- Steps Progress bar end -->
 
                     <div class="col-lg-12 text-center mt-5">
-                        <h2 class="text-8 mb-4">Order Summary</h2>
+                        <h2 class="text-8 mb-4">Order {{$name}} Summary</h2>
                     </div>
                     <div class="col-md-8 col-lg-7 col-xl-6 mx-auto">
                         <div class="bg-white shadow-sm rounded text-3 p-3 pt-sm-4 pb-sm-5 px-sm-5 mb-0 mb-sm-4">
