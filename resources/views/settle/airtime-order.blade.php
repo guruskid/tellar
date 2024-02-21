@@ -150,7 +150,7 @@
                     </div>
                     <div class="col-md-8 col-lg-7 col-xl-6 mx-auto">
                         <div class="bg-white shadow-sm rounded text-3 p-3 pt-sm-4 pb-sm-5 px-sm-5 mb-0 mb-sm-4">
-                            <h3 class="text-5 fw-400 mb-3 mb-sm-4 text-center">Confirm TopUp Details</h3>
+                            <h3 class="text-5 fw-400 mb-3 mb-sm-4 text-center">Confirm Details</h3>
                             <hr class="mx-n3 mx-sm-n5 mb-4">
                             <div class="row">
                                 <p class="col-sm text-muted mb-0 mb-sm-3">Mobile Number:</p>

@@ -146,19 +146,19 @@
                     <!-- Steps Progress bar end -->
 
                     <div class="col-lg-12 text-center mt-5">
-                        <h2 class="text-8 mb-4">Order {{$name}} Summary</h2>
+                        <h2 class="text-8 mb-4">Data Top Up Summary</h2>
                     </div>
                     <div class="col-md-8 col-lg-7 col-xl-6 mx-auto">
                         <div class="bg-white shadow-sm rounded text-3 p-3 pt-sm-4 pb-sm-5 px-sm-5 mb-0 mb-sm-4">
-                            <h3 class="text-5 fw-400 mb-3 mb-sm-4 text-center">Confirm Recharge Details</h3>
+                            <h3 class="text-5 fw-400 mb-3 mb-sm-4 text-center">Confirm Details</h3>
                             <hr class="mx-n3 mx-sm-n5 mb-4">
                             <div class="row">
                                 <p class="col-sm text-muted mb-0 mb-sm-3">Mobile Number:</p>
-                                <p class="col-sm text-sm-end fw-500">{{$number}}</p>
+                                <p class="col-sm text-sm-end fw-500">{{$dataNumber}}</p>
                             </div>
                             <div class="row">
                                 <p class="col-sm text-muted mb-0 mb-sm-3">Operator:</p>
-                                <p class="col-sm text-sm-end fw-500">{{$network}}</p>
+                                <p class="col-sm text-sm-end fw-500">{{$dataNetwork}}</p>
                             </div>
                             {{-- <div class="row">
                 <p class="col-sm text-muted mb-0 mb-sm-3">Plan:</p>
@@ -166,15 +166,15 @@
               </div> --}}
                             <div class="row">
                                 <p class="col-sm text-muted mb-0 mb-sm-3">Validity:</p>
-                                <p class="col-sm text-sm-end fw-500">Talktime</p>
+                                <p class="col-sm text-sm-end fw-500">30 Days</p>
                             </div>
                             <div class="row">
                                 <p class="col-sm text-muted mb-0 mb-sm-3">Amount:</p>
-                                <p class="col-sm text-sm-end fw-500">&#x20A6;{{$amount}}</p>
+                                <p class="col-sm text-sm-end fw-500">&#x20A6;{{$dataAmount}}</p>
                             </div>
                             <div class="row">
                                 <p class="col-sm text-muted mb-0 mb-sm-3">Email:</p>
-                                <p class="col-sm text-sm-end fw-500">{{$email}}</p>
+                                <p class="col-sm text-sm-end fw-500">{{$dataEmail}}</p>
                             </div>
                             {{-- <div class="row">
                 <p class="col-12 text-muted mb-0">Plan Description:</p>
@@ -184,7 +184,7 @@
                             <div class="bg-light-4 rounded p-3">
                                 <div class="row">
                                     <div class="col-sm text-3 fw-600">Payment Amount:</div>
-                                    <div class="col-sm text-sm-end text-5 fw-500">&#x20A6;{{$amount}}</div>
+                                    <div class="col-sm text-sm-end text-5 fw-500">&#x20A6;{{$dataAmount}}</div>
                                 </div>
                             </div>
                             {{-- <p class="text-center my-4"><a class="btn-link" data-bs-toggle="collapse" href="#couponCode"
@@ -196,7 +196,7 @@
                   <button class="btn btn-secondary" type="submit">Apply</button>
                 </div>
               </div> --}}
-                            <div class="d-grid mt-4"><a href="{{route('pay', [ $number, $network, $amount, $email])}}"
+                            <div class="d-grid mt-4"><a href="{{route('data-pay', [ $dataNumber, $dataNetwork, $dataAmount, $dataEmail])}}"
                                     class="btn btn-primary">Make Payment</a></div>
                         </div>
                     </div>

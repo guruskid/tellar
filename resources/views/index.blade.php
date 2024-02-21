@@ -239,12 +239,12 @@
                                             </select>
                                         </div>
                                         <div class="mb-3">
-                                            <input type="text" class="form-control" data-bv-field="number" id="dataMobileNumber" placeholder="Enter Mobile Number">
+                                            <input type="text" class="form-control" data-bv-field="number" id="dataMobileNumber" name="datanumeber" placeholder="Enter Mobile Number">
                                             <span class="small" id="dataErrornum"></span>
                                         </div>
                                         <div class="input-group mb-3" id="dataAmountField">
                                             <span class="input-group-text">&#x20A6;</span>
-                                            <input class="form-control" id="dataAmount" placeholder="Enter Amount" type="text">
+                                            <input class="form-control" id="dataAmount" name="dataamount" placeholder="Enter Amount" type="text">
                                         </div>
                                         <span class="small" id="dataErroram"></span>
                                         <div class="input-group mb-3" id="dataEmailField">
@@ -731,6 +731,8 @@
 
                 if (dataInputNumber !== dataMinimumNumber) {
                     dataErrorNum.show().addClass('text-danger').html(`${dataMinimumNumber} digits are required`);
+                    dataAmountField.hide();
+                    dataAmount.hide();
                 } else {
                     dataErrorNum.hide();
                     dataAmountField.show();
