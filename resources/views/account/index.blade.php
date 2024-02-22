@@ -87,7 +87,7 @@
                         <nav class="login-signup navbar navbar-expand">
                             <ul class="navbar-nav">
                                 <li class="profile dropdown active"><a class="pe-0 dropdown-toggle" href="#"
-                                        title="My Profile"><span class="d-none d-sm-inline-block">My Profile</span>
+                                        title="My Profile"><span class="d-none d-sm-inline-block">{{ucfirst(Auth::user()->fName)}} {{ucfirst(Auth::user()->lName)}}</span>
                                         <span class="user-icon ms-sm-2"><i class="fas fa-user"></i></span></a>
                                     <ul class="dropdown-menu">
                                         <li class="text-center text-3 py-2">Hi, {{ucfirst(Auth::user()->fName)}}
@@ -150,7 +150,7 @@
 
                             <div class="row">
                                 <!-- Account Balance Column -->
-                                <div class="col-md-6 col-sm-12 bg-white shadow-md rounded p-3">
+                                <div class="col-md-6 col-sm-12 p-3">
                                     <div class="row">
                                         <div class="col-6 col-sm-6">
                                             <h6 class="text-muted">Funded Balance</h6>
@@ -165,7 +165,7 @@
                                 </div>
                             
                                 <!-- Total Transactions Column -->
-                                <div class="col-md-6 col-sm-12 bg-white shadow-md rounded p-3 mt-3 mt-sm-0">
+                                <div class="col-md-6 col-sm-12 p-3 mt-3 mt-sm-0">
                                     <h6 class="text-muted">Total Transactions</h6>
                                     <p class="text-5">0</p>
                                 </div>

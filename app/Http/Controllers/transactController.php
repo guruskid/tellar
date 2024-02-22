@@ -26,38 +26,32 @@ class transactController extends Controller
 
         return redirect($paymentUrl);
     }
-    //
-    public function showAirtimeOrder(Request $request)
+    // airtime and data route and view
+    public function showOrder(Request $request, $type)
     {
-
         $number = $request->input('number');
         $network = $request->input('network');
         $amount = $request->input('amount');
         $email = $request->input('email');
 
-
-        if ($number == null || $network == null || $amount == null || $email == null) {
-            return redirect()->back();
-        }
-
-        return view('settle.airtime-order', compact('number', 'network', 'amount', 'email'));
-    }
-
-    public function showDataOrder(Request $request)
-    {
-
-        $dataNetwork = $request->input('network');
+        $dataNetwork = $request->input('datanetwork');
         $dataNumber = $request->input('datanumeber');
         $dataAmount = $request->input('dataamount');
         $dataEmail = $request->input('dataemail');
 
-        if ($dataNetwork == null || $dataNumber == null || $dataAmount == null || $dataEmail == null) {
+        if (($type == 'airtime' && ($number == null || $network == null || $amount == null || $email == null))
+            || ($type == 'data' && ($dataNetwork == null || $dataNumber == null || $dataAmount == null || $dataEmail == null))
+        ) {
             return redirect()->back();
         }
 
-        return view('settle.data-order', compact('dataNetwork', 'dataNumber', 'dataAmount', 'dataEmail'));
+        $view = ($type == 'airtime') ? 'settle.airtime-order' : 'settle.data-order';
+        $data = ($type == 'airtime') ? compact('number', 'network', 'amount', 'email') : compact('dataNetwork', 'dataNumber', 'dataAmount', 'dataEmail');
+
+        return view($view, $data);
     }
 
+    // processing data
     public function processData($dataNetwork, $dataNumber, $dataAmount, $dataEmail)
     {
         if (Auth::id() == null) {
@@ -72,6 +66,7 @@ class transactController extends Controller
         }
     }
 
+    // processing airtime
     public function processAirtime($number, $network, $amount, $email)
     {
         if (Auth::id() == null) {

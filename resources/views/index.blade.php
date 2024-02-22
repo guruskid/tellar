@@ -230,7 +230,7 @@
                                     <form method="GET" action="{{Route('data')}}">
                                         @csrf
                                         <div class="mb-3">
-                                            <select class="form-select" id="dataOperator" name="network">
+                                            <select class="form-select" id="dataOperator" name="datanetwork">
                                                 <option value="" selected disabled>Select Your Network</option>
                                                 <option value="MTN">MTN</option>
                                                 <option value="GLO">GLO</option>
@@ -655,7 +655,7 @@
                 } else if (inputLength === 11) {
                     if (authUser) {
                         errorNum.hide();
-                        // recharge.show();
+                        recharge.show();
                         operator.show();
                     } else {
                         errorNum.hide();
