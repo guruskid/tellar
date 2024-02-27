@@ -116,9 +116,8 @@
         <div id="content">
             <div class="container">
                 <div class="row my-5">
-                    <div class="col-md-11 mx-auto">
-                        <!-- Steps Progress bar
-      ============================================= -->
+                    <!-- Steps Progress bar -->
+                    {{-- <div class="col-md-11 mx-auto">
                         <div class="row widget-steps justify-content-center">
                             <div class="col-3 step complete">
                                 <div class="step-name">Summary</div>
@@ -142,7 +141,7 @@
                                 <a href="#" class="step-dot"></a>
                             </div>
                         </div>
-                    </div>
+                    </div> --}}
                     <!-- Steps Progress bar end -->
                     <div class="col-lg-12 text-center mt-5">
                         <p class="text-success text-16 lh-1"><i class="fas fa-check-circle"></i></p>

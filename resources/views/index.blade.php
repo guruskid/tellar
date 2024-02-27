@@ -161,7 +161,7 @@
                                         @csrf
                                         <div class="mb-3">
                                             <input type="text" class="form-control" data-bv-field="number"
-                                                id="mobileNumber" name="number" placeholder="Enter Mobile Number">
+                                                id="mobileNumber" name="number" placeholder="080xxxxxxxx">
                                             <span class="small" id="errornum"></span>
                                         </div>
                                         <div class="mb-3">
@@ -239,7 +239,7 @@
                                             </select>
                                         </div>
                                         <div class="mb-3">
-                                            <input type="text" class="form-control" data-bv-field="number" id="dataMobileNumber" name="datanumeber" placeholder="Enter Mobile Number">
+                                            <input type="text" class="form-control" data-bv-field="number" id="dataMobileNumber" name="datanumeber" placeholder="080xxxxxxxx">
                                             <span class="small" id="dataErrornum"></span>
                                         </div>
                                         <div class="input-group mb-3" id="dataAmountField">
