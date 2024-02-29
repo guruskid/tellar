@@ -85,6 +85,24 @@ class transactController extends Controller
         return view('settle.payment-success');
     }
 
+    public function handleGatewayCallback()
+    {
+        $paystack = new Paystack();
+
+        $paymentDetails = $paystack->getPaymentData();
+
+        // dd($paymentDetails['data']['amount']);
+        return view('settle.payment-success', compact('paymentDetails'));
+
+        // return view('settle.payment-success');
+    }
+
+    public function showStatus()
+    {
+        return view('settle.status');
+    }
+
+
     public function showAirtimePaymentSuccess()
     {
         return view('settle.airtime-payment-success');

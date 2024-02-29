@@ -117,8 +117,11 @@ Route::post('otp', [App\Http\Controllers\Auth\OtpController::class, 'verifyOtp']
 Route::get('reset/{id}', [App\Http\Controllers\Auth\ResetPasswordController::class, 'showResetForm'])->middleware('guest');
 Route::post('reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('reset');
 
+// payment and callback
+Route::any('payment-success', [App\Http\Controllers\transactController::class, 'showPaymentSuccess']);
+Route::get('/payment/check', [App\Http\Controllers\transactController::class, 'handleGatewayCallback'])->name('paymentResult');
+
 // airtime route and view
-Route::get('payment-success', [App\Http\Controllers\transactController::class, 'showPaymentSuccess']);
 Route::get('airtime', [App\Http\Controllers\transactController::class, 'showOrder'])->name('airtime')->defaults('type', 'airtime');
 Route::get('airtime-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\transactController::class, 'processAirtime'])->name('pay');
 Route::get('airtime-payment-success', [App\Http\Controllers\transactController::class, 'showAirtimePaymentSuccess']);
