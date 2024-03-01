@@ -80,26 +80,26 @@ class transactController extends Controller
         }
     }
 
-    public function showPaymentSuccess()
+    public function handleGatewayCallback(Request $request)
     {
-        return view('settle.payment-success');
-    }
-
-    public function handleGatewayCallback()
-    {
-        $paystack = new Paystack();
-
-        $paymentDetails = $paystack->getPaymentData();
-
-        // dd($paymentDetails['data']['amount']);
-        return view('settle.payment-success', compact('paymentDetails'));
-
-        // return view('settle.payment-success');
+        try {
+            $paystack = new Paystack();
+            $paymentDetails = $paystack->getPaymentData($request->input('trxref'));
+            return view('settle.payment-success', compact('paymentDetails'));
+        } catch (\Exception $e) {
+            // Log the error or provide a user-friendly message
+            return view('settle.payment-failure', compact('e'));
+        }
     }
 
     public function showStatus()
     {
         return view('settle.status');
+    }
+
+    public function showPaymentSuccess()
+    {
+        return view('settle.payment-failure');
     }
 
 

@@ -119,16 +119,16 @@ Route::post('reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 
 
 // payment and callback
 Route::any('payment-success', [App\Http\Controllers\transactController::class, 'showPaymentSuccess']);
-Route::get('/payment/check', [App\Http\Controllers\transactController::class, 'handleGatewayCallback'])->name('paymentResult');
+Route::get('/payment/check/', [App\Http\Controllers\transactController::class, 'handleGatewayCallback'])->name('paymentResult');
 
 // airtime route and view
 Route::get('airtime', [App\Http\Controllers\transactController::class, 'showOrder'])->name('airtime')->defaults('type', 'airtime');
-Route::get('airtime-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\transactController::class, 'processAirtime'])->name('pay');
+Route::any('airtime-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\transactController::class, 'processAirtime'])->name('pay');
 Route::get('airtime-payment-success', [App\Http\Controllers\transactController::class, 'showAirtimePaymentSuccess']);
 
 // data route and view
 Route::get('data', [App\Http\Controllers\transactController::class, 'showOrder'])->name('data')->defaults('type', 'data');
-Route::get('data-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\transactController::class, 'processData'])->name('data-pay');
+Route::any('data-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\transactController::class, 'processData'])->name('data-pay');
 Route::get('data-payment-success', [App\Http\Controllers\transactController::class, 'showDataPaymentSuccess']);
 
 // account route and view

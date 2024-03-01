@@ -156,13 +156,8 @@
                             </div>
                             <hr>
                             <div class="row">
-                                <div class="col-sm text-muted">Date</div>
-                                <div class="col-sm text-sm-end fw-600">06-Feb-2019</div>
-                            </div>
-                            <hr>
-                            <div class="row">
-                                <div class="col-sm text-muted">Mode of Payment</div>
-                                <div class="col-sm text-sm-end fw-600">Credit Card</div>
+                                <div class="col-sm text-muted">Transaction Date</div>
+                                <div class="col-sm text-sm-end fw-600">{{$paymentDetails['data']['transaction_date']}}</div>
                             </div>
                             <hr>
                             <div class="row">
@@ -180,7 +175,7 @@
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Payment Amount</div>
-                                <div class="col-sm text-sm-end text-6 fw-500">$135</div>
+                                <div class="col-sm text-sm-end text-6 fw-600">&#x20A6;{{$paymentDetails['data']['amount']}}</div>
                             </div>
                         </div>
                         <div class="text-center"> {{-- <a href="#" class="btn-link text-muted mx-3 my-2 align-items-center d-inline-flex"><span class="text-5 me-2"><i
