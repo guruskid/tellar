@@ -82,13 +82,13 @@ class transactController extends Controller
 
     public function handleGatewayCallback(Request $request)
     {
-        try {
-            $paystack = new Paystack();
-            $paymentDetails = $paystack->getPaymentData($request->input('trxref'));
+        $paystack = new Paystack();
+        $paymentDetails = $paystack->getPaymentData($request->input('trxref'));
+
+        if ($paymentDetails['data']['status'] == 'success') {
             return view('settle.payment-success', compact('paymentDetails'));
-        } catch (\Exception $e) {
-            // Log the error or provide a user-friendly message
-            return view('settle.payment-failure', compact('e'));
+        } else {
+            return view('settle.payment-failure', compact('paymentDetails'));
         }
     }
 
@@ -97,10 +97,10 @@ class transactController extends Controller
         return view('settle.status');
     }
 
-    public function showPaymentSuccess()
-    {
-        return view('settle.payment-failure');
-    }
+    // public function showPaymentSuccess()
+    // {
+    //     return view('settle.payment-failure');
+    // }
 
 
     public function showAirtimePaymentSuccess()

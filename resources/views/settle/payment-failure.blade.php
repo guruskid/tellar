@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no">
-    <link href="{{URL('images/favicon.png')}}" rel="icon" />
+    <link href="{{ URL('/images/favicon.png')}}" rel="icon" />
     <title>Payment Failure - Recharge & Bill Payment</title>
     <meta name="description" content="Tellar - Recharge & Bill Payment">
 
@@ -156,10 +156,8 @@
                             </div>
                             <hr>
                             <div class="row">
-                                <div class="col-sm text-muted">Date</div>
-                                <div class="col-sm text-sm-end fw-600">06-Feb-2019</div>
-                                {{-- <p>{{$paymentDetails['data']['amount']}}</p>
-                                <p>{{$paymentDetails['data']['email']}}</p> --}}
+                                <div class="col-sm text-muted">Transaction Date</div>
+                                <div class="col-sm text-sm-end fw-600">{{$paymentDetails['data']['transaction_date']}}</div>
                             </div>
                             <hr>
                             <div class="row">
@@ -177,7 +175,7 @@
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Payment Amount</div>
-                                <div class="col-sm text-sm-end text-6 fw-500">&#x20A6;135</div>
+                                <div class="col-sm text-sm-end text-6 fw-500">&#x20A6;{{$paymentDetails['data']['amount']}}</div>
                             </div>
                         </div>
                         <div class="text-center"> {{-- <a href="#" class="btn-link text-muted mx-3 my-2 align-items-center d-inline-flex"><span class="text-5 me-2"><i
