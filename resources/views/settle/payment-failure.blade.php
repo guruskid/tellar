@@ -117,7 +117,7 @@
             <div class="container">
                 <div class="row my-5">
                     <!-- Steps Progress bar -->
-                    {{-- <div class="col-md-11 mx-auto">
+                    <div class="col-md-11 mx-auto">
                         <div class="row widget-steps justify-content-center">
                             <div class="col-3 step complete">
                                 <div class="step-name">Summary</div>
@@ -141,7 +141,7 @@
                                 <a href="#" class="step-dot"></a>
                             </div>
                         </div>
-                    </div> --}}
+                    </div>
                     <!-- Steps Progress bar end -->
                     <div class="col-lg-12 text-center mt-5">
                         <p class="text-danger text-16 lh-1"><i class="fas fa-times"></i></p>
@@ -152,12 +152,12 @@
                         <div class="bg-white shadow-sm rounded p-4 p-lg-5 mb-4">
                             <div class="row">
                                 <div class="col-sm text-muted">Transactions ID</div>
-                                <div class="col-sm text-sm-end fw-600">PHDF173076359</div>
+                                <div class="col-sm text-sm-end fw-600">{{$paymentDetails['data']['reference']}}</div>
                             </div>
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Transaction Date</div>
-                                <div class="col-sm text-sm-end fw-600">{{$paymentDetails['data']['transaction_date']}}</div>
+                                <div class="col-sm text-sm-end text-6 fw-500"><small class="fw-600">&#x20A6;{{$paymentDetails['data']['amount']}}</small></div>
                             </div>
                             <hr>
                             <div class="row">

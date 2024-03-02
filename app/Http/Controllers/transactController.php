@@ -92,6 +92,7 @@ class transactController extends Controller
         }
     }
 
+
     public function showStatus()
     {
         return view('settle.status');
