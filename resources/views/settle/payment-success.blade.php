@@ -152,8 +152,13 @@
                         <div class="bg-white shadow-sm rounded p-4 p-lg-5 mb-4">
                             <div class="row">
                                 <div class="col-sm text-muted">Transactions ID</div>
-                                <div class="col-sm text-sm-end fw-600">{{$paymentDetails['data']['reference']}}</div>
+                                <div class="col-sm text-sm-end fw-600">{{$paymentDetails['data']['metadata']['order_id']}}</div>
                             </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-sm text-muted">Transactions Type</div>
+                                <div class="col-sm text-sm-end fw-600">{{$paymentDetails['data']['metadata']['subject']}}</div>
+                              </div>
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Transaction Date</div>

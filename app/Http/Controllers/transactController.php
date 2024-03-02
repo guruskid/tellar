@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Casts\Json;
 use Illuminate\Support\Facades\Auth;
 use Unicodeveloper\Paystack\Paystack;
+use Illuminate\Support\Str;
 
 class transactController extends Controller
 {
@@ -14,12 +15,17 @@ class transactController extends Controller
     {
         $paystack = new Paystack();
 
+        $transcriptId = Str::random(10); // Adjust the length as needed
+
         $paymentData = [
             'amount' => $dataAmount . '00',
             'email' => $dataEmail,
-            'metadata' => json_encode(['order_id' => '12345']),
-            'subject' => $subject,
+            'metadata' => json_encode([
+                'order_id' => $transcriptId,
+                'subject' => $subject,
+            ]),
         ];
+
 
         $paystack->getAuthorizationUrl($paymentData);
         $paymentUrl = $paystack->url;
@@ -55,7 +61,7 @@ class transactController extends Controller
     public function processData($dataNetwork, $dataNumber, $dataAmount, $dataEmail)
     {
         if (Auth::id() == null) {
-            return $this->redirectToPayment($dataAmount, $dataEmail, 'Data');
+            return $this->redirectToPayment($dataAmount, $dataEmail, 'Data Top Up');
             // Use getAuthorizationUrl to generate the Paystack payment URL
         } elseif (Auth::user()->balance >= $dataAmount) {
             // return redirect()->back();
@@ -70,7 +76,7 @@ class transactController extends Controller
     public function processAirtime($number, $network, $amount, $email)
     {
         if (Auth::id() == null) {
-            return $this->redirectToPayment($amount, $email, 'Airtime');
+            return $this->redirectToPayment($amount, $email, 'Airtime Top Up');
         } elseif (Auth::user()->balance >= $amount) {
             // return redirect()->back();
             dd('check if you have enough balance');
@@ -84,6 +90,8 @@ class transactController extends Controller
     {
         $paystack = new Paystack();
         $paymentDetails = $paystack->getPaymentData($request->input('trxref'));
+
+        // dd($paymentDetails);
 
         if ($paymentDetails['data']['status'] == 'success') {
             return view('settle.payment-success', compact('paymentDetails'));
