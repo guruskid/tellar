@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Casts\Json;
 use Illuminate\Support\Facades\Auth;
 use Unicodeveloper\Paystack\Paystack;
 use Illuminate\Support\Str;
+use App\Models\Payment;
 
 class transactController extends Controller
 {
@@ -27,10 +28,19 @@ class transactController extends Controller
         ];
 
 
-        $paystack->getAuthorizationUrl($paymentData);
-        $paymentUrl = $paystack->url;
+        // $paystack->getAuthorizationUrl($paymentData);
+        // $paymentUrl = $paystack->url;
 
-        return redirect($paymentUrl);
+        // return redirect($paymentUrl);
+
+        try {
+            $paystack->getAuthorizationUrl($paymentData);
+            $paymentUrl = $paystack->getUrl(); // Assuming you use getUrl() to get the payment URL
+            return redirect($paymentUrl);
+        } catch (\Exception $e) {
+            // Handle any exceptions that may occur during the process
+            return view('settle.payment-failure')->with('error', $e->getMessage());
+        }
     }
     // airtime and data route and view
     public function showOrder(Request $request, $type)
@@ -94,6 +104,22 @@ class transactController extends Controller
         // dd($paymentDetails);
 
         if ($paymentDetails['data']['status'] == 'success') {
+            $paymentData = [
+                'order_id'  => $paymentDetails['data']['metadata']['order_id'],
+                'email'     => $paymentDetails['data']['customer']['email'],
+                'status'    => $paymentDetails['data']['status'],
+                'amount'    => $paymentDetails['data']['amount'],
+                'type'      => $paymentDetails['data']['metadata']['subject'],
+                'reference' => $paymentDetails['data']['reference'],
+                'paid_at'   => $paymentDetails['data']['paid_at'],
+            ];
+
+            if (Auth::check()) {
+                $paymentData['user_id'] = Auth::id();
+            }
+
+            Payment::create($paymentData);
+
             return view('settle.payment-success', compact('paymentDetails'));
         } else {
             return view('settle.payment-failure', compact('paymentDetails'));
