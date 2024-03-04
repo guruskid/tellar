@@ -162,7 +162,7 @@
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Transaction Date</div>
-                                <div class="col-sm text-sm-end text-6 fw-500"><small class="fw-600">&#x20A6;{{$paymentDetails['data']['amount']}}</small></div>
+                                <div class="col-sm text-sm-end fw-600">{{ \Carbon\Carbon::parse($paymentDetails['data']['transaction_date'])->diffForHumans() }}</div>
                             </div>
                             <hr>
                             <div class="row">

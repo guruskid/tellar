@@ -36,13 +36,6 @@ Route::get('/support', function () {
 //     return view('404');
 // });
 
-// Route::get('/test', function () {
-//     // return view('template.otp');
-//     $mailData = [
-//         "name" => "Bright Robert",
-//     ]
-// });
-
 Route::get('/test', function () {
     // return view('template.otp');
     $mailData = [
@@ -68,26 +61,16 @@ Route::get('/', function () {
     return view('index');
 })->name('home');
 
-Route::get('status', function () {
-    return view('transact.index');
-});
-
-Route::get('status/details', function () {
-    return view('transact.details');
-});
-Route::get('status/{id}', [App\Http\Controllers\transactController::class, 'showStatus'])->name('status');
-
-// Route::get('status/{id}', function () {
-//     return view('transact.status');
+// Route::get('status', function () {
+//     return view('transact.index');
 // });
 
-// Route::get('status/{id}/details', function () {
+// Route::get('status/details', function () {
 //     return view('transact.details');
 // });
+// Route::get('status/{id}', [App\Http\Controllers\transactController::class, 'showStatus'])->name('status');
 
-// Route::get('status/{id}/details/{id}', function () {
-//     return view('transact.details');
-// });
+
 
 Route::get('/check', function () {
     return view('settle.recharge-payment');
@@ -116,6 +99,13 @@ Route::post('otp', [App\Http\Controllers\Auth\OtpController::class, 'verifyOtp']
 // give me reset password route and view
 Route::get('reset/{id}', [App\Http\Controllers\Auth\ResetPasswordController::class, 'showResetForm'])->middleware('guest');
 Route::post('reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('reset');
+
+// Transaction Status Details
+// Route::get('/status/details/{1}', [App\Http\Controllers\transactController::class, 'showStatus']);
+Route::get('/status', [App\Http\Controllers\transactController::class, 'showStatus']);
+Route::get('/status/details', [App\Http\Controllers\transactController::class, 'statusSearch'])->name('search');
+// Route::get('/status/details/{id}', [App\Http\Controllers\transactController::class, 'statusDetails'])->name('details');
+
 
 // payment and callback
 Route::any('payment-success', [App\Http\Controllers\transactController::class, 'showPaymentSuccess']);

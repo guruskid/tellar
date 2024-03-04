@@ -5,10 +5,9 @@
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no">
-  <link href="images/favicon.png" rel="icon" />
+  <link href="{{ URL('/images/favicon.png')}}" rel="icon" />
   <title>Transction Status - Recharge & Bill Payment</title>
   <meta name="description" content="Quickai - Recharge & Bill Payment, Booking HTML5 Template">
-  <meta name="author" content="harnishdesign.net">
 
   <!-- Web Fonts
 ============================================= -->
@@ -119,15 +118,20 @@
             <div class="py-5">
               <h2 class="text-12 text-center fw-600 mb-4">Transaction Status</h2>
               <p class="text-4 text-center mb-4 mb-md-5">Check the status of your pending transactions</p>
-              <form method="post">
+              <form method="GET" action="{{route('search')}}">
+                @csrf
                 <div class="row justify-content-center">
                   <div class="col-sm-10 col-lg-8 col-xl-7">
                     <div class="row g-4 g-lg-0 search-input-2">
                       <div class="col-lg-9 col-xl-10 form-group">
-                        <input type="text" class="form-control form-control-lg shadow" id="mobilenumber" required placeholder="Transcation ID, Phone number, Email Address">
+                        <input type="text" class="form-control form-control-lg shadow" name="transid" id="mobilenumber" placeholder="Transaction ID, Phone number, Email Address">
                       </div>
-                      <div class="col-lg-3 col-xl-2 form-group d-grid"> <a class="btn btn-primary shadow btn-lg" href=""><i class="fas fa-arrow-right"></i></a> </div>
+                      <div class="col-lg-3 col-xl-2 form-group d-grid"> 
+                        <button class="btn btn-primary shadow btn-lg" type="submit"><i class="fas fa-arrow-right"></i></button> 
+                      </div>
                     </div>
+                    {{-- <div class="text-center mt-3 text-danger">{{ Session::get('error') }}</div> --}}
+                    <div class="text-center mt-3 text-danger">{{ $errors->first('transid') }}</div>
                   </div>
                 </div>
               </form>

@@ -129,8 +129,46 @@ class transactController extends Controller
 
     public function showStatus()
     {
-        return view('settle.status');
+        $payment = Payment::all();
+        return view('transact.index', compact('payment'));
     }
+
+    public function statusSearch(Request $request)
+    {
+        $request->validate(
+            ['transid' => 'required|string'],
+            [
+                'transid.required' => 'Transaction ID, Phone number, or Email Address is required',
+                'transid.string' => 'Transaction ID, Phone number, or Email Address is required',
+            ]
+        );
+
+        // $payment = Payment::where('reference', $request->input('transid'))->first();
+        // if ($payment) {
+        //     return view('transact.details', compact('payment'));
+        // }
+
+        $query = $request->input('transid');
+
+        $payments = Payment::where(function ($q) use ($query) {
+            $q->where('reference', $query)
+                ->orWhere('email', $query)
+                ->orWhere('order_id', $query);
+            // ->orWhere('phone', $query);
+        })->get();
+        return view('transact.details', compact('payments'));
+
+        // $data = Payment::where('reference', $request->input('transid'))->first();
+        // if ($data) {
+        //     return view('transact.details', compact('data'));
+        // }
+    }
+
+    // public function statusDetails($id)
+    // {
+    //     $payment = Payment::find($id);
+    //     return view('transact.details', compact('payment'));
+    // }
 
     // public function showPaymentSuccess()
     // {
