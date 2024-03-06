@@ -28,19 +28,19 @@ class transactController extends Controller
         ];
 
 
-        // $paystack->getAuthorizationUrl($paymentData);
-        // $paymentUrl = $paystack->url;
+        $paystack->getAuthorizationUrl($paymentData);
+        $paymentUrl = $paystack->url;
 
-        // return redirect($paymentUrl);
+        return redirect($paymentUrl);
 
-        try {
-            $paystack->getAuthorizationUrl($paymentData);
-            $paymentUrl = $paystack->getUrl(); // Assuming you use getUrl() to get the payment URL
-            return redirect($paymentUrl);
-        } catch (\Exception $e) {
-            // Handle any exceptions that may occur during the process
-            return view('settle.payment-failure')->with('error', $e->getMessage());
-        }
+        // try {
+        //     $paystack->getAuthorizationUrl($paymentData);
+        //     $paymentUrl = $paystack->url(); // Assuming you use getUrl() to get the payment URL
+        //     return redirect($paymentUrl);
+        // } catch (\Exception $e) {
+        //     // Handle any exceptions that may occur during the process
+        //     return view('settle.payment-failure')->with('error', $e->getMessage());
+        // }
     }
     // airtime and data route and view
     public function showOrder(Request $request, $type)
@@ -155,7 +155,7 @@ class transactController extends Controller
                 ->orWhere('email', $query)
                 ->orWhere('order_id', $query);
             // ->orWhere('phone', $query);
-        })->get();
+        })->orderBy('created_at', 'desc')->get();
         return view('transact.details', compact('payments'));
 
         // $data = Payment::where('reference', $request->input('transid'))->first();
