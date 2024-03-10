@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Auth;
 use Unicodeveloper\Paystack\Paystack;
 use Illuminate\Support\Str;
 use App\Models\Payment;
+use Carbon\Carbon;
+use GuzzleHttp\Client;
 
 class transactController extends Controller
 {
@@ -143,11 +145,6 @@ class transactController extends Controller
             ]
         );
 
-        // $payment = Payment::where('reference', $request->input('transid'))->first();
-        // if ($payment) {
-        //     return view('transact.details', compact('payment'));
-        // }
-
         $query = $request->input('transid');
 
         $payments = Payment::where(function ($q) use ($query) {
@@ -157,23 +154,7 @@ class transactController extends Controller
             // ->orWhere('phone', $query);
         })->orderBy('created_at', 'desc')->get();
         return view('transact.details', compact('payments'));
-
-        // $data = Payment::where('reference', $request->input('transid'))->first();
-        // if ($data) {
-        //     return view('transact.details', compact('data'));
-        // }
     }
-
-    // public function statusDetails($id)
-    // {
-    //     $payment = Payment::find($id);
-    //     return view('transact.details', compact('payment'));
-    // }
-
-    // public function showPaymentSuccess()
-    // {
-    //     return view('settle.payment-failure');
-    // }
 
 
     public function showAirtimePaymentSuccess()
@@ -184,5 +165,56 @@ class transactController extends Controller
     public function showDataPaymentSuccess()
     {
         return view('settle.data-payment-success');
+    }
+
+    public function makeVTPassApiRequest()
+    {
+        // $apiKey = '608c32154504719dc407e20993aa7f2f';
+        $apiKey = 'configureall@gmail.com';
+        // $secretKey = 'SK_6370b6b945136ab1a44cb2a761ab8ade18184dc0045';
+        $secretKey = 'Kingofpop@50';
+        // $publickey = 'PK_1608ad50aa5b1e8eae7315729450360a07eab6a4260';
+        $url = 'https://sandbox.vtpass.com/api/pay';
+        $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdH') . '_tellar_' . Str::random(5);
+
+        $requestData = [
+            'request_id' => $transcriptId,
+            'serviceID' => 'glo',
+            'amount' => '1000',
+            'phone' => '08011111111',
+        ];
+
+        $client = new Client();
+
+        try {
+            $response = $client->request('POST', $url, [
+                'headers' => [
+                    'Content-Type' => 'application/json',
+                    'Authorization' => 'Basic ' . base64_encode("{$apiKey}:{$secretKey}"),
+                ],
+                'json' => $requestData,
+            ]);
+
+            $statusCode = $response->getStatusCode();
+            $data = json_decode($response->getBody(), true);
+
+            // dd($data);
+            // dd($data['code']);   
+            // dd($data['content']['transactions']['unique_element']);
+            // dd($data['content']['transactions']['unit_price']);
+            // dd($data['content']['transactions']['amount']);
+            // dd($data['content']['transactions']['total_amount']);
+            // dd($data['content']['transactions']['email']);
+            // dd($data['content']['transactions']['phone']);
+            // dd($data['transaction_date']['date']);
+            // dd($data['requestId']);
+
+
+
+            return response()->json(['statusCode' => $statusCode, 'data' => $data]);
+        } catch (\Exception $e) {
+            // Handle any exceptions that occur during the API request
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 }

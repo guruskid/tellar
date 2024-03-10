@@ -105,6 +105,7 @@ Route::post('reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 
 Route::get('/status', [App\Http\Controllers\transactController::class, 'showStatus']);
 Route::get('/status/details', [App\Http\Controllers\transactController::class, 'statusSearch'])->name('search');
 // Route::get('/status/details/{id}', [App\Http\Controllers\transactController::class, 'statusDetails'])->name('details');
+Route::get('/glo', [App\Http\Controllers\transactController::class, 'makeVTPassApiRequest'])->name('glo');
 
 
 // payment and callback
