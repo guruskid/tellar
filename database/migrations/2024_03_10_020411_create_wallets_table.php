@@ -13,12 +13,16 @@ return new class extends Migration
     {
         Schema::create('wallets', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('user_id')->default(0);
-            $table->string('email');
-            $table->integer('available_balance');
-            $table->string('funded_balance');
-            $table->string('transaction_id')->nullable();
-            $table->string('status');
+            $table->foreignId('user_id');
+            $table->integer('current_balance');
+            $table->integer('previous_balance');
+            $table->integer('first_deposit');
+            $table->integer('last_deposit');
+            $table->integer('last_withdrawal');
+            $table->integer('total_deposits');
+            $table->integer('total_withdrawals');
+            $table->integer('total_earnings');
+            $table->integer('total_balance');
             $table->timestamps();
         });
     }

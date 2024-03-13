@@ -119,7 +119,7 @@
                     <div class="col-lg-3">
                         <!-- Nav Link
           ============================================= -->
-                        <ul class="nav nav-pills alternate flex-lg-column mb-3 mb-lg-0 sticky-top">
+                        <ul class="nav nav-pills alternate flex-lg-column mb-3 mb-lg-0">
                             <li class="nav-item"><a class="nav-link" href="{{URL('account')}}"><span
                                         class="me-2"><i class="fa fa-tachometer"
                                             aria-hidden="true"></i></span>DashBoard</a></li>

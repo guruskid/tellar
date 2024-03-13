@@ -2,13 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Auth;
+
 use Illuminate\Http\Request;
 
 class accountController extends Controller
 {
     public function account()
     {
-        return view('account.index');
+        $user = Auth::user();
+
+        // Access the wallet data
+        $walletData = $user->wallet;
+
+        return view('account.index', compact('walletData'));
+
+        // return view('account.index');
     }
 
 

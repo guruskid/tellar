@@ -44,6 +44,54 @@ class transactController extends Controller
         //     return view('settle.payment-failure')->with('error', $e->getMessage());
         // }
     }
+
+    // VTPass API request
+    private function vtPassApi($serviceID, $amount, $phone)
+    {
+        $apiKey = 'configureall@gmail.com';
+        $secretKey = 'Kingofpop@50';
+        $url = 'https://sandbox.vtpass.com/api/pay';
+        $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdH') . '_tellar_' . Str::random(5);
+
+        $requestData = [
+            'request_id' => $transcriptId,
+            'serviceID' => $serviceID,
+            'amount' => $amount,
+            'phone' => $phone,
+        ];
+
+        $client = new Client();
+
+        try {
+
+            $response = $client->request('POST', $url, [
+                'headers' => [
+                    'Content-Type' => 'application/json',
+                    'Authorization' => 'Basic ' . base64_encode("{$apiKey}:{$secretKey}"),
+                ],
+                'json' => $requestData,
+            ]);
+
+            $statusCode = $response->getStatusCode();
+            $data = json_decode($response->getBody(), true);
+
+            // dd($data);
+            // dd($data['code']);   
+            // dd($data['content']['transactions']['unique_element']);
+            // dd($data['content']['transactions']['unit_price']);
+            // dd($data['content']['transactions']['amount']);
+            // dd($data['content']['transactions']['total_amount']);
+            // dd($data['content']['transactions']['email']);
+            // dd($data['content']['transactions']['phone']);
+            // dd($data['transaction_date']['date']);
+            // dd($data['requestId']);
+
+            return ['statusCode' => $statusCode, 'data' => $data];
+        } catch (\Exception $e) {
+            // Handle any exceptions that occur during the API request
+            return ['error' => $e->getMessage()];
+        }
+    }
     // airtime and data route and view
     public function showOrder(Request $request, $type)
     {
@@ -75,12 +123,31 @@ class transactController extends Controller
         if (Auth::id() == null) {
             return $this->redirectToPayment($dataAmount, $dataEmail, 'Data Top Up');
             // Use getAuthorizationUrl to generate the Paystack payment URL
-        } elseif (Auth::user()->balance >= $dataAmount) {
-            // return redirect()->back();
-            dd('check if you have enough balance');
-        } elseif (Auth::user()->balance < $dataAmount) {
-            // return redirect()->back();
-            dd('Top up your account');
+        } else {
+            if (Auth::user()->balance >= $dataAmount) {
+                // Deduct the amount from the user's wallet
+                Auth::user()->decrement('balance', $dataAmount);
+                // Auth::user()->update(['balance' => Auth::user()->balance - $dataAmount]);
+
+                // $user = Auth::user();
+                // $user->balance -= $dataAmount;
+                // $user->save();
+
+                // Perform the VTPass recharge
+                $response = $this->vtPassApi($dataNetwork, $dataNumber, $dataAmount);
+
+                // Check the VTPass response and handle accordingly 
+                if ($response['statusCode'] == 200) {
+                    // VTPass recharge successful
+                    return view('settle.payment-success', compact('response'));
+                } else {
+                    // VTPass recharge failed
+                    return view('settle.payment-failure', ['error' => 'VTPass recharge failed']);
+                }
+            } else {
+                // User's wallet balance is insufficient
+                return view('settle.payment-failure', ['error' => 'Insufficient wallet balance']);
+            }
         }
     }
 
@@ -89,12 +156,26 @@ class transactController extends Controller
     {
         if (Auth::id() == null) {
             return $this->redirectToPayment($amount, $email, 'Airtime Top Up');
-        } elseif (Auth::user()->balance >= $amount) {
-            // return redirect()->back();
-            dd('check if you have enough balance');
-        } elseif (Auth::user()->balance < $amount) {
-            // return redirect()->back();\
-            dd('Top up your account');
+        } else {
+            if (Auth::user()->balance >= $amount) {
+                // Deduct the amount from the user's wallet
+                Auth::user()->decrement('balance', $amount);
+
+                // Perform the VTPass recharge
+                $response = $this->vtPassApiRequest($network, $number, $amount);
+
+                // Check the VTPass response and handle accordingly
+                if ($response['statusCode'] == 200) {
+                    // VTPass recharge successful
+                    return view('settle.payment-success', compact('response'));
+                } else {
+                    // VTPass recharge failed
+                    return view('settle.payment-failure', ['error' => 'VTPass recharge failed']);
+                }
+            } else {
+                // User's wallet balance is insufficient
+                return view('settle.payment-failure', ['error' => 'Insufficient wallet balance']);
+            }
         }
     }
 
@@ -165,56 +246,5 @@ class transactController extends Controller
     public function showDataPaymentSuccess()
     {
         return view('settle.data-payment-success');
-    }
-
-    public function makeVTPassApiRequest()
-    {
-        // $apiKey = '608c32154504719dc407e20993aa7f2f';
-        $apiKey = 'configureall@gmail.com';
-        // $secretKey = 'SK_6370b6b945136ab1a44cb2a761ab8ade18184dc0045';
-        $secretKey = 'Kingofpop@50';
-        // $publickey = 'PK_1608ad50aa5b1e8eae7315729450360a07eab6a4260';
-        $url = 'https://sandbox.vtpass.com/api/pay';
-        $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdH') . '_tellar_' . Str::random(5);
-
-        $requestData = [
-            'request_id' => $transcriptId,
-            'serviceID' => 'glo',
-            'amount' => '1000',
-            'phone' => '08011111111',
-        ];
-
-        $client = new Client();
-
-        try {
-            $response = $client->request('POST', $url, [
-                'headers' => [
-                    'Content-Type' => 'application/json',
-                    'Authorization' => 'Basic ' . base64_encode("{$apiKey}:{$secretKey}"),
-                ],
-                'json' => $requestData,
-            ]);
-
-            $statusCode = $response->getStatusCode();
-            $data = json_decode($response->getBody(), true);
-
-            // dd($data);
-            // dd($data['code']);   
-            // dd($data['content']['transactions']['unique_element']);
-            // dd($data['content']['transactions']['unit_price']);
-            // dd($data['content']['transactions']['amount']);
-            // dd($data['content']['transactions']['total_amount']);
-            // dd($data['content']['transactions']['email']);
-            // dd($data['content']['transactions']['phone']);
-            // dd($data['transaction_date']['date']);
-            // dd($data['requestId']);
-
-
-
-            return response()->json(['statusCode' => $statusCode, 'data' => $data]);
-        } catch (\Exception $e) {
-            // Handle any exceptions that occur during the API request
-            return response()->json(['error' => $e->getMessage()], 500);
-        }
     }
 }

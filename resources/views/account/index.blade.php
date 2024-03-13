@@ -54,10 +54,10 @@
 
                         <!-- Logo
         ============================================= -->
-                        <div class="logo me-2 me-lg-3">
-                            <div class="logo me-2 me-lg-3"> <a href="{{ URL('/')}}"><img src="images/logo.png"
-                                        alt="Tellar" width="120" /></a> </div>
-                        </div>
+        <div class="logo">
+            <a href="{{ URL('/')}}"><img src="{{ URL('/images/logo.png')}}" alt="Tellar"
+                    width="120" /></a>
+        </div>
                         <!-- Logo end -->
 
                     </div>
@@ -124,7 +124,7 @@
                     <div class="col-lg-3">
                         <!-- Nav Link
           ============================================= -->
-                        <ul class="nav nav-pills alternate flex-lg-column mb-3 mb-lg-0 sticky-top">
+                        <ul class="nav nav-pills alternate flex-lg-column mb-3 mb-lg-0">
                             <li class="nav-item"><a class="nav-link active" href="{{URL('account')}}"><span
                                         class="me-2"><i class="fa fa-tachometer"
                                             aria-hidden="true"></i></span>DashBoard</a></li>
@@ -150,25 +150,29 @@
 
                             <div class="row">
                                 <!-- Account Balance Column -->
-                                <div class="col-md-6 col-sm-12 p-3">
+                                <div class="col-md-12 col-sm-12 p-3">
                                     <div class="row">
                                         <div class="col-6 col-sm-6">
-                                            <h6 class="text-muted">Funded Balance</h6>
-                                            <p class="text-5">&#x20A6;250</p>
+                                            <h6 class="text-muted">Available Balance</h6>
+                                            <p class="text-5">&#x20A6;{{ $walletData->current_balance }}</p>
                                         </div>
                                         <div class="col-6 col-sm-6">
-                                            <h6 class="text-muted">Available Balance</h6>
-                                            <p class="text-5">&#x20A6;250</p>
+                                            <h6 class="text-muted">Total Transactions</h6>
+                                    <p class="text-5">0</p>
                                         </div>
+                                        {{-- <div class="col-6 col-sm-6">
+                                            <h6 class="text-muted">Funded Balance</h6>
+                                            <p class="text-5">&#x20A6;250</p>
+                                        </div> --}}
                                     </div>
                                     <button class="btn btn-primary w-100 mt-3">Top Up</button>
                                 </div>
                             
                                 <!-- Total Transactions Column -->
-                                <div class="col-md-6 col-sm-12 p-3 mt-3 mt-sm-0">
+                                {{-- <div class="col-md-6 col-sm-12 p-3 mt-3 mt-sm-0">
                                     <h6 class="text-muted">Total Transactions</h6>
                                     <p class="text-5">0</p>
-                                </div>
+                                </div> --}}
                             </div>
                             
                             <hr class="mx-n4">
