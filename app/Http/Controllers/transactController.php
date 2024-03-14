@@ -34,15 +34,6 @@ class transactController extends Controller
         $paymentUrl = $paystack->url;
 
         return redirect($paymentUrl);
-
-        // try {
-        //     $paystack->getAuthorizationUrl($paymentData);
-        //     $paymentUrl = $paystack->url(); // Assuming you use getUrl() to get the payment URL
-        //     return redirect($paymentUrl);
-        // } catch (\Exception $e) {
-        //     // Handle any exceptions that may occur during the process
-        //     return view('settle.payment-failure')->with('error', $e->getMessage());
-        // }
     }
 
     // VTPass API request
@@ -124,14 +115,9 @@ class transactController extends Controller
             return $this->redirectToPayment($dataAmount, $dataEmail, 'Data Top Up');
             // Use getAuthorizationUrl to generate the Paystack payment URL
         } else {
-            if (Auth::user()->balance >= $dataAmount) {
+            if (Auth::user()->wallet->current_balance >= $dataAmount) {
                 // Deduct the amount from the user's wallet
-                Auth::user()->decrement('balance', $dataAmount);
-                // Auth::user()->update(['balance' => Auth::user()->balance - $dataAmount]);
-
-                // $user = Auth::user();
-                // $user->balance -= $dataAmount;
-                // $user->save();
+                Auth::user()->wallet->decrement('current_balance', $dataAmount);
 
                 // Perform the VTPass recharge
                 $response = $this->vtPassApi($dataNetwork, $dataNumber, $dataAmount);
@@ -157,24 +143,33 @@ class transactController extends Controller
         if (Auth::id() == null) {
             return $this->redirectToPayment($amount, $email, 'Airtime Top Up');
         } else {
-            if (Auth::user()->balance >= $amount) {
+            if (Auth::user()->wallet->current_balance >= $amount) {
                 // Deduct the amount from the user's wallet
-                Auth::user()->decrement('balance', $amount);
+                Auth::user()->wallet->decrement('current_balance', $amount);
 
                 // Perform the VTPass recharge
-                $response = $this->vtPassApiRequest($network, $number, $amount);
+                $response = $this->vtPassApi($network, $number, $amount);
 
                 // Check the VTPass response and handle accordingly
-                if ($response['statusCode'] == 200) {
+                if ($response['data']['code'] == 0) {
                     // VTPass recharge successful
-                    return view('settle.payment-success', compact('response'));
+                    dd($response);
+                    dd('VTPass recharge successful');
+                    // return view('settle.payment-success', compact('response'));
+                } else if ($response['data']['code'] == 18) {
+                    //If LOW WALLET BALANCE refund users wallet amount
+                    Auth::user()->wallet->increment('current_balance', $amount);
+                    dd('Service not available');
                 } else {
+                    dd('VTPass recharge failed');
                     // VTPass recharge failed
-                    return view('settle.payment-failure', ['error' => 'VTPass recharge failed']);
+                    // return view('settle.payment-failure', ['error' => 'VTPass recharge failed']);
                 }
             } else {
+                // dd(Auth::user()->wallet->current_balance);
+                dd('Insufficient wallet balance');
                 // User's wallet balance is insufficient
-                return view('settle.payment-failure', ['error' => 'Insufficient wallet balance']);
+                // return view('settle.payment-failure', ['error' => 'Insufficient wallet balance']);
             }
         }
     }

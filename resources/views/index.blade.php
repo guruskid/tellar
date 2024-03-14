@@ -167,10 +167,10 @@
                                         <div class="mb-3">
                                             <select class="form-select" id="operator" name="network">
                                                 <option value="" selected disabled>Select Your Operator</option>
-                                                <option value="MTN">MTN</option>
-                                                <option value="GLO">GLO</option>
-                                                <option value="9 Mobile">9 Mobile</option>
-                                                <option value="Airtel">Airtel</option>
+                                                <option value="mtn">MTN</option>
+                                                <option value="glo">GLO</option>
+                                                <option value="etisalat">9 Mobile</option>
+                                                <option value="airtel">Airtel</option>
                                             </select>
                                         </div>
                                         <div class="input-group mb-3" id="amountField">
@@ -655,7 +655,7 @@
                 } else if (inputLength === 11) {
                     if (authUser) {
                         errorNum.hide();
-                        recharge.show();
+                        // recharge.show();
                         operator.show();
                     } else {
                         errorNum.hide();
@@ -668,8 +668,8 @@
             operator.on('change', function () {
                 const selectedOperator = $(this).val();
 
-                if (selectedOperator === 'MTN' || selectedOperator === 'GLO' || selectedOperator ===
-                    '9 Mobile' || selectedOperator === 'Airtel') {
+                if (selectedOperator === 'mtn' || selectedOperator === 'glo' || selectedOperator ===
+                    'etisalat' || selectedOperator === 'airtel') {
                     amount.show();
                     amountField.show();
                     emailField.hide();
@@ -693,7 +693,7 @@
                     errorAm.hide();
                     emailField.show();
                     email.show();
-                    // recharge.show();
+                    recharge.show();
 
                 }
             });
