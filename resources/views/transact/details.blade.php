@@ -163,7 +163,16 @@
                                     <td>{{ $payment->order_id}}</td> {{-- Replace 'username' with the actual field --}}
                                     <td>{{ $payment->amount }}</td>
                                     <td>{{ $payment->type }}</td>
-                                    <td>{{ $payment->status }}</td>
+                                    @if($payment->status == 'success')
+                                    <td class="align-middle"><i class="fas fa-check-circle text-4 text-success"
+                                        data-bs-toggle="tooltip" title="Your order is Successful"></i></td>
+                                    @elseif($payment->status == 'pending')
+                                    <td class="align-middle"><i class="fas fa-ellipsis-h text-4 text-info"
+                                        data-bs-toggle="tooltip" title="Your order is in Progress"></i></td>
+                                    @else
+                                    <td class="align-middle"><i class="fas fa-times-circle text-4 text-danger"
+                                        data-bs-toggle="tooltip" title="Your order is Failed"></i></td>
+                                    @endif
                                     <td>{{ \Carbon\Carbon::parse($payment->paid_at)->diffForHumans() }}</td>
                                 </tr>
                             @endforeach

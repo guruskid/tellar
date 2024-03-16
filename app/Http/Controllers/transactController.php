@@ -14,7 +14,7 @@ use GuzzleHttp\Client;
 
 class transactController extends Controller
 {
-    private function redirectToPayment($dataAmount, $dataEmail, $subject)
+    private function redirectToPayment($dataAmount, $dataEmail, $dataNumber, $dataNetwork, $subject)
     {
         $paystack = new Paystack();
 
@@ -26,6 +26,8 @@ class transactController extends Controller
             'metadata' => json_encode([
                 'order_id' => $transcriptId,
                 'subject' => $subject,
+                'number' => $dataNumber,
+                'network' => $dataNetwork,
             ]),
         ];
 
@@ -39,8 +41,10 @@ class transactController extends Controller
     // VTPass API request
     private function vtPassApi($serviceID, $amount, $phone)
     {
-        $apiKey = 'configureall@gmail.com';
-        $secretKey = 'Kingofpop@50';
+        $apiKey = 'remitabills@gmail.com';
+        // $apiKey = 'guruskid@yahoo.com';
+        $secretKey = '80802472@Bills';
+        // $secretKey = 'Kingofpop@50';
         $url = 'https://sandbox.vtpass.com/api/pay';
         $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdH') . '_tellar_' . Str::random(5);
 
@@ -112,7 +116,7 @@ class transactController extends Controller
     public function processData($dataNetwork, $dataNumber, $dataAmount, $dataEmail)
     {
         if (Auth::id() == null) {
-            return $this->redirectToPayment($dataAmount, $dataEmail, 'Data Top Up');
+            return $this->redirectToPayment($dataAmount, $dataEmail, $dataNumber, $dataNetwork, 'Data Top Up');
             // Use getAuthorizationUrl to generate the Paystack payment URL
         } else {
             if (Auth::user()->wallet->current_balance >= $dataAmount) {
@@ -141,7 +145,7 @@ class transactController extends Controller
     public function processAirtime($number, $network, $amount, $email)
     {
         if (Auth::id() == null) {
-            return $this->redirectToPayment($amount, $email, 'Airtime Top Up');
+            return $this->redirectToPayment($amount, $email, $number, $network, 'Airtime Top Up');
         } else {
             if (Auth::user()->wallet->current_balance >= $amount) {
                 // Deduct the amount from the user's wallet
@@ -158,6 +162,7 @@ class transactController extends Controller
                     // return view('settle.payment-success', compact('response'));
                 } else if ($response['data']['code'] == 18) {
                     //If LOW WALLET BALANCE refund users wallet amount
+                    // dd($response);
                     Auth::user()->wallet->increment('current_balance', $amount);
                     dd('Service not available');
                 } else {
@@ -167,7 +172,8 @@ class transactController extends Controller
                 }
             } else {
                 // dd(Auth::user()->wallet->current_balance);
-                dd('Insufficient wallet balance');
+                // dd('Insufficient wallet balance');
+                return view('settle.insufficient');
                 // User's wallet balance is insufficient
                 // return view('settle.payment-failure', ['error' => 'Insufficient wallet balance']);
             }
@@ -181,7 +187,7 @@ class transactController extends Controller
 
         // dd($paymentDetails);
 
-        if ($paymentDetails['data']['status'] == 'success') {
+        if (isset($paymentDetails['data']['status']) && $paymentDetails['data']['status'] == 'success') {
             $paymentData = [
                 'order_id'  => $paymentDetails['data']['metadata']['order_id'],
                 'email'     => $paymentDetails['data']['customer']['email'],
@@ -193,11 +199,24 @@ class transactController extends Controller
             ];
 
             if (Auth::check()) {
-                $paymentData['user_id'] = Auth::id();
+                $user = Auth::user();
+                $user->wallet->increment('current_balance', $paymentDetails['data']['amount'] / 100); // Convert amount back to naira from kobo
+                $paymentData['user_id'] = $user->id;
+                Payment::create($paymentData);
+            } else {
+                $response = $this->vtPassApi($paymentDetails['data']['metadata']['network'], $paymentDetails['data']['metadata']['number'], $paymentDetails['data']['amount']);
+
+                if ($response['data']['code'] == 0) {
+                    Payment::create($paymentData);
+                    return view('settle.payment-success', compact('paymentDetails'));
+                } elseif ($response['data']['code'] == 18) {
+                    // Perform refund or handle low balance scenario
+                    // For example: Auth::user()->wallet->increment('current_balance', $paymentDetails['data']['amount'] / 100);
+                    dd('LOW WALLET BALANCE refund user wallet amount');
+                } else {
+                    return view('settle.payment-failure', compact('paymentDetails'));
+                }
             }
-
-            Payment::create($paymentData);
-
             return view('settle.payment-success', compact('paymentDetails'));
         } else {
             return view('settle.payment-failure', compact('paymentDetails'));
@@ -241,5 +260,27 @@ class transactController extends Controller
     public function showDataPaymentSuccess()
     {
         return view('settle.data-payment-success');
+    }
+
+    public function insufficient()
+    {
+        return view('settle.insufficient');
+    }
+
+    public function insufficientFund(Request $request)
+    {
+        $request->validate([
+            'topUpAmount' => 'required|numeric',
+        ], [
+            'topUpAmount.required' => 'Top up amount is required',
+            'topUpAmount.numeric' => 'Top up amount is required',
+        ]);
+
+        $amount = $request->input('topUpAmount');
+        $email = Auth::user()->email;
+        $number = null; // If you don't have a specific number for wallet top-up
+        $network = null; // If it's not applicable for wallet top-up
+
+        return $this->redirectToPayment($amount, $email, $number, $network, 'Wallet Top Up');
     }
 }

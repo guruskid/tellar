@@ -109,8 +109,10 @@ Route::get('/glo', [App\Http\Controllers\transactController::class, 'vtPassApi']
 
 
 // payment and callback
-Route::any('payment-success', [App\Http\Controllers\transactController::class, 'showPaymentSuccess']);
+// Route::any('/payment-success', [App\Http\Controllers\transactController::class, 'showPaymentSuccess']);
 Route::get('/payment/check/', [App\Http\Controllers\transactController::class, 'handleGatewayCallback'])->name('paymentResult');
+Route::get('/insufficient', [App\Http\Controllers\transactController::class, 'insufficient'])->name('insufficient')->middleware('auth');
+Route::post('/insufficient-fund', [App\Http\Controllers\transactController::class, 'insufficientFund'])->name('insufficient-fund');
 
 // airtime route and view
 Route::get('airtime', [App\Http\Controllers\transactController::class, 'showOrder'])->name('airtime')->defaults('type', 'airtime');

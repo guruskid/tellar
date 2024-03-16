@@ -689,11 +689,16 @@
                     errorAm.show().addClass('text-danger').html(
                         `Minimum amount is &#x20A6;${minimumAmount}`);
                     recharge.hide();
+                } else if (authUser) {
+                    emailField.show();
+                    email.show();
+                    errorAm.hide();
+                    recharge.show();
                 } else {
                     errorAm.hide();
                     emailField.show();
                     email.show();
-                    recharge.show();
+                    // recharge.show();
 
                 }
             });
