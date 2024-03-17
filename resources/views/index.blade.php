@@ -232,10 +232,10 @@
                                         <div class="mb-3">
                                             <select class="form-select" id="dataOperator" name="datanetwork">
                                                 <option value="" selected disabled>Select Your Network</option>
-                                                <option value="MTN">MTN</option>
-                                                <option value="GLO">GLO</option>
-                                                <option value="9 Mobile">9 Mobile</option>
-                                                <option value="Airtel">Airtel</optionudo>
+                                                <option value="mtn-data">MTN</option>
+                                                <option value="glo-data">GLO</option>
+                                                <option value="etisalat-data">9 Mobile</option>
+                                                <option value="airtel-data">Airtel</optionudo>
                                             </select>
                                         </div>
                                         <div class="mb-3">
@@ -720,7 +720,7 @@
             dataOperator.on('change', function () {
                 const dataNetwork = $(this).val();
 
-                if (['9 Mobile', 'Airtel', 'MTN', 'GLO'].includes(dataNetwork)) {
+                if (['etisalat-data', 'airtel-data', 'mtn-data', 'glo-data'].includes(dataNetwork)) {
                     dataMobileNumber.show();
                     // dataTopup.hide();
                 } else {

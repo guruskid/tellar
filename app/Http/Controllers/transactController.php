@@ -39,14 +39,13 @@ class transactController extends Controller
     }
 
     // VTPass API request
-    private function vtPassApi($serviceID, $amount, $phone)
+    private function vtPassApi($serviceID, $amount, $phone, $billersCode)
     {
-        $apiKey = 'remitabills@gmail.com';
-        // $apiKey = 'guruskid@yahoo.com';
-        $secretKey = '80802472@Bills';
-        // $secretKey = 'Kingofpop@50';
+        $apiKey = 'guruskid@yahoo.com';
+        $secretKey = 'Kingofpop@50';
         $url = 'https://sandbox.vtpass.com/api/pay';
         $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdH') . '_tellar_' . Str::random(5);
+        $billersCode = null;
 
         $requestData = [
             'request_id' => $transcriptId,
@@ -124,19 +123,28 @@ class transactController extends Controller
                 Auth::user()->wallet->decrement('current_balance', $dataAmount);
 
                 // Perform the VTPass recharge
-                $response = $this->vtPassApi($dataNetwork, $dataNumber, $dataAmount);
+                $response = $this->vtPassApi($dataNetwork, $dataNumber, $dataAmount, $dataNumber);
 
                 // Check the VTPass response and handle accordingly 
-                if ($response['statusCode'] == 200) {
+                if ($response['data']['code'] == 0) {
                     // VTPass recharge successful
-                    return view('settle.payment-success', compact('response'));
-                } else {
+                    dd($response);
+                    dd('VTPass Top Up Successful');
+                    // return view('settle.payment-success', compact('response'));
+                } else if ($response['data']['code'] == 18) {
                     // VTPass recharge failed
-                    return view('settle.payment-failure', ['error' => 'VTPass recharge failed']);
+                    Auth::user()->wallet->increment('current_balance', $dataAmount);
+                    dd($response);
+                    // return view('settle.payment-failure', ['error' => 'VTPass recharge failed']);
+
+                } else {
+                    dd($response);
+                    // VTPass recharge failed
+                    // return view('settle.payment-failure', ['error' => 'VTPass recharge failed']);
                 }
             } else {
                 // User's wallet balance is insufficient
-                return view('settle.payment-failure', ['error' => 'Insufficient wallet balance']);
+                return view('settle.insufficient');
             }
         }
     }
@@ -152,7 +160,7 @@ class transactController extends Controller
                 Auth::user()->wallet->decrement('current_balance', $amount);
 
                 // Perform the VTPass recharge
-                $response = $this->vtPassApi($network, $number, $amount);
+                $response = $this->vtPassApi($network, $number, $amount, $billersCode = null);
 
                 // Check the VTPass response and handle accordingly
                 if ($response['data']['code'] == 0) {
@@ -171,11 +179,7 @@ class transactController extends Controller
                     // return view('settle.payment-failure', ['error' => 'VTPass recharge failed']);
                 }
             } else {
-                // dd(Auth::user()->wallet->current_balance);
-                // dd('Insufficient wallet balance');
                 return view('settle.insufficient');
-                // User's wallet balance is insufficient
-                // return view('settle.payment-failure', ['error' => 'Insufficient wallet balance']);
             }
         }
     }
@@ -204,7 +208,7 @@ class transactController extends Controller
                 $paymentData['user_id'] = $user->id;
                 Payment::create($paymentData);
             } else {
-                $response = $this->vtPassApi($paymentDetails['data']['metadata']['network'], $paymentDetails['data']['metadata']['number'], $paymentDetails['data']['amount']);
+                $response = $this->vtPassApi($paymentDetails['data']['metadata']['network'], $paymentDetails['data']['metadata']['number'], $paymentDetails['data']['amount'], $billersCode = null);
 
                 if ($response['data']['code'] == 0) {
                     Payment::create($paymentData);
