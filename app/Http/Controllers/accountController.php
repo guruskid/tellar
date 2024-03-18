@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
+use App\Models\Transaction;
+use App\Models\Payment;
+
 use Illuminate\Support\Facades\Auth;
 
 use Illuminate\Http\Request;
@@ -10,19 +14,31 @@ class accountController extends Controller
 {
     public function account()
     {
-        $user = Auth::user();
 
-        // Access the wallet data
-        $walletData = $user->wallet;
+        if (Auth::user()) {
+            // Retrieve wallet data
+            $walletData = Auth::user()->wallet;
 
-        return view('account.index', compact('walletData'));
+            // View transactions
+            $transactions = Auth::user()->transactions;
 
-        // return view('account.index');
+            // Retrieve payments associated with the user
+            if (filter_var(Auth::user()->email, FILTER_VALIDATE_EMAIL)) {
+                // If it's an email address, retrieve payments by email
+                $payments = Payment::where('email', Auth::user()->email)->get();
+            } else {
+                // If it's not an email address, retrieve payments by user ID
+                $payments = Payment::where('user_id', Auth::user()->id)->get();
+            }
+
+            return view('account.index', compact('walletData', 'transactions', 'payments'));
+        }
+        // else {
+        //     // User not found, return error message
+        //     $message = "User not found!";
+        //     return view('your.error.view', compact('message'));
+        // }
     }
-
-
-
-
 
     public function accountProfile()
     {

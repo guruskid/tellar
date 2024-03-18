@@ -54,10 +54,10 @@
 
                         <!-- Logo
         ============================================= -->
-        <div class="logo">
-            <a href="{{ URL('/')}}"><img src="{{ URL('/images/logo.png')}}" alt="Tellar"
-                    width="120" /></a>
-        </div>
+                        <div class="logo">
+                            <a href="{{ URL('/')}}"><img src="{{ URL('/images/logo.png')}}" alt="Tellar"
+                                    width="120" /></a>
+                        </div>
                         <!-- Logo end -->
 
                     </div>
@@ -87,7 +87,9 @@
                         <nav class="login-signup navbar navbar-expand">
                             <ul class="navbar-nav">
                                 <li class="profile dropdown active"><a class="pe-0 dropdown-toggle" href="#"
-                                        title="My Profile"><span class="d-none d-sm-inline-block">{{ucfirst(Auth::user()->fName)}} {{ucfirst(Auth::user()->lName)}}</span>
+                                        title="My Profile"><span
+                                            class="d-none d-sm-inline-block">{{ucfirst(Auth::user()->fName)}}
+                                            {{ucfirst(Auth::user()->lName)}}</span>
                                         <span class="user-icon ms-sm-2"><i class="fas fa-user"></i></span></a>
                                     <ul class="dropdown-menu">
                                         <li class="text-center text-3 py-2">Hi, {{ucfirst(Auth::user()->fName)}}
@@ -150,15 +152,37 @@
 
                             <div class="row">
                                 <!-- Account Balance Column -->
+                                <div class="row justify-content-center">
+                                    <div class="col-lg-8 text-center">
+                                        <h2 class="text-6 mb-4">Unique Account Number</h2>
+                                        <p>Deposit or transfer funds into your unique Taller account number for instant
+                                            instantly top up your wallet. </p>
+                                        <p>Please note: a 1% charge capped at ₦50 applies to payments into your unique
+                                            Taller account. For example, a ₦1000 payment incurs a ₦10 deduction, while
+                                            payments exceeding ₦5000 incur a flat ₦50 charge.</p>
+                                        <p>Generate your unique account below if not yet created.</p>
+                                        <a href="#" class="btn btn-primary mt-3">Generate Unique Account</a>
+                                    </div>
+                                </div>
                                 <div class="col-md-12 col-sm-12 p-3">
                                     <div class="row">
                                         <div class="col-6 col-sm-6">
                                             <h6 class="text-muted">Available Balance</h6>
+                                            @if ($walletData)
+                                            @if ($walletData->current_balance == 0)
+                                            <p class="text-5">&#x20A6;0</p>
+                                            @else
                                             <p class="text-5">&#x20A6;{{ $walletData->current_balance }}</p>
+                                            @endif
+                                            @else
+                                            <p class="text-5">Wallet data not found</p>
+                                            @endif
+
+                                            {{-- <p class="text-5">&#x20A6;{{ $walletData->current_balance }}</p> --}}
                                         </div>
                                         <div class="col-6 col-sm-6">
                                             <h6 class="text-muted">Total Transactions</h6>
-                                    <p class="text-5">0</p>
+                                            <p class="text-5">0</p>
                                         </div>
                                         {{-- <div class="col-6 col-sm-6">
                                             <h6 class="text-muted">Funded Balance</h6>
@@ -167,14 +191,14 @@
                                     </div>
                                     <button class="btn btn-primary w-100 mt-3">Top Up</button>
                                 </div>
-                            
+
                                 <!-- Total Transactions Column -->
                                 {{-- <div class="col-md-6 col-sm-12 p-3 mt-3 mt-sm-0">
                                     <h6 class="text-muted">Total Transactions</h6>
                                     <p class="text-5">0</p>
                                 </div> --}}
                             </div>
-                            
+
                             <hr class="mx-n4">
                             <div class="table-responsive">
                                 <table class="table table-hover">
@@ -188,6 +212,32 @@
                                             <th>Status</th>
                                         </tr>
                                     </thead>
+                                    @if ($payments->count() > 0)
+                                    @foreach($payments as $index => $payment)
+                                    <tbody>
+                                        <tr>
+                                            <th scope="row">{{$index+1}}</th>
+                                            <td>{{$payment->order_id}}</td>
+                                            <td>{{$payment->type}}</td>
+                                            <td class="align-middle">{{$payment->amount}}</td>
+                                            <td class="align-middle">
+                                                {{ \Carbon\Carbon::parse($payment->created_at)->diffForHumans() }}</td>
+                                            @if($payment->status == 'success')
+                                            <td class="align-middle"><i class="fas fa-check-circle text-4 text-success"
+                                                    data-bs-toggle="tooltip" title="Your order is Successful"></i></td>
+                                            @else
+                                            <td class="align-middle"><i class="fas fa-times-circle text-4 text-danger"
+                                                    data-bs-toggle="tooltip" title="Your order is Failed"></i></td>
+                                            @endif
+                                        </tr>
+                                    </tbody>
+                                    @endforeach
+                                    @else
+                                    <div class="text-center">
+                                        <p class="text-muted text-5">No Transactions found!</p>
+                                    </div>
+                                    @endif
+
                                     {{-- <tbody>
                                         <tr>
                                             <th scope="row">1</th>
@@ -220,12 +270,6 @@
                                     </tbody> --}}
 
                                 </table>
-                                <div class="text-center">
-                                    {{-- <li class='fa fa-frown text-danger text-25'></li>
-                                    <li class='fa fa-thinking text-danger text-25'></li>
-                                        <br> --}}
-                                    <p class="text-muted text-5">No Transaction found!</p>
-                                </div>
                                 {{-- <div class="text-center pt-3"><a href="#"
                                         class="btn btn-outline-primary shadow-none">View More</a>
                                 </div> --}}
