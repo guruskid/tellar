@@ -11,6 +11,8 @@ use Illuminate\Support\Str;
 use App\Models\Payment;
 use Carbon\Carbon;
 use GuzzleHttp\Client;
+use App\Mail\Mailer;
+use Illuminate\Support\Facades\Mail;
 
 class transactController extends Controller
 {
@@ -31,7 +33,6 @@ class transactController extends Controller
             ]),
         ];
 
-
         $paystack->getAuthorizationUrl($paymentData);
         $paymentUrl = $paystack->url;
 
@@ -39,13 +40,12 @@ class transactController extends Controller
     }
 
     // VTPass API request
-    private function vtPassApi($serviceID, $amount, $phone, $billersCode)
+    private function vtPassApi($serviceID, $amount, $phone)
     {
-        $apiKey = 'guruskid@yahoo.com';
-        $secretKey = 'Kingofpop@50';
+        $apiKey = env('VTPASS_API_KEY');
+        $secretKey = env('VTPASS_SECRET_KEY');
         $url = 'https://sandbox.vtpass.com/api/pay';
         $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdH') . '_tellar_' . Str::random(5);
-        $billersCode = null;
 
         $requestData = [
             'request_id' => $transcriptId,
@@ -123,7 +123,7 @@ class transactController extends Controller
                 Auth::user()->wallet->decrement('current_balance', $dataAmount);
 
                 // Perform the VTPass recharge
-                $response = $this->vtPassApi($dataNetwork, $dataNumber, $dataAmount, $dataNumber);
+                $response = $this->vtPassApi($dataNetwork, $dataNumber, $dataAmount);
 
                 // Check the VTPass response and handle accordingly 
                 if ($response['data']['code'] == 0) {
@@ -160,7 +160,7 @@ class transactController extends Controller
                 Auth::user()->wallet->decrement('current_balance', $amount);
 
                 // Perform the VTPass recharge
-                $response = $this->vtPassApi($network, $number, $amount, $billersCode = null);
+                $response = $this->vtPassApi($network, $number, $amount);
 
                 // Check the VTPass response and handle accordingly
                 if ($response['data']['code'] == 0) {
@@ -189,40 +189,63 @@ class transactController extends Controller
         $paystack = new Paystack();
         $paymentDetails = $paystack->getPaymentData($request->input('trxref'));
 
-        // dd($paymentDetails);
-
+        // Check if the payment is successful
         if (isset($paymentDetails['data']['status']) && $paymentDetails['data']['status'] == 'success') {
-            $paymentData = [
-                'order_id'  => $paymentDetails['data']['metadata']['order_id'],
-                'email'     => $paymentDetails['data']['customer']['email'],
-                'status'    => $paymentDetails['data']['status'],
-                'amount'    => $paymentDetails['data']['amount'],
-                'type'      => $paymentDetails['data']['metadata']['subject'],
-                'reference' => $paymentDetails['data']['reference'],
-                'paid_at'   => $paymentDetails['data']['paid_at'],
-            ];
+            $order_id = $paymentDetails['data']['metadata']['order_id'];
 
-            if (Auth::check()) {
-                $user = Auth::user();
-                $user->wallet->increment('current_balance', $paymentDetails['data']['amount'] / 100); // Convert amount back to naira from kobo
-                $paymentData['user_id'] = $user->id;
-                Payment::create($paymentData);
-            } else {
-                $response = $this->vtPassApi($paymentDetails['data']['metadata']['network'], $paymentDetails['data']['metadata']['number'], $paymentDetails['data']['amount'], $billersCode = null);
+            // Check if the order_id already exists
+            if (!Payment::where('order_id', $order_id)->exists()) {
+                // Proceed with inserting payment data
+                $paymentData = [
+                    'order_id'  => $order_id,
+                    'email'     => $paymentDetails['data']['customer']['email'],
+                    'status'    => $paymentDetails['data']['status'],
+                    'amount'    => $paymentDetails['data']['amount'],
+                    'type'      => $paymentDetails['data']['metadata']['subject'],
+                    'reference' => $paymentDetails['data']['reference'],
+                    'paid_at'   => $paymentDetails['data']['paid_at'],
+                ];
 
-                if ($response['data']['code'] == 0) {
+                if (Auth::check()) {
+                    $user = Auth::user();
+                    $user->wallet->increment('current_balance', $paymentDetails['data']['amount'] / 100); // Convert amount back to naira from kobo
+                    $paymentData['user_id'] = $user->id;
                     Payment::create($paymentData);
-                    return view('settle.payment-success', compact('paymentDetails'));
-                } elseif ($response['data']['code'] == 18) {
-                    // Perform refund or handle low balance scenario
-                    // For example: Auth::user()->wallet->increment('current_balance', $paymentDetails['data']['amount'] / 100);
-                    dd('LOW WALLET BALANCE refund user wallet amount');
                 } else {
+                    $response = $this->vtPassApi($paymentDetails['data']['metadata']['network'], $paymentDetails['data']['metadata']['number'], $paymentDetails['data']['amount']);
+
+                    if ($response['data']['code'] == 0) {
+                        Payment::create($paymentData);
+                        return view('settle.payment-success', compact('paymentDetails'));
+                    } elseif ($response['data']['code'] == 18) {
+                        // Payment Pending
+                        $paymentData['status'] = 'pending'; // Update status to 'pending'
+                        Payment::create($paymentData);
+                        return view('settle.payment-pending', compact('paymentDetails'));
+                    } else {
+                        // Payment failure
+                        $paymentData['status'] = 'failed'; // Update status to 'failed'
+                        Payment::create($paymentData);
+                        return view('settle.payment-failure', compact('paymentDetails'));
+                    }
+                }
+                return view('settle.payment-success', compact('paymentDetails'));
+            } else {
+                // Order ID already exists
+                $existingPayment = Payment::where('order_id', $order_id)->first();
+                if ($existingPayment->status == 'failed') {
+                    // Order ID exists with status failed, redirect to failed page
                     return view('settle.payment-failure', compact('paymentDetails'));
+                } elseif ($existingPayment->status == 'pending') {
+                    // Order ID exists with status pending, redirect to pending page
+                    return view('settle.payment-pending', compact('paymentDetails'));
+                } else {
+                    // Order ID exists with status other than failed or pending, return success view
+                    return view('settle.payment-success', compact('paymentDetails'));
                 }
             }
-            return view('settle.payment-success', compact('paymentDetails'));
         } else {
+            // If payment status is not success, redirect to the failed page
             return view('settle.payment-failure', compact('paymentDetails'));
         }
     }
