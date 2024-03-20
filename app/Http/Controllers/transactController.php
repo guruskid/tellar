@@ -112,7 +112,7 @@ class transactController extends Controller
     }
 
     // processing data
-    public function processData($dataNetwork, $dataNumber, $dataAmount, $dataEmail)
+    public function processData($dataNumber, $dataNetwork, $dataAmount, $dataEmail)
     {
         if (Auth::id() == null) {
             return $this->redirectToPayment($dataAmount, $dataEmail, $dataNumber, $dataNetwork, 'Data Top Up');
@@ -213,7 +213,6 @@ class transactController extends Controller
                     Payment::create($paymentData);
                 } else {
                     $response = $this->vtPassApi($paymentDetails['data']['metadata']['network'], $paymentDetails['data']['metadata']['number'], $paymentDetails['data']['amount']);
-
                     if ($response['data']['code'] == 0) {
                         Payment::create($paymentData);
                         return view('settle.payment-success', compact('paymentDetails'));
