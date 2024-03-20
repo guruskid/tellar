@@ -73,7 +73,8 @@ class ForgotPasswordController extends Controller
                 // return redirect()->route('otpget/' . $id)->with('success', 'OTP has been sent to your email address');
             }
         } elseif ($user->number == $request->account) {
-            dd('wow your number is correct');
+            // dd('wow your number is correct');
+            return redirect()->back()->with('error', 'For security reason use an existing email address');
         }
 
         return redirect()->back()->with('error', 'Something went wrong, please try again');

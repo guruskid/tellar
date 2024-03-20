@@ -169,13 +169,13 @@
                                         <div class="col-6 col-sm-6">
                                             <h6 class="text-muted">Available Balance</h6>
                                             @if ($walletData)
-                                            @if ($walletData->current_balance == 0)
-                                            <p class="text-5">&#x20A6;0</p>
-                                            @else
-                                            <p class="text-5">&#x20A6;{{ $walletData->current_balance }}</p>
-                                            @endif
-                                            @else
-                                            <p class="text-5">Wallet data not found</p>
+                                                @if ($walletData->current_balance == 0)
+                                                    <p class="text-5">&#x20A6;0</p>
+                                                @else
+                                                    <p class="text-5">&#x20A6;{{ $walletData->current_balance }}</p>
+                                                @endif
+                                                    @else
+                                                        <p class="text-5">0</p>
                                             @endif
 
                                             {{-- <p class="text-5">&#x20A6;{{ $walletData->current_balance }}</p> --}}
@@ -213,29 +213,27 @@
                                         </tr>
                                     </thead>
                                     @if ($payments->count() > 0)
-                                    @foreach($payments as $index => $payment)
-                                    <tbody>
-                                        <tr>
-                                            <th scope="row">{{$index+1}}</th>
-                                            <td>{{$payment->order_id}}</td>
-                                            <td>{{$payment->type}}</td>
-                                            <td class="align-middle">{{$payment->amount}}</td>
-                                            <td class="align-middle">
-                                                {{ \Carbon\Carbon::parse($payment->created_at)->diffForHumans() }}</td>
-                                            @if($payment->status == 'success')
-                                            <td class="align-middle"><i class="fas fa-check-circle text-4 text-success"
-                                                    data-bs-toggle="tooltip" title="Your order is Successful"></i></td>
-                                            @else
-                                            <td class="align-middle"><i class="fas fa-times-circle text-4 text-danger"
-                                                    data-bs-toggle="tooltip" title="Your order is Failed"></i></td>
-                                            @endif
-                                        </tr>
-                                    </tbody>
-                                    @endforeach
+                                        @foreach($payments as $index => $payment)
+                                        <tbody>
+                                            <tr>
+                                                <th scope="row">{{$index+1}}</th>
+                                                <td>{{$payment->order_id}}</td>
+                                                <td>{{$payment->type}}</td>
+                                                <td class="align-middle">{{$payment->amount}}</td>
+                                                <td class="align-middle">
+                                                    {{ \Carbon\Carbon::parse($payment->created_at)->diffForHumans() }}</td>
+                                                @if($payment->status == 'success')
+                                                <td class="align-middle"><i class="fas fa-check-circle text-4 text-success"
+                                                        data-bs-toggle="tooltip" title="Your order is Successful"></i></td>
+                                                @else
+                                                <td class="align-middle"><i class="fas fa-times-circle text-4 text-danger"
+                                                        data-bs-toggle="tooltip" title="Your order is Failed"></i></td>
+                                                @endif
+                                            </tr>
+                                        </tbody>
+                                        @endforeach
                                     @else
-                                    <div class="text-center">
-                                        <p class="text-muted text-5">No Transactions found!</p>
-                                    </div>
+                                    <td colspan="6" class="text-muted text-5 text-center">No Transactions found!</td>
                                     @endif
 
                                     {{-- <tbody>

@@ -57,12 +57,18 @@ Auth::routes([
     // 'reset' => false,
 ]);
 
-Route::get('/', function () {
-    return view('index');
-})->name('home');
+// Home page
+Route::get('/', [App\Http\Controllers\Index::class, 'index'])->name('home');
+Route::get('verify', [App\Http\Controllers\Index::class, 'viewOtp'])->middleware('auth')->name('viewing');
+Route::post('verify', [App\Http\Controllers\Index::class, 'otpReg'])->middleware('auth')->name('verify');
+Route::get('resend', [App\Http\Controllers\Index::class, 'resendOTP'])->middleware('auth')->name('resend');
 
 // Route::get('status', function () {
 //     return view('transact.index');
+
+Route::get('/reg', function () {
+    return view('auth.reg-otp');
+});
 // });
 
 // Route::get('status/details', function () {

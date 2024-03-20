@@ -5,6 +5,10 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
+use App\Mail\Mailer;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -52,9 +56,9 @@ class RegisterController extends Controller
      * @param  array  $data
      * @return \Illuminate\Contracts\Validation\Validator
      */
-    protected function validator(array $data)
+    protected function validator(array $mailData)
     {
-        return Validator::make($data, [
+        return Validator::make($mailData, [
             'fName' => ['required', 'string', 'max:15', 'regex:/^[a-zA-Z]+$/u'],
             'lName' => ['required', 'string', 'max:15', 'regex:/^[a-zA-Z]+$/u'],
             'email' => ['required', 'email', 'max:30', 'unique:users'],
@@ -95,15 +99,49 @@ class RegisterController extends Controller
      * @param  array  $data
      * @return \App\Models\User
      */
-    protected function create(array $data)
+    protected function create(array $mailData)
     {
-        return User::create([
-            // 'name' => $data['name'],
-            'fName' => $data['fName'],
-            'lName' => $data['lName'],
-            'email' => $data['email'],
-            'number' => $data['number'],
-            'password' => Hash::make($data['password'])
+        // $OTP = rand(123456, 999999);
+        // Session::put('otp', $OTP);
+        // Session::put('otp_time', now()->addMinutes(15));
+
+        // $mailData['OTP'] = $OTP;
+        // Mail::to($data['email'])->send(new Mailer($mailData, 'template.otp', 'OTP (One Time Password)'));
+
+        // return User::create([
+        //     // 'name' => $data['name'],
+        //     'fName' => $data['fName'],
+        //     'lName' => $data['lName'],
+        //     'email' => $data['email'],
+        //     'number' => $data['number'],
+        //     'password' => Hash::make($data['password'])
+        // ]);
+
+
+        // Create the user
+        $user = User::create([
+            'fName' => $mailData['fName'],
+            'lName' => $mailData['lName'],
+            'email' => $mailData['email'],
+            'number' => $mailData['number'],
+            'password' => Hash::make($mailData['password'])
         ]);
+
+        // Generate OTP
+        $otp = rand(123456, 999999);
+        Session::put('otp', $otp);
+        Session::put('otp_time', now()->addMinutes(15));
+        Session::put('email', $mailData['email']);
+
+        $Data['OTP'] = $otp;
+        // dd($mailData);
+        Mail::to($mailData['email'])->send(new Mailer($Data, 'template.otp', 'OTP (One Time Password)'));
+        // dd($data);
+        // Send OTP to the user via email
+        // Redirect to the OTP page
+        // return redirect()->route('otp.page');
+        // return redirect()->route('otp', compact('mailData'));
+        // return redirect()->route('otp')->with(compact('mailData'));
+        return $user;
     }
 }

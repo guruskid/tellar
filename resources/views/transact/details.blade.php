@@ -178,7 +178,7 @@
                             @endforeach
                         @else
                             <tr>
-                                <td colspan="6" class="text-center text-danger">No transction found for the provided transaction ID, email, or order ID.</td>
+                                <td colspan="6" class="text-muted text-5 text-center">No transction found for the provided transaction ID, email, or order ID.</td>
                             </tr>
                         @endif
                     </tbody>
