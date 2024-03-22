@@ -15,6 +15,6 @@ class Account extends Model
         'bank_name',
         'account_number',
         'account_name',
-        'current_balance'
+        'customer'
     ];
 }

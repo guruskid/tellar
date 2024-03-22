@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('bank_name');
             $table->string('account_name');
             $table->string('account_number');
-            $table->string('current_balance')->default(0);
+            $table->string('customer');
             $table->timestamps();
         });
     }

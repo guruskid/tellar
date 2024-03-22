@@ -136,8 +136,8 @@
                                         class="me-2"><i class="fas fa-bookmark"></i></span>Favourites</a></li>
                             <li class="nav-item"><a class="nav-link" href="{{URL('account/history')}}"><span
                                         class="me-2"><i class="fas fa-history"></i></span>Orders History</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('signout')}}"><span class="me-2"><i
-                                            class="fas fa-sign-out-alt"></i></span>Sign Out</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{URL('auth/signout')}}"><span
+                                        class="me-2"><i class="fas fa-sign-out-alt"></i></span>Sign Out</a></li>
                         </ul>
                         <!-- Nav Link end -->
                     </div>
@@ -152,33 +152,36 @@
 
                             <div class="row">
                                 <!-- Account Balance Column -->
+                                @if (!Auth::user()->account == 0)
                                 <div class="row justify-content-center">
                                     <div class="col-lg-8 text-center">
                                         <h2 class="text-6 mb-4">Unique Account Number</h2>
                                         <p>Deposit or transfer funds into your unique Taller account number for instant
                                             instantly top up your wallet. </p>
-                                        <p>Please note: a 1% charge capped at ₦50 applies to payments into your unique
+                                        <p><span class="text-danger">Please note:</span> a 1% charge capped at ₦50
+                                            applies to payments into your unique
                                             Taller account. For example, a ₦1000 payment incurs a ₦10 deduction, while
                                             payments exceeding ₦5000 incur a flat ₦50 charge.</p>
                                         <p>Generate your unique account below if not yet created.</p>
-                                        <a href="#" class="btn btn-primary mt-3">Generate Unique Account</a>
+                                        <a href="{{ route('unique') }}" class="btn btn-primary mt-3">Generate Unique
+                                            Account</a>
                                     </div>
                                 </div>
+                                @endif
+
                                 <div class="col-md-12 col-sm-12 p-3">
                                     <div class="row">
                                         <div class="col-6 col-sm-6">
                                             <h6 class="text-muted">Available Balance</h6>
                                             @if ($walletData)
-                                                @if ($walletData->current_balance == 0)
-                                                    <p class="text-5">&#x20A6;0</p>
-                                                @else
-                                                    <p class="text-5">&#x20A6;{{ $walletData->current_balance }}</p>
-                                                @endif
-                                                    @else
-                                                        <p class="text-5">0</p>
+                                            @if ($walletData->current_balance == 0)
+                                            <p class="text-5">&#x20A6;0</p>
+                                            @else
+                                            <p class="text-5">&#x20A6;{{ $walletData->current_balance }}</p>
                                             @endif
-
-                                            {{-- <p class="text-5">&#x20A6;{{ $walletData->current_balance }}</p> --}}
+                                            @else
+                                            <p class="text-5">0</p>
+                                            @endif
                                         </div>
                                         <div class="col-6 col-sm-6">
                                             <h6 class="text-muted">Total Transactions</h6>
@@ -213,64 +216,32 @@
                                         </tr>
                                     </thead>
                                     @if ($payments->count() > 0)
-                                        @foreach($payments as $index => $payment)
-                                        <tbody>
-                                            <tr>
-                                                <th scope="row">{{$index+1}}</th>
-                                                <td>{{$payment->order_id}}</td>
-                                                <td>{{$payment->type}}</td>
-                                                <td class="align-middle">{{$payment->amount}}</td>
-                                                <td class="align-middle">
-                                                    {{ \Carbon\Carbon::parse($payment->created_at)->diffForHumans() }}</td>
-                                                @if($payment->status == 'success')
-                                                <td class="align-middle"><i class="fas fa-check-circle text-4 text-success"
-                                                        data-bs-toggle="tooltip" title="Your order is Successful"></i></td>
-                                                @else
-                                                <td class="align-middle"><i class="fas fa-times-circle text-4 text-danger"
-                                                        data-bs-toggle="tooltip" title="Your order is Failed"></i></td>
-                                                @endif
-                                            </tr>
-                                        </tbody>
-                                        @endforeach
+                                    @foreach($payments as $index => $payment)
+                                    <tbody>
+                                        <tr>
+                                            <th scope="row">{{$index+1}}</th>
+                                            <td>{{$payment->order_id}}</td>
+                                            <td>{{$payment->type}}</td>
+                                            <td class="align-middle">{{$payment->amount}}</td>
+                                            <td class="align-middle">
+                                                {{ \Carbon\Carbon::parse($payment->created_at)->diffForHumans() }}</td>
+                                            @if($payment->status == 'success')
+                                            <td class="align-middle"><i class="fas fa-check-circle text-4 text-success"
+                                                    data-bs-toggle="tooltip" title="Successful Transcation"></i></td>
+                                            @elseif($payment->status == 'pending')
+                                            <td class="align-middle"><i class="fas fa-ellipsis-h text-4 text-info"
+                                                    data-bs-toggle="tooltip" title="Pending Transcation"></i></td>
+                                            @else
+                                            <td class="align-middle"><i class="fas fa-times-circle text-4 text-danger"
+                                                    data-bs-toggle="tooltip" title="Failed Transcation"></i></td>
+                                            @endif
+                                        </tr>
+                                    </tbody>
+                                    @endforeach
                                     @else
                                     <td colspan="6" class="text-muted text-5 text-center">No Transactions found!</td>
                                     @endif
-
-                                    {{-- <tbody>
-                                        <tr>
-                                            <th scope="row">1</th>
-                                            <td>1072317951</td>
-                                            <td>Mtn Airtime</td>
-                                            <td class="align-middle">$150</td>
-                                            <td class="align-middle">21/05/2018</td>
-                                            <td class="align-middle"><i class="fas fa-check-circle text-4 text-success"
-                                                    data-bs-toggle="tooltip" title="Your order is Successful"></i></td>
-                                        </tr>
-                                        <tr>
-                                            <th scope="row">1</th>
-                                            <td>1072317951</td>
-                                            <td>Mtn Data</td>
-                                            <td class="align-middle">$150</td>
-                                            <td class="align-middle">21/05/2018</td>
-                                            <td class="align-middle"><i class="fas fa-ellipsis-h text-4 text-info"
-                                                    data-bs-toggle="tooltip" title="Your order is in Progress"></i></td>
-                                        </tr>
-                                        <tr>
-                                            <th scope="row">1</th>
-                                            <td>1072317951</td>
-                                            <td>Glo Data</td>
-                                            <td class="align-middle">$150</td>
-                                            <td class="align-middle">21/05/2018</td>
-                                            <td class="align-middle"><i class="fas fa-times-circle text-4 text-danger"
-                                                    data-bs-toggle="tooltip" title="Your order is Failed"></i>
-                                            </td>
-                                        </tr>
-                                    </tbody> --}}
-
                                 </table>
-                                {{-- <div class="text-center pt-3"><a href="#"
-                                        class="btn btn-outline-primary shadow-none">View More</a>
-                                </div> --}}
                             </div>
                             <!-- Orders History end -->
                         </div>

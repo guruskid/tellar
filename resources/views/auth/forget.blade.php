@@ -139,7 +139,7 @@
                   <button class="btn btn-primary" type="submit">Continue</button>
                 </div>
               </form>
-              <p class="text-center mb-0"><a class="btn-link" href="{{URL('signin')}}">Return to Log In</a></p>
+              <p class="text-center mb-0"><a class="btn-link" href="{{URL('auth/signin')}}">Return to Log In</a></p>
             </div>
           </div>
         </div>

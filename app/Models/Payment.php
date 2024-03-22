@@ -17,6 +17,7 @@ class Payment extends Model
         'amount',
         'type',
         'reference',
+        'customer',
         'paid_at',
     ];
 

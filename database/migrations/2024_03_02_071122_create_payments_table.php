@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('amount');
             $table->string('type');
             $table->string('reference');
+            $table->string('customer');
             $table->string('paid_at');
             $table->timestamps();
         });

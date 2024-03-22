@@ -121,7 +121,7 @@
                             </div>
                             @endif
                             <ul class="nav nav-tabs nav-justified mb-4" role="tablist">
-                                <li class="nav-item"> <a class="nav-link text-5 lh-lg" href="{{URL('signin')}}">Sign In</a>
+                                <li class="nav-item"> <a class="nav-link text-5 lh-lg" href="{{URL('auth/signin')}}">Sign In</a>
                                 </li>
                                 <li class="nav-item"> <a class="nav-link text-5 lh-lg active">Sign Up</a> </li>
                             </ul>
@@ -146,7 +146,7 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="mb-3">
-                                            <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" placeholder="Email Id" value="{{ old('email')}}">
+                                            <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" placeholder="Email Addess" value="{{ old('email')}}">
                                             <span class="text-danger">{{ $errors->first('email')}}</span>
                                         </div>
                                     </div>
@@ -185,7 +185,7 @@
                                 </div>
                             </form>
                             <p class="text-2 text-center mb-0">Already have an account? <a class="btn-link"
-                                    href="{{URL('signin')}}">Sign In</a></p>
+                                    href="{{URL('auth/signin')}}">Sign In</a></p>
                         </div>
                     </div>
                 </div>

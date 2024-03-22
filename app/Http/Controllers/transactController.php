@@ -188,7 +188,7 @@ class transactController extends Controller
     {
         $paystack = new Paystack();
         $paymentDetails = $paystack->getPaymentData($request->input('trxref'));
-
+        // dd($paymentDetails);
         // Check if the payment is successful
         if (isset($paymentDetails['data']['status']) && $paymentDetails['data']['status'] == 'success') {
             $order_id = $paymentDetails['data']['metadata']['order_id'];
@@ -203,6 +203,7 @@ class transactController extends Controller
                     'amount'    => $paymentDetails['data']['amount'],
                     'type'      => $paymentDetails['data']['metadata']['subject'],
                     'reference' => $paymentDetails['data']['reference'],
+                    'customer'  => $paymentDetails['data']['customer']['customer_code'],
                     'paid_at'   => $paymentDetails['data']['paid_at'],
                 ];
 

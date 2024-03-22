@@ -155,8 +155,21 @@
 
                                 <!-- Mobile Recharge
                   ============================================= -->
-                                <div class="col-lg-4 col-xxl-5">
-                                    <h2 class="text-4 mb-3">Airtime Top Up</h2>
+                                <div class="col-lg-4">
+                                    <div class="row">
+                                        @if (Auth::Check())
+                                        <div class="col-6 col-md-6">
+                                            <h2 class="text-4 mb-3">Airtime Top Up</h2>
+                                        </div>
+                                        <div class="col-6 col-md-6 text-end">
+                                            <p class="text-3 text-muted">Wallet: &#x20A6;{{Auth::user()->wallet->current_balance}}</p>
+                                        </div>
+                                        @else
+                                        <div class="col-6 col-md-6">
+                                            <h2 class="text-4 mb-3">Airtime Top Up</h2>
+                                        </div>
+                                        @endif
+                                    </div>
                                     <form method="GET" action="{{Route('airtime')}}">
                                         @csrf
                                         <div class="mb-3">
@@ -225,8 +238,22 @@
 
                                 <!-- Mobile Recharge
                           ============================================= -->
-                                <div class="col-lg-4 col-xxl-5">
-                                    <h2 class="text-4 mb-3">Data Top Up</h2>
+                                <div class="col-lg-4 ">
+                                    <div class="row">
+                                        @if (Auth::check())
+                                        <div class="col-6 col-md-6">
+                                            <h2 class="text-4 mb-3">Data Top Up</h2>
+                                        </div>
+                                        <div class="col-6 col-md-6 text-end">
+                                            <p class="text-3 text-muted">Wallet: &#x20A6;{{Auth::user()->wallet->current_balance}}</p>
+                                        </div>
+                                        @else
+                                        <div class="col-6 col-md-6">
+                                            <h2 class="text-4 mb-3">Data Top Up</h2>
+                                        </div>
+                                        @endif
+                                    </div>
+                                    
                                     <form method="GET" action="{{Route('data')}}">
                                         @csrf
                                         <div class="mb-3">
@@ -235,7 +262,7 @@
                                                 <option value="mtn-data">MTN</option>
                                                 <option value="glo-data">GLO</option>
                                                 <option value="etisalat-data">9 Mobile</option>
-                                                <option value="airtel-data">Airtel</optionudo>
+                                                <option value="airtel-data">Airtel</option>
                                             </select>
                                         </div>
                                         <div class="mb-3">

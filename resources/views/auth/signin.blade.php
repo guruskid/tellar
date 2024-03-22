@@ -133,7 +133,7 @@
               @endif
               <ul class="nav nav-tabs nav-justified mb-4" role="tablist">
                 <li class="nav-item"> <a class="nav-link text-5 lh-lg active">Sign In</a> </li>
-                <li class="nav-item"> <a class="nav-link text-5 lh-lg" href="{{URL('signup')}}">Sign Up</a> </li>
+                <li class="nav-item"> <a class="nav-link text-5 lh-lg" href="{{URL('auth/signup')}}">Sign Up</a> </li>
               </ul>
               <p class="text-4 fw-300 text-muted text-center mb-4">We are glad to see you again!</p>
               <form action="{{Route('signin')}}" method="post">
@@ -153,14 +153,14 @@
                       <label class="form-check-label text-2" for="remember-me" >{{ __('Remember Me') }}</label>
                     </div>
                   </div>
-                  <div class="col text-2 text-end"><a class="btn-link" href="{{URL('/forget')}}">Forgot Password ?</a>
+                  <div class="col text-2 text-end"><a class="btn-link" href="{{URL('auth/forget')}}">Forgot Password ?</a>
                   </div>
                 </div>
                 <div class="d-grid my-4">
                   <button class="btn btn-primary" type="submit">Sign In</button>
                 </div>
               </form>
-              <p class="text-2 text-center mb-0">New to Tellar? <a class="btn-link" href="{{URL('/signup')}}">Sign Up</a></p>
+              <p class="text-2 text-center mb-0">New to Tellar? <a class="btn-link" href="{{URL('auth/signup')}}">Sign Up</a></p>
             </div>
           </div>
         </div>

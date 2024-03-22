@@ -131,7 +131,7 @@
                                             class="fas fa-bookmark"></i></span>Favourites</a></li>
                             <li class="nav-item"><a class="nav-link" href="{{URL('account/history')}}"><span class="me-2"><i
                                             class="fas fa-history"></i></span>Orders History</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('signout')}}"><span
+                            <li class="nav-item"><a class="nav-link" href="{{URL('auth/signout')}}"><span
                                                 class="me-2"><i class="fas fa-sign-out-alt"></i></span>Sign Out</a></li>
                         </ul>
                         <!-- Nav Link end -->
