@@ -142,6 +142,17 @@
                         <!-- Nav Link end -->
                     </div>
                     <div class="col-lg-9">
+                        @if (Session::has('success'))
+              <div class="alert alert-success">
+                {{ Session::get('success') }}
+              </div>
+              @endif
+
+              @if (Session::has('error'))
+              <div class="alert alert-danger">
+                {{ Session::get('error') }}
+              </div>
+              @endif
                         <div class="bg-white shadow-md rounded p-4">
                             <!-- Orders History
           ============================================= -->
@@ -152,16 +163,16 @@
 
                             <div class="row">
                                 <!-- Account Balance Column -->
-                                @if (!Auth::user()->account == 0)
+                                @if (!Auth::user()->account == Auth::user()->email)
                                 <div class="row justify-content-center">
                                     <div class="col-lg-8 text-center">
                                         <h2 class="text-6 mb-4">Unique Account Number</h2>
                                         <p>Deposit or transfer funds into your unique Taller account number for instant
                                             instantly top up your wallet. </p>
                                         <p><span class="text-danger">Please note:</span> a 1% charge capped at ₦50
-                                            applies to payments into your unique
+                                            applies to transactions into your unique
                                             Taller account. For example, a ₦1000 payment incurs a ₦10 deduction, while
-                                            payments exceeding ₦5000 incur a flat ₦50 charge.</p>
+                                            transactions exceeding ₦5000 incur a flat ₦50 charge.</p>
                                         <p>Generate your unique account below if not yet created.</p>
                                         <a href="{{ route('unique') }}" class="btn btn-primary mt-3">Generate Unique
                                             Account</a>
@@ -192,7 +203,8 @@
                                             <p class="text-5">&#x20A6;250</p>
                                         </div> --}}
                                     </div>
-                                    <button class="btn btn-primary w-100 mt-3">Top Up</button>
+                                    <button class="btn btn-primary w-100 mt-3" data-bs-target="#top-up"
+                                        data-bs-toggle="modal">Top Up</button>
                                 </div>
 
                                 <!-- Total Transactions Column -->
@@ -200,6 +212,46 @@
                                     <h6 class="text-muted">Total Transactions</h6>
                                     <p class="text-5">0</p>
                                 </div> --}}
+                            </div>
+                            <div id="top-up" class="modal fade" role="dialog" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title fw-400">Top Up account</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body p-4">
+                                            <div class="row text-center mb-4">
+                                                @if (Auth::user()->account)
+                                                <small class="text-muted">Bank Name</small>
+                                                <p class="text-4">{{ Auth::user()->account->bank_name }}</p>
+                                                <div class="col-6 col-md-6">
+                                                    <small class="text-muted">Account Name</small>
+                                                    <p class="text-2">{{ Auth::user()->account->account_name }}</p>
+                                                </div>
+                                                <div class="col-6 col-md-6">
+                                                    <small class="text-muted">Account Number</small>
+                                                    <p class="text-4">{{ Auth::user()->account->account_number }}</p>
+                                                </div>
+                                                @else
+                                                <div class="col-lg-12 text-center">
+                                                    <p class="text-4">No account found</p>
+                                                </div>
+                                                @endif
+                                            </div>
+
+                                            <form method="POST" action="{{ route('top-up-wallet') }}">
+                                                @csrf
+                                                <div class="row g-3">
+                                                    <input type="number" name="topUpAmount" class="form-control" required
+                                                        placeholder="Top Up Amount">
+                                                    <button class="btn btn-primary" type="submit">Top Up</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <hr class="mx-n4">
@@ -215,8 +267,8 @@
                                             <th>Status</th>
                                         </tr>
                                     </thead>
-                                    @if ($payments->count() > 0)
-                                    @foreach($payments as $index => $payment)
+                                    @if ($transactions->count() > 0)
+                                    @foreach($transactions as $index => $payment)
                                     <tbody>
                                         <tr>
                                             <th scope="row">{{$index+1}}</th>

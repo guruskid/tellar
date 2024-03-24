@@ -12,11 +12,12 @@ class Transaction extends Model
     protected $fillable = [
         'user_id',
         'order_id',
-        'transaction_id',
         'email',
         'status',
         'amount',
         'type',
+        'reference',
+        'customer',
         'paid_at',
     ];
 }

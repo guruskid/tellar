@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Account;
 use App\Models\User;
 use App\Models\Transaction;
-use App\Models\Payment;
 
 use Illuminate\Support\Facades\Auth;
 
@@ -32,16 +31,16 @@ class accountController extends Controller
             // View transactions
             $transactions = $user->transactions;
 
-            // Retrieve payments associated with the user
+            // Retrieve Transactions associated with the user
             if (filter_var($user->email, FILTER_VALIDATE_EMAIL)) {
-                // If it's an email address, retrieve payments by email
-                $payments = Payment::where('email', $user->email)->get();
+                // If it's an email address, retrieve Transactions by email
+                $Transactions = Transaction::where('email', $user->email)->get();
             } else {
-                // If it's not an email address, retrieve payments by user ID
-                $payments = Payment::where('user_id', $user->id)->get();
+                // If it's not an email address, retrieve Transactions by user ID
+                $Transactions = Transaction::where('user_id', $user->id)->get();
             }
 
-            return view('account.index', compact('walletData', 'transactions', 'payments'));
+            return view('account.index', compact('walletData', 'transactions', 'Transactions'));
         } else {
             // User not authenticated, redirect to login or handle as needed
             return redirect()->route('login')->with('error', 'Please log in to access your account.');
@@ -62,7 +61,7 @@ class accountController extends Controller
     {
         return view('account.history');
     }
-
+    
     public function uniqueAccount(Request $request)
     {
         $user = User::where('email', Auth::user()->email)->first();
@@ -72,9 +71,9 @@ class accountController extends Controller
             return redirect('/account')->with('error', 'User not found');
         }
 
-        $payment = Payment::where('email', $user->email)->first();
+        $transaction = Transaction::where('email', $user->email)->first();
 
-        if (!$payment) {
+        if (!$transaction) {
             $url = env('PAYSTACK_PAYMENT_URL') . "/customer";
             $authorization = "Bearer " . env('PAYSTACK_SECRET_KEY');
             $contentType = "application/json";
@@ -104,7 +103,7 @@ class accountController extends Controller
                 return redirect('/account')->with('error', 'Failed to create customer: ' . $e->getMessage());
             }
         } else {
-            $customer = $payment->customer;
+            $customer = $transaction->customer;
         }
 
         $url = env('PAYSTACK_PAYMENT_URL') . "/customer/{$customer}";
@@ -174,165 +173,6 @@ class accountController extends Controller
             ]
         );
 
-        return redirect('/account');
+        return redirect('/account')->with('success', 'Account created successfully');
     }
-
-    // public function uniqueAccount(Request $request)
-    // {
-    //     $user = User::where('email', Auth::user()->email)->first();
-    //     $payment = Payment::where('email', $user->email)->first();
-
-    //     // Check if the payment exists
-    //     if (!$payment) {
-    //         $url = env('PAYSTACK_PAYMENT_URL') . "/customer";
-    //         $authorization = "Bearer " . env('PAYSTACK_SECRET_KEY');
-    //         $contentType = "application/json";
-
-    //         $createData = [
-    //             "email" => $user->email,
-    //             "first_name" => $user->fName,
-    //             "last_name" => $user->lName,
-    //             "phone" => $user->phone,
-    //         ];
-
-    //         $createResponse = Http::withHeaders([
-    //             'Authorization' => $authorization,
-    //             'Content-Type' => $contentType,
-    //         ])->post($url, $createData);
-
-    //         $createResponseData = $createResponse->json();
-
-    //         // Check if the creation was successful
-    //         if ($createResponse->successful() && $createResponseData['status'] == true) {
-    //             $customer = $createResponseData['data']['customer_code'];
-    //             $virtualurl = env('PAYSTACK_PAYMENT_URL') . "/dedicated_account";
-
-    //             $virtualdata = [
-    //                 'customer' => $customer,
-    //                 'preferred_bank' => 'wema-bank'
-    //             ];
-
-    //             $response = Http::withHeaders([
-    //                 'Authorization' => $authorization,
-    //                 'Content-Type' => $contentType,
-    //             ])->post($virtualurl, $virtualdata);
-
-    //             $virtualAccount = $response->json();
-
-    //             // Check if the virtual account creation was successful
-    //             if ($response->successful()) {
-    //                 // Check if an account record already exists for the email and customer
-    //                 $existingAccount = Account::where('email', $user->email)
-    //                     ->where('customer', $customer)
-    //                     ->first();
-
-    //                 if ($existingAccount) {
-    //                     // Account already exists, update it instead of creating a new one
-    //                     $existingAccount->update([
-    //                         'bank_name' => $virtualAccount['data']['bank']['name'],
-    //                         'account_number' => $virtualAccount['data']['account_number'],
-    //                         'account_name' => $virtualAccount['data']['account_name'],
-    //                     ]);
-    //                 } else {
-    //                     // Create a new account record
-    //                     Account::create([
-    //                         'user_id' => $user->id,
-    //                         'email' => $user->email,
-    //                         'bank_name' => $virtualAccount['data']['bank']['name'],
-    //                         'account_number' => $virtualAccount['data']['account_number'],
-    //                         'account_name' => $virtualAccount['data']['account_name'],
-    //                         'customer' => $customer,
-    //                     ]);
-    //                 }
-
-    //                 return redirect('/account');
-    //             } else {
-    //                 return redirect('/account');
-    //             }
-    //         } else {
-    //             return redirect('/account');
-    //         }
-    //     } else {
-    //         $customer = $payment->customer;
-    //         $url = env('PAYSTACK_PAYMENT_URL') . "/customer/{$customer}";
-    //         $authorization = "Bearer " . env('PAYSTACK_SECRET_KEY');
-    //         $contentType = "application/json";
-
-    //         $response = Http::withHeaders([
-    //             'Authorization' => $authorization,
-    //         ])->get($url);
-
-    //         $responseData = $response->json();
-    //         if ($responseData['status'] == true) {
-    //             if ($responseData['data']['customer_code'] === $customer && $responseData['data']['first_name'] === null && $responseData['data']['last_name'] === null) {
-    //                 // Update customer details
-    //                 $data = [
-    //                     'first_name' => $user->fName,
-    //                     'last_name' => $user->lName,
-    //                 ];
-
-    //                 $response = Http::withHeaders([
-    //                     'Authorization' => $authorization,
-    //                     'Content-Type' => $contentType,
-    //                 ])->put($url, $data);
-
-    //                 $dataUpdate = $response->json();
-
-    //                 if ($dataUpdate['status'] == true) {
-    //                     $virtualurl = env('PAYSTACK_PAYMENT_URL') . "/dedicated_account";
-
-    //                     $virtualdata = [
-    //                         'customer' => $customer,
-    //                         'preferred_bank' => 'wema-bank'
-    //                     ];
-
-    //                     $response = Http::withHeaders([
-    //                         'Authorization' => $authorization,
-    //                         'Content-Type' => $contentType,
-    //                     ])->post($virtualurl, $virtualdata);
-
-    //                     $virtualAccount = $response->json();
-
-    //                     // Save the account record
-    //                     Account::create([
-    //                         'user_id' => $user->id,
-    //                         'email' => $user->email,
-    //                         'bank_name' => $virtualAccount['data']['bank']['name'],
-    //                         'account_number' => $virtualAccount['data']['account_number'],
-    //                         'account_name' => $virtualAccount['data']['account_name'],
-    //                         'customer' => $customer,
-    //                     ]);
-    //                 } else {
-    //                     return redirect('/account');
-    //                 }
-    //             } else {
-    //                 $virtualurl = env('PAYSTACK_PAYMENT_URL') . "/dedicated_account";
-
-    //                 $virtualdata = [
-    //                     'customer' => $customer,
-    //                     'preferred_bank' => 'wema-bank'
-    //                 ];
-
-    //                 $response = Http::withHeaders([
-    //                     'Authorization' => $authorization,
-    //                     'Content-Type' => $contentType,
-    //                 ])->post($virtualurl, $virtualdata);
-
-    //                 $virtualAccount = $response->json();
-
-    //                 // Save the account record
-    //                 Account::create([
-    //                     'user_id' => $user->id,
-    //                     'email' => $user->email,
-    //                     'bank_name' => $virtualAccount['data']['bank']['name'],
-    //                     'account_number' => $virtualAccount['data']['account_number'],
-    //                     'account_name' => $virtualAccount['data']['account_name'],
-    //                     'customer' => $customer,
-    //                 ]);
-    //             }
-    //         } else {
-    //             return redirect('/account');
-    //         }
-    //     }
-    // }
 }

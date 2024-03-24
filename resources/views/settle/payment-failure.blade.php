@@ -125,17 +125,17 @@
                         <div class="bg-white shadow-sm rounded p-4 p-lg-5 mb-4">
                             <div class="row">
                                 <div class="col-sm text-muted">Transactions ID</div>
-                                <div class="col-sm text-sm-end fw-600">{{$paymentDetails['data']['metadata']['order_id']}}</div>
+                                <div class="col-sm text-sm-end fw-600">{{$transactionDetails['data']['metadata']['order_id']}}</div>
                             </div>
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Transactions Type</div>
-                                <div class="col-sm text-sm-end fw-600">{{$paymentDetails['data']['metadata']['subject']}}</div>
+                                <div class="col-sm text-sm-end fw-600">{{$transactionDetails['data']['metadata']['subject']}}</div>
                               </div>
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Transaction Date</div>
-                                <div class="col-sm text-sm-end fw-600">{{ \Carbon\Carbon::parse($paymentDetails['data']['transaction_date'])->diffForHumans() }}</div>
+                                <div class="col-sm text-sm-end fw-600">{{ \Carbon\Carbon::parse($transactionDetails['data']['transaction_date'])->diffForHumans() }}</div>
                             </div>
                             <hr>
                             <div class="row">
@@ -153,7 +153,7 @@
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Payment Amount</div>
-                                <div class="col-sm text-sm-end text-6 fw-500">&#x20A6;{{$paymentDetails['data']['amount']}}</div>
+                                <div class="col-sm text-sm-end text-6 fw-500">&#x20A6;{{$transactionDetails['data']['amount']}}</div>
                             </div>
                         </div>
                         <div class="text-center"> {{-- <a href="#" class="btn-link text-muted mx-3 my-2 align-items-center d-inline-flex"><span class="text-5 me-2"><i

@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\Casts\Json;
 use Illuminate\Support\Facades\Auth;
 use Unicodeveloper\Paystack\Paystack;
 use Illuminate\Support\Str;
-use App\Models\Payment;
 use Carbon\Carbon;
 use GuzzleHttp\Client;
 use App\Mail\Mailer;
+use App\Models\Wallet;
+use App\Models\Transaction;
 use Illuminate\Support\Facades\Mail;
 
 class transactController extends Controller
@@ -22,7 +23,7 @@ class transactController extends Controller
 
         $transcriptId = Str::random(10); // Adjust the length as needed
 
-        $paymentData = [
+        $transactionData = [
             'amount' => $dataAmount . '00',
             'email' => $dataEmail,
             'metadata' => json_encode([
@@ -33,7 +34,7 @@ class transactController extends Controller
             ]),
         ];
 
-        $paystack->getAuthorizationUrl($paymentData);
+        $paystack->getAuthorizationUrl($transactionData);
         $paymentUrl = $paystack->url;
 
         return redirect($paymentUrl);
@@ -187,73 +188,73 @@ class transactController extends Controller
     public function handleGatewayCallback(Request $request)
     {
         $paystack = new Paystack();
-        $paymentDetails = $paystack->getPaymentData($request->input('trxref'));
-        // dd($paymentDetails);
+        $transactionDetails = $paystack->getPaymentData($request->input('trxref'));
+        // dd($transactionDetails);
         // Check if the payment is successful
-        if (isset($paymentDetails['data']['status']) && $paymentDetails['data']['status'] == 'success') {
-            $order_id = $paymentDetails['data']['metadata']['order_id'];
+        if (isset($transactionDetails['data']['status']) && $transactionDetails['data']['status'] == 'success') {
+            $order_id = $transactionDetails['data']['metadata']['order_id'];
 
             // Check if the order_id already exists
-            if (!Payment::where('order_id', $order_id)->exists()) {
+            if (!Transaction::where('order_id', $order_id)->exists()) {
                 // Proceed with inserting payment data
-                $paymentData = [
+                $transactionData = [
                     'order_id'  => $order_id,
-                    'email'     => $paymentDetails['data']['customer']['email'],
-                    'status'    => $paymentDetails['data']['status'],
-                    'amount'    => $paymentDetails['data']['amount'],
-                    'type'      => $paymentDetails['data']['metadata']['subject'],
-                    'reference' => $paymentDetails['data']['reference'],
-                    'customer'  => $paymentDetails['data']['customer']['customer_code'],
-                    'paid_at'   => $paymentDetails['data']['paid_at'],
+                    'email'     => $transactionDetails['data']['customer']['email'],
+                    'status'    => $transactionDetails['data']['status'],
+                    'amount'    => $transactionDetails['data']['amount'],
+                    'type'      => $transactionDetails['data']['metadata']['subject'],
+                    'reference' => $transactionDetails['data']['reference'],
+                    'customer'  => $transactionDetails['data']['customer']['customer_code'],
+                    'paid_at'   => $transactionDetails['data']['paid_at'],
                 ];
 
                 if (Auth::check()) {
                     $user = Auth::user();
-                    $user->wallet->increment('current_balance', $paymentDetails['data']['amount'] / 100); // Convert amount back to naira from kobo
-                    $paymentData['user_id'] = $user->id;
-                    Payment::create($paymentData);
+                    $user->wallet->increment('current_balance', $transactionDetails['data']['amount'] / 100); // Convert amount back to naira from kobo
+                    $transactionData['user_id'] = $user->id;
+                    Transaction::create($transactionData);
                 } else {
-                    $response = $this->vtPassApi($paymentDetails['data']['metadata']['network'], $paymentDetails['data']['metadata']['number'], $paymentDetails['data']['amount']);
+                    $response = $this->vtPassApi($transactionDetails['data']['metadata']['network'], $transactionDetails['data']['metadata']['number'], $transactionDetails['data']['amount']);
                     if ($response['data']['code'] == 0) {
-                        Payment::create($paymentData);
-                        return view('settle.payment-success', compact('paymentDetails'));
+                        Transaction::create($transactionData);
+                        return view('settle.payment-success', compact('transactionDetails'));
                     } elseif ($response['data']['code'] == 18) {
                         // Payment Pending
-                        $paymentData['status'] = 'pending'; // Update status to 'pending'
-                        Payment::create($paymentData);
-                        return view('settle.payment-pending', compact('paymentDetails'));
+                        $transactionData['status'] = 'pending'; // Update status to 'pending'
+                        Transaction::create($transactionData);
+                        return view('settle.payment-pending', compact('transactionDetails'));
                     } else {
                         // Payment failure
-                        $paymentData['status'] = 'failed'; // Update status to 'failed'
-                        Payment::create($paymentData);
-                        return view('settle.payment-failure', compact('paymentDetails'));
+                        $transactionData['status'] = 'failed'; // Update status to 'failed'
+                        Transaction::create($transactionData);
+                        return view('settle.payment-failure', compact('transactionDetails'));
                     }
                 }
-                return view('settle.payment-success', compact('paymentDetails'));
+                return view('settle.payment-success', compact('transactionDetails'));
             } else {
                 // Order ID already exists
-                $existingPayment = Payment::where('order_id', $order_id)->first();
+                $existingPayment = Transaction::where('order_id', $order_id)->first();
                 if ($existingPayment->status == 'failed') {
                     // Order ID exists with status failed, redirect to failed page
-                    return view('settle.payment-failure', compact('paymentDetails'));
+                    return view('settle.payment-failure', compact('transactionDetails'));
                 } elseif ($existingPayment->status == 'pending') {
                     // Order ID exists with status pending, redirect to pending page
-                    return view('settle.payment-pending', compact('paymentDetails'));
+                    return view('settle.payment-pending', compact('transactionDetails'));
                 } else {
                     // Order ID exists with status other than failed or pending, return success view
-                    return view('settle.payment-success', compact('paymentDetails'));
+                    return view('settle.payment-success', compact('transactionDetails'));
                 }
             }
         } else {
             // If payment status is not success, redirect to the failed page
-            return view('settle.payment-failure', compact('paymentDetails'));
+            return view('settle.payment-failure', compact('transactionDetails'));
         }
     }
 
 
     public function showStatus()
     {
-        $payment = Payment::all();
+        $payment = Transaction::all();
         return view('transact.index', compact('payment'));
     }
 
@@ -269,13 +270,13 @@ class transactController extends Controller
 
         $query = $request->input('transid');
 
-        $payments = Payment::where(function ($q) use ($query) {
+        $transactions = Transaction::where(function ($q) use ($query) {
             $q->where('reference', $query)
                 ->orWhere('email', $query)
                 ->orWhere('order_id', $query);
             // ->orWhere('phone', $query);
         })->orderBy('created_at', 'desc')->get();
-        return view('transact.details', compact('payments'));
+        return view('transact.details', compact('transactions'));
     }
 
 
@@ -309,5 +310,58 @@ class transactController extends Controller
         $network = null; // If it's not applicable for wallet top-up
 
         return $this->redirectToPayment($amount, $email, $number, $network, 'Wallet Top Up');
+    }
+
+    public function topUpWallet(Request $request)
+    {
+        $request->validate([
+            'topUpAmount' => 'required|numeric',
+        ], [
+            'topUpAmount.required' => 'Top up amount is required',
+            'topUpAmount.numeric' => 'Top up amount is required',
+        ]);
+
+        $amount = $request->input('topUpAmount');
+        $email = Auth::user()->email;
+        $number = null; // If you don't have a specific number for wallet top-up
+        $network = null; // If it's not applicable for wallet top-up
+
+        return $this->redirectToPayment($amount, $email, $number, $network, 'Wallet Top Up');
+    }
+
+    public function webHandle(Request $request)
+    {
+        // Retrieve the request's body and parse it as JSON
+        $payload = json_decode($request->getContent(), true);
+        // $payload['data']['status'];
+        // $payload['data']['reference'];
+        // $payload['data']['amount'];
+        // $payload['data']['amount'];
+        // $payload['data']['paid_at'];
+        // $payload['data']['customer']['customer_code'];
+
+        // Check if the event is 'charge.success'
+        if ($payload['event'] === 'charge.success') {
+            // Retrieve user details based on the customer email
+            $user = User::where('email', $payload['data']['customer']['email'])->first();
+
+            // Check if user exists
+            if ($user) {
+                // Update user's wallet
+                $wallet = Wallet::where('user_id', $user->id)->first();
+
+                // Assuming you want to add the amount to the current balance
+                $wallet->balance += $payload['data']['amount'];
+
+                // Save the updated wallet
+                $wallet->save();
+
+                return response()->json(['status' => 'success'], 200);
+            } else {
+                return response()->json(['error' => 'User not found'], 404);
+            }
+        } else {
+            return response()->json(['error' => 'Invalid event'], 400);
+        }
     }
 }

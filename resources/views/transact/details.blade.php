@@ -156,24 +156,24 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @if($payments->count() > 0)
-                            @foreach($payments as $index => $payment)
+                        @if($transactions->count() > 0)
+                            @foreach($transactions as $index => $transaction)
                                 <tr>
                                     <th scope="row">{{ $index + 1 }}</th>
-                                    <td>{{ $payment->order_id}}</td> {{-- Replace 'username' with the actual field --}}
-                                    <td>{{ $payment->amount }}</td>
-                                    <td>{{ $payment->type }}</td>
-                                    @if($payment->status == 'success')
+                                    <td>{{ $transaction->order_id}}</td> {{-- Replace 'username' with the actual field --}}
+                                    <td>{{ $transaction->amount }}</td>
+                                    <td>{{ $transaction->type }}</td>
+                                    @if($transaction->status == 'success')
                                     <td class="align-middle"><i class="fas fa-check-circle text-4 text-success"
                                         data-bs-toggle="tooltip" title="Successful Transcation"></i></td>
-                                    @elseif($payment->status == 'pending')
+                                    @elseif($transaction->status == 'pending')
                                     <td class="align-middle"><i class="fas fa-ellipsis-h text-4 text-info"
                                         data-bs-toggle="tooltip" title="Pending Transcation"></i></td>
                                     @else
                                     <td class="align-middle"><i class="fas fa-times-circle text-4 text-danger"
                                         data-bs-toggle="tooltip" title="Failed Transcation"></i></td>
                                     @endif
-                                    <td>{{ \Carbon\Carbon::parse($payment->paid_at)->diffForHumans() }}</td>
+                                    <td>{{ \Carbon\Carbon::parse($transaction->paid_at)->diffForHumans() }}</td>
                                 </tr>
                             @endforeach
                         @else

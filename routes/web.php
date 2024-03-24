@@ -59,9 +59,7 @@ Auth::routes([
 
 // Home page
 Route::get('/', [App\Http\Controllers\Index::class, 'index'])->name('home');
-Route::get('auth/verify', [App\Http\Controllers\Index::class, 'viewOtp'])->middleware('auth')->name('viewing');
-Route::post('auth/verify', [App\Http\Controllers\Index::class, 'otpReg'])->middleware('auth')->name('verify');
-Route::get('auth/resend', [App\Http\Controllers\Index::class, 'resendOTP'])->middleware('auth')->name('resend');
+
 
 // Route::get('status', function () {
 //     return view('transact.index');
@@ -117,6 +115,7 @@ Route::get('/glo', [App\Http\Controllers\transactController::class, 'vtPassApi']
 // payment and callback
 // Route::any('/payment-success', [App\Http\Controllers\transactController::class, 'showPaymentSuccess']);
 Route::get('/payment/check/', [App\Http\Controllers\transactController::class, 'handleGatewayCallback'])->name('paymentResult');
+Route::post('/webhook/', [App\Http\Controllers\transactController::class, 'webHandle']);
 
 // airtime route and view
 Route::get('airtime', [App\Http\Controllers\transactController::class, 'showOrder'])->name('airtime')->defaults('type', 'airtime');
@@ -139,4 +138,9 @@ Route::middleware('auth')->group(function () {
     Route::post('account/insufficient-fund', [App\Http\Controllers\transactController::class, 'insufficientFund'])->name('insufficient-fund');
 
     Route::get('account/unique-account', [App\Http\Controllers\accountController::class, 'uniqueAccount'])->name('unique');
+    Route::post('account/top-up-wallet', [App\Http\Controllers\transactController::class, 'topUpWallet'])->name('top-up-wallet');
+
+    Route::get('auth/verify', [App\Http\Controllers\Index::class, 'viewOtp'])->name('viewing');
+    Route::post('auth/verify', [App\Http\Controllers\Index::class, 'otpReg'])->name('verify');
+    Route::get('auth/resend', [App\Http\Controllers\Index::class, 'resendOTP'])->name('resend');
 });
