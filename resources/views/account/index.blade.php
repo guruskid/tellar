@@ -143,16 +143,18 @@
                     </div>
                     <div class="col-lg-9">
                         @if (Session::has('success'))
-              <div class="alert alert-success">
-                {{ Session::get('success') }}
-              </div>
-              @endif
+                        <div class="alert alert-success alert-dismissible fade show" role="alert"">
+                            {{ Session::get('success') }}
+                            <button type=" button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        @endif
 
-              @if (Session::has('error'))
-              <div class="alert alert-danger">
-                {{ Session::get('error') }}
-              </div>
-              @endif
+                        @if (Session::has('error'))
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            {{ Session::get('error') }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        @endif
                         <div class="bg-white shadow-md rounded p-4">
                             <!-- Orders History
           ============================================= -->
@@ -244,8 +246,8 @@
                                             <form method="POST" action="{{ route('top-up-wallet') }}">
                                                 @csrf
                                                 <div class="row g-3">
-                                                    <input type="number" name="topUpAmount" class="form-control" required
-                                                        placeholder="Top Up Amount">
+                                                    <input type="number" name="topUpAmount" class="form-control"
+                                                        required placeholder="Top Up Amount">
                                                     <button class="btn btn-primary" type="submit">Top Up</button>
                                                 </div>
                                             </form>
@@ -268,19 +270,19 @@
                                         </tr>
                                     </thead>
                                     @if ($transactions->count() > 0)
-                                    @foreach($transactions as $index => $payment)
+                                    @foreach($transactions as $index => $transaction)
                                     <tbody>
                                         <tr>
                                             <th scope="row">{{$index+1}}</th>
-                                            <td>{{$payment->order_id}}</td>
-                                            <td>{{$payment->type}}</td>
-                                            <td class="align-middle">{{$payment->amount}}</td>
+                                            <td>{{$transaction->order_id}}</td>
+                                            <td>{{$transaction->type}}</td>
+                                            <td class="align-middle">{{$transaction->amount}}</td>
                                             <td class="align-middle">
-                                                {{ \Carbon\Carbon::parse($payment->created_at)->diffForHumans() }}</td>
-                                            @if($payment->status == 'success')
+                                                {{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}</td>
+                                            @if($transaction->status == 'success')
                                             <td class="align-middle"><i class="fas fa-check-circle text-4 text-success"
                                                     data-bs-toggle="tooltip" title="Successful Transcation"></i></td>
-                                            @elseif($payment->status == 'pending')
+                                            @elseif($transaction->status == 'pending')
                                             <td class="align-middle"><i class="fas fa-ellipsis-h text-4 text-info"
                                                     data-bs-toggle="tooltip" title="Pending Transcation"></i></td>
                                             @else

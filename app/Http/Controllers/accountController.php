@@ -34,13 +34,13 @@ class accountController extends Controller
             // Retrieve Transactions associated with the user
             if (filter_var($user->email, FILTER_VALIDATE_EMAIL)) {
                 // If it's an email address, retrieve Transactions by email
-                $Transactions = Transaction::where('email', $user->email)->get();
+                $transactions = Transaction::where('email', $user->email)->get();
             } else {
                 // If it's not an email address, retrieve Transactions by user ID
-                $Transactions = Transaction::where('user_id', $user->id)->get();
+                $transactions = Transaction::where('user_id', $user->id)->get();
             }
 
-            return view('account.index', compact('walletData', 'transactions', 'Transactions'));
+            return view('account.index', compact('walletData', 'transactions'));
         } else {
             // User not authenticated, redirect to login or handle as needed
             return redirect()->route('login')->with('error', 'Please log in to access your account.');
@@ -61,7 +61,7 @@ class accountController extends Controller
     {
         return view('account.history');
     }
-    
+
     public function uniqueAccount(Request $request)
     {
         $user = User::where('email', Auth::user()->email)->first();

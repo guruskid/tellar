@@ -115,7 +115,7 @@ Route::get('/glo', [App\Http\Controllers\transactController::class, 'vtPassApi']
 // payment and callback
 // Route::any('/payment-success', [App\Http\Controllers\transactController::class, 'showPaymentSuccess']);
 Route::get('/payment/check/', [App\Http\Controllers\transactController::class, 'handleGatewayCallback'])->name('paymentResult');
-Route::post('/webhook/', [App\Http\Controllers\transactController::class, 'webHandle']);
+Route::post('/payment/webhook/', [App\Http\Controllers\transactController::class, 'webHandle']);
 
 // airtime route and view
 Route::get('airtime', [App\Http\Controllers\transactController::class, 'showOrder'])->name('airtime')->defaults('type', 'airtime');
