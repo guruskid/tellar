@@ -147,7 +147,7 @@ class accountController extends Controller
         $virtualurl = env('PAYSTACK_PAYMENT_URL') . "/dedicated_account";
         $virtualdata = [
             'customer' => $customer,
-            'preferred_bank' => 'wema-bank'
+            'preferred_bank' => env('PAYSTACK_BANK'),
         ];
 
         $response = Http::withHeaders([

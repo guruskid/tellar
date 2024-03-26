@@ -60,27 +60,6 @@ Auth::routes([
 // Home page
 Route::get('/', [App\Http\Controllers\Index::class, 'index'])->name('home');
 
-
-// Route::get('status', function () {
-//     return view('transact.index');
-
-Route::get('/reg', function () {
-    return view('auth.reg-otp');
-});
-// });
-
-// Route::get('status/details', function () {
-//     return view('transact.details');
-// });
-// Route::get('status/{id}', [App\Http\Controllers\transactController::class, 'showStatus'])->name('status');
-
-
-
-Route::get('/check', function () {
-    return view('settle.recharge-payment');
-});
-
-
 // Sign In Routes...
 Route::get('auth/signin', [App\Http\Controllers\Auth\LoginController::class, 'showLoginForm']);
 Route::post('auth/signin', [App\Http\Controllers\Auth\LoginController::class, 'login'])->name('signin');
@@ -105,17 +84,13 @@ Route::get('auth/reset/{id}', [App\Http\Controllers\Auth\ResetPasswordController
 Route::post('auth/reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('reset');
 
 // Transaction Status Details
-// Route::get('/status/details/{1}', [App\Http\Controllers\transactController::class, 'showStatus']);
 Route::get('/status', [App\Http\Controllers\transactController::class, 'showStatus']);
 Route::get('/status/details', [App\Http\Controllers\transactController::class, 'statusSearch'])->name('search');
-// Route::get('/status/details/{id}', [App\Http\Controllers\transactController::class, 'statusDetails'])->name('details');
-Route::get('/glo', [App\Http\Controllers\transactController::class, 'vtPassApi'])->name('glo');
 
 
 // payment and callback
-// Route::any('/payment-success', [App\Http\Controllers\transactController::class, 'showPaymentSuccess']);
 Route::get('/payment/check/', [App\Http\Controllers\transactController::class, 'handleGatewayCallback'])->name('paymentResult');
-Route::post('/payment/webhook/', [App\Http\Controllers\transactController::class, 'webHandle']);
+Route::any('/payment/webhook/', [App\Http\Controllers\transactController::class, 'webHandle']);
 
 // airtime route and view
 Route::get('airtime', [App\Http\Controllers\transactController::class, 'showOrder'])->name('airtime')->defaults('type', 'airtime');

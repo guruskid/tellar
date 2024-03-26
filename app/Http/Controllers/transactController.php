@@ -329,16 +329,46 @@ class transactController extends Controller
         return $this->redirectToPayment($amount, $email, $number, $network, 'Wallet Top Up');
     }
 
+    // public function webHandle(Request $request)
+    // {
+    //     // Retrieve the request's body and parse it as JSON
+    //     $payload = json_decode($request->getContent(), true);
+    //     // $payload['data']['status'];
+    //     // $payload['data']['reference'];
+    //     // $payload['data']['amount'];
+    //     // $payload['data']['amount'];
+    //     // $payload['data']['paid_at'];
+    //     // $payload['data']['customer']['customer_code'];
+
+    //     // Check if the event is 'charge.success'
+    //     if ($payload['event'] === 'charge.success') {
+    //         // Retrieve user details based on the customer email
+    //         $user = User::where('email', $payload['data']['customer']['email'])->first();
+
+    //         // Check if user exists
+    //         if ($user) {
+    //             // Update user's wallet
+    //             $wallet = Wallet::where('user_id', $user->id)->first();
+
+    //             // Assuming you want to add the amount to the current balance
+    //             $wallet->balance += $payload['data']['amount'];
+
+    //             // Save the updated wallet
+    //             $wallet->save();
+
+    //             return response()->json(['status' => 'success'], 200);
+    //         } else {
+    //             return response()->json(['error' => 'User not found'], 404);
+    //         }
+    //     } else {
+    //         return response()->json(['error' => 'Invalid event'], 400);
+    //     }
+    // }
+
     public function webHandle(Request $request)
     {
         // Retrieve the request's body and parse it as JSON
         $payload = json_decode($request->getContent(), true);
-        // $payload['data']['status'];
-        // $payload['data']['reference'];
-        // $payload['data']['amount'];
-        // $payload['data']['amount'];
-        // $payload['data']['paid_at'];
-        // $payload['data']['customer']['customer_code'];
 
         // Check if the event is 'charge.success'
         if ($payload['event'] === 'charge.success') {
@@ -347,7 +377,6 @@ class transactController extends Controller
 
             // Check if user exists
             if ($user) {
-                // Update user's wallet
                 $wallet = Wallet::where('user_id', $user->id)->first();
 
                 // Assuming you want to add the amount to the current balance
@@ -356,12 +385,31 @@ class transactController extends Controller
                 // Save the updated wallet
                 $wallet->save();
 
-                return response()->json(['status' => 'success'], 200);
-            } else {
-                return response()->json(['error' => 'User not found'], 404);
+                $transactionId = Str::random(10); // Generate a random transaction ID
+
+                // Insert into the transaction table
+                Transaction::create([
+                    'order_id' => $transactionId,
+                    'email' => $payload['data']['customer']['email'],
+                    'status' => $payload['data']['status'],
+                    'amount' => $payload['data']['amount'],
+                    'type' => 'Bank Transfer',
+                    'reference' => $payload['data']['reference'],
+                    'customer' => $payload['data']['customer']['customer_code'],
+                    'paid_at' => $payload['data']['paid_at'],
+                ]);
+
+                // Prepare data for email
+                $data = [
+                    'transaction_id' => $transactionId,
+                    'amount' => $payload['data']['amount'],
+                    'firstname' => $user->fName,
+                    'lastname' => $user->lName,
+                ];
+
+                // Send email notification
+                Mail::to($user->email)->send(new Mailer($data, 'template.otp', 'Transfer Successfully Completed'));
             }
-        } else {
-            return response()->json(['error' => 'Invalid event'], 400);
         }
     }
 }
