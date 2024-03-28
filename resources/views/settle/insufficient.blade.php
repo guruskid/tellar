@@ -119,13 +119,31 @@
                 <div class="row my-5">
                     <div class="col-lg-12 text-center">
                         <h2 class="text-7">Insufficient Wallet Balance</h2>
-                    <p class="lead">Your previous wallet balance was: &#x20A6;{{Auth::user()->wallet->current_balance}}</p>
+                    <p class="lead">Your previous wallet balance was: <span class="text-info">@currency(Auth::user()->wallet->current_balance)</span></p>
                     </div>
                     <div class="col-md-8 col-lg-6 col-xl-5 mx-auto">
                         <div class="bg-white shadow-sm rounded p-4 p-lg-5 mb-4">
                             <form method="POST" action="{{route('insufficient-fund')}}">
                                 @csrf
                                 <h3 class="text-5 text-center mb-4">Top Up Your Wallet</h3>
+                                <div class="row text-center mb-4">
+                                    @if (Auth::user()->account)
+                                    <small class="text-muted">Bank Name</small>
+                                    <p class="text-4">{{ Auth::user()->account->bank_name }}</p>
+                                    <div class="col-6 col-md-6">
+                                        <small class="text-muted">Account Name</small>
+                                        <p class="text-2">{{ Auth::user()->account->account_name }}</p>
+                                    </div>
+                                    <div class="col-6 col-md-6">
+                                        <small class="text-muted">Account Number</small>
+                                        <p class="text-4">{{ Auth::user()->account->account_number }}</p>
+                                    </div>
+                                    @else
+                                    <div class="col-lg-12 text-center">
+                                        <p class="text-4">No account found</p>
+                                    </div>
+                                    @endif
+                                </div>
                                 <div class="mb-3">
                                     <label for="topUpAmount" class="form-label">Enter Amount</label>
                                     <input type="number" class="form-control" id="topUpAmount" name="topUpAmount"

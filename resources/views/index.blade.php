@@ -162,7 +162,7 @@
                                             <h2 class="text-4 mb-3">Airtime Top Up</h2>
                                         </div>
                                         <div class="col-6 col-md-6 text-end">
-                                            <p class="text-3 text-muted">Wallet: &#x20A6;{{Auth::user()->wallet->current_balance}}</p>
+                                            <p class="text-2 text-info">Wallet: @currency(Auth::user()->wallet->current_balance)</p>
                                         </div>
                                         @else
                                         <div class="col-6 col-md-6">
@@ -245,7 +245,7 @@
                                             <h2 class="text-4 mb-3">Data Top Up</h2>
                                         </div>
                                         <div class="col-6 col-md-6 text-end">
-                                            <p class="text-3 text-muted">Wallet: &#x20A6;{{Auth::user()->wallet->current_balance}}</p>
+                                            <p class="text-2 text-info">Wallet: @currency(Auth::user()->wallet->current_balance)</p>
                                         </div>
                                         @else
                                         <div class="col-6 col-md-6">

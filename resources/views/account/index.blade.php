@@ -190,7 +190,8 @@
                                             @if ($walletData->current_balance == 0)
                                             <p class="text-5">&#x20A6;0</p>
                                             @else
-                                            <p class="text-5">&#x20A6;{{ $walletData->current_balance }}</p>
+                                            <p class="text-5">@currency($walletData->current_balance)</p>
+
                                             @endif
                                             @else
                                             <p class="text-5">0</p>
@@ -276,7 +277,7 @@
                                             <th scope="row">{{$index+1}}</th>
                                             <td>{{$transaction->order_id}}</td>
                                             <td>{{$transaction->type}}</td>
-                                            <td class="align-middle">{{$transaction->amount}}</td>
+                                            <td class="align-middle">@currency($transaction->amount)</td>
                                             <td class="align-middle">
                                                 {{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}</td>
                                             @if($transaction->status == 'success')

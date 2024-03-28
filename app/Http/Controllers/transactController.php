@@ -14,6 +14,8 @@ use App\Mail\Mailer;
 use App\Models\Wallet;
 use App\Models\Transaction;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Hash;
 
 class transactController extends Controller
 {
@@ -201,7 +203,7 @@ class transactController extends Controller
                     'order_id'  => $order_id,
                     'email'     => $transactionDetails['data']['customer']['email'],
                     'status'    => $transactionDetails['data']['status'],
-                    'amount'    => $transactionDetails['data']['amount'],
+                    'amount'    => $transactionDetails['data']['amount'] / 100,
                     'type'      => $transactionDetails['data']['metadata']['subject'],
                     'reference' => $transactionDetails['data']['reference'],
                     'customer'  => $transactionDetails['data']['customer']['customer_code'],
@@ -328,88 +330,116 @@ class transactController extends Controller
 
         return $this->redirectToPayment($amount, $email, $number, $network, 'Wallet Top Up');
     }
-
-    // public function webHandle(Request $request)
-    // {
-    //     // Retrieve the request's body and parse it as JSON
-    //     $payload = json_decode($request->getContent(), true);
-    //     // $payload['data']['status'];
-    //     // $payload['data']['reference'];
-    //     // $payload['data']['amount'];
-    //     // $payload['data']['amount'];
-    //     // $payload['data']['paid_at'];
-    //     // $payload['data']['customer']['customer_code'];
-
-    //     // Check if the event is 'charge.success'
-    //     if ($payload['event'] === 'charge.success') {
-    //         // Retrieve user details based on the customer email
-    //         $user = User::where('email', $payload['data']['customer']['email'])->first();
-
-    //         // Check if user exists
-    //         if ($user) {
-    //             // Update user's wallet
-    //             $wallet = Wallet::where('user_id', $user->id)->first();
-
-    //             // Assuming you want to add the amount to the current balance
-    //             $wallet->balance += $payload['data']['amount'];
-
-    //             // Save the updated wallet
-    //             $wallet->save();
-
-    //             return response()->json(['status' => 'success'], 200);
-    //         } else {
-    //             return response()->json(['error' => 'User not found'], 404);
-    //         }
-    //     } else {
-    //         return response()->json(['error' => 'Invalid event'], 400);
-    //     }
-    // }
-
     public function webHandle(Request $request)
     {
-        // Retrieve the request's body and parse it as JSON
-        $payload = json_decode($request->getContent(), true);
+        // Only a POST request with Paystack signature header gets our attention
+        if ($request->method() !== 'POST' || !$request->hasHeader('X-Paystack-Signature')) {
+            return response()->json(['message' => 'Invalid request'], 400);
+        }
 
-        // Check if the event is 'charge.success'
-        if ($payload['event'] === 'charge.success') {
-            // Retrieve user details based on the customer email
-            $user = User::where('email', $payload['data']['customer']['email'])->first();
+        // Retrieve the request's body
+        $input = $request->getContent();
+
+        // Define Paystack secret key
+        $paystackSecretKey = env('PAYSTACK_SECRET_KEY'); // Make sure to set your secret key in config/services.php
+
+        // Validate event to avoid timing attack
+        if ($request->header('X-Paystack-Signature') !== hash_hmac('sha512', $input, $paystackSecretKey)) {
+            return response()->json(['message' => 'Invalid signature'], 403);
+        }
+
+        // Parse event (which is JSON string) as object
+        $event = json_decode($input);
+
+        // Check if the event type is 'charge.success'
+        if ($event->event === 'charge.success') {
+            // Perform actions specific to 'charge.success' event
+            // For example, you can retrieve information about the payment
+            $payload = $event->data;
+
+            // Find user by email
+            $user = User::where('email', $payload->customer->email)->first();
 
             // Check if user exists
+            // if ($user) {
+            //     // Retrieve the wallet for the user
+            //     $wallet = Wallet::where('user_id', $user->id)->first();
+
+            //     // Add the amount to the user's wallet balance
+            //     $wallet->current_balance += $payload->amount;
+            //     $wallet->save();
+
+            //     // Generate a random transaction ID
+            //     $transactionId = Str::random(10);
+
+            //     // Insert into the transaction table
+            //     Transaction::create([
+            //         'order_id' => $transactionId,
+            //         'email' => $payload->customer->email,
+            //         'status' => $payload->status,
+            //         'amount' => $payload->amount,
+            //         'type' => 'Bank Transfer', // You may adjust this as per your business logic
+            //         'reference' => $payload->reference,
+            //         'customer' => $payload->customer->customer_code,
+            //         'paid_at' => $payload->paid_at,
+            //     ]);
+
+            //     // Prepare data for email
+            //     $mailData = [
+            //         'fName' => $user->fName,
+            //         'lName' => $user->lName,
+            //         'transact' => $transactionId,
+            //         'amount' => $payload->amount,
+            //     ];
+
+            //     // Send email notification
+            //     Mail::to($user->email)->send(new Mailer($mailData, 'template.transact', 'Transfer Successfully Completed'));
+            // }
+            // Check if user exists
             if ($user) {
-                $wallet = Wallet::where('user_id', $user->id)->first();
+                // Check if the transaction has already been processed
+                $existingTransaction = Transaction::where('reference', $payload->reference)->first();
 
-                // Assuming you want to add the amount to the current balance
-                $wallet->balance += $payload['data']['amount'];
+                if (!$existingTransaction) {
+                    // Retrieve the wallet for the user
+                    $wallet = Wallet::where('user_id', $user->id)->first();
 
-                // Save the updated wallet
-                $wallet->save();
+                    // Add the amount to the user's wallet balance
+                    $wallet->current_balance += $payload->amount / 100;
+                    $wallet->save();
 
-                $transactionId = Str::random(10); // Generate a random transaction ID
+                    // Generate a random transaction ID
+                    $transactionId = Str::random(10);
 
-                // Insert into the transaction table
-                Transaction::create([
-                    'order_id' => $transactionId,
-                    'email' => $payload['data']['customer']['email'],
-                    'status' => $payload['data']['status'],
-                    'amount' => $payload['data']['amount'],
-                    'type' => 'Bank Transfer',
-                    'reference' => $payload['data']['reference'],
-                    'customer' => $payload['data']['customer']['customer_code'],
-                    'paid_at' => $payload['data']['paid_at'],
-                ]);
+                    // Insert into the transaction table
+                    Transaction::create([
+                        'order_id' => $transactionId,
+                        'email' => $payload->customer->email,
+                        'status' => $payload->status,
+                        'amount' => $payload->amount / 100,
+                        'type' => 'Bank Transfer', // You may adjust this as per your business logic
+                        'reference' => $payload->reference,
+                        'customer' => $payload->customer->customer_code,
+                        'paid_at' => $payload->paid_at,
+                    ]);
 
-                // Prepare data for email
-                $data = [
-                    'transaction_id' => $transactionId,
-                    'amount' => $payload['data']['amount'],
-                    'firstname' => $user->fName,
-                    'lastname' => $user->lName,
-                ];
+                    // Prepare data for email
+                    $mailData = [
+                        'fName' => $user->fName,
+                        'lName' => $user->lName,
+                        'transact' => $transactionId,
+                        'amount' => $payload->amount,
+                    ];
 
-                // Send email notification
-                Mail::to($user->email)->send(new Mailer($data, 'template.otp', 'Transfer Successfully Completed'));
+                    // Send email notification
+                    Mail::to($user->email)->send(new Mailer($mailData, 'template.transact', 'Transfer Successfully Completed'));
+                }
             }
         }
+
+        // HTTP response code
+        http_response_code(200);
+
+        return response()->json(['message' => 'Webhook received'], 200);
     }
 }

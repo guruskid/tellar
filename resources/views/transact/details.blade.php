@@ -161,7 +161,7 @@
                                 <tr>
                                     <th scope="row">{{ $index + 1 }}</th>
                                     <td>{{ $transaction->order_id}}</td> {{-- Replace 'username' with the actual field --}}
-                                    <td>{{ $transaction->amount }}</td>
+                                    <td>@currency($transaction->amount)</td>
                                     <td>{{ $transaction->type }}</td>
                                     @if($transaction->status == 'success')
                                     <td class="align-middle"><i class="fas fa-check-circle text-4 text-success"
