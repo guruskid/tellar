@@ -170,7 +170,7 @@
                             </div>
                             <div class="row">
                                 <p class="col-sm text-muted mb-0 mb-sm-3">Amount:</p>
-                                <p class="col-sm text-sm-end fw-500">&#x20A6;{{$amount}}</p>
+                                <p class="col-sm text-sm-end fw-500">@currency($amount)</p>
                             </div>
                             <div class="row">
                                 <p class="col-sm text-muted mb-0 mb-sm-3">Email:</p>

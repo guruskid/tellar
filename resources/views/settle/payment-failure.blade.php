@@ -153,7 +153,7 @@
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Payment Amount</div>
-                                <div class="col-sm text-sm-end text-6 fw-500">&#x20A6;{{$transactionDetails['data']['amount']}}</div>
+                                <div class="col-sm text-sm-end text-6 fw-500">@currency($transactionDetails['data']['amount'] / 100)</div>
                             </div>
                         </div>
                         <div class="text-center"> {{-- <a href="#" class="btn-link text-muted mx-3 my-2 align-items-center d-inline-flex"><span class="text-5 me-2"><i

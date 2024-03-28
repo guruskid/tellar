@@ -175,7 +175,7 @@ class transactController extends Controller
                     //If LOW WALLET BALANCE refund users wallet amount
                     // dd($response);
                     Auth::user()->wallet->increment('current_balance', $amount);
-                    dd('Service not available');
+                    // dd('Service not available');
                 } else {
                     dd('VTPass recharge failed');
                     // VTPass recharge failed
@@ -210,29 +210,35 @@ class transactController extends Controller
                     'paid_at'   => $transactionDetails['data']['paid_at'],
                 ];
 
-                if (Auth::check()) {
-                    $user = Auth::user();
-                    $user->wallet->increment('current_balance', $transactionDetails['data']['amount'] / 100); // Convert amount back to naira from kobo
-                    $transactionData['user_id'] = $user->id;
-                    Transaction::create($transactionData);
-                } else {
-                    $response = $this->vtPassApi($transactionDetails['data']['metadata']['network'], $transactionDetails['data']['metadata']['number'], $transactionDetails['data']['amount']);
-                    if ($response['data']['code'] == 0) {
+                if ($transactionDetails['data']['channel'] == 'card') {
+                    // Insert data only if payment channel is card
+                    if (Auth::check()) {
+                        $user = Auth::user();
+                        $user->wallet->increment('current_balance', $transactionDetails['data']['amount'] / 100); // Convert amount back to naira from kobo
+                        $transactionData['user_id'] = $user->id;
                         Transaction::create($transactionData);
-                        return view('settle.payment-success', compact('transactionDetails'));
-                    } elseif ($response['data']['code'] == 18) {
-                        // Payment Pending
-                        $transactionData['status'] = 'pending'; // Update status to 'pending'
-                        Transaction::create($transactionData);
-                        return view('settle.payment-pending', compact('transactionDetails'));
                     } else {
-                        // Payment failure
-                        $transactionData['status'] = 'failed'; // Update status to 'failed'
-                        Transaction::create($transactionData);
-                        return view('settle.payment-failure', compact('transactionDetails'));
+                        $response = $this->vtPassApi($transactionDetails['data']['metadata']['network'], $transactionDetails['data']['metadata']['number'], $transactionDetails['data']['amount']);
+                        if ($response['data']['code'] == 0) {
+                            Transaction::create($transactionData);
+                            return view('settle.payment-success', compact('transactionDetails'));
+                        } elseif ($response['data']['code'] == 18) {
+                            // Payment Pending
+                            $transactionData['status'] = 'pending'; // Update status to 'pending'
+                            Transaction::create($transactionData);
+                            return view('settle.payment-pending', compact('transactionDetails'));
+                        } else {
+                            // Payment failure
+                            $transactionData['status'] = 'failed'; // Update status to 'failed'
+                            Transaction::create($transactionData);
+                            return view('settle.payment-failure', compact('transactionDetails'));
+                        }
                     }
+                    return view('settle.payment-success', compact('transactionDetails'));
+                } else {
+                    // Do nothing if payment channel is not card
+                    return;
                 }
-                return view('settle.payment-success', compact('transactionDetails'));
             } else {
                 // Order ID already exists
                 $existingPayment = Transaction::where('order_id', $order_id)->first();
@@ -252,6 +258,7 @@ class transactController extends Controller
             return view('settle.payment-failure', compact('transactionDetails'));
         }
     }
+
 
 
     public function showStatus()
@@ -361,42 +368,7 @@ class transactController extends Controller
             $user = User::where('email', $payload->customer->email)->first();
 
             // Check if user exists
-            // if ($user) {
-            //     // Retrieve the wallet for the user
-            //     $wallet = Wallet::where('user_id', $user->id)->first();
-
-            //     // Add the amount to the user's wallet balance
-            //     $wallet->current_balance += $payload->amount;
-            //     $wallet->save();
-
-            //     // Generate a random transaction ID
-            //     $transactionId = Str::random(10);
-
-            //     // Insert into the transaction table
-            //     Transaction::create([
-            //         'order_id' => $transactionId,
-            //         'email' => $payload->customer->email,
-            //         'status' => $payload->status,
-            //         'amount' => $payload->amount,
-            //         'type' => 'Bank Transfer', // You may adjust this as per your business logic
-            //         'reference' => $payload->reference,
-            //         'customer' => $payload->customer->customer_code,
-            //         'paid_at' => $payload->paid_at,
-            //     ]);
-
-            //     // Prepare data for email
-            //     $mailData = [
-            //         'fName' => $user->fName,
-            //         'lName' => $user->lName,
-            //         'transact' => $transactionId,
-            //         'amount' => $payload->amount,
-            //     ];
-
-            //     // Send email notification
-            //     Mail::to($user->email)->send(new Mailer($mailData, 'template.transact', 'Transfer Successfully Completed'));
-            // }
-            // Check if user exists
-            if ($user) {
+            if ($user && $payload->channel === 'dedicated_nuban') {
                 // Check if the transaction has already been processed
                 $existingTransaction = Transaction::where('reference', $payload->reference)->first();
 
@@ -428,7 +400,7 @@ class transactController extends Controller
                         'fName' => $user->fName,
                         'lName' => $user->lName,
                         'transact' => $transactionId,
-                        'amount' => $payload->amount,
+                        'amount' => $payload->amount / 100,
                     ];
 
                     // Send email notification

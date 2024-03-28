@@ -60,9 +60,6 @@
                                             <table class="row" width="100%" cellpadding="0" cellspacing="0" border="0">
                                                 <tr>
                                                     <td style="font-size: 24px; line-height: 38px; color: #1B2653;">
-                                                        {{-- <span style="font-weight: bold; color: #0071cc;">Hi {{ ucfirst($Data['firstname']).' '.ucfirst($Data['lastname'])}},</span> --}}
-                                                        {{-- <span style="font-weight: bold; color: #0071cc;">Hi {{ ucfirst($data['firstname']).' '.ucfirst($data['lastname']) }},</span> --}}
-                                                        {{-- <span style="font-weight: bold; color: #0071cc;">Hi {{ ucfirst($data['firstname']) . ' ' . ucfirst($data['lastname']) }},</span> --}}
                                                         <span style="font-weight: bold; color: #0071cc;">Hi {{ ucfirst($mailData['fName']) . ' ' . ucfirst($mailData['lName']) }},</span>
 
 
@@ -77,7 +74,7 @@
                                                 <tr>
                                                     <td style="color: #2A3E52; padding-top: 16px;">
                                                         Transaction ID: <strong>{{ $mailData['transact'] }}</strong><br>
-                                                        Amount: <strong>{{ $mailData['amount'] }}</strong>
+                                                        Amount: <strong>@currency($mailData['amount'])</strong>
                                                     </td>
                                                 </tr>
                                                 <tr>

@@ -184,7 +184,7 @@
                             <div class="bg-light-4 rounded p-3">
                                 <div class="row">
                                     <div class="col-sm text-3 fw-600">Payment Amount:</div>
-                                    <div class="col-sm text-sm-end text-5 fw-500">&#x20A6;{{$dataAmount}}</div>
+                                    <div class="col-sm text-sm-end text-5 fw-500">@currency($dataAmount)</div>
                                 </div>
                             </div>
                             {{-- <p class="text-center my-4"><a class="btn-link" data-bs-toggle="collapse" href="#couponCode"
