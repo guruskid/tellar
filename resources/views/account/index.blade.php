@@ -188,7 +188,7 @@
                                             <h6 class="text-muted">Available Balance</h6>
                                             @if ($walletData)
                                             @if ($walletData->current_balance == 0)
-                                            <p class="text-5">&#x20A6;0</p>
+                                            <p class="text-5">NGN 0</p>
                                             @else
                                             <p class="text-5">@currency($walletData->current_balance)</p>
 

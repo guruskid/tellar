@@ -26,6 +26,12 @@
     <link rel="stylesheet" type="text/css" href="{{URL('vendor/owl.carousel/assets/owl.theme.default.min.css')}}" />
     <link rel="stylesheet" type="text/css" href="{{ URL('css/stylesheet.css') }}" />
 
+    <style>
+        .brand-image {
+            transition: opacity 0.3s ease-in-out;
+        }
+    </style>
+
 </head>
 
 <body>
@@ -162,7 +168,8 @@
                                             <h2 class="text-4 mb-3">Airtime Top Up</h2>
                                         </div>
                                         <div class="col-6 col-md-6 text-end">
-                                            <p class="text-2 text-info">Wallet: @currency(Auth::user()->wallet->current_balance)</p>
+                                            <p class="text-2 text-info">Wallet:
+                                                @currency(Auth::user()->wallet->current_balance)</p>
                                         </div>
                                         @else
                                         <div class="col-6 col-md-6">
@@ -204,7 +211,8 @@
                                         </div>
                                         <span class="small" id="errorem"></span>
                                         <div class="d-grid">
-                                            <button type="submit" class="btn btn-primary" id="recharge">Recharge</button>
+                                            <button type="submit" class="btn btn-primary"
+                                                id="recharge">Recharge</button>
                                         </div>
                                     </form>
                                 </div>
@@ -245,7 +253,8 @@
                                             <h2 class="text-4 mb-3">Data Top Up</h2>
                                         </div>
                                         <div class="col-6 col-md-6 text-end">
-                                            <p class="text-2 text-info">Wallet: @currency(Auth::user()->wallet->current_balance)</p>
+                                            <p class="text-2 text-info">Wallet:
+                                                @currency(Auth::user()->wallet->current_balance)</p>
                                         </div>
                                         @else
                                         <div class="col-6 col-md-6">
@@ -253,25 +262,84 @@
                                         </div>
                                         @endif
                                     </div>
-                                    
+
                                     <form method="GET" action="{{Route('data')}}">
                                         @csrf
                                         <div class="mb-3">
-                                            <select class="form-select" id="dataOperator" name="datanetwork">
-                                                <option value="" selected disabled>Select Your Network</option>
-                                                <option value="mtn-data">MTN</option>
-                                                <option value="glo-data">GLO</option>
-                                                <option value="etisalat-data">9 Mobile</option>
-                                                <option value="airtel-data">Airtel</option>
-                                            </select>
-                                        </div>
-                                        <div class="mb-3">
-                                            <input type="text" class="form-control" data-bv-field="number" id="dataMobileNumber" name="datanumeber" placeholder="080xxxxxxxx">
+                                            <input type="text" class="form-control" data-bv-field="number"
+                                                id="dataMobileNumber" name="datanumeber" placeholder="080xxxxxxxx">
                                             <span class="small" id="dataErrornum"></span>
                                         </div>
-                                        <div class="input-group mb-3" id="dataAmountField">
-                                            <span class="input-group-text">&#x20A6;</span>
-                                            <input class="form-control" id="dataAmount" name="dataamount" placeholder="Enter Amount" type="text">
+                                        <div class="row mb-3" id="dataOperator">
+                                            <div class="col-3 border-end"><img class="img-fluid brand-image"
+                                                    src="{{URL('images/brands/operator/9mobile.png')}}" alt="9 Mobile"
+                                                    data-option="9 Mobile" /></div>
+                                            <div class="col-3 border-end"><img class="img-fluid brand-image"
+                                                    src="{{URL('images/brands/operator/mtn.png')}}" alt="MTN"
+                                                    data-option="MTN" />
+                                            </div>
+                                            <div class="col-3 border-end"><img class="img-fluid brand-image"
+                                                    src="{{URL('images/brands/operator/glo.png')}}" alt="Glo"
+                                                    data-option="Glo" />
+                                            </div>
+                                            <div class="col-3"><img class="img-fluid brand-image"
+                                                    src="{{URL('images/brands/operator/airtel.png')}}" width="45"
+                                                    alt="Airtel" data-option="Airtel" /></div>
+                                        </div>
+                                        <div class="mb-3" id="9MobileData" style="display: none;">
+                                            <select class="form-select" name="datanetwork">
+                                                <option value="" selected disabled>9 Mobile Data Plan</option>
+                                                <option value="MBMS1">9mobile 1GB - Monthly (&#x20A6; 150)</option>
+                                                <option value="MBMS2">9mobile 2GB - Monthly (&#x20A6; 300)</option>
+                                                <option value="MBMS3">9mobile 3GB - Monthly (&#x20A6; 450)</option>
+                                                <option value="MBMS4">9mobile 4GB - Monthly (&#x20A6; 570)</option>
+                                                <option value="MBMS5">9mobile 5GB - Monthly (&#x20A6; 720)</option>
+                                                <option value="MBMS10">9mobile 10GB - Monthly (&#x20A6; 1450)</option>
+                                                <option value="MBMS15">9mobile 15GB - Monthly (&#x20A6; 2150)</option>
+                                                <option value="MBMS20">9mobile 20GB - Monthly (&#x20A6; 2900)</option>
+                                                <option value="MBMS25">9mobile 25GB - Monthly (&#x20A6; 3600)</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3" id="MTNData" style="display: none;">
+                                            <select class="form-select" name="datanetwork">
+                                                <option value="" selected disabled>MTN Data Plan</option>
+                                                <option value="MS1000">MTN 1GB - 30days Validity (&#x20A6; 275)</option>
+                                                <option value="MS2000">MTN 2GB - 30days Validity (&#x20A6; 550)</option>
+                                                <option value="MS3000">MTN 3GB - 30days Validity (&#x20A6; 822)</option>
+                                                <option value="MS5000">MTN 5GB - 30days Validity (&#x20A6; 1370)
+                                                </option>
+                                                <option value="MS10000">MTN 10GB - 30days Validity (&#x20A6; 2740)
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <input class="form-control" id="dataAmount" name="dataamount" type="hidden" value="">
+                                        <div class="mb-3" id="GLOData" style="display: none;">
+                                            <select class="form-select" name="datanetwork">
+                                                <option value="" selected disabled>GLO Data Plan</option>
+                                                <option value="MBGG1">GLO 1GB - 30days Validity (&#x20A6; 250)</option>
+                                                <option value="MBGG2">GLO 2GB - 30days Validity (&#x20A6; 500)</option>
+                                                <option value="MBGG3">GLO 3GB - 30days Validity (&#x20A6; 750)</option>
+                                                <option value="MBGG5">GLO 5GB - 30days Validity (&#x20A6; 1250)</option>
+                                                <option value="MBGG10">GLO 10GB - 30days Validity (&#x20A6; 2500)
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3" id="AirtelData" style="display: none;">
+                                            <select class="form-select" name="datanetwork">
+                                                <option value="" selected disabled>Airtel Data Plan</option>
+                                                <option value="MBAS1">Airtel 1GB - 30days Validity (&#x20A6; 240)
+                                                </option>
+                                                <option value="MBAS2">Airtel 2GB - 30days Validity (&#x20A6; 500)
+                                                </option>
+                                                <option value="MBAS5">Airtel 5GB - 30days Validity (&#x20A6; 1200)
+                                                </option>
+                                                <option value="MBAS10">Airtel 10GB - 30days Validity (&#x20A6; 2400)
+                                                </option>
+                                                <option value="MBAS15">Airtel 15GB - 30days Validity (&#x20A6; 3500)
+                                                </option>
+                                                <option value="MBAS20">Airtel 20GB - 30days Validity (&#x20A6; 4900)
+                                                </option>
+                                            </select>
                                         </div>
                                         <span class="small" id="dataErroram"></span>
                                         <div class="input-group mb-3" id="dataEmailField">
@@ -287,7 +355,7 @@
                                         <span class="small" id="dataErrorem"></span>
                                         {{-- <div class="d-grid"><a class="btn btn-primary">Top Up</a></div> --}}
                                         <div class="d-grid">
-                                            <button type="submit" class="btn btn-primary" id="dataTopup">Top Up</button>
+                                            <button type="submit" class="btn btn-primary" id="extractAmount">Top Up</button>
                                         </div>
                                     </form>
                                 </div>
@@ -548,7 +616,7 @@
                         <div class="item"><a href="#"><img class="img-fluid"
                                     src="{{URL('images/brands/operator/9mobile.png')}}" alt="9 Mobile" /></a></div>
                         <div class="item"><a href="#"><img class="img-fluid"
-                                    src="{{URL('images/brands/operator/airtel.png')}}" alt="Airtel" /></a></div>
+                                    src="{{URL('images/brands/operator/airtel1.png')}}" alt="Airtel" /></a></div>
                         <div class="item"><a href="#"><img class="img-fluid"
                                     src="{{URL('images/brands/operator/glo.png')}}" alt="Glo" /></a></div>
                         <div class="item"><a href="#"><img class="img-fluid"
@@ -635,7 +703,7 @@
     <script src="{{URL('vendor/owl.carousel/owl.carousel.min.js')}}"></script>
     <script src="{{URL('js/theme.js')}}"></script>
 
-    <script>
+    {{-- <script>
         $(document).ready(function () {
             // Airtime Top Up
             const operator = $('#operator').hide();
@@ -650,17 +718,17 @@
             const emailField = $('#emailField').hide();
             const authUser = "{{Auth::user()}}";
 
-            // Data Yop Up
-            const dataOperator = $('#dataOperator');
-            const dataAmount = $('#dataAmount');
+            // // Data Yop Up
+            const dataOperator = $('#dataOperator').hide();
+            const dataAmount = $('#dataAmount').hide();
             const dataEmail = $('#dataEmail').hide();
             const dataTopup = $('#dataTopup').hide();
-            const dataMobileNumber = $('#dataMobileNumber').hide();
+            const dataMobileNumber = $('#dataMobileNumber');
             const dataErrorNum = $('#dataErrornum').hide();
-            const dataErrorAm = $('#dataErroram').hide();
+            // const dataErrorAm = $('#dataErroram').hide();
             const dataErrorem = $('#dataErrorem').hide();
-            const dataAmountField = $('#dataAmountField').hide();
             const dataEmailField = $('#dataEmailField').hide();
+            const dataNetwork = $('#dataOperator').hide();
 
             mobileNumber.on('input', function () {
                 enterPressed = false;
@@ -744,17 +812,6 @@
             });
 
             // Data Top Up
-            dataOperator.on('change', function () {
-                const dataNetwork = $(this).val();
-
-                if (['etisalat-data', 'airtel-data', 'mtn-data', 'glo-data'].includes(dataNetwork)) {
-                    dataMobileNumber.show();
-                    // dataTopup.hide();
-                } else {
-                    dataMobileNumber.hide();
-                }
-                
-            });
 
             dataMobileNumber.on('input', function () {
                 // alert('hello');
@@ -762,33 +819,55 @@
                 const dataMinimumNumber = 11;
 
                 if (dataInputNumber !== dataMinimumNumber) {
-                    dataErrorNum.show().addClass('text-danger').html(`${dataMinimumNumber} digits are required`);
-                    dataAmountField.hide();
-                    dataAmount.hide();
+                    dataErrorNum.show().addClass('text-danger').html(
+                        `${dataMinimumNumber} digits are required`);
+                    dataNetwork.hide();
                 } else {
                     dataErrorNum.hide();
-                    dataAmountField.show();
-                    dataAmount.show();
-                    // alert('hello');
+                    dataNetwork.show();
                 }
             });
 
-            dataAmount.on('input', function () {
-                const dataInputAmount = $(this).val();
-                const dataMinimumAmount = 100;
+            $('.brand-image').click(function () {
+                // Set opacity of clicked image to 1
+                $(this).fadeTo('fast', 1);
 
-                if (dataInputAmount < dataMinimumAmount) {
-                    dataErrorAm.show().addClass('text-danger').html(`Minimum amount is &#x20A6;${dataMinimumAmount}`);
-                    dataTopup.hide();
-                    dataEmailField.hide();
-                    dataEmail.hide();
-                } else {
-                    dataErrorAm.hide();
+                // Fade out all images except the clicked one
+                $('.brand-image').not(this).fadeTo('fast', 0.5);
+
+                // Hide all data plan selects
+                $('#9MobileData, #MTNData, #GLOData, #AirtelData').hide();
+
+                // Hide dataTopup
+                $('#dataTopup').hide();
+
+                // Show option concerning the clicked image
+                var option = $(this).data('option');
+                if (option === "9 Mobile") {
+                    $('#9MobileData').show();
+                } else if (option === "MTN") {
+                    $('#MTNData').show();
+                } else if (option === "Glo") {
+                    $('#GLOData').show();
+                } else if (option === "Airtel") {
+                    $('#AirtelData').show();
+                }
+            });
+
+            // Show dataTopup when a network with value is selected
+            $('select[name="datanetwork"]').change(function () {
+                var selectedValue = $(this).val();
+                if (selectedValue !== '') {
+                    // $('#dataTopup').show();
                     dataEmailField.show();
                     dataEmail.show();
-                    // dataTopup.show();
+                } else {
+                    dataEmailField.hide();
+                    dataEmail.hide();
+
+                    // $('#dataTopup').hide();
                 }
-            })
+            });
 
             if (!authUser) {
                 dataEmail.on('input', function () {
@@ -806,7 +885,198 @@
             } else {
                 dataTopup.show();
             }
+
+            // Pass the URL when an operator is clicked
+    var url = "{{ route('data-pay', ['number' => ':number', 'network' => ':network', 'amount' => ':amount', 'email' => ':email']) }}";
+    var number = $('#dataMobileNumber').val();
+    var network = option;
+    var amount = $('#'+option+'Data').find('select[name="datanetwork"]').val();
+    var email = $('#dataEmail').val();
+    url = url.replace(':number', number).replace(':network', network).replace(':amount', amount).replace(':email', email);
+    
+    $('#dataTopup').attr('href', url).show();
         });
+    </script> --}}
+
+    <script>
+        $(document).ready(function () {
+    // Airtime Top Up
+    const operator = $('#operator').hide();
+    const amount = $('#amount').hide();
+    const email = $('#email').hide();
+    const recharge = $('#recharge').hide();
+    const mobileNumber = $('#mobileNumber');
+    const errorNum = $('#errornum').hide();
+    const errorAm = $('#erroram').hide();
+    const errorem = $('#errorem').hide();
+    const amountField = $('#amountField').hide();
+    const emailField = $('#emailField').hide();
+    const authUser = "{{Auth::user()}}";
+
+    // Data Yop Up
+    const dataOperator = $('#dataOperator').hide();
+    const dataAmount = $('#dataAmount').hide();
+    const dataEmail = $('#dataEmail').hide();
+    const dataTopup = $('#dataTopup').hide();
+    const dataMobileNumber = $('#dataMobileNumber');
+    const dataErrorNum = $('#dataErrornum').hide();
+    const dataErrorem = $('#dataErrorem').hide();
+    const dataEmailField = $('#dataEmailField').hide();
+    const dataNetwork = $('#dataOperator').hide();
+
+    mobileNumber.on('input', function () {
+        enterPressed = false;
+        const inputLength = $(this).val().length;
+
+        if (inputLength < 11) {
+            errorNum.addClass('text-danger').html('11 digits are required').show();
+            operator.hide();
+            amount.hide();
+            errorAm.hide();
+            amountField.hide();
+            emailField.hide();
+            recharge.hide();
+        } else if (inputLength > 11) {
+            errorNum.addClass('text-danger').html('11 digits are required').show();
+            operator.hide();
+            amount.hide();
+            errorAm.hide();
+        } else if (inputLength === 11) {
+            if (authUser) {
+                errorNum.hide();
+                operator.show();
+            } else {
+                errorNum.hide();
+                operator.show();
+            }
+        }
+    });
+
+
+    operator.on('change', function () {
+        const selectedOperator = $(this).val();
+
+        if (selectedOperator === 'mtn' || selectedOperator === 'glo' || selectedOperator ===
+            'etisalat' || selectedOperator === 'airtel') {
+            amount.show();
+            amountField.show();
+            emailField.hide();
+        } else {
+            amount.hide();
+            recharge.hide();
+            amountField.hide();
+        }
+    });
+
+
+    amount.on('input', function () {
+        const inputAmount = $(this).val();
+        const minimumAmount = 100;
+
+        if (inputAmount < minimumAmount) {
+            errorAm.show().addClass('text-danger').html(
+                `Minimum amount is &#x20A6;${minimumAmount}`);
+            recharge.hide();
+        } else if (authUser) {
+            emailField.show();
+            email.show();
+            errorAm.hide();
+            recharge.show();
+        } else {
+            errorAm.hide();
+            emailField.show();
+            email.show();
+        }
+    });
+
+    email.on('input', function () {
+        const inputEmail = $(this).val();
+        const filter = /^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+
+        if (!filter.test(inputEmail)) {
+            errorem.show().addClass('text-danger').html('Enter a valid email');
+            recharge.hide();
+        } else {
+            errorem.hide();
+            recharge.show();
+        }
+    });
+
+    // Data Top Up
+
+    dataMobileNumber.on('input', function () {
+        const dataInputNumber = $(this).val().length;
+        const dataMinimumNumber = 11;
+
+        if (dataInputNumber !== dataMinimumNumber) {
+            dataErrorNum.show().addClass('text-danger').html(
+                `${dataMinimumNumber} digits are required`);
+            dataNetwork.hide();
+        } else {
+            dataErrorNum.hide();
+            dataNetwork.show();
+        }
+    });
+
+    $('.brand-image').click(function () {
+        $(this).fadeTo('fast', 1);
+        $('.brand-image').not(this).fadeTo('fast', 0.5);
+        $('#9MobileData, #MTNData, #GLOData, #AirtelData').hide();
+        $('#dataTopup').hide();
+        var option = $(this).data('option');
+
+        if (option === "9 Mobile") {
+            $('#9MobileData').show();
+        } else if (option === "MTN") {
+            $('#MTNData').show();
+        } else if (option === "Glo") {
+            $('#GLOData').show();
+        } else if (option === "Airtel") {
+            $('#AirtelData').show();
+        }
+    });
+
+    // Show dataTopup when a network with value is selected
+    $('select[name="datanetwork"]').change(function () {
+        var selectedValue = $(this).val();
+        if (selectedValue !== '') {
+            dataEmailField.show();
+            dataEmail.show();
+        } else {
+            dataEmailField.hide();
+            dataEmail.hide();
+        }
+    });
+
+    if (!authUser) {
+        dataEmail.on('input', function () {
+            const dataInputEmail = $(this).val();
+            const filter = /^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+
+            if (!filter.test(dataInputEmail)) {
+                dataErrorem.show().addClass('text-danger').html('Enter a valid email');
+                dataTopup.hide();
+            } else {
+                dataErrorem.hide();
+                dataTopup.show();
+            }
+        });
+    } else {
+        dataTopup.show();
+    }
+
+    $('#extractAmount').click(function () {
+            // Get the selected data plan's amount
+            var selectedAmount = $('select[name="datanetwork"]').find(':selected').text();
+            // Extract the amount from the string
+            var amount = selectedAmount.match(/(\d+)/)[0];
+            // Set the extracted amount to the hidden input field
+            $('#dataAmount').val(amount);
+            // Submit the form
+            $('#dataForm').submit();
+        });
+});
+
     </script>
 
 </body>

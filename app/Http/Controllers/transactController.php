@@ -16,6 +16,7 @@ use App\Models\Transaction;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 
 class transactController extends Controller
 {
@@ -89,6 +90,34 @@ class transactController extends Controller
             return ['error' => $e->getMessage()];
         }
     }
+
+    public function dataApi()
+    {
+        $token = 'sk_test_I0PXCWpOduEpd2hhYJl1yvFDdu50Eu/Qapnr6nqJf0Q=';
+        $url = "https://enterprise.mobilenig.com/api/v2/services/";
+        $authorization = "Bearer " . $token;
+        $content_type = "application/json";
+        $transactionId = mt_rand(1000000000, 9999999999); // Generate a random 10-digit number
+        $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdHis');
+
+        $data = [
+            "service_id" => "BCC",
+            "service_type" => "SME",
+            "beneficiary" => "09059689599",
+            "trans_id" => $transcriptId,
+            "code" => "MBGG2",
+            "amount" => "490"
+        ];
+
+        $response = Http::withHeaders([
+            'Authorization' => $authorization,
+            'Content-Type' => $content_type
+        ])->post($url, $data);
+
+        return $response->json();
+    }
+
+
     // airtime and data route and view
     public function showOrder(Request $request, $type)
     {
@@ -97,8 +126,8 @@ class transactController extends Controller
         $amount = $request->input('amount');
         $email = $request->input('email');
 
-        $dataNetwork = $request->input('datanetwork');
         $dataNumber = $request->input('datanumeber');
+        $dataNetwork = $request->input('datanetwork');
         $dataAmount = $request->input('dataamount');
         $dataEmail = $request->input('dataemail');
 

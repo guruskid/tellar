@@ -102,6 +102,8 @@ Route::get('data', [App\Http\Controllers\transactController::class, 'showOrder']
 Route::any('data-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\transactController::class, 'processData'])->name('data-pay');
 Route::get('data-payment-success', [App\Http\Controllers\transactController::class, 'showDataPaymentSuccess']);
 
+Route::get('/datacheck', [App\Http\Controllers\transactController::class, 'dataApi']);
+
 // account route and view
 Route::middleware('auth')->group(function () {
     Route::get('account', [App\Http\Controllers\accountController::class, 'account'])->name('account');
