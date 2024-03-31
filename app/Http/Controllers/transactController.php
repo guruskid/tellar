@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use App\Models\Dataprice;
 
 class transactController extends Controller
 {
@@ -119,6 +120,34 @@ class transactController extends Controller
 
 
     // airtime and data route and view
+    // public function showOrder(Request $request, $type)
+    // {
+    //     $number = $request->input('number');
+    //     $network = $request->input('network');
+    //     $amount = $request->input('amount');
+    //     $email = $request->input('email');
+
+    //     $dataNumber = $request->input('datanumeber');
+    //     $dataNetwork = $request->input('datanetwork');
+    //     $dataAmount = $request->input('dataamount');
+    //     $dataEmail = $request->input('dataemail');
+
+    //     if (($type == 'airtime' && ($number == null || $network == null || $amount == null || $email == null))
+    //         || ($type == 'data' && ($dataNetwork == null || $dataNumber == null || $dataAmount == null || $dataEmail == null))
+    //     ) {
+    //         return redirect()->back();
+    //     }
+
+    //     $operator = DataPrice::where('network', $dataNetwork)->value('network');
+    //     $data['network'] = $operator;
+
+    //     $view = ($type == 'airtime') ? 'settle.airtime-order' : 'settle.data-order';
+    //     $data = ($type == 'airtime') ? compact('number', 'network', 'amount', 'email') : compact('dataNetwork', 'dataNumber', 'dataAmount', 'dataEmail', 'network');
+
+    //     return view($view, $data);
+    //     // dd($data);
+    // }
+
     public function showOrder(Request $request, $type)
     {
         $number = $request->input('number');
@@ -131,6 +160,8 @@ class transactController extends Controller
         $dataAmount = $request->input('dataamount');
         $dataEmail = $request->input('dataemail');
 
+        $dataNetworkName = ($type == 'airtime') ? null : DataPrice::where('productCode', $dataNetwork)->value('network');
+
         if (($type == 'airtime' && ($number == null || $network == null || $amount == null || $email == null))
             || ($type == 'data' && ($dataNetwork == null || $dataNumber == null || $dataAmount == null || $dataEmail == null))
         ) {
@@ -138,14 +169,23 @@ class transactController extends Controller
         }
 
         $view = ($type == 'airtime') ? 'settle.airtime-order' : 'settle.data-order';
-        $data = ($type == 'airtime') ? compact('number', 'network', 'amount', 'email') : compact('dataNetwork', 'dataNumber', 'dataAmount', 'dataEmail');
 
+        // Fetch Network information based on the selected network
+        $dataNetworkName = ($type == 'airtime') ? null : DataPrice::where('productCode', $dataNetwork)->value('network');
+
+        // Prepare data array based on the order type
+        $data = ($type == 'airtime') ? compact('number', 'network', 'amount', 'email') : compact('dataNetwork', 'dataNumber', 'dataAmount', 'dataEmail', 'dataNetworkName');
+
+        // Return view with data
+        // dd($data);
         return view($view, $data);
     }
+
 
     // processing data
     public function processData($dataNumber, $dataNetwork, $dataAmount, $dataEmail)
     {
+        // dd($dataNumber, $dataNetwork, $dataAmount, $dataEmail);
         if (Auth::id() == null) {
             return $this->redirectToPayment($dataAmount, $dataEmail, $dataNumber, $dataNetwork, 'Data Top Up');
             // Use getAuthorizationUrl to generate the Paystack payment URL

@@ -8,13 +8,17 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use App\Mail\Mailer;
 use App\Models\Wallet;
+use App\Models\Dataprice;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Log;
 
 class Index extends Controller
 {
 
     public function index()
     {
+        $dataprice = Dataprice::all();
 
         // Check if the user is authenticated
         if (Auth::check()) {
@@ -24,15 +28,29 @@ class Index extends Controller
             // Check if the user exists and their status is active
             if ($user && $user->status === 'active') {
                 // User is active, proceed to the index view
-                return view('index');
+                return view('index', compact('dataprice'));
             } else {
                 return view('auth.reg-otp');
             }
         } else {
             // User is not authenticated, proceed to the index view
-            return view('index');
+            return view('index', compact('dataprice'));
         }
     }
+
+    public function getPrice(Request $request)
+    {
+        if ($request->ajax()) {
+            $productCode = $request->input('productCode');
+            $price = DataPrice::where('productCode', $productCode)->value('price');
+
+            // Log the received product code and price
+            // Log::info('Received product code: ' . $productCode . ', Received price: ' . $price);
+            // Return JSON response with price
+            return Response::json(['price' => $price, 'productCode' => $productCode]);
+        }
+    }
+
 
     public function viewOtp()
     {

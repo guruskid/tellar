@@ -158,7 +158,7 @@
                             </div>
                             <div class="row">
                                 <p class="col-sm text-muted mb-0 mb-sm-3">Operator:</p>
-                                <p class="col-sm text-sm-end fw-500">{{$dataNetwork}}</p>
+                                <p class="col-sm text-sm-end fw-500">{{$dataNetworkName}}</p>
                             </div>
                             {{-- <div class="row">
                 <p class="col-sm text-muted mb-0 mb-sm-3">Plan:</p>
@@ -170,7 +170,7 @@
                             </div>
                             <div class="row">
                                 <p class="col-sm text-muted mb-0 mb-sm-3">Amount:</p>
-                                <p class="col-sm text-sm-end fw-500">&#x20A6;{{$dataAmount}}</p>
+                                <p class="col-sm text-sm-end fw-500">@currency($dataAmount)</p>
                             </div>
                             <div class="row">
                                 <p class="col-sm text-muted mb-0 mb-sm-3">Email:</p>

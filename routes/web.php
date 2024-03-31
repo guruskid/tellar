@@ -59,6 +59,7 @@ Auth::routes([
 
 // Home page
 Route::get('/', [App\Http\Controllers\Index::class, 'index'])->name('home');
+Route::get('/price', [App\Http\Controllers\Index::class, 'getPrice']);
 
 // Sign In Routes...
 Route::get('auth/signin', [App\Http\Controllers\Auth\LoginController::class, 'showLoginForm']);
