@@ -15,8 +15,12 @@ return new class extends Migration
             $table->id();
             $table->string('network');
             $table->string('price');
+            $table->string('originalPrice');
+            $table->string('agentPrice');
             $table->string('productCode');
             $table->string('datasize');
+            $table->string('service_id');
+            $table->string('requestType');
             $table->string('validity');
             $table->timestamps();
         });

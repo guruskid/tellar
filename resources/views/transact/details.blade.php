@@ -163,10 +163,10 @@
                                     <td>{{ $transaction->order_id}}</td> {{-- Replace 'username' with the actual field --}}
                                     <td>@currency($transaction->amount)</td>
                                     <td>{{ $transaction->type }}</td>
-                                    @if($transaction->status == 'success')
+                                    @if($transaction->status == 'success' || $transaction->status == 'Approved')
                                     <td class="align-middle"><i class="fas fa-check-circle text-4 text-success"
                                         data-bs-toggle="tooltip" title="Successful Transcation"></i></td>
-                                    @elseif($transaction->status == 'pending')
+                                    @elseif($transaction->status == 'pending' || $transaction->status == 'processing')
                                     <td class="align-middle"><i class="fas fa-ellipsis-h text-4 text-info"
                                         data-bs-toggle="tooltip" title="Pending Transcation"></i></td>
                                     @else

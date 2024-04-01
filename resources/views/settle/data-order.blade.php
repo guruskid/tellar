@@ -117,77 +117,50 @@
             <div class="container">
                 <div class="row my-5">
                     <div class="col-lg-11 mx-auto">
-                        <!-- Steps Progress bar
-      ============================================= -->
-                        <div class="row widget-steps justify-content-center">
-                            <div class="col-3 step active">
-                                <div class="step-name">Summary</div>
-                                <div class="progress">
-                                    <div class="progress-bar"></div>
-                                </div>
-                                <a href="#" class="step-dot"></a>
-                            </div>
-                            <div class="col-3 step disabled">
-                                <div class="step-name">Payment</div>
-                                <div class="progress">
-                                    <div class="progress-bar"></div>
-                                </div>
-                                <a href="#" class="step-dot"></a>
-                            </div>
-                            <div class="col-3 step disabled">
-                                <div class="step-name">Done</div>
-                                <div class="progress">
-                                    <div class="progress-bar"></div>
-                                </div>
-                                <a href="#" class="step-dot"></a>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Steps Progress bar end -->
 
-                    <div class="col-lg-12 text-center mt-5">
-                        <h2 class="text-8 mb-4">Data Top Up Summary</h2>
-                    </div>
-                    <div class="col-md-8 col-lg-7 col-xl-6 mx-auto">
-                        <div class="bg-white shadow-sm rounded text-3 p-3 pt-sm-4 pb-sm-5 px-sm-5 mb-0 mb-sm-4">
-                            <h3 class="text-5 fw-400 mb-3 mb-sm-4 text-center">Confirm Details</h3>
-                            <hr class="mx-n3 mx-sm-n5 mb-4">
-                            <div class="row">
-                                <p class="col-sm text-muted mb-0 mb-sm-3">Mobile Number:</p>
-                                <p class="col-sm text-sm-end fw-500">{{$dataNumber}}</p>
-                            </div>
-                            <div class="row">
-                                <p class="col-sm text-muted mb-0 mb-sm-3">Operator:</p>
-                                <p class="col-sm text-sm-end fw-500">{{$dataNetworkName}}</p>
-                            </div>
-                            {{-- <div class="row">
+                        <div class="col-lg-12 text-center mt-5">
+                            <h2 class="text-8 mb-4">Data Top Up Summary</h2>
+                        </div>
+                        <div class="col-md-8 col-lg-7 col-xl-6 mx-auto">
+                            <div class="bg-white shadow-sm rounded text-3 p-3 pt-sm-4 pb-sm-5 px-sm-5 mb-0 mb-sm-4">
+                                <h3 class="text-5 fw-400 mb-3 mb-sm-4 text-center">Confirm Details</h3>
+                                <hr class="mx-n3 mx-sm-n5 mb-4">
+                                <div class="row">
+                                    <p class="col-sm text-muted mb-0 mb-sm-3">Mobile Number:</p>
+                                    <p class="col-sm text-sm-end fw-500">{{$dataNumber}}</p>
+                                </div>
+                                <div class="row">
+                                    <p class="col-sm text-muted mb-0 mb-sm-3">Operator:</p>
+                                    <p class="col-sm text-sm-end fw-500">{{$dataNetworkName}}</p>
+                                </div>
+                                {{-- <div class="row">
                 <p class="col-sm text-muted mb-0 mb-sm-3">Plan:</p>
                 <p class="col-sm text-sm-end fw-500">Mobile top-up</p>
               </div> --}}
-                            <div class="row">
-                                <p class="col-sm text-muted mb-0 mb-sm-3">Validity:</p>
-                                <p class="col-sm text-sm-end fw-500">30 Days</p>
-                            </div>
-                            <div class="row">
-                                <p class="col-sm text-muted mb-0 mb-sm-3">Amount:</p>
-                                <p class="col-sm text-sm-end fw-500">@currency($dataAmount)</p>
-                            </div>
-                            <div class="row">
-                                <p class="col-sm text-muted mb-0 mb-sm-3">Email:</p>
-                                <p class="col-sm text-sm-end fw-500">{{$dataEmail}}</p>
-                            </div>
-                            {{-- <div class="row">
+                                <div class="row">
+                                    <p class="col-sm text-muted mb-0 mb-sm-3">Validity:</p>
+                                    <p class="col-sm text-sm-end fw-500">30 Days</p>
+                                </div>
+                                <div class="row">
+                                    <p class="col-sm text-muted mb-0 mb-sm-3">Amount:</p>
+                                    <p class="col-sm text-sm-end fw-500">@currency($dataAmount)</p>
+                                </div>
+                                <div class="row">
+                                    <p class="col-sm text-muted mb-0 mb-sm-3">Email:</p>
+                                    <p class="col-sm text-sm-end fw-500">{{$dataEmail}}</p>
+                                </div>
+                                {{-- <div class="row">
                 <p class="col-12 text-muted mb-0">Plan Description:</p>
                 <p class="col-12 text-1">Local calls free & STD calls free & Roaming Incoming & Outgoing calls free &
                   300 Local & National SMS & 1 GB 3G/4G Data & Data Validity 28 day(s) & For 3G/4G user - T&C apply</p>
               </div> --}}
-                            <div class="bg-light-4 rounded p-3">
-                                <div class="row">
-                                    <div class="col-sm text-3 fw-600">Payment Amount:</div>
-                                    <div class="col-sm text-sm-end text-5 fw-500">@currency($dataAmount)</div>
+                                <div class="bg-light-4 rounded p-3">
+                                    <div class="row">
+                                        <div class="col-sm text-3 fw-600">Payment Amount:</div>
+                                        <div class="col-sm text-sm-end text-5 fw-500">@currency($dataAmount)</div>
+                                    </div>
                                 </div>
-                            </div>
-                            {{-- <p class="text-center my-4"><a class="btn-link" data-bs-toggle="collapse" href="#couponCode"
+                                {{-- <p class="text-center my-4"><a class="btn-link" data-bs-toggle="collapse" href="#couponCode"
                   aria-expanded="false" aria-controls="couponCode">Apply a Coupon Code</a></p>
               <div id="couponCode" class="bg-light-3 p-4 rounded collapse">
                 <h3 class="text-4">Coupon Code</h3>
@@ -196,38 +169,39 @@
                   <button class="btn btn-secondary" type="submit">Apply</button>
                 </div>
               </div> --}}
-                            <div class="d-grid mt-4"><a href="{{route('data-pay', [ $dataNumber, $dataNetwork, $dataAmount, $dataEmail])}}"
-                                    class="btn btn-primary">Make Payment</a></div>
+                                <div class="d-grid mt-4"><a
+                                        href="{{route('data-pay', [ $dataNumber, $dataNetwork, $dataAmount, $dataEmail])}}"
+                                        class="btn btn-primary">Make Payment</a></div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <!-- Content end -->
+                <!-- Content end -->
 
-            <!-- Footer
+                <!-- Footer
   ============================================= -->
-            <footer id="footer">
-                <div class="container">
-                    <div class="footer-copyright">
-                        <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
+                <footer id="footer">
+                    <div class="container">
+                        <div class="footer-copyright">
+                            <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
+                        </div>
                     </div>
-                </div>
-            </footer>
-            <!-- Footer end -->
+                </footer>
+                <!-- Footer end -->
 
-        </div>
-        <!-- Document Wrapper end -->
+            </div>
+            <!-- Document Wrapper end -->
 
-        <!-- Back to Top
+            <!-- Back to Top
 ============================================= -->
-        <a id="back-to-top" data-bs-toggle="tooltip" title="Back to Top" href="javascript:void(0)"><i
-                class="fa fa-chevron-up"></i></a>
+            <a id="back-to-top" data-bs-toggle="tooltip" title="Back to Top" href="javascript:void(0)"><i
+                    class="fa fa-chevron-up"></i></a>
 
-        <!-- Script -->
-        <script src="{{URL('vendor/jquery/jquery.min.js')}}"></script>
-        <script src="{{URL('vendor/bootstrap/js/bootstrap.bundle.min.js')}}"></script>
-        <script src="{{URL('vendor/owl.carousel/owl.carousel.min.js')}}"></script>
-        <script src="{{URL('js/theme.js')}}"></script>
+            <!-- Script -->
+            <script src="{{URL('vendor/jquery/jquery.min.js')}}"></script>
+            <script src="{{URL('vendor/bootstrap/js/bootstrap.bundle.min.js')}}"></script>
+            <script src="{{URL('vendor/owl.carousel/owl.carousel.min.js')}}"></script>
+            <script src="{{URL('js/theme.js')}}"></script>
 </body>
 
 </html>

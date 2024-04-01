@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use App\Models\Dataprice;
+use Illuminate\Support\Facades\Crypt;
 
 class transactController extends Controller
 {
@@ -92,7 +93,7 @@ class transactController extends Controller
         }
     }
 
-    public function dataApi()
+    private function dataApi($dataNumber, $dataNetwork, $originalAmount, $service_id, $requestType)
     {
         $token = 'sk_test_I0PXCWpOduEpd2hhYJl1yvFDdu50Eu/Qapnr6nqJf0Q=';
         $url = "https://enterprise.mobilenig.com/api/v2/services/";
@@ -102,12 +103,12 @@ class transactController extends Controller
         $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdHis');
 
         $data = [
-            "service_id" => "BCC",
-            "service_type" => "SME",
-            "beneficiary" => "09059689599",
+            "service_id" => $service_id,
+            "service_type" => $requestType,
+            "beneficiary" => $dataNumber,
             "trans_id" => $transcriptId,
-            "code" => "MBGG2",
-            "amount" => "490"
+            "code" => $dataNetwork,
+            "amount" => $originalAmount,
         ];
 
         $response = Http::withHeaders([
@@ -118,36 +119,6 @@ class transactController extends Controller
         return $response->json();
     }
 
-
-    // airtime and data route and view
-    // public function showOrder(Request $request, $type)
-    // {
-    //     $number = $request->input('number');
-    //     $network = $request->input('network');
-    //     $amount = $request->input('amount');
-    //     $email = $request->input('email');
-
-    //     $dataNumber = $request->input('datanumeber');
-    //     $dataNetwork = $request->input('datanetwork');
-    //     $dataAmount = $request->input('dataamount');
-    //     $dataEmail = $request->input('dataemail');
-
-    //     if (($type == 'airtime' && ($number == null || $network == null || $amount == null || $email == null))
-    //         || ($type == 'data' && ($dataNetwork == null || $dataNumber == null || $dataAmount == null || $dataEmail == null))
-    //     ) {
-    //         return redirect()->back();
-    //     }
-
-    //     $operator = DataPrice::where('network', $dataNetwork)->value('network');
-    //     $data['network'] = $operator;
-
-    //     $view = ($type == 'airtime') ? 'settle.airtime-order' : 'settle.data-order';
-    //     $data = ($type == 'airtime') ? compact('number', 'network', 'amount', 'email') : compact('dataNetwork', 'dataNumber', 'dataAmount', 'dataEmail', 'network');
-
-    //     return view($view, $data);
-    //     // dd($data);
-    // }
-
     public function showOrder(Request $request, $type)
     {
         $number = $request->input('number');
@@ -156,12 +127,14 @@ class transactController extends Controller
         $email = $request->input('email');
 
         $dataNumber = $request->input('datanumeber');
-        $dataNetwork = $request->input('datanetwork');
+        $dataNetwork = urlencode(Crypt::encrypt($request->input('datanetwork')));
         $dataAmount = $request->input('dataamount');
         $dataEmail = $request->input('dataemail');
 
-        $dataNetworkName = ($type == 'airtime') ? null : DataPrice::where('productCode', $dataNetwork)->value('network');
+        // Fetch Network information based on the selected network
+        $dataNetworkName = ($type == 'airtime') ? null : DataPrice::where('productCode', Crypt::decrypt(urldecode($dataNetwork)))->value('network');
 
+        // Check if all required fields are present
         if (($type == 'airtime' && ($number == null || $network == null || $amount == null || $email == null))
             || ($type == 'data' && ($dataNetwork == null || $dataNumber == null || $dataAmount == null || $dataEmail == null))
         ) {
@@ -169,9 +142,6 @@ class transactController extends Controller
         }
 
         $view = ($type == 'airtime') ? 'settle.airtime-order' : 'settle.data-order';
-
-        // Fetch Network information based on the selected network
-        $dataNetworkName = ($type == 'airtime') ? null : DataPrice::where('productCode', $dataNetwork)->value('network');
 
         // Prepare data array based on the order type
         $data = ($type == 'airtime') ? compact('number', 'network', 'amount', 'email') : compact('dataNetwork', 'dataNumber', 'dataAmount', 'dataEmail', 'dataNetworkName');
@@ -181,45 +151,75 @@ class transactController extends Controller
         return view($view, $data);
     }
 
-
-    // processing data
     public function processData($dataNumber, $dataNetwork, $dataAmount, $dataEmail)
     {
-        // dd($dataNumber, $dataNetwork, $dataAmount, $dataEmail);
-        if (Auth::id() == null) {
-            return $this->redirectToPayment($dataAmount, $dataEmail, $dataNumber, $dataNetwork, 'Data Top Up');
-            // Use getAuthorizationUrl to generate the Paystack payment URL
-        } else {
+        // Fetch Dataprice record
+        $dataprice = Dataprice::where('productCode', Crypt::decrypt($dataNetwork))->first();
+
+        // Define $provider with a default value
+        $provider = ($dataprice) ? $dataprice->network : 'None';
+
+        // Check if user is authenticated
+        if (Auth::check()) {
+            // Check if user's wallet has sufficient balance
             if (Auth::user()->wallet->current_balance >= $dataAmount) {
                 // Deduct the amount from the user's wallet
                 Auth::user()->wallet->decrement('current_balance', $dataAmount);
 
-                // Perform the VTPass recharge
-                $response = $this->vtPassApi($dataNetwork, $dataNumber, $dataAmount);
+                // Check if the transaction has already been processed
+                if (session()->has('data_top_up_processed')) {
+                    // Increment the wallet balance by the same amount
+                    Auth::user()->wallet->increment('current_balance', $dataAmount);
+                    // Transaction has already been processed, redirect to home page
+                    session()->forget('data_top_up_processed');
+                    return redirect()->route('home');
+                }
 
-                // Check the VTPass response and handle accordingly 
-                if ($response['data']['code'] == 0) {
-                    // VTPass recharge successful
-                    dd($response);
-                    dd('VTPass Top Up Successful');
-                    // return view('settle.payment-success', compact('response'));
-                } else if ($response['data']['code'] == 18) {
+                // Extract required information from Dataprice record
+                $service_id = $dataprice->service_id;
+                $requestType = $dataprice->requestType;
+                $originalAmount = $dataprice->originalPrice;
+                $transcriptId = Str::random(10);
+
+                // Call the dataApi method
+                $data = $this->dataApi($dataNumber, Crypt::decrypt($dataNetwork), $originalAmount, $service_id, $requestType);
+
+                // Create transaction record
+                $datadb = [
+                    'user_id' => Auth::user()->id, // Replace with the actual user ID
+                    'order_id' => $transcriptId,
+                    'email' => $dataEmail,
+                    'status' => $data['details']['status'],
+                    'amount' => $dataAmount,
+                    'type' => $provider . ' Data Top Up',
+                    'reference' => $data['details']['trans_id'],
+                    'customer' => $data['details']['details']['beneficiary'],
+                    'paid_at' => now(),
+                ];
+                Transaction::create($datadb);
+
+                // Set session flag to indicate successful processing
+                session()->put('data_top_up_processed', true);
+
+                // Determine the appropriate view based on dataApi response
+                if ($data['message'] == 'success' && $data['details']['status']) {
+                    return view('settle.data-payment-process', compact('data', 'dataAmount', 'transcriptId', 'provider'));
+                } else {
                     // VTPass recharge failed
                     Auth::user()->wallet->increment('current_balance', $dataAmount);
-                    dd($response);
-                    // return view('settle.payment-failure', ['error' => 'VTPass recharge failed']);
-
-                } else {
-                    dd($response);
-                    // VTPass recharge failed
-                    // return view('settle.payment-failure', ['error' => 'VTPass recharge failed']);
+                    return view('settle.data-payment-fail', compact('data', 'dataAmount', 'transcriptId', 'provider'));
                 }
             } else {
                 // User's wallet balance is insufficient
                 return view('settle.insufficient');
             }
+        } else {
+            // User is not authenticated, redirect to payment page
+            return $this->redirectToPayment($dataAmount, $dataEmail, $dataNumber, Crypt::decrypt($dataNetwork), "{$provider} Data Top Up");
         }
     }
+
+
 
     // processing airtime
     public function processAirtime($number, $network, $amount, $email)

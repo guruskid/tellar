@@ -716,6 +716,7 @@
             const amountField = $('#amountField').hide();
             const emailField = $('#emailField').hide();
             const authUser = "{{Auth::user()}}";
+            var authenticated = {{ auth()->check() ? 'true' : 'false' }};
 
             // Data Yop Up
             const dataOperator = $('#dataOperator').hide();
@@ -846,28 +847,48 @@
                 if (selectedValue !== '') {
                     dataEmailField.show();
                     dataEmail.show();
+                    dataTopup.show();
                 } else {
                     dataEmailField.hide();
                     dataEmail.hide();
                 }
             });
 
-            if (!authUser) {
-                dataEmail.on('input', function () {
-                    const dataInputEmail = $(this).val();
-                    const filter = /^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+            // if (!authUser) {
+            //     dataEmail.on('input', function () {
+            //         const dataInputEmail = $(this).val();
+            //         const filter = /^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;
 
-                    if (!filter.test(dataInputEmail)) {
-                        dataErrorem.show().addClass('text-danger').html('Enter a valid email');
-                        dataTopup.hide();
-                    } else {
-                        dataErrorem.hide();
-                        dataTopup.show();
-                    }
-                });
-            } else {
-                dataTopup.show();
-            }
+            //         if (!filter.test(dataInputEmail)) {
+            //             dataErrorem.show().addClass('text-danger').html('Enter a valid email');
+            //             dataTopup.hide();
+            //         } else {
+            //             dataErrorem.hide();
+            //             dataTopup.show();
+            //         }
+            //     });
+            // } else {
+            //     dataTopup.show();
+            // }
+
+            
+
+            dataEmail.on('input', function() {
+        var dataInputEmail = $(this).val();
+        var filter = /^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+
+        if (!filter.test(dataInputEmail)) {
+            dataErrorem.show().addClass('text-danger').html('Enter a valid email');
+            dataTopup.hide();
+        } else {
+            dataErrorem.hide();
+            dataTopup.show();
+        }
+    });
+
+    if (authenticated) {
+        dataTopup.show();
+    }
 
             $('.datanetwork-select').change(function () {
                 var productCode = $(this).val();

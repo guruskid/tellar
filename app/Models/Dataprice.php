@@ -12,8 +12,12 @@ class Dataprice extends Model
     protected $fillable = [
         'network',
         'price',
+        'originalPrice',
+        'agentPrice',
         'productCode',
         'datasize',
+        'service_id',
+        'requestType',
         'validity'
     ];
 }
