@@ -129,7 +129,7 @@
                             </div>
                             <div class="row">
                                 <p class="col-sm text-muted mb-0 mb-sm-3">Operator:</p>
-                                <p class="col-sm text-sm-end fw-500">{{$network}}</p>
+                                <p class="col-sm text-sm-end fw-500">{{$airtimeNetworkName}}</p>
                             </div>
                             {{-- <div class="row">
                 <p class="col-sm text-muted mb-0 mb-sm-3">Plan:</p>

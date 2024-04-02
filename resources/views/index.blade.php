@@ -760,8 +760,7 @@
             operator.on('change', function () {
                 const selectedOperator = $(this).val();
 
-                if (selectedOperator === 'mtn' || selectedOperator === 'glo' || selectedOperator ===
-                    'etisalat' || selectedOperator === 'airtel') {
+                if (selectedOperator !== "" && selectedOperator !== null) {
                     amount.show();
                     amountField.show();
                     emailField.hide();

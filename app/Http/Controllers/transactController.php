@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use GuzzleHttp\Client;
 use App\Mail\Mailer;
 use App\Models\Wallet;
+use App\Models\Airtimeprice;
 use App\Models\Transaction;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
@@ -94,7 +95,7 @@ class transactController extends Controller
         }
     }
 
-    private function dataApi($dataNumber, $dataNetwork, $originalAmount, $service_id, $requestType)
+    private function dataArtime($dataField, $dataValue, $dataNetwork, $originalAmount, $service_id, $requestType)
     {
         $token = env('MOBILENIG_API_KEY');
         $url = env('MOBILENIG_API_KEY_URL');
@@ -106,7 +107,7 @@ class transactController extends Controller
         $data = [
             "service_id" => $service_id,
             "service_type" => $requestType,
-            "beneficiary" => $dataNumber,
+            $dataField => $dataValue,
             "trans_id" => $transcriptId,
             "code" => $dataNetwork,
             "amount" => $originalAmount,
@@ -134,6 +135,7 @@ class transactController extends Controller
 
         // Fetch Network information based on the selected network
         $dataNetworkName = ($type == 'airtime') ? null : DataPrice::where('productCode', Crypt::decrypt(urldecode($dataNetwork)))->value('network');
+        $airtimeNetworkName = ($type == 'airtime') ? Airtimeprice::where('service_id', $network)->value('network') : null;
 
         // Check if all required fields are present
         if (($type == 'airtime' && ($number == null || $network == null || $amount == null || $email == null))
@@ -145,7 +147,7 @@ class transactController extends Controller
         $view = ($type == 'airtime') ? 'settle.airtime-order' : 'settle.data-order';
 
         // Prepare data array based on the order type
-        $data = ($type == 'airtime') ? compact('number', 'network', 'amount', 'email') : compact('dataNetwork', 'dataNumber', 'dataAmount', 'dataEmail', 'dataNetworkName');
+        $data = ($type == 'airtime') ? compact('number', 'network', 'amount', 'email', 'airtimeNetworkName') : compact('dataNetwork', 'dataNumber', 'dataAmount', 'dataEmail', 'dataNetworkName');
 
         // Return view with data
         // dd($data);
@@ -182,8 +184,9 @@ class transactController extends Controller
                 $originalAmount = $dataprice->originalPrice;
                 $transcriptId = Str::random(10);
 
-                // Call the dataApi method
-                $data = $this->dataApi($dataNumber, Crypt::decrypt($dataNetwork), $originalAmount, $service_id, $requestType);
+                // Call the dataArtime method
+                // $data = $this->dataArtime($dataNumber, Crypt::decrypt($dataNetwork), $originalAmount, $service_id, $requestType);
+                $data = $this->dataArtime("beneficiary", $dataNumber, Crypt::decrypt($dataNetwork), $originalAmount, $service_id, $requestType);
 
                 // Create transaction record
                 $datadb = [
@@ -202,7 +205,7 @@ class transactController extends Controller
                 // Set session flag to indicate successful processing
                 session()->put('data_top_up_processed', true);
 
-                // Determine the appropriate view based on dataApi response
+                // Determine the appropriate view based on dataArtime response
                 if ($data['message'] == 'success' && $data['details']['status']) {
                     return view('settle.data-payment-process', compact('data', 'dataAmount', 'transcriptId', 'provider'));
                 } else {
@@ -261,6 +264,7 @@ class transactController extends Controller
     {
         $paystack = new Paystack();
         $transactionDetails = $paystack->getPaymentData($request->input('trxref'));
+        // dd($transactionDetails);
         // Check if the payment is successful
         if (isset($transactionDetails['data']['status']) && $transactionDetails['data']['status'] == 'success') {
             $order_id = $transactionDetails['data']['metadata']['order_id'];
@@ -296,14 +300,15 @@ class transactController extends Controller
                             $service_id = $dataprice->service_id;
                             $requestType = $dataprice->requestType;
                             $originalAmount = $dataprice->originalPrice;
-                            $data = $this->dataApi($transactionDetails['data']['metadata']['number'], $transactionDetails['data']['metadata']['network'], $originalAmount, $service_id, $requestType);
+
+                            $data = $this->dataArtime("beneficiary", $transactionDetails['data']['metadata']['number'], $transactionDetails['data']['metadata']['network'], $originalAmount, $service_id, $requestType);
 
                             if ($data['message'] == 'success' && $data['details']['status']) {
                                 $transactionData['status'] = 'Approved';
                             } elseif ($data['message'] == 'success' && !$data['details']['status']) {
                                 $transactionData['status'] = 'Processing';
                             } else {
-                                $transactionData['status'] = 'failed';
+                                $transactionData['status'] = 'failure';
                             }
 
                             Transaction::create($transactionData);
@@ -317,7 +322,36 @@ class transactController extends Controller
                             }
                         }
                     } elseif ($metadataChannel == 'airtime') {
-                        dd('working at this end');
+
+                        $airtime = Airtimeprice::where('service_id', $transactionDetails['data']['metadata']['network'])->first();
+                        dd($airtime);
+
+                        if ($airtime) {
+                            $service_id = $airtime->service_id;
+                            $service_type = $airtime->service_type;
+
+                            $airtimedata = $this->dataArtime("phoneNumber", $transactionDetails['data']['metadata']['number'], $transactionDetails['data']['metadata']['network'], $transactionDetails['data']['amount'], $service_id, $service_type);
+
+                            // dd($airtimedata);
+
+                            if ($airtimedata['message'] == 'success' && $airtimedata['details']['status']) {
+                                $transactionData['status'] = 'Approved';
+                            } elseif ($airtimedata['message'] == 'success' && !$airtimedata['details']['status']) {
+                                $transactionData['status'] = 'Processing';
+                            } else {
+                                $transactionData['status'] = 'Failure';
+                            }
+
+                            Transaction::create($transactionData);
+
+                            if ($transactionData['status'] == 'Approved') {
+                                return view('settle.payment-success', compact('transactionDetails'));
+                            } elseif ($transactionData['status'] == 'Processing') {
+                                return view('settle.payment-pending', compact('transactionDetails'));
+                            } else {
+                                return view('settle.payment-failure', compact('transactionDetails'));
+                            }
+                        }
                     }
                 }
             } else {
