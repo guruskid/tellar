@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use App\Mail\Mailer;
+use App\Models\Airtimeprice;
 use App\Models\Wallet;
 use App\Models\Dataprice;
 use Illuminate\Support\Facades\Mail;
@@ -19,6 +20,7 @@ class Index extends Controller
     public function index()
     {
         $dataprice = Dataprice::all();
+        $airtimeprice = Airtimeprice::all();
 
         // Check if the user is authenticated
         if (Auth::check()) {
@@ -28,13 +30,13 @@ class Index extends Controller
             // Check if the user exists and their status is active
             if ($user && $user->status === 'active') {
                 // User is active, proceed to the index view
-                return view('index', compact('dataprice'));
+                return view('index', compact('dataprice', 'airtimeprice'));
             } else {
                 return view('auth.reg-otp');
             }
         } else {
             // User is not authenticated, proceed to the index view
-            return view('index', compact('dataprice'));
+            return view('index', compact('dataprice', 'airtimeprice'));
         }
     }
 

@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Crypt;
 
 class transactController extends Controller
 {
-    private function redirectToPayment($dataAmount, $dataEmail, $dataNumber, $dataNetwork, $subject)
+    private function redirectToPayment($dataAmount, $dataEmail, $dataNumber, $dataNetwork, $subject, $channel)
     {
         $paystack = new Paystack();
 
@@ -36,6 +36,7 @@ class transactController extends Controller
                 'subject' => $subject,
                 'number' => $dataNumber,
                 'network' => $dataNetwork,
+                'channel' => $channel,
             ]),
         ];
 
@@ -95,8 +96,8 @@ class transactController extends Controller
 
     private function dataApi($dataNumber, $dataNetwork, $originalAmount, $service_id, $requestType)
     {
-        $token = 'sk_test_I0PXCWpOduEpd2hhYJl1yvFDdu50Eu/Qapnr6nqJf0Q=';
-        $url = "https://enterprise.mobilenig.com/api/v2/services/";
+        $token = env('MOBILENIG_API_KEY');
+        $url = env('MOBILENIG_API_KEY_URL');
         $authorization = "Bearer " . $token;
         $content_type = "application/json";
         $transactionId = mt_rand(1000000000, 9999999999); // Generate a random 10-digit number
@@ -215,7 +216,7 @@ class transactController extends Controller
             }
         } else {
             // User is not authenticated, redirect to payment page
-            return $this->redirectToPayment($dataAmount, $dataEmail, $dataNumber, Crypt::decrypt($dataNetwork), "{$provider} Data Top Up");
+            return $this->redirectToPayment($dataAmount, $dataEmail, $dataNumber, Crypt::decrypt($dataNetwork), "{$provider} Data Top Up", 'data');
         }
     }
 
@@ -225,7 +226,7 @@ class transactController extends Controller
     public function processAirtime($number, $network, $amount, $email)
     {
         if (Auth::id() == null) {
-            return $this->redirectToPayment($amount, $email, $number, $network, 'Airtime Top Up');
+            return $this->redirectToPayment($amount, $email, $number, $network, 'Airtime Top Up', 'airtime');
         } else {
             if (Auth::user()->wallet->current_balance >= $amount) {
                 // Deduct the amount from the user's wallet
@@ -260,7 +261,6 @@ class transactController extends Controller
     {
         $paystack = new Paystack();
         $transactionDetails = $paystack->getPaymentData($request->input('trxref'));
-        // dd($transactionDetails);
         // Check if the payment is successful
         if (isset($transactionDetails['data']['status']) && $transactionDetails['data']['status'] == 'success') {
             $order_id = $transactionDetails['data']['metadata']['order_id'];
@@ -281,32 +281,44 @@ class transactController extends Controller
 
                 if ($transactionDetails['data']['channel'] == 'card') {
                     // Insert data only if payment channel is card
-                    if (Auth::check()) {
-                        $user = Auth::user();
-                        $user->wallet->increment('current_balance', $transactionDetails['data']['amount'] / 100); // Convert amount back to naira from kobo
-                        $transactionData['user_id'] = $user->id;
-                        Transaction::create($transactionData);
-                    } else {
-                        $response = $this->vtPassApi($transactionDetails['data']['metadata']['network'], $transactionDetails['data']['metadata']['number'], $transactionDetails['data']['amount']);
-                        if ($response['data']['code'] == 0) {
+                    $metadataChannel = $transactionDetails['data']['metadata']['channel'];
+                    if ($metadataChannel == 'wallet') {
+                        if (Auth::check()) {
+                            $user = Auth::user();
+                            $user->wallet->increment('current_balance', $transactionDetails['data']['amount'] / 100); // Convert amount back to naira from kobo
+                            $transactionData['user_id'] = $user->id;
                             Transaction::create($transactionData);
-                            return view('settle.payment-success', compact('transactionDetails'));
-                        } elseif ($response['data']['code'] == 18) {
-                            // Payment Pending
-                            $transactionData['status'] = 'pending'; // Update status to 'pending'
-                            Transaction::create($transactionData);
-                            return view('settle.payment-pending', compact('transactionDetails'));
-                        } else {
-                            // Payment failure
-                            $transactionData['status'] = 'failed'; // Update status to 'failed'
-                            Transaction::create($transactionData);
-                            return view('settle.payment-failure', compact('transactionDetails'));
                         }
+                    } elseif ($metadataChannel == 'data') {
+                        $dataprice = Dataprice::where('productCode', $transactionDetails['data']['metadata']['network'])->first();
+
+                        if ($dataprice) {
+                            $service_id = $dataprice->service_id;
+                            $requestType = $dataprice->requestType;
+                            $originalAmount = $dataprice->originalPrice;
+                            $data = $this->dataApi($transactionDetails['data']['metadata']['number'], $transactionDetails['data']['metadata']['network'], $originalAmount, $service_id, $requestType);
+
+                            if ($data['message'] == 'success' && $data['details']['status']) {
+                                $transactionData['status'] = 'Approved';
+                            } elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                                $transactionData['status'] = 'Processing';
+                            } else {
+                                $transactionData['status'] = 'failed';
+                            }
+
+                            Transaction::create($transactionData);
+
+                            if ($transactionData['status'] == 'Approved') {
+                                return view('settle.payment-success', compact('transactionDetails'));
+                            } elseif ($transactionData['status'] == 'Processing') {
+                                return view('settle.payment-pending', compact('transactionDetails'));
+                            } else {
+                                return view('settle.payment-failure', compact('transactionDetails'));
+                            }
+                        }
+                    } elseif ($metadataChannel == 'airtime') {
+                        dd('working at this end');
                     }
-                    return view('settle.payment-success', compact('transactionDetails'));
-                } else {
-                    // Do nothing if payment channel is not card
-                    return;
                 }
             } else {
                 // Order ID already exists
@@ -327,8 +339,6 @@ class transactController extends Controller
             return view('settle.payment-failure', compact('transactionDetails'));
         }
     }
-
-
 
     public function showStatus()
     {
@@ -387,7 +397,7 @@ class transactController extends Controller
         $number = null; // If you don't have a specific number for wallet top-up
         $network = null; // If it's not applicable for wallet top-up
 
-        return $this->redirectToPayment($amount, $email, $number, $network, 'Wallet Top Up');
+        return $this->redirectToPayment($amount, $email, $number, $network, 'Wallet Top Up', 'wallet');
     }
 
     public function topUpWallet(Request $request)
@@ -404,7 +414,7 @@ class transactController extends Controller
         $number = null; // If you don't have a specific number for wallet top-up
         $network = null; // If it's not applicable for wallet top-up
 
-        return $this->redirectToPayment($amount, $email, $number, $network, 'Wallet Top Up');
+        return $this->redirectToPayment($amount, $email, $number, $network, 'Wallet Top Up', 'wallet');
     }
     public function webHandle(Request $request)
     {

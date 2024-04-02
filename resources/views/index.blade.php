@@ -187,10 +187,9 @@
                                         <div class="mb-3">
                                             <select class="form-select" id="operator" name="network">
                                                 <option value="" selected disabled>Select Your Operator</option>
-                                                <option value="mtn">MTN</option>
-                                                <option value="glo">GLO</option>
-                                                <option value="etisalat">9 Mobile</option>
-                                                <option value="airtel">Airtel</option>
+                                                @foreach($airtimeprice as $airtimeprices)
+                                                <option value="{{ $airtimeprices->service_id}}">{{ $airtimeprices->network }}</option>
+                                                @endforeach
                                             </select>
                                         </div>
                                         <div class="input-group mb-3" id="amountField">

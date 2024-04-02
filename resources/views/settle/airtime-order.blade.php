@@ -116,35 +116,6 @@
         <div id="content">
             <div class="container">
                 <div class="row my-5">
-                    <div class="col-lg-11 mx-auto">
-                        <!-- Steps Progress bar
-      ============================================= -->
-                        <div class="row widget-steps justify-content-center">
-                            <div class="col-3 step active">
-                                <div class="step-name">Summary</div>
-                                <div class="progress">
-                                    <div class="progress-bar"></div>
-                                </div>
-                                <a href="#" class="step-dot"></a>
-                            </div>
-                            <div class="col-3 step disabled">
-                                <div class="step-name">Payment</div>
-                                <div class="progress">
-                                    <div class="progress-bar"></div>
-                                </div>
-                                <a href="#" class="step-dot"></a>
-                            </div>
-                            <div class="col-3 step disabled">
-                                <div class="step-name">Done</div>
-                                <div class="progress">
-                                    <div class="progress-bar"></div>
-                                </div>
-                                <a href="#" class="step-dot"></a>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Steps Progress bar end -->
-
                     <div class="col-lg-12 text-center mt-5">
                         <h2 class="text-8 mb-4">Airtime TopUp Order Summary</h2>
                     </div>
@@ -184,7 +155,7 @@
                             <div class="bg-light-4 rounded p-3">
                                 <div class="row">
                                     <div class="col-sm text-3 fw-600">Payment Amount:</div>
-                                    <div class="col-sm text-sm-end text-5 fw-500">&#x20A6;{{$amount}}</div>
+                                    <div class="col-sm text-sm-end text-5 fw-500">@currency($amount)</div>
                                 </div>
                             </div>
                             {{-- <p class="text-center my-4"><a class="btn-link" data-bs-toggle="collapse" href="#couponCode"
