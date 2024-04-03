@@ -31,16 +31,20 @@ class accountController extends Controller
             // View transactions
             $transactions = $user->transactions;
 
+            // Transactions Count
+            $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9mobile Airtime Top Up'];
+            $transactionsCount = Transaction::whereIn('type', $type)->count();
+
             // Retrieve Transactions associated with the user
             if (filter_var($user->email, FILTER_VALIDATE_EMAIL)) {
                 // If it's an email address, retrieve Transactions by email
-                $transactions = Transaction::where('email', $user->email)->get();
+                $transactions = Transaction::where('email', $user->email)->orderBy('created_at', 'desc')->get();
             } else {
                 // If it's not an email address, retrieve Transactions by user ID
-                $transactions = Transaction::where('user_id', $user->id)->get();
+                $transactions = Transaction::where('user_id', $user->id)->orderBy('created_at', 'desc')->get();
             }
 
-            return view('account.index', compact('walletData', 'transactions'));
+            return view('account.index', compact('walletData', 'transactions', 'transactionsCount'));
         } else {
             // User not authenticated, redirect to login or handle as needed
             return redirect()->route('login')->with('error', 'Please log in to access your account.');

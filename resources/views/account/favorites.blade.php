@@ -143,7 +143,7 @@
                             <h4 class="mb-4">Your Saved Connections</h4>
                             <hr class="mx-n4 mb-4">
                             <div class="table-responsive-lg">
-                                <table class="table table-hover border">
+                                {{-- <table class="table table-hover border">
                                     <tbody>
                                         <tr>
                                             <td class="text-center align-middle"><img
@@ -182,7 +182,7 @@
                                             </td>
                                         </tr>
                                     </tbody>
-                                </table>
+                                </table> --}}
                             </div>
                             <!-- Favourites end -->
 

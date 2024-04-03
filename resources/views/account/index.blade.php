@@ -199,7 +199,7 @@
                                         </div>
                                         <div class="col-6 col-sm-6">
                                             <h6 class="text-muted">Total Transactions</h6>
-                                            <p class="text-5">0</p>
+                                            <p class="text-5">{{$transactionsCount}}</p>
                                         </div>
                                         {{-- <div class="col-6 col-sm-6">
                                             <h6 class="text-muted">Funded Balance</h6>

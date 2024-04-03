@@ -4,19 +4,15 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Casts\Json;
 use Illuminate\Support\Facades\Auth;
 use Unicodeveloper\Paystack\Paystack;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
-use GuzzleHttp\Client;
 use App\Mail\Mailer;
 use App\Models\Wallet;
 use App\Models\Airtimeprice;
 use App\Models\Transaction;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use App\Models\Dataprice;
 use Illuminate\Support\Facades\Crypt;
@@ -45,54 +41,6 @@ class transactController extends Controller
         $paymentUrl = $paystack->url;
 
         return redirect($paymentUrl);
-    }
-
-    // VTPass API request
-    private function vtPassApi($serviceID, $amount, $phone)
-    {
-        $apiKey = env('VTPASS_API_KEY');
-        $secretKey = env('VTPASS_SECRET_KEY');
-        $url = 'https://sandbox.vtpass.com/api/pay';
-        $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdH') . '_tellar_' . Str::random(5);
-
-        $requestData = [
-            'request_id' => $transcriptId,
-            'serviceID' => $serviceID,
-            'amount' => $amount,
-            'phone' => $phone,
-        ];
-
-        $client = new Client();
-
-        try {
-
-            $response = $client->request('POST', $url, [
-                'headers' => [
-                    'Content-Type' => 'application/json',
-                    'Authorization' => 'Basic ' . base64_encode("{$apiKey}:{$secretKey}"),
-                ],
-                'json' => $requestData,
-            ]);
-
-            $statusCode = $response->getStatusCode();
-            $data = json_decode($response->getBody(), true);
-
-            // dd($data);
-            // dd($data['code']);   
-            // dd($data['content']['transactions']['unique_element']);
-            // dd($data['content']['transactions']['unit_price']);
-            // dd($data['content']['transactions']['amount']);
-            // dd($data['content']['transactions']['total_amount']);
-            // dd($data['content']['transactions']['email']);
-            // dd($data['content']['transactions']['phone']);
-            // dd($data['transaction_date']['date']);
-            // dd($data['requestId']);
-
-            return ['statusCode' => $statusCode, 'data' => $data];
-        } catch (\Exception $e) {
-            // Handle any exceptions that occur during the API request
-            return ['error' => $e->getMessage()];
-        }
     }
 
     private function dataArtime($dataField, $dataValue, $dataNetwork, $originalAmount, $service_id, $requestType)
@@ -185,7 +133,6 @@ class transactController extends Controller
                 $transcriptId = Str::random(10);
 
                 // Call the dataArtime method
-                // $data = $this->dataArtime($dataNumber, Crypt::decrypt($dataNetwork), $originalAmount, $service_id, $requestType);
                 $data = $this->dataArtime("beneficiary", $dataNumber, Crypt::decrypt($dataNetwork), $originalAmount, $service_id, $requestType);
 
                 // Create transaction record
@@ -205,8 +152,19 @@ class transactController extends Controller
                 // Set session flag to indicate successful processing
                 session()->put('data_top_up_processed', true);
 
+                // Send email notification
+                $mailData = [
+                    'transact' => $datadb['order_id'],
+                    'network' => $dataprice->network,
+                    'amount' => $dataAmount,
+                    'datasize' => $dataprice->datasize,
+                    'validity' => $dataprice->validity,
+                    'number' => $dataNumber,
+                ];
+
                 // Determine the appropriate view based on dataArtime response
                 if ($data['message'] == 'success' && $data['details']['status']) {
+                    Mail::to($dataEmail)->send(new Mailer($mailData, 'template.data', $provider . ' Data Top Up Successful'));
                     return view('settle.data-payment-process', compact('data', 'dataAmount', 'transcriptId', 'provider'));
                 } else {
                     // VTPass recharge failed
@@ -223,40 +181,78 @@ class transactController extends Controller
         }
     }
 
-
-
     // processing airtime
     public function processAirtime($number, $network, $amount, $email)
     {
-        if (Auth::id() == null) {
-            return $this->redirectToPayment($amount, $email, $number, $network, 'Airtime Top Up', 'airtime');
-        } else {
-            if (Auth::user()->wallet->current_balance >= $amount) {
+        $airtime = Airtimeprice::where('service_id', $network)->first();
+
+        // Define $provider with a default value
+        $provider = ($airtime) ? $airtime->network : 'None';
+
+        // Check if user is authenticated
+        if (Auth::check()) {
+            // Check if user's wallet exists and has sufficient balance
+            if (optional(Auth::user()->wallet)->current_balance >= $amount) {
                 // Deduct the amount from the user's wallet
                 Auth::user()->wallet->decrement('current_balance', $amount);
 
-                // Perform the VTPass recharge
-                $response = $this->vtPassApi($network, $number, $amount);
-
-                // Check the VTPass response and handle accordingly
-                if ($response['data']['code'] == 0) {
-                    // VTPass recharge successful
-                    dd($response);
-                    dd('VTPass recharge successful');
-                    // return view('settle.payment-success', compact('response'));
-                } else if ($response['data']['code'] == 18) {
-                    //If LOW WALLET BALANCE refund users wallet amount
-                    // dd($response);
+                // Check if the transaction has already been processed
+                if (session()->has('airtime_top_up_processed')) {
+                    // Increment the wallet balance by the same amount
                     Auth::user()->wallet->increment('current_balance', $amount);
-                    // dd('Service not available');
+                    // Transaction has already been processed, redirect to home page
+                    session()->forget('airtime_top_up_processed');
+                    return redirect()->route('home');
+                }
+
+                // Extract required information from Dataprice record
+                $service_id = $airtime->service_id;
+                $service_type = $airtime->service_type;
+                $transcriptId = Str::random(10);
+
+                // Call the dataArtime method
+                $airtimedata = $this->dataArtime("phoneNumber", $number, $network, $amount, $service_id, $service_type);
+
+                // Create transaction record
+                $airtimedb = [
+                    'user_id' => Auth::id(),
+                    'order_id' => $transcriptId,
+                    'email' => $email,
+                    'status' => $airtimedata['details']['status'],
+                    'amount' => $amount,
+                    'type' => $provider . ' Airtime Top Up',
+                    'reference' => $airtimedata['details']['trans_id'],
+                    'customer' => $airtimedata['details']['details']['phoneNumber'],
+                    'paid_at' => now(),
+                ];
+                Transaction::create($airtimedb);
+
+                // Set session flag to indicate successful processing
+                session()->put('airtime_top_up_processed', true);
+
+                // Send email notification
+                $mailData = [
+                    'transact' => $airtimedb['order_id'],
+                    'network' => $airtime->network,
+                    'amount' => $amount,
+                    'number' => $number,
+                ];
+
+                if ($airtimedata['message'] == 'success' && $airtimedata['details']['status']) {
+                    Mail::to($email)->send(new Mailer($mailData, 'template.airtime', $provider . ' Airtime Top Up Successful'));
+                    return view('settle.airtime-payment-process', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 } else {
-                    dd('VTPass recharge failed');
                     // VTPass recharge failed
-                    // return view('settle.payment-failure', ['error' => 'VTPass recharge failed']);
+                    Auth::user()->wallet->increment('current_balance', $amount);
+                    return view('settle.airtime-payment-fail', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 }
             } else {
+                // User's wallet balance is insufficient
                 return view('settle.insufficient');
             }
+        } else {
+            // User is not authenticated, redirect to payment page
+            return $this->redirectToPayment($amount, $email, $number, $network, "{$provider} Airtime Top Up", 'airtime');
         }
     }
 
@@ -287,14 +283,32 @@ class transactController extends Controller
                     // Insert data only if payment channel is card
                     $metadataChannel = $transactionDetails['data']['metadata']['channel'];
                     if ($metadataChannel == 'wallet') {
+                        $mailData = [
+                            'transact' => $order_id,
+                            'amount' => $transactionDetails['data']['amount'] / 100,
+                        ];
                         if (Auth::check()) {
                             $user = Auth::user();
                             $user->wallet->increment('current_balance', $transactionDetails['data']['amount'] / 100); // Convert amount back to naira from kobo
                             $transactionData['user_id'] = $user->id;
                             Transaction::create($transactionData);
+
+                            Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.wallet', 'Wallet Top Up Successful'));
                         }
                     } elseif ($metadataChannel == 'data') {
                         $dataprice = Dataprice::where('productCode', $transactionDetails['data']['metadata']['network'])->first();
+
+                        // dd($dataprice);
+
+                        // Send email notification
+                        $mailData = [
+                            'transact' => $order_id,
+                            'network' => $dataprice->network,
+                            'amount' => $transactionDetails['data']['amount'] / 100,
+                            'datasize' => $dataprice->datasize,
+                            'validity' => $dataprice->validity,
+                            'number' => $transactionDetails['data']['metadata']['number'],
+                        ];
 
                         if ($dataprice) {
                             $service_id = $dataprice->service_id;
@@ -314,8 +328,10 @@ class transactController extends Controller
                             Transaction::create($transactionData);
 
                             if ($transactionData['status'] == 'Approved') {
+                                Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
                                 return view('settle.payment-success', compact('transactionDetails'));
                             } elseif ($transactionData['status'] == 'Processing') {
+                                Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
                                 return view('settle.payment-pending', compact('transactionDetails'));
                             } else {
                                 return view('settle.payment-failure', compact('transactionDetails'));
@@ -324,29 +340,37 @@ class transactController extends Controller
                     } elseif ($metadataChannel == 'airtime') {
 
                         $airtime = Airtimeprice::where('service_id', $transactionDetails['data']['metadata']['network'])->first();
-                        dd($airtime);
+                        // dd($airtime);
+
+                        // Send email notification
+                        $mailData = [
+                            'transact' => $order_id,
+                            'network' => $airtime->network,
+                            'amount' => $transactionDetails['data']['amount'] / 100,
+                            'number' => $transactionDetails['data']['metadata']['number'],
+                        ];
 
                         if ($airtime) {
                             $service_id = $airtime->service_id;
                             $service_type = $airtime->service_type;
 
-                            $airtimedata = $this->dataArtime("phoneNumber", $transactionDetails['data']['metadata']['number'], $transactionDetails['data']['metadata']['network'], $transactionDetails['data']['amount'], $service_id, $service_type);
-
-                            // dd($airtimedata);
+                            $airtimedata = $this->dataArtime("phoneNumber", $transactionDetails['data']['metadata']['number'], $transactionDetails['data']['metadata']['network'], $transactionDetails['data']['amount'] / 100, $service_id, $service_type);
 
                             if ($airtimedata['message'] == 'success' && $airtimedata['details']['status']) {
                                 $transactionData['status'] = 'Approved';
                             } elseif ($airtimedata['message'] == 'success' && !$airtimedata['details']['status']) {
                                 $transactionData['status'] = 'Processing';
                             } else {
-                                $transactionData['status'] = 'Failure';
+                                $transactionData['status'] = 'failure';
                             }
 
                             Transaction::create($transactionData);
 
                             if ($transactionData['status'] == 'Approved') {
+                                Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
                                 return view('settle.payment-success', compact('transactionDetails'));
                             } elseif ($transactionData['status'] == 'Processing') {
+                                Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
                                 return view('settle.payment-pending', compact('transactionDetails'));
                             } else {
                                 return view('settle.payment-failure', compact('transactionDetails'));

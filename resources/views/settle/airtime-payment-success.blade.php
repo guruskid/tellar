@@ -6,7 +6,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no">
     <link href="{{ URL('/images/favicon.png')}}" rel="icon" />
-    <title>Payment Successful - Recharge & Bill Payment</title>
+    <title>Airtime Top Up Successful - Recharge & Bill Payment</title>
     <meta name="description" content="Tellar - Recharge & Bill Payment">
 
     <!-- Web Fonts
@@ -116,54 +116,22 @@
         <div id="content">
             <div class="container">
                 <div class="row my-5">
-                    <div class="col-md-11 mx-auto">
-                        <!-- Steps Progress bar
-      ============================================= -->
-                        <div class="row widget-steps justify-content-center">
-                            <div class="col-3 step complete">
-                                <div class="step-name">Summary</div>
-                                <div class="progress">
-                                    <div class="progress-bar"></div>
-                                </div>
-                                <a href="#" class="step-dot"></a>
-                            </div>
-                            <div class="col-3 step complete">
-                                <div class="step-name">Payment</div>
-                                <div class="progress">
-                                    <div class="progress-bar"></div>
-                                </div>
-                                <a href="#" class="step-dot"></a>
-                            </div>
-                            <div class="col-3 step complete">
-                                <div class="step-name">Done</div>
-                                <div class="progress">
-                                    <div class="progress-bar"></div>
-                                </div>
-                                <a href="#" class="step-dot"></a>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Steps Progress bar end -->
+
                     <div class="col-lg-12 text-center mt-5">
-                        <p class="text-success text-16 lh-1"><i class="fas fa-check-circle"></i></p>
-                        <h2 class="text-8">Airtime TopUp Successful</h2>
+                        <p class="text-warning text-16 lh-1"><i class="fas fa-check-circle"></i></p>
+                        <h2 class="text-8">Airtime TopUp Successfully</h2>
                         <p class="lead">We are processing the payment you will be notified.</p>
                     </div>
                     <div class="col-md-8 col-lg-6 col-xl-5 mx-auto">
                         <div class="bg-white shadow-sm rounded p-4 p-lg-5 mb-4">
                             <div class="row">
                                 <div class="col-sm text-muted">Transactions ID</div>
-                                <div class="col-sm text-sm-end fw-600">PHDF173076359</div>
+                                <div class="col-sm text-sm-end fw-600">{{$transcriptId}}</div>
                             </div>
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Date</div>
-                                <div class="col-sm text-sm-end fw-600">06-Feb-2019</div>
-                            </div>
-                            <hr>
-                            <div class="row">
-                                <div class="col-sm text-muted">Mode of Payment</div>
-                                <div class="col-sm text-sm-end fw-600">Credit Card</div>
+                                <div class="col-sm text-sm-end fw-600">{{ \Carbon\Carbon::parse($airtimedata['details']['trans_id'])->diffForHumans() }}</div>
                             </div>
                             <hr>
                             <div class="row">
@@ -181,17 +149,17 @@
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Mobile No</div>
-                                <div class="col-sm text-sm-end fw-600">(+91) 9898989898</div>
+                                <div class="col-sm text-sm-end fw-600">{{$airtimedata['details']['details']['phoneNumber']}}</div>
                             </div>
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Subject</div>
-                                <div class="col-sm text-sm-end fw-600">Mobile Recharge</div>
+                                <div class="col-sm text-sm-end fw-600">{{$provider}} Airtime Top Up</div>
                             </div>
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Payment Amount</div>
-                                <div class="col-sm text-sm-end text-6 fw-500">$135</div>
+                                <div class="col-sm text-sm-end text-6 fw-500">@currency($amount)</div>
                             </div>
                         </div>
                         <div class="text-center">
