@@ -37,7 +37,7 @@
                 <div class="chase-dot"></div>
             </div>
         </div>
-      </div>
+    </div>
     <!-- Preloader End -->
 
     <!-- Document Wrapper   
@@ -82,28 +82,30 @@
                         <!-- Login Signup
     =============================== -->
                         <nav class="login-signup navbar navbar-expand">
-                          <ul class="navbar-nav">
-                            <li class="profile dropdown active"><a class="pe-0 dropdown-toggle" href="#"
-                                    title="My Profile"><span class="d-none d-sm-inline-block">My Profile</span>
-                                    <span class="user-icon ms-sm-2"><i class="fas fa-user"></i></span></a>
-                                <ul class="dropdown-menu">
-                                    <li class="text-center text-3 py-2">Hi, {{ucfirst(Auth::user()->fName)}} {{ucfirst(Auth::user()->lName)}}</li>
-                                    <li class="dropdown-divider mx-n3"></li>
-                                    <li><a class="dropdown-item" href="{{URL('account-profile')}}"><i
-                                                class="fas fa-user"></i>Personal Information</a>
-                                    </li>
-                                    <li><a class="dropdown-item" href="{{URL('account/favorites')}}"><i
-                                                class="fas fa-bookmark"></i>Favourites</a></li>
-                                    <li><a class="dropdown-item" href="{{URL('account/history')}}"><i
-                                                class="fas fa-history"></i>Orders
-                                            History</a></li>
-                                    <li class="dropdown-divider mx-n3"></li>
-                                    <li><a class="dropdown-item" href="{{URL('/help')}}"><i
-                                                class="fas fa-life-ring"></i>Need Help?</a></li>
-                                    <li><a class="dropdown-item" href="{{ route('signout')}}"><i class="fas fa-sign-out-alt"></i>Sign Out</a></li>
-                                </ul>
-                            </li>
-                        </ul>
+                            <ul class="navbar-nav">
+                                <li class="profile dropdown active"><a class="pe-0 dropdown-toggle" href="#"
+                                        title="My Profile"><span class="d-none d-sm-inline-block">My Profile</span>
+                                        <span class="user-icon ms-sm-2"><i class="fas fa-user"></i></span></a>
+                                    <ul class="dropdown-menu">
+                                        <li class="text-center text-3 py-2">Hi, {{ucfirst(Auth::user()->fName)}}
+                                            {{ucfirst(Auth::user()->lName)}}</li>
+                                        <li class="dropdown-divider mx-n3"></li>
+                                        <li><a class="dropdown-item" href="{{URL('account-profile')}}"><i
+                                                    class="fas fa-user"></i>Personal Information</a>
+                                        </li>
+                                        <li><a class="dropdown-item" href="{{URL('account/favorites')}}"><i
+                                                    class="fas fa-bookmark"></i>Favourites</a></li>
+                                        <li><a class="dropdown-item" href="{{URL('account/history')}}"><i
+                                                    class="fas fa-history"></i>Orders
+                                                History</a></li>
+                                        <li class="dropdown-divider mx-n3"></li>
+                                        <li><a class="dropdown-item" href="{{URL('/help')}}"><i
+                                                    class="fas fa-life-ring"></i>Need Help?</a></li>
+                                        <li><a class="dropdown-item" href="{{ route('signout')}}"><i
+                                                    class="fas fa-sign-out-alt"></i>Sign Out</a></li>
+                                    </ul>
+                                </li>
+                            </ul>
                         </nav>
                     </div>
                 </div>
@@ -120,17 +122,16 @@
                         <!-- Nav Link
           ============================================= -->
                         <ul class="nav nav-pills alternate flex-lg-column mb-3 mb-lg-0">
-                            <li class="nav-item"><a class="nav-link" href="{{URL('account')}}"><span
-                                        class="me-2"><i class="fa fa-tachometer"
-                                            aria-hidden="true"></i></span>DashBoard</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('account/profile')}}"><span class="me-2"><i
-                                            class="fas fa-user"></i></span>Personal Information</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('account/favorites')}}"><span class="me-2"><i
-                                            class="fas fa-bookmark"></i></span>Favourites</a></li>
-                            <li class="nav-item"><a class="nav-link active" href="{{URL('account/history')}}"><span class="me-2"><i
-                                            class="fas fa-history"></i></span>Orders History</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{URL('account')}}"><span class="me-2"><i
+                                            class="fa fa-tachometer" aria-hidden="true"></i></span>DashBoard</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{URL('account/profile')}}"><span
+                                        class="me-2"><i class="fas fa-user"></i></span>Personal Information</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{URL('account/favorites')}}"><span
+                                        class="me-2"><i class="fas fa-bookmark"></i></span>Favourites</a></li>
+                            <li class="nav-item"><a class="nav-link active" href="{{URL('account/history')}}"><span
+                                        class="me-2"><i class="fas fa-history"></i></span>Orders History</a></li>
                             <li class="nav-item"><a class="nav-link" href="{{URL('auth/signout')}}"><span
-                                                class="me-2"><i class="fas fa-sign-out-alt"></i></span>Sign Out</a></li>
+                                        class="me-2"><i class="fas fa-sign-out-alt"></i></span>Sign Out</a></li>
                         </ul>
                         <!-- Nav Link end -->
                     </div>
@@ -144,11 +145,16 @@
                                 <li class="nav-item"> <a class="nav-link active" id="first-tab" data-bs-toggle="tab"
                                         href="#first" role="tab" aria-controls="first" aria-selected="true">All</a>
                                 </li>
-                                <li class="nav-item"> <a class="nav-link" id="second-tab" data-bs-toggle="tab"
-                                        href="#second" role="tab" aria-controls="second" aria-selected="false">Recharge
-                                        & Bill Payment</a> </li>
-                                <li class="nav-item"> <a class="nav-link" id="third-tab" data-bs-toggle="tab"
-                                        href="#third" role="tab" aria-controls="third" aria-selected="false">Booking</a>
+                                <li class="nav-item"> <a class="nav-link" id="data-tab" data-bs-toggle="tab"
+                                        href="#data" role="tab" aria-controls="data" aria-selected="false">Data Top
+                                        Up</a> </li>
+                                <li class="nav-item"> <a class="nav-link" id="airtime-tab" data-bs-toggle="tab"
+                                        href="#airtime" role="tab" aria-controls="airtime" aria-selected="false">Airtime
+                                        Top Up</a>
+                                </li>
+                                <li class="nav-item"> <a class="nav-link" id="wallet-tab" data-bs-toggle="tab"
+                                        href="#wallet" role="tab" aria-controls="wallet" aria-selected="false">Wallet
+                                        Top Up</a>
                                 </li>
                             </ul>
                             <div class="tab-content my-3" id="myTabContent">
@@ -158,99 +164,34 @@
                                         <table class="table table-hover border">
                                             <thead>
                                                 <tr>
-                                                    <th>Date</th>
-                                                    <th>Description</th>
-                                                    <th>Order ID</th>
-                                                    <th class="text-center">Status</th>
-                                                    <th class="text-end">Amount</th>
-                                                    <th class="text-center"></th>
+                                                    <th class="text-center">Date</th>
+                                                    <th class="text-center">Transcation ID</th>
+                                                    <th class="text-center">Type</th>
+                                                    <th class="text-center">Amount</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
+                                                @if ($transactions->count() > 0)
+                                                @foreach($transactions as $index => $transaction)
                                                 <tr>
-                                                    <td class="align-middle">06/06/2018</td>
-                                                    <td class="align-middle"><img
-                                                            src="images/brands/operator/vodafone.jpg"
-                                                            class="img-thumbnail d-inline-flex me-1"> <span
-                                                            class="text-1 d-inline-flex">Recharge of
-                                                            Vodafone Mobile 9696969696</span></td>
-                                                    <td class="align-middle">5286977475</td>
-                                                    <td class="align-middle text-center"><i
-                                                            class="fas fa-check-circle text-4 text-success"
-                                                            data-bs-toggle="tooltip"
-                                                            title="Your order is Successful"></i></td>
-                                                    <td class="align-middle text-end">$150</td>
-                                                    <td class="align-middle text-center"><a href="#"
-                                                            data-bs-toggle="tooltip" title="Repeat Order"><i
-                                                                class="fas fa-redo-alt"></i></a></td>
+                                                    <td class="text-center">{{$transaction->created_at}}</td>
+                                                    <td class="text-center">{{ $transaction->order_id}}</td>
+                                                    <td class="text-center">{{ $transaction->type}}</td>
+                                                    @if($transaction->status == 'success' || $transaction->status ==
+                                                    'Approved')
+                                                    <td class="text-success align-middle text-center">
+                                                        @currency($transaction->amount)</td>
+                                                    @elseif($transaction->status == 'pending' || $transaction->status ==
+                                                    'processing')
+                                                    <td class="text-info align-middle text-center">
+                                                        @currency($transaction->amount)</td>
+                                                    @else
+                                                    <td class="text-danger align-middle text-center">
+                                                        @currency($transaction->amount)</td>
+                                                    @endif
                                                 </tr>
-                                                <tr>
-                                                    <td class="align-middle">02/06/2018</td>
-                                                    <td class="align-middle"><img src="images/brands/flights/indigo.png"
-                                                            class="img-thumbnail d-inline-flex me-1"> <span
-                                                            class="text-1 d-inline-flex">Booking of
-                                                            Delhi to Sydney flight</span></td>
-                                                    <td class="align-middle">5136907172</td>
-                                                    <td class="align-middle text-center"><i
-                                                            class="fas fa-check-circle text-4 text-success"
-                                                            data-bs-toggle="tooltip"
-                                                            title="Your order is Successful"></i></td>
-                                                    <td class="align-middle text-end">$980</td>
-                                                    <td class="align-middle text-center"><a href="#"
-                                                            data-bs-toggle="tooltip" title="Repeat Order"><i
-                                                                class="fas fa-redo-alt"></i></a></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="align-middle">31/05/2018</td>
-                                                    <td class="align-middle"><img
-                                                            src="images/brands/operator/vodafone.jpg"
-                                                            class="img-thumbnail d-inline-flex me-1"> <span
-                                                            class="text-1 d-inline-flex">Bill Payment
-                                                            of Vodafone Mobile 9898989898</span></td>
-                                                    <td class="align-middle">1072317951</td>
-                                                    <td class="align-middle text-center"><i
-                                                            class="fas fa-ellipsis-h text-4 text-info"
-                                                            data-bs-toggle="tooltip"
-                                                            title="Your order is in Progress"></i></td>
-                                                    <td class="align-middle text-end">$99</td>
-                                                    <td class="align-middle text-center"></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="align-middle">25/05/2018</td>
-                                                    <td>
-                                                        <div class="d-lg-flex align-items-center"> <span
-                                                                class="img-thumbnail d-inline-flex text-8 p-2 me-2"><i
-                                                                    class="fas fa-bus"></i></span>
-                                                            <span class="text-1 d-inline-flex">Booking of Mumbai to
-                                                                Surat Bus</span> </div>
-                                                    </td>
-                                                    <td class="align-middle">4103520927</td>
-                                                    <td class="align-middle text-center"><i
-                                                            class="fas fa-check-circle text-4 text-success"
-                                                            data-bs-toggle="tooltip"
-                                                            title="Your order is Successful"></i></td>
-                                                    <td class="align-middle text-end">$450</td>
-                                                    <td class="align-middle text-center"><a href="#"
-                                                            data-bs-toggle="tooltip" title="Repeat Order"><i
-                                                                class="fas fa-redo-alt"></i></a></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="align-middle">21/05/2018</td>
-                                                    <td class="align-middle"><img
-                                                            src="images/brands/operator/vodafone.jpg"
-                                                            class="img-thumbnail d-inline-flex me-1"> <span
-                                                            class="text-1 d-inline-flex">Recharge of
-                                                            Vodafone Mobile 9898989898</span></td>
-                                                    <td class="align-middle">3079317986</td>
-                                                    <td class="align-middle text-center"><i
-                                                            class="fas fa-times-circle text-4 text-danger"
-                                                            data-bs-toggle="tooltip" title="Your order is Failed"></i>
-                                                    </td>
-                                                    <td class="align-middle text-end">$280</td>
-                                                    <td class="align-middle text-center"><a href="#"
-                                                            data-bs-toggle="tooltip" title="Retry Order"><i
-                                                                class="fas fa-redo-alt "></i></a></td>
-                                                </tr>
+                                                @endforeach
+                                                @endif
                                             </tbody>
                                         </table>
                                     </div>
@@ -258,123 +199,127 @@
                                             class="btn btn-outline-primary shadow-none">View More</a>
                                     </div>
                                 </div>
-                                <div class="tab-pane fade" id="second" role="tabpanel" aria-labelledby="second-tab">
+                                <div class="tab-pane fade" id="data" role="tabpanel" aria-labelledby="data-tab">
                                     <div class="table-responsive-md">
                                         <table class="table table-hover border">
                                             <thead>
                                                 <tr>
-                                                    <th>Date</th>
-                                                    <th>Description</th>
-                                                    <th>Order ID</th>
-                                                    <th class="text-center">Status</th>
-                                                    <th class="text-end">Amount</th>
-                                                    <th class="text-center"></th>
+                                                    <th class="text-center">Date</th>
+                                                    <th class="text-center">Transcation ID</th>
+                                                    <th class="text-center">Type</th>
+                                                    <th class="text-center">Amount</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
+                                                @if ($transactions->count() > 0)
+                                                @foreach($transactions as $index => $transaction)
+                                                @php
+                                                $allowedTypes = ['MTN Data Top Up', 'GLO Data Top Up', '9 Mobile Data
+                                                Top Up'];
+                                                @endphp
+                                                @if (in_array($transaction->type, $allowedTypes))
                                                 <tr>
-                                                    <td class="align-middle">06/06/2018</td>
-                                                    <td class="align-middle"><img
-                                                            src="images/brands/operator/vodafone.jpg"
-                                                            class="img-thumbnail d-inline-flex me-1"> <span
-                                                            class="text-1 d-inline-flex">Recharge of
-                                                            Vodafone Mobile 9696969696</span></td>
-                                                    <td class="align-middle">5286977475</td>
-                                                    <td class="align-middle text-center"><i
-                                                            class="fas fa-check-circle text-4 text-success"
-                                                            data-bs-toggle="tooltip"
-                                                            title="Your order is Successful"></i></td>
-                                                    <td class="align-middle text-end">$150</td>
-                                                    <td class="align-middle text-center"><a href="#"
-                                                            data-bs-toggle="tooltip" title="Repeat Order"><i
-                                                                class="fas fa-redo-alt"></i></a></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="align-middle">31/05/2018</td>
-                                                    <td class="align-middle"><img
-                                                            src="images/brands/operator/vodafone.jpg"
-                                                            class="img-thumbnail d-inline-flex me-1"> <span
-                                                            class="text-1 d-inline-flex">Recharge of
-                                                            Vodafone Mobile 9898989898</span></td>
-                                                    <td class="align-middle">1072317951</td>
-                                                    <td class="align-middle text-center"><i
-                                                            class="fas fa-ellipsis-h text-4 text-info"
-                                                            data-bs-toggle="tooltip"
-                                                            title="Your order is in Progress"></i></td>
-                                                    <td class="align-middle text-end">$99</td>
-                                                    <td class="align-middle text-center"></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="align-middle">21/05/2018</td>
-                                                    <td class="align-middle"><img
-                                                            src="images/brands/operator/vodafone.jpg"
-                                                            class="img-thumbnail d-inline-flex me-1"> <span
-                                                            class="text-1 d-inline-flex">Recharge of
-                                                            Vodafone Mobile 9898989898</span></td>
-                                                    <td class="align-middle">3079317986</td>
-                                                    <td class="align-middle text-center"><i
-                                                            class="fas fa-times-circle text-4 text-danger"
-                                                            data-bs-toggle="tooltip" title="Your order is Failed"></i>
+                                                    <td class="text-center">{{ $transaction->created_at }}</td>
+                                                    <td class="text-center">{{ $transaction->order_id }}</td>
+                                                    <td class="text-center">{{ $transaction->type }}</td>
+                                                    <td class="text-center align-middle">
+                                                        @if($transaction->status == 'success' || $transaction->status ==
+                                                        'Approved')
+                                                        <span
+                                                            class="text-success">@currency($transaction->amount)</span>
+                                                        @elseif($transaction->status == 'pending' ||
+                                                        $transaction->status == 'processing')
+                                                        <span class="text-info">@currency($transaction->amount)</span>
+                                                        @else
+                                                        <span class="text-danger">@currency($transaction->amount)</span>
+                                                        @endif
                                                     </td>
-                                                    <td class="align-middle text-end">$280</td>
-                                                    <td class="align-middle text-center"><a href="#"
-                                                            data-bs-toggle="tooltip" title="Retry Order"><i
-                                                                class="fas fa-redo-alt "></i></a></td>
                                                 </tr>
+                                                @endif
+                                                @endforeach
+                                                @endif
                                             </tbody>
                                         </table>
                                     </div>
                                 </div>
-                                <div class="tab-pane fade" id="third" role="tabpanel" aria-labelledby="third-tab">
+                                <div class="tab-pane fade" id="airtime" role="tabpanel" aria-labelledby="airtime-tab">
                                     <div class="table-responsive-md">
                                         <table class="table table-hover border">
                                             <thead>
                                                 <tr>
-                                                    <th>Date</th>
-                                                    <th>Description</th>
-                                                    <th>Order ID</th>
-                                                    <th class="text-center">Status</th>
-                                                    <th class="text-end">Amount</th>
-                                                    <th class="text-center"></th>
+                                                    <th class="text-center">Date</th>
+                                                    <th class="text-center">Transcation ID</th>
+                                                    <th class="text-center">Type</th>
+                                                    <th class="text-center">Amount</th>
                                                 </tr>
                                             </thead>
-                                            <tbody>
+                                            @if ($transactions->count() > 0)
+                                                @foreach($transactions as $index => $transaction)
+                                                @php
+                                                $allowedTypes = ['MTN Airtime Top Up', 'GLO Airtime Top Up', '9 Mobile Airtime
+                                                Top Up'];
+                                                @endphp
+                                                @if (in_array($transaction->type, $allowedTypes))
                                                 <tr>
-                                                    <td class="align-middle">02/06/2018</td>
-                                                    <td class="align-middle"><img src="images/brands/flights/indigo.png"
-                                                            class="img-thumbnail d-inline-flex me-1"> <span
-                                                            class="text-1 d-inline-flex">Booking of
-                                                            Delhi to Sydney flight</span></td>
-                                                    <td class="align-middle">5136907172</td>
-                                                    <td class="align-middle text-center"><i
-                                                            class="fas fa-check-circle text-4 text-success"
-                                                            data-bs-toggle="tooltip"
-                                                            title="Your order is Successful"></i></td>
-                                                    <td class="align-middle text-end">$980</td>
-                                                    <td class="align-middle text-center"><a href="#"
-                                                            data-bs-toggle="tooltip" title="Repeat Order"><i
-                                                                class="fas fa-redo-alt"></i></a></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="align-middle">25/05/2018</td>
-                                                    <td>
-                                                        <div class="d-lg-flex align-items-center"> <span
-                                                                class="img-thumbnail d-inline-flex text-8 p-2 me-2"><i
-                                                                    class="fas fa-bus"></i></span>
-                                                            <span class="text-1 d-inline-flex">Booking of Mumbai to
-                                                                Surat Bus</span> </div>
+                                                    <td class="text-center">{{ $transaction->created_at }}</td>
+                                                    <td class="text-center">{{ $transaction->order_id }}</td>
+                                                    <td class="text-center">{{ $transaction->type }}</td>
+                                                    <td class="text-center align-middle">
+                                                        @if($transaction->status == 'success' || $transaction->status ==
+                                                        'Approved')
+                                                        <span
+                                                            class="text-success">@currency($transaction->amount)</span>
+                                                        @elseif($transaction->status == 'pending' ||
+                                                        $transaction->status == 'processing')
+                                                        <span class="text-info">@currency($transaction->amount)</span>
+                                                        @else
+                                                        <span class="text-danger">@currency($transaction->amount)</span>
+                                                        @endif
                                                     </td>
-                                                    <td class="align-middle">4103520927</td>
-                                                    <td class="align-middle text-center"><i
-                                                            class="fas fa-check-circle text-4 text-success"
-                                                            data-bs-toggle="tooltip"
-                                                            title="Your order is Successful"></i></td>
-                                                    <td class="align-middle text-end">$450</td>
-                                                    <td class="align-middle text-center"><a href="#"
-                                                            data-bs-toggle="tooltip" title="Repeat Order"><i
-                                                                class="fas fa-redo-alt"></i></a></td>
                                                 </tr>
-                                            </tbody>
+                                                @endif
+                                                @endforeach
+                                                @endif
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="tab-pane fade" id="wallet" role="tabpanel" aria-labelledby="wallet-tab">
+                                    <div class="table-responsive-md">
+                                        <table class="table table-hover border">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center">Date</th>
+                                                    <th class="text-center">Transcation ID</th>
+                                                    <th class="text-center">Type</th>
+                                                    <th class="text-center">Amount</th>
+                                                </tr>
+                                            </thead>
+                                            @if ($transactions->count() > 0)
+                                                @foreach($transactions as $index => $transaction)
+                                                @php
+                                                $allowedTypes = ['Wallet Top Up'];
+                                                @endphp
+                                                @if (in_array($transaction->type, $allowedTypes))
+                                                <tr>
+                                                    <td class="text-center">{{ $transaction->created_at }}</td>
+                                                    <td class="text-center">{{ $transaction->order_id }}</td>
+                                                    <td class="text-center">{{ $transaction->type }}</td>
+                                                    <td class="text-center align-middle">
+                                                        @if($transaction->status == 'success' || $transaction->status ==
+                                                        'Approved')
+                                                        <span
+                                                            class="text-success">@currency($transaction->amount)</span>
+                                                        @elseif($transaction->status == 'pending' ||
+                                                        $transaction->status == 'processing')
+                                                        <span class="text-info">@currency($transaction->amount)</span>
+                                                        @else
+                                                        <span class="text-danger">@currency($transaction->amount)</span>
+                                                        @endif
+                                                    </td>
+                                                </tr>
+                                                @endif
+                                                @endforeach
+                                                @endif
                                         </table>
                                     </div>
                                 </div>
@@ -391,9 +336,9 @@
             <footer id="footer">
                 <div class="container">
                     <div class="footer-copyright">
-                      <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
+                        <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
                     </div>
-                  </div>
+                </div>
             </footer>
             <!-- Footer end -->
 

@@ -170,13 +170,13 @@
                                     <div class="col-lg-8 text-center">
                                         <h2 class="text-6 mb-4">Unique Account Number</h2>
                                         <p>Deposit or transfer funds into your unique Taller account number for instant
-                                            instantly top up your wallet. </p>
-                                        <p><span class="text-danger">Please note:</span> a 1% charge capped at ₦50
+                                            wallet top up. </p>
+                                        {{-- <p><span class="text-danger">Please note:</span> a 1% charge capped at ₦50
                                             applies to transactions into your unique
                                             Taller account. For example, a ₦1000 payment incurs a ₦10 deduction, while
-                                            transactions exceeding ₦5000 incur a flat ₦50 charge.</p>
-                                        <p>Generate your unique account below if not yet created.</p>
-                                        <a href="{{ route('unique') }}" class="btn btn-primary mt-3">Generate Unique
+                                            transactions exceeding ₦5000 incur a flat ₦50 charge.</p> --}}
+                                        {{-- <p>Generate your unique account below if not yet created.</p> --}}
+                                        <a href="{{ route('unique') }}" class="btn btn-primary mt-3 mb-3">Generate Unique
                                             Account</a>
                                     </div>
                                 </div>
@@ -191,7 +191,6 @@
                                             <p class="text-5">NGN 0</p>
                                             @else
                                             <p class="text-5">@currency($walletData->current_balance)</p>
-
                                             @endif
                                             @else
                                             <p class="text-5">0</p>
@@ -267,7 +266,6 @@
                                             <th>Service</th>
                                             <th>Amount</th>
                                             <th>Date & Time</th>
-                                            <th>Status</th>
                                         </tr>
                                     </thead>
                                     @if ($transactions->count() > 0)
@@ -275,20 +273,21 @@
                                     <tbody>
                                         <tr>
                                             <th scope="row">{{$index+1}}</th>
-                                            <td>{{$transaction->order_id}}</td>
-                                            <td>{{$transaction->type}}</td>
-                                            <td class="align-middle">@currency($transaction->amount)</td>
-                                            <td class="align-middle">
-                                                {{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}</td>
-                                            @if($transaction->status == 'success' || $transaction->status == 'Approved')
-                                            <td class="align-middle"><i class="fas fa-check-circle text-4 text-success"
-                                                    data-bs-toggle="tooltip" title="Successful Transcation"></i></td>
+                                            @if ($transaction->status == 'success' || $transaction->status == 'Approved')
+                                            <td class="text-success">{{$transaction->order_id}}</td>
+                                            <td class="text-success">{{$transaction->type}}</td>
+                                            <td class="align-middle text-success">@currency($transaction->amount)</td>
+                                            <td class="align-middle text-success">{{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}</td>
                                             @elseif($transaction->status == 'pending' || $transaction->status == 'processing')
-                                            <td class="align-middle"><i class="fas fa-ellipsis-h text-4 text-info"
-                                                    data-bs-toggle="tooltip" title="Pending Transcation"></i></td>
+                                            <td class="text-info">{{$transaction->order_id}}</td>
+                                            <td class="text-info">{{$transaction->type}}</td>
+                                            <td class="align-middle text-info">@currency($transaction->amount)</td>
+                                            <td class="align-middle text-info">{{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}</td>
                                             @else
-                                            <td class="align-middle"><i class="fas fa-times-circle text-4 text-danger"
-                                                    data-bs-toggle="tooltip" title="Failed Transcation"></i></td>
+                                            <td class="text-danger">{{$transaction->order_id}}</td>
+                                            <td class="text-danger">{{$transaction->type}}</td>
+                                            <td class="align-middle text-danger">@currency($transaction->amount)</td>
+                                            <td class="align-middle text-danger">{{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}</td>
                                             @endif
                                         </tr>
                                     </tbody>

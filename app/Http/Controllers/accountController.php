@@ -63,7 +63,8 @@ class accountController extends Controller
 
     public function accountHistory()
     {
-        return view('account.history');
+        $transactions = Auth::user()->transactions->sortByDesc('created_at');
+        return view('account.history', compact('transactions'));
     }
 
     public function uniqueAccount(Request $request)
