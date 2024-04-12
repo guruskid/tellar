@@ -5,11 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Account;
 use App\Models\User;
 use App\Models\Transaction;
-
+use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\Auth;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use App\Services\WhatsAppService;
 
 class accountController extends Controller
 {
@@ -23,6 +24,10 @@ class accountController extends Controller
             if ($user->status == 'inactive') {
                 // Redirect to the OTP page or wherever appropriate
                 return redirect()->route('viewing')->with('error', 'Your account is inactive. Please verify your email to activate your account.');
+            } elseif ($user->whatsappNumber == null && $user->is_whatsapp_verified == null) {
+                // Redirect to the OTP page or wherever appropriate
+                // return redirect()->route('viewing')->with('error', 'Your account has been suspended. Please contact support for more information.');
+                return redirect()->route('whatsapp')->with('error', 'Please verify your whatsapp number to activate your account.');
             }
 
             // Retrieve wallet data
@@ -179,5 +184,56 @@ class accountController extends Controller
         );
 
         return redirect('/account')->with('success', 'Account created successfully');
+    }
+
+    public function whatsapp()
+    {
+        return view('account.whatsapp');
+    }
+
+    public function whatsappOtp()
+    {
+        return view('account.whatsappOtp');
+    }
+
+    public function whatsappOtpHandle(Request $request)
+    {
+        $whatsAppService = app(WhatsAppService::class);
+
+        $request->validate([
+            'otp' => 'required|digits:6',
+        ], [
+            'otp.required' => 'OTP is required',
+            'otp.digits' => 'OTP must be 6 digits',
+        ]);
+
+        $otp = $request->input('otp');
+
+        if ($otp == session()->get('otp')) {
+            $user = Auth::user();
+            $user->whatsappNumber = session()->get('number');
+            $user->is_whatsapp_verified = now(); // Set to current date/time
+            $user->save();
+
+            $message = "
+Hi there,
+
+Welcome back to *Tellar*! 🎉
+
+Congratulations on verifying your WhatsApp number! You can now perform transactions seamlessly while chatting with us, without any hassle.
+
+Just say *Hello* to get started.
+
+Stay online without overspending – Tellar's cheap data plans have got you covered! 📱💸
+";
+
+
+            $whatsAppService->whatsApp(session()->get('number'), $message);
+
+            session()->forget('otp', 'number', 'otp_time');
+
+            return redirect('/account')->with('success', 'Whatsapp number verified successfully');
+            // return redirect('/account')->with('success', 'OTP verified successfully');
+        }
     }
 }

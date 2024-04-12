@@ -243,7 +243,7 @@
                                                 @endif
                                             </div>
 
-                                            <form method="POST" action="{{ route('top-up-wallet') }}">
+                                            <form method="POST" action="{{ route('insufficient-fund') }}">
                                                 @csrf
                                                 <div class="row g-3">
                                                     <input type="number" name="topUpAmount" class="form-control"

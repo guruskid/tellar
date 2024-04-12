@@ -19,6 +19,8 @@ return new class extends Migration
             $table->string('lName');
             $table->string('email')->unique();
             $table->string('number')->unique();
+            $table->string('whatsappNumber')->nullable();
+            $table->string('is_whatsapp_verified')->nullable();
             $table->foreignId('role')->default(1);
             $table->string('status')->default('inactive');
             $table->timestamp('email_verified_at')->nullable();

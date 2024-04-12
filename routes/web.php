@@ -31,7 +31,6 @@ Route::get('/support', function () {
 });
 
 
-
 // Route::fallback(function () {
 //     return view('404');
 // });
@@ -92,6 +91,9 @@ Route::get('/status/details', [App\Http\Controllers\transactController::class, '
 // payment and callback
 Route::get('/payment/check/', [App\Http\Controllers\transactController::class, 'handleGatewayCallback'])->name('paymentResult');
 Route::post('/payment/webhook', [App\Http\Controllers\transactController::class, 'webHandle']);
+Route::post('/chat/whatsapp', [App\Http\Controllers\transactController::class, 'whatsAppHandle']);
+
+Route::get('/webchat', [App\Http\Controllers\transactController::class, 'whatsApp']);
 
 // airtime route and view
 Route::get('airtime', [App\Http\Controllers\transactController::class, 'showOrder'])->name('airtime')->defaults('type', 'airtime');
@@ -116,9 +118,15 @@ Route::middleware('auth')->group(function () {
     Route::post('account/insufficient-fund', [App\Http\Controllers\transactController::class, 'insufficientFund'])->name('insufficient-fund');
 
     Route::get('account/unique-account', [App\Http\Controllers\accountController::class, 'uniqueAccount'])->name('unique');
-    Route::post('account/top-up-wallet', [App\Http\Controllers\transactController::class, 'topUpWallet'])->name('top-up-wallet');
+    // Route::post('account/top-up-wallet', [App\Http\Controllers\transactController::class, 'topUpWallet'])->name('top-up-wallet');
 
     Route::get('auth/verify', [App\Http\Controllers\Index::class, 'viewOtp'])->name('viewing');
     Route::post('auth/verify', [App\Http\Controllers\Index::class, 'otpReg'])->name('verify');
     Route::get('auth/resend', [App\Http\Controllers\Index::class, 'resendOTP'])->name('resend');
+
+    Route::get('account/whatsapp', [App\Http\Controllers\accountController::class, 'whatsapp'])->name('whatsapp');
+    Route::post('account/whatsapp', [App\Http\Controllers\transactController::class, 'AppHandle'])->name('whatsappcheck');
+
+    Route::get('account/whatsapp-otp', [App\Http\Controllers\accountController::class, 'whatsappOtp']);
+    Route::post('account/whatsapp-otp', [App\Http\Controllers\accountController::class, 'whatsappOtpHandle'])->name('whatsapp-otp');
 });
