@@ -16,6 +16,7 @@ class WhatsappApi extends Model
         'response',
         'responseChoice',
         'choice',
-        'amount'
+        'amount',
+        'network',
     ];
 }

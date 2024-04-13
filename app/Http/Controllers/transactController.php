@@ -542,61 +542,6 @@ class transactController extends Controller
         return response()->json(['message' => 'Webhook received'], 200);
     }
 
-    // public function whatsAppHandle(Request $request)
-    // {
-    //     // Validate incoming request
-    //     $request->validate([
-    //         'from' => 'required|string', // Assuming 'from' is required
-    //         'message' => 'required|string' // Assuming 'message' is required
-    //     ]);
-
-    //     $whatsAppService = app(WhatsAppService::class);
-    //     $data = $request->json()->all();
-    //     $number = $data['from'];
-
-    //     // Find user based on WhatsApp number
-    //     $whatsappuser = User::where('whatsappNumber', $number)->first();
-    //     $whatsappapi = WhatsappApi::where('whatsappNumber', $number)->first();
-    //     $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
-
-    //     if (isset($data['message'])) {
-    //         $message = strtolower($data['message']);
-
-    //         if ($message === 'hello') {
-    //             if ($whatsappuser) {
-    //                 WhatsappApi::updateOrCreate([
-    //                     'whatsappNumber' => $number,
-    //                     'initial_greeting' => $message,
-    //                 ]);
-    //                 $responseMessage = view('template.whatsapp.first', [
-    //                     'firstName' => ucfirst($whatsappuser->fName),
-    //                     'lastName' => ucfirst($whatsappuser->lName),
-    //                 ])->render();
-    //                 $whatsAppService->whatsApp($number, $responseMessage);
-    //             } else {
-    //                 $whatsAppService->whatsApp($number, view('template.whatsapp.nonuser')->render());
-    //             }
-    //         } elseif ($message === '1' && $whatsappapi && $whatsappapi->whatsappNumber === $number && ($whatsappapi->initial_greeting === 'hello')) {
-    //             WhatsappApi::updateOrCreate(
-    //                 ['whatsappNumber' => $number], // Search condition
-    //                 ['type' => 'airtime', 'response' => $message] // Data to be updated or inserted
-    //             );
-    //             $whatsAppService->whatsApp($number, view('template.whatsapp.airtime')->render());
-    //         } elseif ($message === '1' && $whatsappapi && $whatsappapi->whatsappNumber === $number && ($whatsappapi->response === 1 && $whatsappapi->type === 'airtime')) {
-    //             $whatsAppService->whatsApp($number, 'Thank you for using our service. Goodbye!');
-    //         } elseif ($message === '0' || $message === '00') {
-    //             WhatsappApi::where('whatsappNumber', $number)->delete();
-    //             $whatsAppService->whatsApp($number, "Thank you for using our service. Goodbye!");
-    //         } else {
-    //             // Send error message
-    //             $whatsAppService->whatsApp($number, 'I\'m sorry, I didn\'t understand that. Do you want to transact? if yes type "*Hello*"');
-    //         }
-    //     }
-
-    //     // Return response
-    //     return response()->json($data, 200);
-    // }
-
     public function whatsAppHandle(Request $request)
     {
         // Validate incoming request
@@ -612,11 +557,13 @@ class transactController extends Controller
         // Find user based on WhatsApp number
         $whatsappuser = User::where('whatsappNumber', $number)->first();
         $whatsappapi = WhatsappApi::where('whatsappNumber', $number)->first();
+        // $transactions = Transaction::where('email', $whatsappuser->email)->get();
 
         if (isset($data['message'])) {
-            $message = strtolower($data['message']);
+            $message = $data['message'];
+            $messageLength = strlen($message);
 
-            if ($message === 'hello') {
+            if (strtolower($message) === 'hello') {
                 if ($whatsappuser) {
                     WhatsappApi::updateOrCreate([
                         'whatsappNumber' => $number,
@@ -636,7 +583,7 @@ class transactController extends Controller
                     ['type' => 'airtime', 'response' => $message]
                 );
                 $whatsAppService->whatsApp($number, view('template.whatsapp.airtime')->render());
-            } elseif ($message === '2' && $whatsappapi && $whatsappapi->type === 'airtime' && $whatsappapi->response === '1') {
+            } elseif ($message === '7' && $whatsappapi && $whatsappapi->type === 'airtime' && $whatsappapi->response === '1') {
                 $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
                 WhatsappApi::updateOrCreate(
                     ['whatsappNumber' => $number],
@@ -649,22 +596,63 @@ class transactController extends Controller
                     'walletBalance' => $wallet->current_balance,
                 ])->render();
                 $whatsAppService->whatsApp($number, $responseMessage);
-            } elseif (is_numeric($message) && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello' && $whatsappapi->type === 'airtime' && $whatsappapi->response === '1' && $whatsappapi->responseChoice === 'self' && $whatsappapi->choice === '2') {
+            } elseif (is_numeric($message) && ($messageLength >= 3 && $messageLength <= 5) && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello' && $whatsappapi->type === 'airtime' && $whatsappapi->response === '1' && $whatsappapi->responseChoice === 'self' && $whatsappapi->choice === '7') {
                 $amount = (float)$message;
+                if ($amount >= 100 && $amount <= 10000) {
+                    WhatsappApi::updateOrCreate(
+                        ['whatsappNumber' => $number],
+                        ['amount' => $amount]
+                    );
+
+                    $responseMessage = view('template.whatsapp.selfairtimeamount', [
+                        'firstName' => ucfirst($whatsappuser->fName),
+                        'lastName' => ucfirst($whatsappuser->lName),
+                        'amount' => $amount,
+                    ])->render();
+                    $whatsAppService->whatsApp($number, $responseMessage);
+                } else {
+                    // Send error message for amount out of range
+                    $whatsAppService->whatsApp($number, 'The amount must be between 100 and 10000.');
+                }
+            } elseif (in_array($message, ['9', '10', '11', '12']) && $whatsappapi && $whatsappapi->amount && $whatsappapi->whatsappNumber === $number && $whatsappapi->type === 'airtime') {
                 WhatsappApi::updateOrCreate(
                     ['whatsappNumber' => $number],
-                    ['amount' => $amount]
-
+                    ['network' => $message]
                 );
-                $responseMessage = view('template.whatsapp.selfairtimeamount', [
+                $responseMessage = view('template.whatsapp.selfconfirm', [
                     'firstName' => ucfirst($whatsappuser->fName),
                     'lastName' => ucfirst($whatsappuser->lName),
-                    'amount' => $amount,
+                    'network' => $whatsappapi->network,
+                    'amount' => $whatsappapi->amount,
                 ])->render();
                 $whatsAppService->whatsApp($number, $responseMessage);
-            } elseif ($message === '3' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello' && $whatsappapi->type === 'airtime' && $whatsappapi->response === '1' && $whatsappapi->responseChoice === 'self' && $whatsappapi->choice === '2' && $whatsappapi->amount) {
-                Log::info('i am working on it');
-            } elseif ($message === '0' || $message === '00') {
+            } elseif (strtolower($message) === 'yes' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->network && $whatsappapi->amount) {
+                Log::info('Airtime transaction initiated');
+            } elseif (strtolower($message) === 'no' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->network && $whatsappapi->amount) {
+                Log::info('Airtime transaction cancelled');
+            } elseif ($message === '2' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
+                $whatsAppService->whatsApp($number, 'Data Top Up, is been work on');
+            } elseif ($message === '3' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
+                $whatsAppService->whatsApp($number, 'Wallet Top Up, is been work on');
+            } elseif ($message === '4' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
+                WhatsappApi::updateOrCreate(
+                    ['whatsappNumber' => $number],
+                    ['type' => 'transaction', 'response' => $message]
+                );
+                $responseMessage = view('template.whatsapp.transact', [
+                    'firstName' => ucfirst($whatsappuser->fName),
+                    'lastName' => ucfirst($whatsappuser->lName),
+                ])->render();
+                $whatsAppService->whatsApp($number, $responseMessage);
+            } elseif (filter_var($message, FILTER_VALIDATE_EMAIL) || Str::length($message) === 10 && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->type === 'transaction' && $whatsappapi->response === '4') {
+                $transactions = Transaction::where(function ($query) use ($message) {
+                    $query->where('email', $message)
+                        ->orWhere('order_id', $message);
+                })->get();
+
+                // Display transaction details
+                $whatsAppService->whatsApp($number, view('template.whatsapp.transactview', compact('transactions'))->render());
+            } elseif (in_array($message, ['0', '00'])) {
                 WhatsappApi::where('whatsappNumber', $number)->delete();
                 $whatsAppService->whatsApp($number, "Thank you for using our service. Goodbye!");
             } else {
@@ -676,195 +664,6 @@ class transactController extends Controller
         // Return response
         return response()->json($data, 200);
     }
-
-
-
-    public function whatsAppHandle1(Request $request)
-    {
-        // Validate incoming request
-        $request->validate([
-            'from' => 'required|string', // Assuming 'from' is required
-            'message' => 'required|string' // Assuming 'message' is required
-        ]);
-
-        $whatsAppService = app(WhatsAppService::class);
-        $data = $request->json()->all();
-        $number = $data['from'];
-
-        // Find user based on WhatsApp number
-        $whatsappuser = User::where('whatsappNumber', $number)->first();
-
-        if (!$whatsappuser) {
-            $whatsAppService->whatsApp($number, view('template.whatsapp.nonuser')->render());
-            return response()->json($data, 200);
-        }
-
-        $whatsappapi = WhatsappApi::where('whatsappNumber', $number)->first();
-        $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
-
-        // User exists
-        if (isset($data['message'])) {
-            $message = strtolower($data['message']);
-
-            if ($message === 'hello') {
-                WhatsappApi::updateOrCreate([
-                    'whatsappNumber' => $number,
-                    'initial_greeting' => $message,
-                ]);
-                $responseMessage = view('template.whatsapp.first', [
-                    'firstName' => ucfirst($whatsappuser->fName),
-                    'lastName' => ucfirst($whatsappuser->lName),
-                ])->render();
-                $whatsAppService->whatsApp($number, $responseMessage);
-            } elseif ($message === '1' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
-                WhatsappApi::updateOrCreate(
-                    ['whatsappNumber' => $number],
-                    ['type' => 'airtime', 'response' => $message]
-                );
-                $responseMessage = view('template.whatsapp.airtime')->render();
-                $whatsAppService->whatsApp($number, $responseMessage);
-            } elseif ($whatsappapi && $whatsappapi->type === 'airtime' && $whatsappapi->response === '1') {
-                if ($message === '1') {
-                    WhatsappApi::updateOrCreate(
-                        ['whatsappNumber' => $number],
-                        ['responseChoice' => 'self', 'choice' => $message]
-                    );
-                    $responseMessage = view('template.whatsapp.selfairtime', [
-                        'firstName' => ucfirst($whatsappuser->fName),
-                        'lastName' => ucfirst($whatsappuser->lName),
-                        'walletBalance' => $wallet->current_balance,
-                    ])->render();
-                    $whatsAppService->whatsApp($number, $responseMessage);
-                }
-            } elseif ($whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello' && $whatsappapi->type === 'airtime' && $whatsappapi->response === '1' && $whatsappapi->responseChoice === 'self') {
-                if (is_numeric($message)) {
-                    $amount = (float)$message;
-                    Log::info($amount);
-                }
-            } elseif ($message === '2' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
-                WhatsappApi::updateOrCreate(
-                    ['whatsappNumber' => $number],
-                    ['type' => 'airtime', 'response' => $message]
-                );
-                $whatsAppService->whatsApp($number, "2 for third party airtime top up");
-                if ($whatsappapi->type === 'airtime' && $whatsappapi->response === '2') {
-                    if ($message === '2') {
-                        WhatsappApi::updateOrCreate(
-                            ['whatsappNumber' => $number],
-                            ['responseChoice' => 'third', 'choice' => $message]
-                        );
-                        $whatsAppService->whatsApp($number, "Please enter the third party number");
-                    }
-                }
-            } elseif ($message === '0' || $message === '00') {
-                WhatsappApi::where('whatsappNumber', $number)->delete();
-                $whatsAppService->whatsApp($number, "Thank you for using our service. Goodbye!");
-            } else {
-                $whatsAppService->whatsApp($number, "I am sorry, I didn't understand that, do you mean *Hello*");
-            }
-        }
-
-        // Return response
-        return response()->json($data, 200);
-    }
-
-
-
-    // public function whatsAppHandle(Request $request)
-    // {
-    //     // Validate incoming request
-    //     $request->validate([
-    //         'from' => 'required|string', // Assuming 'from' is required
-    //         'message' => 'required|string' // Assuming 'message' is required
-    //     ]);
-
-    //     $whatsAppService = app(WhatsAppService::class);
-    //     $data = $request->json()->all();
-    //     $number = $data['from'];
-
-    //     // Find user based on WhatsApp number
-    //     $whatsappuser = User::where('whatsappNumber', $number)->first();
-
-    //     if (!$whatsappuser) {
-    //         $responseMessage = view('template.whatsapp.nonuser')->render();
-    //         // If user doesn't exist, prompt them to visit the site to create an account
-    //     } else {
-
-    //         $whatsappapi = WhatsappApi::where('whatsappNumber', $number)->first();
-    //         $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
-
-    //         // User exists
-    //         if (isset($data['message'])) {
-    //             $message = strtolower($data['message']);
-
-    //             if ($message === 'hello') {
-    //                 // Save the initial greeting to the user's record
-    //                 WhatsappApi::updateOrCreate([
-    //                     'whatsappNumber' => $number,
-    //                     'initial_greeting' => $message,
-    //                 ]);
-    //                 // Replace placeholders with actual user data
-    //                 $responseMessage = view('template.whatsapp.first', [
-    //                     'firstName' => ucfirst($whatsappuser->fName),
-    //                     'lastName' => ucfirst($whatsappuser->lName),
-    //                 ])->render();
-    //                 $whatsAppService->whatsApp($number, $responseMessage);
-    //             } elseif ($message === '1' && $whatsappapi && $whatsappapi->whatsappNumber === $number && ($whatsappapi->initial_greeting === 'hello')) {
-    //                 WhatsappApi::updateOrCreate(
-    //                     ['whatsappNumber' => $number], // Search condition
-    //                     ['type' => 'airtime', 'response' => $message] // Data to be updated or inserted
-    //                 );
-    //                 // $responseMessage = view('template.whatsapp.airtime')->render();
-    //                 $whatsAppService->whatsApp($number, view('template.whatsapp.airtime')->render());
-    //             } elseif ($whatsappapi && $whatsappapi->type === 'airtime' && ($whatsappapi->response === '1')) {
-    //                 if ($message === '1') {
-    //                     WhatsappApi::updateOrCreate(
-    //                         ['whatsappNumber' => $number], // Search condition
-    //                         ['responseChoice' => 'self', 'choice' => $message] // Data to be updated or inserted
-    //                     );
-    //                     // $responseMessage = "Self Top Up";
-    //                     $responseMessage = view('template.whatsapp.selfairtime', [
-    //                         'firstName' => ucfirst($whatsappuser->fName),
-    //                         'lastName' => ucfirst($whatsappuser->lName),
-    //                         'walletBalance' => $wallet->current_balance,
-    //                     ])->render();
-    //                     $whatsAppService->whatsApp($number, $responseMessage);
-    //                 }
-    //             } elseif ($whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello' && $whatsappapi->type === 'airtime' && $whatsappapi->response === '1' && $whatsappapi->responseChoice === 'self') {
-    //                 if (is_numeric($message)) {
-    //                     $amount = (float)$message;
-    //                     Log::info($amount);
-    //                 }
-    //             } elseif ($message === '2' && $whatsappapi && $whatsappapi->whatsappNumber === $number && ($whatsappapi->initial_greeting === 'hello')) {
-    //                 WhatsappApi::updateOrCreate(
-    //                     ['whatsappNumber' => $number], // Search condition
-    //                     ['type' => 'airtime', 'response' => $message] // Data to be updated or inserted
-    //                 );
-    //                 $whatsAppService->whatsApp($number, "2 for third party airtime top up");
-    //                 if ($whatsappapi->type === 'airtime' && ($whatsappapi->response === '2')) {
-    //                     if ($message === '2') {
-    //                         WhatsappApi::updateOrCreate(
-    //                             ['whatsappNumber' => $number], // Search condition
-    //                             ['responseChoice' => 'third', 'choice' => $message] // Data to be updated or inserted
-    //                         );
-    //                         $whatsAppService->whatsApp($number, "Please enter the third party number");
-    //                     }
-    //                 }
-    //             } elseif ($message === '0' || $message === '00') {
-    //                 // User wants to exit
-    //                 //delete from database where whatsappNumber = $number
-    //                 WhatsappApi::where('whatsappNumber', $number)->delete();
-    //                 $whatsAppService->whatsApp($number, "Thank you for using our service. Goodbye!");
-    //             } else {
-    //                 $whatsAppService->whatsApp($number, "I am sorry, I didn't understand that, do you mean *Hello*");
-    //             }
-    //         }
-    //     }
-
-    //     // Return response
-    //     return response()->json($data, 200);
-    // }
-
 
 
     public function AppHandle(Request $request)

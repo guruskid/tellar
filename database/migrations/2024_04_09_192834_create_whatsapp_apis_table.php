@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('responseChoice')->nullable();
             $table->string('choice')->nullable();
             $table->string('amount')->nullable();
+            $table->string('network')->nullable();
             $table->timestamps();
         });
     }

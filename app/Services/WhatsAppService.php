@@ -11,7 +11,7 @@ class WhatsAppService
     public function whatsApp($number, $message)
     {
         // Replace these values with your actual data
-        $apiKey = "vyouLfqV0Qdxp3roikwBjE16Zspjgj";
+        $apiKey = "7sLmgFaSnaQZawcECYb0CRbPgfstCy";
         $sender = '2348075916719';
         $number = $number; // Ensure this is the correct recipient number
 
