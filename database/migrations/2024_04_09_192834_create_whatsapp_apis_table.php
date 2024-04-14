@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('choice')->nullable();
             $table->string('amount')->nullable();
             $table->string('network')->nullable();
+            $table->string('thirdnumber')->nullable();
             $table->timestamps();
         });
     }

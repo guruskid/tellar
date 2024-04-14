@@ -1,4 +1,4 @@
-Additional Options for Airtime:
+Additional Options for Airtime Top Up:
 
 7. *Self*
 8. *Third Party*

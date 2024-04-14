@@ -18,5 +18,6 @@ class WhatsappApi extends Model
         'choice',
         'amount',
         'network',
+        'thirdnumber'
     ];
 }
