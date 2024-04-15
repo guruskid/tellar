@@ -22,6 +22,9 @@ return new class extends Migration
             $table->string('amount')->nullable();
             $table->string('network')->nullable();
             $table->string('thirdnumber')->nullable();
+            $table->string('service_id')->nullable();
+            $table->string('requestType')->nullable();
+            $table->string('productCode')->nullable();
             $table->timestamps();
         });
     }

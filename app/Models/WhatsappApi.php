@@ -18,6 +18,9 @@ class WhatsappApi extends Model
         'choice',
         'amount',
         'network',
-        'thirdnumber'
+        'thirdnumber',
+        'service_id',
+        'requestType',
+        'productCode'
     ];
 }
