@@ -909,7 +909,235 @@ class transactController extends Controller
                     }
                 }
             } elseif ($message == '18' && $whatsappapi && $whatsappapi->type === 'data' && $whatsappapi->response === '2') {
-                $whatsAppService->whatsApp($number, 'working for the third data');
+                // $whatsAppService->whatsApp($number, 'working for the third data');
+                WhatsappApi::updateOrCreate(
+                    ['whatsappNumber' => $number],
+                    [
+                        'responseChoice' => 'third', 'choice' => $message
+                    ]
+                );
+                $responseMessage = view('template.whatsapp.thirddata', [
+                    'firstName' => ucfirst($whatsappuser->fName),
+                    'lastName' => ucfirst($whatsappuser->lName),
+                ])->render();
+                $whatsAppService->whatsApp($number, $responseMessage);
+            } elseif (is_numeric($message) && strlen($message) === 11 && $whatsappapi && $whatsappapi->type === 'data' && $whatsappapi->response === '2') {
+                WhatsappApi::updateOrCreate(
+                    ['whatsappNumber' => $number],
+                    [
+                        'thirdnumber' => $message
+                    ]
+                );
+                $responseMessage = view('template.whatsapp.thirddatanetwork', [
+                    'firstName' => ucfirst($whatsappuser->fName),
+                    'lastName' => ucfirst($whatsappuser->lName),
+                ])->render();
+                $whatsAppService->whatsApp($number, $responseMessage);
+            } elseif (in_array($message, ['32', '33', '34', '35']) && $whatsappapi && $whatsappapi->choice && $whatsappapi->whatsappNumber === $number && $whatsappapi->type === 'data' && $whatsappapi->responseChoice === 'third') {
+                // $whatsAppService->whatsApp($number, $message);
+                if ($message == '32') {
+                    $networkName = 'MTN';
+                } elseif ($message == '33') { // Check if the user chose Airtel network (option 20)
+                    $networkName = 'Airtel';
+                } elseif ($message == '34') { // Check if the user chose Glo network (option 21)
+                    $networkName = 'Glo';
+                } elseif ($message == '35') { // Check if the user chose 9mobile network (option 22)
+                    $networkName = '9 mobile';
+                }
+
+                // Fetch data based on the selected network
+                $networkData = Dataprice::where('network', $networkName)->get();
+                $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
+
+                // Check if data was found for the selected network
+                if ($networkData->isNotEmpty()) {
+                    // Initialize an empty string to hold the concatenated data
+                    $message = '';
+
+                    // Iterate over each record and concatenate the data
+                    foreach ($networkData as $key => $data) {
+                        // Access and use the data
+                        $datasize = $data->datasize;
+                        $validity = $data->validity;
+                        $price = $data->price;
+                        $network = $data->network;
+                        $walletBalance = $wallet->current_balance;
+                        $service_id = $data->service_id;
+                        $requestType = $data->requestType;
+
+                        // Concatenate the data with a label number
+                        $message .= ($key + 36) . ". *$datasize - $validity NGN $price*\n";
+                    }
+                    WhatsappApi::updateOrCreate(
+                        ['whatsappNumber' => $number],
+                        [
+                            'network' => $network,
+                            'service_id' => $service_id,
+                            'requestType' => $requestType
+                        ]
+                    );
+
+                    // Send the concatenated message to the WhatsApp service
+                    $whatsAppService->whatsApp($number, view('template.whatsapp.thirdselectnetwork', compact('message', 'network', 'walletBalance'))->render());
+                }
+            } elseif (in_array($message, ['36', '37', '38', '39', '40', '41', '42', '43', '44']) && $whatsappapi && $whatsappapi->choice && $whatsappapi->whatsappNumber === $number && $whatsappapi->type === 'data' && $whatsappapi->responseChoice === 'third') {
+                if ($whatsappapi->network === 'MTN') {
+                    if ($message >= 36 && $message <= 40) {
+                        // Calculate the index of the network data array
+                        $option = $message - 36; // Adjust the index to start from 0
+
+                        // Fetch data for MTN network for the specific option
+                        $selectedData = Dataprice::where('network', 'MTN')->skip($option)->firstOrFail();
+
+                        // Extract the necessary information
+                        $product = $selectedData->productCode;
+                        $prices = $selectedData->price;
+                        $datasize = $selectedData->datasize;
+                        $validity = $selectedData->validity;
+                        $network = $selectedData->network;
+
+                        $responseMessage = view('template.whatsapp.thirddataconfirm', [
+                            'firstName' => ucfirst($whatsappuser->fName),
+                            'lastName' => ucfirst($whatsappuser->lName),
+                            'amount' => $prices,
+                            'datasize' => $datasize,
+                            'validity' => $validity,
+                            'network' => $network
+
+                        ])->render();
+
+                        WhatsappApi::updateOrCreate(
+                            ['whatsappNumber' => $number],
+                            [
+                                'productCode' => $product
+                            ]
+                        );
+
+                        // Send the message with the extracted data
+                        $whatsAppService->whatsApp($number, $responseMessage);
+                    } else {
+                        // Handle the case if the message is not within the range of options
+                        $whatsAppService->whatsApp($number, "Invalid option selected");
+                        return;
+                    }
+                } elseif ($whatsappapi->network === 'Airtel') {
+                    if ($message >= 36 && $message <= 41) {
+                        // Calculate the index of the network data array
+                        $option = $message - 36; // Adjust the index to start from 0
+
+                        // Fetch data for MTN network for the specific option
+                        $selectedData = Dataprice::where('network', 'Airtel')->skip($option)->firstOrFail();
+
+                        // Extract the necessary information
+                        $product = $selectedData->productCode;
+                        $prices = $selectedData->price;
+                        $datasize = $selectedData->datasize;
+                        $validity = $selectedData->validity;
+                        $network = $selectedData->network;
+
+                        $responseMessage = view('template.whatsapp.thirddataconfirm', [
+                            'firstName' => ucfirst($whatsappuser->fName),
+                            'lastName' => ucfirst($whatsappuser->lName),
+                            'amount' => $prices,
+                            'datasize' => $datasize,
+                            'validity' => $validity,
+                            'network' => $network
+
+                        ])->render();
+
+                        WhatsappApi::updateOrCreate(
+                            ['whatsappNumber' => $number],
+                            [
+                                'productCode' => $product
+                            ]
+                        );
+
+                        // Send the message with the extracted data
+                        $whatsAppService->whatsApp($number, $responseMessage);
+                    } else {
+                        // Handle the case if the message is not within the range of options
+                        $whatsAppService->whatsApp($number, "Invalid option selected");
+                        return;
+                    }
+                } elseif ($whatsappapi->network === 'GLO') {
+                    if ($message >= 36 && $message <= 40) {
+                        // Calculate the index of the network data array
+                        $option = $message - 36; // Adjust the index to start from 0
+
+                        // Fetch data for MTN network for the specific option
+                        $selectedData = Dataprice::where('network', 'GLO')->skip($option)->firstOrFail();
+
+                        // Extract the necessary information
+                        $product = $selectedData->productCode;
+                        $prices = $selectedData->price;
+                        $datasize = $selectedData->datasize;
+                        $validity = $selectedData->validity;
+                        $network = $selectedData->network;
+
+                        $responseMessage = view('template.whatsapp.thirddataconfirm', [
+                            'firstName' => ucfirst($whatsappuser->fName),
+                            'lastName' => ucfirst($whatsappuser->lName),
+                            'amount' => $prices,
+                            'datasize' => $datasize,
+                            'validity' => $validity,
+                            'network' => $network
+
+                        ])->render();
+
+                        WhatsappApi::updateOrCreate(
+                            ['whatsappNumber' => $number],
+                            [
+                                'productCode' => $product
+                            ]
+                        );
+
+                        // Send the message with the extracted data
+                        $whatsAppService->whatsApp($number, $responseMessage);
+                    } else {
+                        // Handle the case if the message is not within the range of options
+                        $whatsAppService->whatsApp($number, "Invalid option selected");
+                        return;
+                    }
+                } elseif ($whatsappapi->network === '9 Mobile') { // Corrected network name
+                    if ($message >= 36 && $message <= 44) {
+                        // Calculate the index of the network data array
+                        $option = $message - 36; // Adjust the index to start from 0
+
+                        // Fetch data for MTN network for the specific option
+                        $selectedData = Dataprice::where('network', '9 Mobile')->skip($option)->firstOrFail();
+
+                        // Extract the necessary information
+                        $product = $selectedData->productCode;
+                        $prices = $selectedData->price;
+                        $datasize = $selectedData->datasize;
+                        $validity = $selectedData->validity;
+                        $network = $selectedData->network;
+
+                        $responseMessage = view('template.whatsapp.thirddataconfirm', [
+                            'firstName' => ucfirst($whatsappuser->fName),
+                            'lastName' => ucfirst($whatsappuser->lName),
+                            'amount' => $prices,
+                            'datasize' => $datasize,
+                            'validity' => $validity,
+                            'network' => $network
+
+                        ])->render();
+
+                        WhatsappApi::updateOrCreate(
+                            ['whatsappNumber' => $number],
+                            [
+                                'productCode' => $product
+                            ]
+                        );
+
+                        // Send the message with the extracted data
+                        $whatsAppService->whatsApp($number, $responseMessage);
+                    } else {
+                        // Handle the case if the message is not within the range of options
+                        $whatsAppService->whatsApp($number, "Invalid option selected");
+                        return;
+                    }
+                }
             } elseif ($message === '3' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
                 // $whatsAppService->whatsApp($number, 'Wallet Top Up, is been work on');
                 $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
