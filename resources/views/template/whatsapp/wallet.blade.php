@@ -6,7 +6,7 @@ Your current wallet balance is: *@currency($walletBalance)*
 
 Choose an option to proceed:
 
-1. *View Vitual Account*
+45. *View Vitual Account*
 0. *Return to Main Menu*
 
 Reply with the corresponding number to select an option.

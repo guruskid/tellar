@@ -19,8 +19,7 @@ use App\Models\Dataprice;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use App\Services\WhatsAppService;
-use Illuminate\Support\Facades\Session;
-use Firebase\JWT\JWT;
+use App\Models\Account;
 
 class transactController extends Controller
 {
@@ -1146,6 +1145,21 @@ class transactController extends Controller
                     'lastName' => ucfirst($whatsappuser->lName),
                     'walletBalance' => $wallet->current_balance,
                 ])->render();
+                WhatsappApi::updateOrCreate(
+                    ['whatsappNumber' => $number],
+                    ['type' => 'wallet', 'response' => $message]
+                );
+                $whatsAppService->whatsApp($number, $responseMessage);
+            } elseif ($message === '45' && $whatsappapi && $whatsappapi->type === 'wallet' && $whatsappapi->response === '3') {
+                $account = Account::where('user_id', $whatsappuser->id)->first();
+                $responseMessage = view('template.whatsapp.virtualaccount', [
+                    'firstName' => ucfirst($whatsappuser->fName),
+                    'lastName' => ucfirst($whatsappuser->lName),
+                    'accountNumber' => $account->account_number,
+                    'accountName' => $account->account_name,
+                    'bankName' => $account->bank_name,
+                ])->render();
+                WhatsappApi::where('whatsappNumber', $number)->delete();
                 $whatsAppService->whatsApp($number, $responseMessage);
             } elseif ($message === '4' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
                 WhatsappApi::updateOrCreate(
