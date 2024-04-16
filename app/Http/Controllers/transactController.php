@@ -264,6 +264,7 @@ class transactController extends Controller
     {
         $paystack = new Paystack();
         $transactionDetails = $paystack->getPaymentData($request->input('trxref'));
+        $whatsAppService = app(WhatsAppService::class);
         // dd($transactionDetails);
         // Check if the payment is successful
         if (isset($transactionDetails['data']['status']) && $transactionDetails['data']['status'] == 'success') {
@@ -472,6 +473,7 @@ class transactController extends Controller
 
         // Retrieve the request's body
         $input = $request->getContent();
+        $whatsAppService = app(WhatsAppService::class);
 
         // Define Paystack secret key
         $paystackSecretKey = env('PAYSTACK_SECRET_KEY'); // Make sure to set your secret key in config/services.php
@@ -531,6 +533,7 @@ class transactController extends Controller
 
                     // Send email notification
                     Mail::to($user->email)->send(new Mailer($mailData, 'template.transact', 'Transfer Successfully Completed'));
+                    $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.transfer', compact('mailData'))->render());
                 }
             }
         }
@@ -682,8 +685,62 @@ class transactController extends Controller
                     // Send error message for amount out of range
                     $whatsAppService->whatsApp($number, 'The amount must be between 100 and 10000.');
                 }
-            } elseif (strtolower($message) === 'confirm' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->network && $whatsappapi->amount) {
-                $whatsAppService->whatsApp($number, 'Thank you for your payment. Your transaction is being processed.');
+            } elseif (strtolower($message) === 'confirm' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->network && $whatsappapi->productCode) {
+                $networkData = Dataprice::where('productCode', $whatsappapi->productCode)->first();
+                $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
+
+                // Determine the recipient number based on the response choice
+                $datanumber = ($whatsappapi->responseChoice == 'self') ? $whatsappuser->number : $whatsappapi->thirdnumber;
+
+                // Retrieve transaction details
+                $originalAmount = $networkData->originalPrice;
+                $price = $networkData->price;
+                $service_id = $networkData->service_id;
+                $requestType = $networkData->requestType;
+                $network = $whatsappapi->network;
+
+                // Check wallet balance
+                if ($wallet->current_balance < $price) {
+                    // If wallet balance is less than the transaction amount, show an error message
+                    $whatsAppService->whatsApp($number, "Insufficient funds. Your wallet balance is not enough to complete the transaction.");
+                } else {
+                    $wallet->decrement('current_balance', $price);
+                    $data = $this->dataArtime("beneficiary", $datanumber, $whatsappapi->productCode, $originalAmount, $service_id, $requestType);
+                    $transcriptId = Str::random(10);
+
+                    $transactionData = [
+                        'order_id' => $transcriptId,
+                        'user_id' => $whatsappuser->id,
+                        'email' => $whatsappuser->email,
+                        'status' => $data['details']['status'] ?? null,
+                        'amount' => $price,
+                        'type' => $network . ' Data Top Up',
+                        'reference' => $transcriptId,
+                        'customer' => $datanumber,
+                        'paid_at' => now(),
+                    ];
+
+                    if (isset($data['message']) && $data['message'] == 'success' && isset($data['details']['status']) && $data['details']['status']) {
+                        Transaction::create($transactionData);
+
+                        $mailData = [
+                            'transact' => $transcriptId,
+                            'network' => $network,
+                            'datasize' => $networkData->datasize,
+                            'validity' => $networkData->validity,
+                            'number' => $datanumber,
+                            'amount' => $price,
+                        ];
+                        //End user session
+                        WhatsappApi::where('whatsappNumber', $number)->delete();
+
+                        // Send Mail to user
+                        Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.data', $network . ' Data Top Up Successful'));
+
+                        // Send WhatsApp message
+                        $whatsAppService->whatsApp($number, view('template.whatsapp.datatopup', compact('mailData'))->render());
+                    }
+                }
             } elseif ($message === '2' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
                 WhatsappApi::updateOrCreate(
                     ['whatsappNumber' => $number],
@@ -1152,15 +1209,26 @@ class transactController extends Controller
                 $whatsAppService->whatsApp($number, $responseMessage);
             } elseif ($message === '45' && $whatsappapi && $whatsappapi->type === 'wallet' && $whatsappapi->response === '3') {
                 $account = Account::where('user_id', $whatsappuser->id)->first();
-                $responseMessage = view('template.whatsapp.virtualaccount', [
-                    'firstName' => ucfirst($whatsappuser->fName),
-                    'lastName' => ucfirst($whatsappuser->lName),
-                    'accountNumber' => $account->account_number,
-                    'accountName' => $account->account_name,
-                    'bankName' => $account->bank_name,
-                ])->render();
-                WhatsappApi::where('whatsappNumber', $number)->delete();
-                $whatsAppService->whatsApp($number, $responseMessage);
+                if ($account) {
+                    $responseMessage = view('template.whatsapp.virtualaccount', [
+                        'firstName' => ucfirst($whatsappuser->fName),
+                        'lastName' => ucfirst($whatsappuser->lName),
+                        'accountNumber' => $account->account_number,
+                        'accountName' => $account->account_name,
+                        'bankName' => $account->bank_name,
+                    ])->render();
+                    WhatsappApi::where('whatsappNumber', $number)->delete();
+                    $whatsAppService->whatsApp($number, $responseMessage);
+                } else {
+                    // Handle case where account is not found
+                    // For example, send a message indicating the user doesn't have an account
+                    $responseMessage = view('template.whatsapp.nonvirtualaccount', [
+                        'firstName' => ucfirst($whatsappuser->fName),
+                        'lastName' => ucfirst($whatsappuser->lName),
+                    ])->render();
+                    WhatsappApi::where('whatsappNumber', $number)->delete();
+                    $whatsAppService->whatsApp($number, $responseMessage);
+                }
             } elseif ($message === '4' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
                 WhatsappApi::updateOrCreate(
                     ['whatsappNumber' => $number],
@@ -1180,7 +1248,7 @@ class transactController extends Controller
                 if ($transactions->isNotEmpty()) {
                     $whatsAppService->whatsApp($number, view('template.whatsapp.transactview', compact('transactions'))->render());
                 } else {
-                    $whatsAppService->whatsApp($number, 'No transaction found for this email or transaction ID.');
+                    $whatsAppService->whatsApp($number, 'No transaction found for this email or transaction ID. *00* or *0* to cancel');
                 }
             } elseif (in_array($message, ['0', '00', 'cancel'])) {
                 WhatsappApi::where('whatsappNumber', $number)->delete();
