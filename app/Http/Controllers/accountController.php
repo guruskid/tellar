@@ -37,7 +37,7 @@ class accountController extends Controller
             $transactions = $user->transactions;
 
             // Transactions Count
-            $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9mobile Airtime Top Up'];
+            $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up'];
             $transactionsCount = Transaction::whereIn('type', $type)->count();
 
             // Retrieve Transactions associated with the user
