@@ -793,6 +793,52 @@ class transactController extends Controller
                             } else {
                                 $whatsAppService->whatsApp($number, view('template.whatsapp.airtimetopup', compact('mailData'))->render());
                             }
+                        } elseif (isset($airtimedata['message']) && $airtimedata['message'] == 'failure' && isset($airtimedata['details']['status']) && $airtimedata['details']['status']) {
+                            // Wallet balance added on a failure
+                            $wallet->increment('current_balance', $price);
+
+
+                            Transaction::create([
+                                'order_id' => $transcriptId,
+                                'user_id' => $whatsappuser->id,
+                                'email' => $whatsappuser->email,
+                                'status' => $airtimedata['details']['status'],
+                                'amount' => $price,
+                                'type' => $transactionType,
+                                'reference' => $airtimedata['details']['trans_id'],
+                                'customer' => $recipientNumber,
+                                'paid_at' => now(),
+                            ]);
+
+                            $mailData = [
+                                'transact' => $transcriptId,
+                                'network' => $network,
+                                'number' => $recipientNumber,
+                                'amount' => $price,
+                            ];
+
+                            // End user session
+                            WhatsappApi::where('whatsappNumber', $number)->delete();
+
+                            // Send Mail to user
+                            Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.airtime', $transactionType . ' Successful'));
+
+                            // Check if the number starts with "0" and its length is 11
+                            if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
+                                // Replace the "0" with "234" to get the international format
+                                $internationalNumber = "234" . substr($recipientNumber, 1);
+                            } else {
+                                // If the number is not in the expected format, use the original number
+                                $internationalNumber = $recipientNumber;
+                            }
+
+                            // Send WhatsApp message
+                            if ($whatsappapi->responseChoice == 'third') {
+                                $numbers = [$number, $internationalNumber];
+                                $whatsAppService->whatsApp($numbers, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
+                            } else {
+                                $whatsAppService->whatsApp($number, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
+                            }
                         }
                     }
                 } elseif ($whatsappapi->type == 'data') {
@@ -865,6 +911,52 @@ class transactController extends Controller
                                 $whatsAppService->whatsApp($numbers, view('template.whatsapp.datatopup', compact('mailData'))->render());
                             } else {
                                 $whatsAppService->whatsApp($number, view('template.whatsapp.datatopup', compact('mailData'))->render());
+                            }
+                        } elseif (isset($data['message']) && $data['message'] == 'failure' && isset($data['details']['status']) && $data['details']['status']) {
+                            // Wallet balance added on a failure
+                            $wallet->increment('current_balance', $price);
+
+
+                            Transaction::create([
+                                'order_id' => $transcriptId,
+                                'user_id' => $whatsappuser->id,
+                                'email' => $whatsappuser->email,
+                                'status' => $data['details']['status'],
+                                'amount' => $price,
+                                'type' => $transactionType,
+                                'reference' => $data['details']['trans_id'],
+                                'customer' => $recipientNumber,
+                                'paid_at' => now(),
+                            ]);
+
+                            $mailData = [
+                                'transact' => $transcriptId,
+                                'network' => $network,
+                                'number' => $recipientNumber,
+                                'amount' => $price,
+                            ];
+
+                            // End user session
+                            WhatsappApi::where('whatsappNumber', $number)->delete();
+
+                            // Send Mail to user
+                            Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.airtime', $transactionType . ' Successful'));
+
+                            // Check if the number starts with "0" and its length is 11
+                            if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
+                                // Replace the "0" with "234" to get the international format
+                                $internationalNumber = "234" . substr($recipientNumber, 1);
+                            } else {
+                                // If the number is not in the expected format, use the original number
+                                $internationalNumber = $recipientNumber;
+                            }
+
+                            // Send WhatsApp message
+                            if ($whatsappapi->responseChoice == 'third') {
+                                $numbers = [$number, $internationalNumber];
+                                $whatsAppService->whatsApp($numbers, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
+                            } else {
+                                $whatsAppService->whatsApp($number, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
                             }
                         }
                     }
