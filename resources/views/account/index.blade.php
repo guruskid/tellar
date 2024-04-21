@@ -278,7 +278,7 @@
                                             <td class="text-success">{{$transaction->type}}</td>
                                             <td class="align-middle text-success">@currency($transaction->amount)</td>
                                             <td class="align-middle text-success">{{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}</td>
-                                            @elseif($transaction->status == 'pending' || $transaction->status == 'processing')
+                                            @elseif($transaction->status == 'pending' || $transaction->status == 'Processing')
                                             <td class="text-info">{{$transaction->order_id}}</td>
                                             <td class="text-info">{{$transaction->type}}</td>
                                             <td class="align-middle text-info">@currency($transaction->amount)</td>

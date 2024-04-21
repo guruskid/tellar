@@ -730,16 +730,20 @@ class transactController extends Controller
                     $network = $whatsappapi->network;
                     $price = $whatsappapi->amount;
 
+                    // Determine the recipient number based on the response choice
                     if ($whatsappapi->responseChoice == 'self') {
                         $recipientNumber = $whatsappuser->number;
                     } elseif ($whatsappapi->responseChoice == 'third') {
                         $recipientNumber = $whatsappapi->thirdnumber;
                     }
 
+                    if (!$networkData || !$wallet) {
+                        return; // Handle missing data or wallet
+                    }
+
                     if ($wallet->current_balance < $price) {
                         // End user session
                         WhatsappApi::where('whatsappNumber', $number)->delete();
-
                         $whatsAppService->whatsApp($number, "Insufficient funds. Your wallet balance is not enough to complete the transaction.");
                     } else {
                         $wallet->decrement('current_balance', $price);
@@ -755,7 +759,7 @@ class transactController extends Controller
                                 'status' => $airtimedata['details']['status'],
                                 'amount' => $price,
                                 'type' => $transactionType,
-                                'reference' => $transcriptId,
+                                'reference' => $airtimedata['details']['trans_id'],
                                 'customer' => $recipientNumber,
                                 'paid_at' => now(),
                             ]);
@@ -767,14 +771,28 @@ class transactController extends Controller
                                 'amount' => $price,
                             ];
 
-                            //End user session
+                            // End user session
                             WhatsappApi::where('whatsappNumber', $number)->delete();
 
                             // Send Mail to user
                             Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.airtime', $transactionType . ' Successful'));
 
+                            // Check if the number starts with "0" and its length is 11
+                            if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
+                                // Replace the "0" with "234" to get the international format
+                                $internationalNumber = "234" . substr($recipientNumber, 1);
+                            } else {
+                                // If the number is not in the expected format, use the original number
+                                $internationalNumber = $recipientNumber;
+                            }
+
                             // Send WhatsApp message
-                            $whatsAppService->whatsApp($number, view('template.whatsapp.airtimetopup', compact('mailData'))->render());
+                            if ($whatsappapi->responseChoice == 'third') {
+                                $numbers = [$number, $internationalNumber];
+                                $whatsAppService->whatsApp($numbers, view('template.whatsapp.airtimetopup', compact('mailData'))->render());
+                            } else {
+                                $whatsAppService->whatsApp($number, view('template.whatsapp.airtimetopup', compact('mailData'))->render());
+                            }
                         }
                     }
                 } elseif ($whatsappapi->type == 'data') {
@@ -786,6 +804,7 @@ class transactController extends Controller
                     $requestType = $networkData->requestType;
                     $network = $whatsappapi->network;
 
+                    // Define recipient number based on response choice
                     if ($whatsappapi->responseChoice == 'self') {
                         $recipientNumber = $whatsappuser->number;
                     } elseif ($whatsappapi->responseChoice == 'third') {
@@ -812,7 +831,7 @@ class transactController extends Controller
                                 'status' => $data['details']['status'] ?? null,
                                 'amount' => $price,
                                 'type' => $transactionType,
-                                'reference' => $transcriptId,
+                                'reference' => $data['details']['trans_id'],
                                 'customer' => $recipientNumber,
                                 'paid_at' => now(),
                             ]);
@@ -831,8 +850,22 @@ class transactController extends Controller
                             // Send Mail to user
                             Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.data', $transactionType . ' Successful'));
 
+                            // Check if the number starts with "0" and its length is 11
+                            if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
+                                // Replace the "0" with "234" to get the international format
+                                $internationalNumber = "234" . substr($recipientNumber, 1);
+                            } else {
+                                // If the number is not in the expected format, use the original number
+                                $internationalNumber = $recipientNumber;
+                            }
+
                             // Send WhatsApp message
-                            $whatsAppService->whatsApp($number, view('template.whatsapp.datatopup', compact('mailData'))->render());
+                            if ($whatsappapi->responseChoice == 'third') {
+                                $numbers = [$number, $internationalNumber];
+                                $whatsAppService->whatsApp($numbers, view('template.whatsapp.datatopup', compact('mailData'))->render());
+                            } else {
+                                $whatsAppService->whatsApp($number, view('template.whatsapp.datatopup', compact('mailData'))->render());
+                            }
                         }
                     }
                 }
@@ -901,7 +934,7 @@ class transactController extends Controller
                     // Send the concatenated message to the WhatsApp service
                     $whatsAppService->whatsApp($number, view('template.whatsapp.selfdatanetwork', compact('message', 'network', 'walletBalance'))->render());
                 }
-            } elseif (in_array($message, ['23', '24', '25', '26', '27', '28', '29', '30', '31']) && $whatsappapi && $whatsappapi->choice && $whatsappapi->whatsappNumber === $number && $whatsappapi->type === 'data' && $whatsappapi->responseChoice === 'self') {
+            } elseif (in_array($message, ['23', '24', '25', '26', '27', '28', '29', '30', '31', '32']) && $whatsappapi && $whatsappapi->choice && $whatsappapi->whatsappNumber === $number && $whatsappapi->type === 'data' && $whatsappapi->responseChoice === 'self') {
                 if ($whatsappapi->network === 'MTN') {
                     if ($message >= 23 && $message <= 27) {
                         // Calculate the index of the network data array
@@ -942,7 +975,7 @@ class transactController extends Controller
                         return;
                     }
                 } elseif ($whatsappapi->network === 'Airtel') {
-                    if ($message >= 23 && $message <= 28) {
+                    if ($message >= 23 && $message <= 29) {
                         // Calculate the index of the network data array
                         $option = $message - 23; // Adjust the index to start from 0
 
@@ -1020,7 +1053,7 @@ class transactController extends Controller
                         return;
                     }
                 } elseif ($whatsappapi->network === '9 Mobile') { // Corrected network name
-                    if ($message >= 23 && $message <= 31) {
+                    if ($message >= 23 && $message <= 32) {
                         // Calculate the index of the network data array
                         $option = $message - 23; // Adjust the index to start from 0
 
@@ -1084,15 +1117,15 @@ class transactController extends Controller
                     'lastName' => ucfirst($whatsappuser->lName),
                 ])->render();
                 $whatsAppService->whatsApp($number, $responseMessage);
-            } elseif (in_array($message, ['32', '33', '34', '35']) && $whatsappapi && $whatsappapi->choice && $whatsappapi->whatsappNumber === $number && $whatsappapi->type === 'data' && $whatsappapi->responseChoice === 'third') {
+            } elseif (in_array($message, ['33', '34', '35', '36']) && $whatsappapi && $whatsappapi->choice && $whatsappapi->whatsappNumber === $number && $whatsappapi->type === 'data' && $whatsappapi->responseChoice === 'third') {
                 // $whatsAppService->whatsApp($number, $message);
-                if ($message == '32') {
+                if ($message == '33') {
                     $networkName = 'MTN';
-                } elseif ($message == '33') { // Check if the user chose Airtel network (option 20)
+                } elseif ($message == '34') { // Check if the user chose Airtel network (option 20)
                     $networkName = 'Airtel';
-                } elseif ($message == '34') { // Check if the user chose Glo network (option 21)
+                } elseif ($message == '35') { // Check if the user chose Glo network (option 21)
                     $networkName = 'Glo';
-                } elseif ($message == '35') { // Check if the user chose 9mobile network (option 22)
+                } elseif ($message == '36') { // Check if the user chose 9mobile network (option 22)
                     $networkName = '9 Mobile';
                 }
 
@@ -1117,7 +1150,7 @@ class transactController extends Controller
                         $requestType = $data->requestType;
 
                         // Concatenate the data with a label number
-                        $message .= ($key + 36) . ". *$datasize - $validity NGN $price*\n";
+                        $message .= ($key + 37) . ". *$datasize - $validity NGN $price*\n";
                     }
                     WhatsappApi::updateOrCreate(
                         ['whatsappNumber' => $number],
@@ -1131,11 +1164,11 @@ class transactController extends Controller
                     // Send the concatenated message to the WhatsApp service
                     $whatsAppService->whatsApp($number, view('template.whatsapp.thirdselectnetwork', compact('message', 'network', 'walletBalance'))->render());
                 }
-            } elseif (in_array($message, ['36', '37', '38', '39', '40', '41', '42', '43', '44']) && $whatsappapi && $whatsappapi->choice && $whatsappapi->whatsappNumber === $number && $whatsappapi->type === 'data' && $whatsappapi->responseChoice === 'third') {
+            } elseif (in_array($message, ['37', '38', '39', '40', '41', '42', '43', '44', '45', '46']) && $whatsappapi && $whatsappapi->choice && $whatsappapi->whatsappNumber === $number && $whatsappapi->type === 'data' && $whatsappapi->responseChoice === 'third') {
                 if ($whatsappapi->network === 'MTN') {
-                    if ($message >= 36 && $message <= 40) {
+                    if ($message >= 37 && $message <= 41) {
                         // Calculate the index of the network data array
-                        $option = $message - 36; // Adjust the index to start from 0
+                        $option = $message - 37; // Adjust the index to start from 0
 
                         // Fetch data for MTN network for the specific option
                         $selectedData = Dataprice::where('network', 'MTN')->skip($option)->firstOrFail();
@@ -1172,9 +1205,9 @@ class transactController extends Controller
                         return;
                     }
                 } elseif ($whatsappapi->network === 'Airtel') {
-                    if ($message >= 36 && $message <= 41) {
+                    if ($message >= 37 && $message <= 43) {
                         // Calculate the index of the network data array
-                        $option = $message - 36; // Adjust the index to start from 0
+                        $option = $message - 37; // Adjust the index to start from 0
 
                         // Fetch data for MTN network for the specific option
                         $selectedData = Dataprice::where('network', 'Airtel')->skip($option)->firstOrFail();
@@ -1211,9 +1244,9 @@ class transactController extends Controller
                         return;
                     }
                 } elseif ($whatsappapi->network === 'GLO') {
-                    if ($message >= 36 && $message <= 40) {
+                    if ($message >= 37 && $message <= 41) {
                         // Calculate the index of the network data array
-                        $option = $message - 36; // Adjust the index to start from 0
+                        $option = $message - 37; // Adjust the index to start from 0
 
                         // Fetch data for MTN network for the specific option
                         $selectedData = Dataprice::where('network', 'GLO')->skip($option)->firstOrFail();
@@ -1250,9 +1283,9 @@ class transactController extends Controller
                         return;
                     }
                 } elseif ($whatsappapi->network === '9 Mobile') { // Corrected network name
-                    if ($message >= 36 && $message <= 44) {
+                    if ($message >= 37 && $message <= 46) {
                         // Calculate the index of the network data array
-                        $option = $message - 36; // Adjust the index to start from 0
+                        $option = $message - 37; // Adjust the index to start from 0
 
                         // Fetch data for MTN network for the specific option
                         $selectedData = Dataprice::where('network', '9 Mobile')->skip($option)->firstOrFail();
@@ -1302,7 +1335,7 @@ class transactController extends Controller
                     ['type' => 'wallet', 'response' => $message]
                 );
                 $whatsAppService->whatsApp($number, $responseMessage);
-            } elseif ($message === '45' && $whatsappapi && $whatsappapi->type === 'wallet' && $whatsappapi->response === '3') {
+            } elseif ($message === '47' && $whatsappapi && $whatsappapi->type === 'wallet' && $whatsappapi->response === '3') {
                 $account = Account::where('user_id', $whatsappuser->id)->first();
                 if ($account) {
                     $responseMessage = view('template.whatsapp.virtualaccount', [
@@ -1357,7 +1390,6 @@ class transactController extends Controller
         // Return response
         return response()->json($data, 200);
     }
-
 
     public function AppHandle(Request $request)
     {

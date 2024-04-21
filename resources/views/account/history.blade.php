@@ -182,7 +182,7 @@
                                                     <td class="text-success align-middle text-center">
                                                         @currency($transaction->amount)</td>
                                                     @elseif($transaction->status == 'pending' || $transaction->status ==
-                                                    'processing')
+                                                    'Processing')
                                                     <td class="text-info align-middle text-center">
                                                         @currency($transaction->amount)</td>
                                                     @else
@@ -228,7 +228,7 @@
                                                         <span
                                                             class="text-success">@currency($transaction->amount)</span>
                                                         @elseif($transaction->status == 'pending' ||
-                                                        $transaction->status == 'processing')
+                                                        $transaction->status == 'Processing')
                                                         <span class="text-info">@currency($transaction->amount)</span>
                                                         @else
                                                         <span class="text-danger">@currency($transaction->amount)</span>
@@ -270,7 +270,7 @@
                                                         <span
                                                             class="text-success">@currency($transaction->amount)</span>
                                                         @elseif($transaction->status == 'pending' ||
-                                                        $transaction->status == 'processing')
+                                                        $transaction->status == 'Processing')
                                                         <span class="text-info">@currency($transaction->amount)</span>
                                                         @else
                                                         <span class="text-danger">@currency($transaction->amount)</span>
@@ -310,7 +310,7 @@
                                                         <span
                                                             class="text-success">@currency($transaction->amount)</span>
                                                         @elseif($transaction->status == 'pending' ||
-                                                        $transaction->status == 'processing')
+                                                        $transaction->status == 'Processing')
                                                         <span class="text-info">@currency($transaction->amount)</span>
                                                         @else
                                                         <span class="text-danger">@currency($transaction->amount)</span>
