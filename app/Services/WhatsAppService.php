@@ -70,17 +70,17 @@ class WhatsAppService
                 if ($response->successful()) {
                     // Success
                     $responseData = $response->json();
-                    Log::info("WhatsApp message sent successfully to $number: " . json_encode($responseData));
+                    // Log::info("WhatsApp message sent successfully" . json_encode($responseData));
                     // Process $responseData here
                 } else {
                     // Failure
                     $errorCode = $response->status();
                     $errorMessage = $response->body();
-                    Log::error("Failed to send WhatsApp message to $number. Error code: $errorCode, Error message: $errorMessage");
+                    Log::error("Failed to send WhatsApp message. Error code: $errorCode, Error message: $errorMessage");
                     // Handle error
                 }
             } catch (\Exception $e) {
-                Log::error("Exception occurred while sending WhatsApp message to $number: " . $e->getMessage());
+                Log::error("Exception occurred while sending WhatsApp message" . $e->getMessage());
                 // Handle exception
             }
         }
