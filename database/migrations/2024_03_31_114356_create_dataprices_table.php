@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('price');
             $table->string('originalPrice');
             $table->string('agentPrice');
-            $table->string('productCode');
+            $table->string('productCode')->unique();
             $table->string('datasize');
             $table->string('service_id');
             $table->string('requestType');
