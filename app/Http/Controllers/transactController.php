@@ -246,7 +246,6 @@ class transactController extends Controller
                     Mail::to($email)->send(new Mailer($mailData, 'template.airtime', $provider . ' Airtime Top Up Successful'));
                     return view('settle.airtime-payment-process', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 } else {
-                    // VTPass recharge failed
                     Auth::user()->wallet->increment('current_balance', $amount);
                     return view('settle.airtime-payment-fail', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 }
