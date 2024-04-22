@@ -820,7 +820,7 @@ class transactController extends Controller
                             WhatsappApi::where('whatsappNumber', $number)->delete();
 
                             // Send Mail to user
-                            Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.airtime', $transactionType . ' Successful'));
+                            Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.fail', $transactionType . ' Failed'));
 
                             // Check if the number starts with "0" and its length is 11
                             if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
@@ -939,7 +939,7 @@ class transactController extends Controller
                             WhatsappApi::where('whatsappNumber', $number)->delete();
 
                             // Send Mail to user
-                            Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.airtime', $transactionType . ' Successful'));
+                            Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.fail', $transactionType . ' Failed'));
 
                             // Check if the number starts with "0" and its length is 11
                             if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
