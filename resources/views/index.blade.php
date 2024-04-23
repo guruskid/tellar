@@ -366,13 +366,13 @@
                                         data-animateout="fadeOut" data-animatein="fadeIn" data-autoplay="true"
                                         data-loop="true" data-autoheight="true" data-nav="true" data-items="1">
                                         <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/mtn.jpeg')}}" alt="MTN Banner" /></div>
+                                                src="{{URL('images/slider/mtn.jpg')}}" alt="MTN Banner" /></div>
                                         <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/9mobile.jpeg')}}" alt="9 Mobile Banner" /></div>
+                                                src="{{URL('images/slider/9mobile.jpg')}}" alt="9 Mobile Banner" /></div>
                                         <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/glo.jpeg')}}" alt="GLO Banner" /></div>
+                                                src="{{URL('images/slider/glo.jpg')}}" alt="GLO Banner" /></div>
                                         <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/airtel.jpeg')}}" alt="Airtel Banner" /></div>
+                                                src="{{URL('images/slider/airtel.jpg')}}" alt="Airtel Banner" /></div>
                                     </div>
                                 </div>
                                 <!-- Slideshow end -->
