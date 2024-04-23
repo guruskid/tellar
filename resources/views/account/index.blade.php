@@ -169,7 +169,7 @@
                                 <div class="row justify-content-center">
                                     <div class="col-lg-8 text-center">
                                         <h2 class="text-6 mb-4">Unique Account Number</h2>
-                                        <p>Deposit or transfer funds into your unique Taller account number for instant
+                                        <p>Deposit or transfer funds into your unique Tellar account number for instant
                                             wallet top up. </p>
                                         {{-- <p><span class="text-danger">Please note:</span> a 1% charge capped at ₦50
                                             applies to transactions into your unique
