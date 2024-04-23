@@ -4,7 +4,7 @@ Details:
 Amount: *@currency($mailData['amount'])*
 Network: *{{ $mailData['network'] }}*
 Recipient Number: *{{ $mailData['number'] }}*
-Transcation ID: *{{ $mailData['transact'] }}*
+Transaction ID: *{{ $mailData['transact'] }}*
 
 Your airtime top-up has been successfully completed.
 

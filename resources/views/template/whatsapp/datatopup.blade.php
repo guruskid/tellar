@@ -4,7 +4,7 @@ Details:
 Amount: *@currency($mailData['amount'])*
 Data Plan: *{{ $mailData['network'] }} {{ $mailData['datasize'] }} - {{ $mailData['validity'] }}*
 Recipient Number: *{{ $mailData['number'] }}*
-Transcation ID: *{{ $mailData['transact'] }}*
+Transaction ID: *{{ $mailData['transact'] }}*
 
 Your data top-up has been successfully completed. You can now enjoy using your new data plan.
 

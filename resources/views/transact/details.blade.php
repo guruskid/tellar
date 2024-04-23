@@ -165,13 +165,13 @@
                                     <td>{{ $transaction->type }}</td>
                                     @if($transaction->status == 'success' || $transaction->status == 'Approved')
                                     <td class="align-middle"><i class="fas fa-check-circle text-4 text-success"
-                                        data-bs-toggle="tooltip" title="Successful Transcation"></i></td>
+                                        data-bs-toggle="tooltip" title="Successful Transaction"></i></td>
                                     @elseif($transaction->status == 'pending' || $transaction->status == 'processing')
                                     <td class="align-middle"><i class="fas fa-ellipsis-h text-4 text-info"
-                                        data-bs-toggle="tooltip" title="Pending Transcation"></i></td>
+                                        data-bs-toggle="tooltip" title="Pending Transaction"></i></td>
                                     @else
                                     <td class="align-middle"><i class="fas fa-times-circle text-4 text-danger"
-                                        data-bs-toggle="tooltip" title="Failed Transcation"></i></td>
+                                        data-bs-toggle="tooltip" title="Failed Transaction"></i></td>
                                     @endif
                                     <td>{{ \Carbon\Carbon::parse($transaction->paid_at)->diffForHumans() }}</td>
                                 </tr>

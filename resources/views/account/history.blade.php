@@ -165,7 +165,7 @@
                                             <thead>
                                                 <tr>
                                                     <th class="text-center">Date</th>
-                                                    <th class="text-center">Transcation ID</th>
+                                                    <th class="text-center">Transaction ID</th>
                                                     <th class="text-center">Type</th>
                                                     <th class="text-center">Amount</th>
                                                 </tr>
@@ -205,7 +205,7 @@
                                             <thead>
                                                 <tr>
                                                     <th class="text-center">Date</th>
-                                                    <th class="text-center">Transcation ID</th>
+                                                    <th class="text-center">Transaction ID</th>
                                                     <th class="text-center">Type</th>
                                                     <th class="text-center">Amount</th>
                                                 </tr>
@@ -248,7 +248,7 @@
                                             <thead>
                                                 <tr>
                                                     <th class="text-center">Date</th>
-                                                    <th class="text-center">Transcation ID</th>
+                                                    <th class="text-center">Transaction ID</th>
                                                     <th class="text-center">Type</th>
                                                     <th class="text-center">Amount</th>
                                                 </tr>
@@ -289,7 +289,7 @@
                                             <thead>
                                                 <tr>
                                                     <th class="text-center">Date</th>
-                                                    <th class="text-center">Transcation ID</th>
+                                                    <th class="text-center">Transaction ID</th>
                                                     <th class="text-center">Type</th>
                                                     <th class="text-center">Amount</th>
                                                 </tr>
