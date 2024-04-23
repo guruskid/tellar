@@ -27,7 +27,7 @@ class DeleteInactiveUsers extends Command
      */
     public function handle()
     {
-        $threshold = Carbon::now()->subMinutes(3);
+        $threshold = Carbon::now()->subMinutes(5);
 
         $usersToDelete = WhatsappApi::where('updated_at', '<=', $threshold)->get();
 
