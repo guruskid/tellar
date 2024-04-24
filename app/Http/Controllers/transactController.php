@@ -383,6 +383,9 @@ class transactController extends Controller
                         }
                     }
                 }
+                // elseif ($transactionDetails['data']['channel'] == 'bank') {
+                //     // dd($transactionDetails);
+                // }
             } else {
                 // Order ID already exists
                 $existingPayment = Transaction::where('order_id', $order_id)->first();
@@ -473,6 +476,8 @@ class transactController extends Controller
         $input = $request->getContent();
         $whatsAppService = app(WhatsAppService::class);
 
+        // Log::info($input);
+
         // Define Paystack secret key
         $paystackSecretKey = env('PAYSTACK_SECRET_KEY'); // Make sure to set your secret key in config/services.php
 
@@ -532,6 +537,238 @@ class transactController extends Controller
                     // Send email notification
                     Mail::to($user->email)->send(new Mailer($mailData, 'template.transact', 'Transfer Successfully Completed'));
                     $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.transfer', compact('mailData'))->render());
+                }
+            } elseif ($payload->channel === 'bank_transfer') {
+                $existingTransaction = Transaction::where('reference', $payload->reference)->first();
+
+                $transactionData = [
+                    'order_id' => $event->data->metadata->order_id,
+                    'email' => $event->data->customer->email,
+                    'status' => $event->data->status,
+                    'amount' => $event->data->amount / 100,
+                    'type' => 'Bank Transfer',
+                    'reference' => $event->data->reference,
+                    'customer' => $event->data->customer->customer_code,
+                    'paid_at' => $event->data->paid_at,
+                ];
+
+                if (!$existingTransaction) {
+                    if ($event->data->metadata->channel === 'data') {
+                        // Data channel logic
+                        $dataprice = Dataprice::where('productCode', $event->data->metadata->network)->first();
+
+                        // Proceed with data logic...
+                        if ($dataprice) {
+                            $mailData = [
+                                'transact' => $event->data->metadata->order_id,
+                                'network' => $dataprice->network,
+                                'amount' => $event->data->amount / 100,
+                                'datasize' => $dataprice->datasize,
+                                'validity' => $dataprice->validity,
+                                'number' => $event->data->metadata->number,
+                            ];
+
+                            $service_id = $dataprice->service_id;
+                            $requestType = $dataprice->requestType;
+                            $originalAmount = $dataprice->originalPrice;
+
+                            $data = $this->dataArtime("beneficiary", $event->data->metadata->number, $event->data->metadata->network, $originalAmount, $service_id, $requestType);
+
+                            if ($data['message'] == 'success' && $data['details']['status']) {
+                                $transactionData['status'] = 'Approved';
+                            } elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                                $transactionData['status'] = 'Processing';
+                            } else {
+                                $transactionData['status'] = 'failure';
+                            }
+
+                            Transaction::create($transactionData);
+
+                            if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
+                                Mail::to($event->data->customer->email)->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
+                                if ($transactionData['status'] == 'Approved') {
+                                    return view('settle.payment-success', compact('transactionData'));
+                                } else {
+                                    return view('settle.payment-pending', compact('transactionData'));
+                                }
+                            } else {
+                                return view('settle.payment-failure', compact('transactionData'));
+                            }
+                        }
+                    } elseif ($event->data->metadata->channel === 'airtime') {
+                        // Airtime channel logic
+                        $airtime = Airtimeprice::where('service_id', $event->data->metadata->network)->first();
+
+                        // Proceed with airtime logic...
+                        if ($airtime) {
+                            $mailData = [
+                                'transact' => $event->data->metadata->order_id,
+                                'network' => $airtime->network,
+                                'amount' => $event->data->amount / 100,
+                                'number' => $event->data->metadata->number,
+                            ];
+
+                            $service_id = $airtime->service_id;
+                            $service_type = $airtime->service_type;
+
+                            $airtimedata = $this->dataArtime("phoneNumber", $event->data->metadata->number, $event->data->metadata->network, $event->data->amount / 100, $service_id, $service_type);
+
+                            if ($airtimedata['message'] == 'success' && $airtimedata['details']['status']) {
+                                $transactionData['status'] = 'Approved';
+                            } elseif ($airtimedata['message'] == 'success' && !$airtimedata['details']['status']) {
+                                $transactionData['status'] = 'Processing';
+                            } else {
+                                $transactionData['status'] = 'failure';
+                            }
+
+                            Transaction::create($transactionData);
+
+                            if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
+                                Mail::to($event->data->customer->email)->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
+                                if ($transactionData['status'] == 'Approved') {
+                                    return view('settle.payment-success', compact('transactionData'));
+                                } else {
+                                    return view('settle.payment-pending', compact('transactionData'));
+                                }
+                            } else {
+                                return view('settle.payment-failure', compact('transactionData'));
+                            }
+                        }
+                    } elseif ($event->data->metadata->channel === 'wallet' && $user) {
+                        // Wallet channel logic
+                        $mailData = [
+                            'transact' => $event->data->metadata->order_id,
+                            'amount' => $event->data->amount / 100, // Convert amount back to naira from kobo
+                            'fname' => $user->fName,
+                            'lname' => $user->lName,
+                        ];
+
+                        // Increment user's wallet balance
+                        $wallet = Wallet::where('user_id', $user->id)->first();
+                        $wallet->increment('current_balance', $event->data->amount / 100);
+
+                        // Create a transaction record for wallet top-up
+                        $transactionData['type'] = 'Wallet Top Up';
+                        $transactionData['user_id'] = $user->id;
+                        Transaction::create($transactionData);
+
+                        // Send email notification
+                        Mail::to($user->email)->send(new Mailer($mailData, 'template.wallet', 'Wallet Top Up Successful'));
+
+                        return view('settle.payment-success', compact('transactionData'));
+                    }
+                }
+            } elseif ($payload->channel === 'ussd') {
+                $existingTransaction = Transaction::where('reference', $payload->reference)->first();
+
+                $transactionData = [
+                    'order_id' => $event->data->metadata->order_id,
+                    'email' => $event->data->customer->email,
+                    'status' => $event->data->status,
+                    'amount' => $event->data->amount / 100,
+                    'type' => 'Bank Transfer',
+                    'reference' => $event->data->reference,
+                    'customer' => $event->data->customer->customer_code,
+                    'paid_at' => $event->data->paid_at,
+                ];
+
+                if (!$existingTransaction) {
+                    if ($event->data->metadata->channel === 'data') {
+                        $dataprice = Dataprice::where('productCode', $event->data->metadata->network)->first();
+
+                        $mailData = [
+                            'transact' => $event->data->metadata->order_id,
+                            'network' => $dataprice->network,
+                            'amount' => $event->data->amount / 100,
+                            'datasize' => $dataprice->datasize,
+                            'validity' => $dataprice->validity,
+                            'number' => $event->data->metadata->number,
+                        ];
+
+                        $service_id = $dataprice->service_id;
+                        $requestType = $dataprice->requestType;
+                        $originalAmount = $dataprice->originalPrice;
+
+                        $data = $this->dataArtime("beneficiary", $event->data->metadata->number, $event->data->metadata->network, $originalAmount, $service_id, $requestType);
+
+                        if ($data['message'] == 'success' && $data['details']['status']) {
+                            $transactionData['status'] = 'Approved';
+                        } elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                            $transactionData['status'] = 'Processing';
+                        } else {
+                            $transactionData['status'] = 'failure';
+                        }
+
+                        Transaction::create($transactionData);
+
+                        if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
+                            Mail::to($event->data->customer->email)->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
+                            if ($transactionData['status'] == 'Approved') {
+                                return view('settle.payment-success', compact('transactionDetails'));
+                            } else {
+                                return view('settle.payment-pending', compact('transactionDetails'));
+                            }
+                        } else {
+                            return view('settle.payment-failure', compact('transactionDetails'));
+                        }
+                    } elseif ($event->data->metadata->channel === 'airtime') {
+                        $airtime = Airtimeprice::where('service_id', $event->data->metadata->network)->first();
+
+                        $mailData = [
+                            'transact' => $event->data->metadata->order_id,
+                            'network' => $airtime->network,
+                            'amount' => $event->data->amount / 100,
+                            'number' => $event->data->metadata->number,
+                        ];
+
+                        $service_id = $airtime->service_id;
+                        $service_type = $airtime->service_type;
+
+                        $airtimedata = $this->dataArtime("phoneNumber", $event->data->metadata->number, $event->data->metadata->network, $event->data->amount / 100, $service_id, $service_type);
+
+                        if ($airtimedata['message'] == 'success' && $airtimedata['details']['status']) {
+                            $transactionData['status'] = 'Approved';
+                        } elseif ($airtimedata['message'] == 'success' && !$airtimedata['details']['status']) {
+                            $transactionData['status'] = 'Processing';
+                        } else {
+                            $transactionData['status'] = 'failure';
+                        }
+
+                        Transaction::create($transactionData);
+
+                        if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
+                            Mail::to($event->data->customer->email)->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
+                            if ($transactionData['status'] == 'Approved') {
+                                return view('settle.payment-success', compact('transactionDetails'));
+                            } else {
+                                return view('settle.payment-pending', compact('transactionDetails'));
+                            }
+                        } else {
+                            return view('settle.payment-failure', compact('transactionDetails'));
+                        }
+                    } elseif ($event->data->metadata->channel === 'wallet' && $user) {
+                        // Wallet channel logic
+                        $mailData = [
+                            'transact' => $event->data->metadata->order_id,
+                            'amount' => $event->data->amount / 100, // Convert amount back to naira from kobo
+                            'fname' => $user->fName,
+                            'lname' => $user->lName,
+                        ];
+
+                        // Increment user's wallet balance
+                        $wallet = Wallet::where('user_id', $user->id)->first();
+                        $wallet->increment('current_balance', $event->data->amount / 100);
+
+                        // Create a transaction record for wallet top-up
+                        $transactionData['type'] = 'Wallet Top Up';
+                        $transactionData['user_id'] = $user->id;
+                        Transaction::create($transactionData);
+
+                        // Send email notification
+                        Mail::to($user->email)->send(new Mailer($mailData, 'template.wallet', 'Wallet Top Up Successful'));
+
+                        return view('settle.payment-success', compact('transactionData'));
+                    }
                 }
             }
         }
