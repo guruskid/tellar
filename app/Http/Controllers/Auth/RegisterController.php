@@ -101,23 +101,6 @@ class RegisterController extends Controller
      */
     protected function create(array $mailData)
     {
-        // $OTP = rand(123456, 999999);
-        // Session::put('otp', $OTP);
-        // Session::put('otp_time', now()->addMinutes(15));
-
-        // $mailData['OTP'] = $OTP;
-        // Mail::to($data['email'])->send(new Mailer($mailData, 'template.otp', 'OTP (One Time Password)'));
-
-        // return User::create([
-        //     // 'name' => $data['name'],
-        //     'fName' => $data['fName'],
-        //     'lName' => $data['lName'],
-        //     'email' => $data['email'],
-        //     'number' => $data['number'],
-        //     'password' => Hash::make($data['password'])
-        // ]);
-
-
         // Create the user
         $user = User::create([
             'fName' => $mailData['fName'],
@@ -134,14 +117,7 @@ class RegisterController extends Controller
         Session::put('email', $mailData['email']);
 
         $Data['OTP'] = $otp;
-        // dd($mailData);
         Mail::to($mailData['email'])->send(new Mailer($Data, 'template.otp', 'OTP (One Time Password)'));
-        // dd($data);
-        // Send OTP to the user via email
-        // Redirect to the OTP page
-        // return redirect()->route('otp.page');
-        // return redirect()->route('otp', compact('mailData'));
-        // return redirect()->route('otp')->with(compact('mailData'));
         return $user;
     }
 }

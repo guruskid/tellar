@@ -85,6 +85,7 @@ class accountController extends Controller
         $transaction = Transaction::where('email', $user->email)->first();
 
         if (!$transaction) {
+            // Create customer if it doesn't exist
             $url = env('PAYSTACK_PAYMENT_URL') . "/customer";
             $authorization = "Bearer " . env('PAYSTACK_SECRET_KEY');
             $contentType = "application/json";
@@ -93,35 +94,77 @@ class accountController extends Controller
                 "email" => $user->email,
                 "first_name" => $user->fName,
                 "last_name" => $user->lName,
-                "phone" => $user->phone,
+                "phone" => $user->number,
             ];
 
-            try {
-                $createResponse = Http::withHeaders([
+            $createResponse = Http::withHeaders([
+                'Authorization' => $authorization,
+                'Content-Type' => $contentType,
+            ])->post($url, $createData);
+
+            $createResponseData = $createResponse->json();
+            $customer = $createResponseData['data']['customer_code'];
+
+            if ($createResponseData['status'] == true && $createResponseData['data']['phone'] == null) {
+                // Update customer if phone number is null
+                $url = env('PAYSTACK_PAYMENT_URL') . "/customer/{$customer}";
+                $authorization = "Bearer " . env('PAYSTACK_SECRET_KEY');
+                $contentType = "application/json";
+
+
+                $data = [
+                    'phone' => $user->number,
+                ];
+
+                $response = Http::withHeaders([
                     'Authorization' => $authorization,
                     'Content-Type' => $contentType,
-                ])->post($url, $createData);
+                ])->put($url, $data);
 
-                $createResponseData = $createResponse->json();
+                $dataUpdate = $response->json();
 
-                // Check if the creation was successful
-                if ($createResponse->successful() && $createResponseData['status'] == true) {
-                    $customer = $createResponseData['data']['customer_code'];
-                } else {
-                    return redirect('/account')->with('error', 'Failed to create customer');
+                if (!$response->successful() || !$dataUpdate['status']) {
+                    return redirect('/account')->with('error', 'Failed to update customer data');
                 }
-            } catch (\Exception $e) {
-                return redirect('/account')->with('error', 'Failed to create customer: ' . $e->getMessage());
             }
+
+            $virtualurl = env('PAYSTACK_PAYMENT_URL') . "/dedicated_account";
+            $virtualdata = [
+                'customer' => $customer,
+                'preferred_bank' => env('PAYSTACK_BANK'),
+            ];
+
+            $response = Http::withHeaders([
+                'Authorization' => $authorization,
+                'Content-Type' => $contentType,
+            ])->post($virtualurl, $virtualdata);
+
+            $virtualAccount = $response->json();
+
+            if (!$response->successful()) {
+                return redirect('/account')->with('error', 'Failed to create virtual account');
+            }
+
+            // Save the account record
+            Account::updateOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'email' => $user->email,
+                    'bank_name' => $virtualAccount['data']['bank']['name'],
+                    'account_number' => $virtualAccount['data']['account_number'],
+                    'account_name' => $virtualAccount['data']['account_name'],
+                    'customer' => $customer,
+                ]
+            );
+
+            return redirect('/account')->with('success', 'Account created successfully');
         } else {
+            // Retrieve customer data
             $customer = $transaction->customer;
-        }
+            $url = env('PAYSTACK_PAYMENT_URL') . "/customer/{$customer}";
+            $authorization = "Bearer " . env('PAYSTACK_SECRET_KEY');
+            $contentType = "application/json";
 
-        $url = env('PAYSTACK_PAYMENT_URL') . "/customer/{$customer}";
-        $authorization = "Bearer " . env('PAYSTACK_SECRET_KEY');
-        $contentType = "application/json";
-
-        try {
             $response = Http::withHeaders([
                 'Authorization' => $authorization,
             ])->get($url);
@@ -150,41 +193,39 @@ class accountController extends Controller
                     return redirect('/account')->with('error', 'Failed to update customer data');
                 }
             }
-        } catch (\Exception $e) {
-            return redirect('/account')->with('error', 'An error occurred: ' . $e->getMessage());
-        }
 
-        // If everything is successful, create the virtual account
-        $virtualurl = env('PAYSTACK_PAYMENT_URL') . "/dedicated_account";
-        $virtualdata = [
-            'customer' => $customer,
-            'preferred_bank' => env('PAYSTACK_BANK'),
-        ];
-
-        $response = Http::withHeaders([
-            'Authorization' => $authorization,
-            'Content-Type' => $contentType,
-        ])->post($virtualurl, $virtualdata);
-
-        $virtualAccount = $response->json();
-
-        if (!$response->successful()) {
-            return redirect('/account')->with('error', 'Failed to create virtual account');
-        }
-
-        // Save the account record
-        Account::updateOrCreate(
-            ['user_id' => $user->id],
-            [
-                'email' => $user->email,
-                'bank_name' => $virtualAccount['data']['bank']['name'],
-                'account_number' => $virtualAccount['data']['account_number'],
-                'account_name' => $virtualAccount['data']['account_name'],
+            // If everything is successful, create the virtual account
+            $virtualurl = env('PAYSTACK_PAYMENT_URL') . "/dedicated_account";
+            $virtualdata = [
                 'customer' => $customer,
-            ]
-        );
+                'preferred_bank' => env('PAYSTACK_BANK'),
+            ];
 
-        return redirect('/account')->with('success', 'Account created successfully');
+            $response = Http::withHeaders([
+                'Authorization' => $authorization,
+                'Content-Type' => $contentType,
+            ])->post($virtualurl, $virtualdata);
+
+            $virtualAccount = $response->json();
+
+            if (!$response->successful()) {
+                return redirect('/account')->with('error', 'Failed to create virtual account');
+            }
+
+            // Save the account record
+            Account::updateOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'email' => $user->email,
+                    'bank_name' => $virtualAccount['data']['bank']['name'],
+                    'account_number' => $virtualAccount['data']['account_number'],
+                    'account_name' => $virtualAccount['data']['account_name'],
+                    'customer' => $customer,
+                ]
+            );
+
+            return redirect('/account')->with('success', 'Account created successfully');
+        }
     }
 
     public function whatsapp()
