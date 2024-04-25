@@ -132,7 +132,7 @@
                   </div>
               @endif
               {{-- <p class="text-4 fw-300 text-muted text-center mb-4">Is the number registered to your account WhatsApp-enabled?</p> --}}
-              <p class="text-4 fw-300 text-muted text-center mb-4">Enter a WhatsApp-enabled number</p>
+              <p class="text-4 fw-300 text-muted text-center mb-4">Enter a WhatsApp-enabled number: example 2348000009098</p>
               <form action="{{Route('whatsappcheck')}}" method="post">
                 @csrf
                 <div class="mb-3">

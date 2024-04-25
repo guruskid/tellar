@@ -804,11 +804,21 @@ class transactController extends Controller
                     $whatsAppService->whatsApp($number, view('template.whatsapp.nonuser')->render());
                 }
             } elseif ($message === '1' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
-                WhatsappApi::updateOrCreate(
-                    ['whatsappNumber' => $number],
-                    ['type' => 'airtime', 'response' => $message]
-                );
-                $whatsAppService->whatsApp($number, view('template.whatsapp.airtime')->render());
+                $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
+                if ($wallet) {
+                    if ($wallet->current_balance < 100) {
+                        $walletBalance = $wallet->current_balance;
+                        $whatsAppService->whatsApp($number, view('template.whatsapp.lowbalance', compact('walletBalance'))->render());
+                    } else {
+                        WhatsappApi::updateOrCreate(
+                            ['whatsappNumber' => $number],
+                            ['type' => 'airtime', 'response' => $message]
+                        );
+                        $whatsAppService->whatsApp($number, view('template.whatsapp.airtime')->render());
+                    }
+                } else {
+                    $whatsAppService->whatsApp($number, "No wallet attached to this number");
+                }
             } elseif ($message === '7' && $whatsappapi && $whatsappapi->type === 'airtime' && $whatsappapi->response === '1') {
                 $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
                 WhatsappApi::updateOrCreate(
@@ -870,10 +880,6 @@ class transactController extends Controller
                     'amount' => $whatsappapi->amount,
                 ])->render();
                 $whatsAppService->whatsApp($number, $responseMessage);
-            } elseif (strtolower($message) === 'yes' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->network && $whatsappapi->amount) {
-                Log::info('Airtime transaction initiated');
-            } elseif (strtolower($message) === 'no' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->network && $whatsappapi->amount) {
-                Log::info('Airtime transaction cancelled');
             } elseif ($message == '8' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
                 // $whatsAppService->whatsApp($number, 'working on the third part')->render();
                 WhatsappApi::updateOrCreate(
@@ -1186,11 +1192,21 @@ class transactController extends Controller
                     }
                 }
             } elseif ($message === '2' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
-                WhatsappApi::updateOrCreate(
-                    ['whatsappNumber' => $number],
-                    ['type' => 'data', 'response' => $message]
-                );
-                $whatsAppService->whatsApp($number, view('template.whatsapp.data')->render());
+                $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
+                if ($wallet) {
+                    if ($wallet->current_balance < 100) {
+                        $walletBalance = $wallet->current_balance;
+                        $whatsAppService->whatsApp($number, view('template.whatsapp.lowbalance', compact('walletBalance'))->render());
+                    } else {
+                        WhatsappApi::updateOrCreate(
+                            ['whatsappNumber' => $number],
+                            ['type' => 'data', 'response' => $message]
+                        );
+                        $whatsAppService->whatsApp($number, view('template.whatsapp.data')->render());
+                    }
+                } else {
+                    $whatsAppService->whatsApp($number, "No wallet attached to this number");
+                }
             } elseif ($message == '17' && $whatsappapi && $whatsappapi->type === 'data' && $whatsappapi->response === '2') {
                 WhatsappApi::updateOrCreate(
                     ['whatsappNumber' => $number],
