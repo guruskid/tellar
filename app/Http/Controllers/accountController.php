@@ -43,11 +43,11 @@ class accountController extends Controller
             if (filter_var($user->email, FILTER_VALIDATE_EMAIL)) {
                 // If it's an email address, retrieve Transactions by email
                 $transactions = Transaction::where('email', $user->email)->orderBy('created_at', 'desc')->get();
-                $TransactionsCount = Transaction::where('email', $user->email)->whereIn('type', $type)->count();
+                $transactionsCount = Transaction::where('email', $user->email)->whereIn('type', $type)->count();
             } else {
                 // If it's not an email address, retrieve Transactions by user ID
                 $transactions = Transaction::where('user_id', $user->id)->orderBy('created_at', 'desc')->get();
-                $TransactionsCount = Transaction::where('email', $user->email)->whereIn('type', $type)->count();
+                $transactionsCount = Transaction::where('user_id', $user->id)->whereIn('type', $type)->count();
             }
 
             return view('account.index', compact('walletData', 'transactions', 'transactionsCount'));
