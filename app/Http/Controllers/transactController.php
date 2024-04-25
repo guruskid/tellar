@@ -46,7 +46,6 @@ class transactController extends Controller
 
         return redirect($paymentUrl);
     }
-
     private function dataArtime($dataField, $dataValue, $dataNetwork, $originalAmount, $service_id, $requestType)
     {
         $token = env('MOBILENIG_API_KEY');

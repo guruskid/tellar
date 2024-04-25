@@ -89,7 +89,7 @@ Route::get('/status/details', [App\Http\Controllers\transactController::class, '
 
 
 // payment and callback
-Route::get('/payment/check/', [App\Http\Controllers\transactController::class, 'handleGatewayCallback'])->name('paymentResult');
+Route::get('/payment/check/', [App\Http\Controllers\transactController::class, 'handleGatewayCallback']);
 Route::post('/payment/webhook', [App\Http\Controllers\transactController::class, 'webHandle']);
 Route::post('/chat/whatsapp', [App\Http\Controllers\transactController::class, 'whatsAppHandle']);
 
