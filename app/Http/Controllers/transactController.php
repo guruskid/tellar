@@ -137,20 +137,31 @@ class transactController extends Controller
 
                 // Call the dataArtime method
                 $data = $this->dataArtime("beneficiary", $dataNumber, Crypt::decrypt($dataNetwork), $originalAmount, $service_id, $requestType);
+                // dd($data);
+                // Check if 'status' key exists within 'details' array
+                if (isset($data['details']['status'])) {
+                    $status = $data['details']['status'];
+                } else {
+                    // 'status' key is missing, handle this case
+                    $status = 'unknown';
+                    // Log or handle the missing 'status' key
+                }
+
+
 
                 // Create transaction record
                 $datadb = [
                     'user_id' => Auth::user()->id, // Replace with the actual user ID
                     'order_id' => $transcriptId,
                     'email' => $dataEmail,
-                    'status' => $data['details']['status'],
+                    'status' => $status,
                     'amount' => $dataAmount,
                     'type' => $provider . ' Data Top Up',
-                    'reference' => $data['details']['trans_id'],
-                    'customer' => $data['details']['details']['beneficiary'],
+                    'reference' => isset($data['details']['trans_id']) ? $data['details']['trans_id'] : null,
+                    'customer' => isset($data['details']['details']['beneficiary']) ? $data['details']['details']['beneficiary'] : null,
                     'paid_at' => now(),
                 ];
-                Transaction::create($datadb);
+
 
                 // Set session flag to indicate successful processing
                 session()->put('data_top_up_processed', true);
@@ -166,11 +177,16 @@ class transactController extends Controller
                 ];
 
                 // Determine the appropriate view based on dataArtime response
-                if ($data['message'] == 'success' && $data['details']['status']) {
+                if ($data['message'] == 'success' && $status) {
+                    Transaction::create($datadb);
                     Mail::to($dataEmail)->send(new Mailer($mailData, 'template.data', $provider . ' Data Top Up Successful'));
                     return view('settle.data-payment-process', compact('data', 'dataAmount', 'transcriptId', 'provider'));
+                } elseif ($data['message'] == 'failure') {
+                    Auth::user()->wallet->increment('current_balance', $dataAmount);
+                    return back();
                 } else {
                     // VTPass recharge failed
+                    Transaction::create($datadb);
                     Auth::user()->wallet->increment('current_balance', $dataAmount);
                     return view('settle.data-payment-fail', compact('data', 'dataAmount', 'transcriptId', 'provider'));
                 }
@@ -183,6 +199,7 @@ class transactController extends Controller
             return $this->redirectToPayment($dataAmount, $dataEmail, $dataNumber, Crypt::decrypt($dataNetwork), "{$provider} Data Top Up", 'data');
         }
     }
+
 
     // processing airtime
     public function processAirtime($number, $network, $amount, $email)
@@ -1187,6 +1204,11 @@ class transactController extends Controller
                             } else {
                                 $whatsAppService->whatsApp($number, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
                             }
+                        } else {
+                            // End user session
+                            WhatsappApi::where('whatsappNumber', $number)->delete();
+
+                            $whatsAppService->whatsApp($number, view('template.whatsapp.servicesdown')->render());
                         }
                     }
                 }

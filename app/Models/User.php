@@ -50,11 +50,6 @@ class User extends Authenticatable
         return $this->hasOne(Wallet::class);
     }
 
-    public function payments()
-    {
-        return $this->hasMany(Payment::class);
-    }
-
     public function transactions()
     {
         return $this->hasMany(Transaction::class);
