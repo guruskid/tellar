@@ -1205,6 +1205,8 @@ class transactController extends Controller
                                 $whatsAppService->whatsApp($number, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
                             }
                         } else {
+                            // Wallet Increase
+                            $wallet->increment('current_balance', $price);
                             // End user session
                             WhatsappApi::where('whatsappNumber', $number)->delete();
 
