@@ -19,6 +19,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('app:delete-inactive-users')->everyMinute();
         $schedule->command('app:calculate-cashback')->everyMinute();
         $schedule->command('app:update-transaction')->everyMinute();
+        $schedule->command('app:update-data-price')->everyMinute();
     }
 
     /**

@@ -40,10 +40,6 @@ class UpdateTransaction extends Command
         // Get the reference of the first transaction to check
         $reference = $status->pluck('reference')->first();
 
-        // $data = [
-        //     "trans_id" => $status->pluck('reference')->toArray()[0],
-        // ];
-
         $data = ["trans_id" => $reference];
 
         $response = Http::withHeaders([
