@@ -9,6 +9,7 @@ use App\Services\WhatsAppService;
 use App\Mail\Mailer;
 use Illuminate\Support\Facades\Mail;
 use Carbon\Carbon;
+use Illuminate\Support\Str;
 
 class PayBack extends Command
 {
@@ -32,7 +33,7 @@ class PayBack extends Command
     public function handle()
     {
         $whatsAppService = app(WhatsAppService::class);
-        $users = User::with('wallet')->select('id', 'email', 'whatsappNumber')->get();
+        $users = User::with('wallet')->select('id', 'email', 'whatsappNumber', 'number')->get();
         foreach ($users as $user) {
             // Ensure the wallet relationship exists for the user
             if ($user->wallet) {
@@ -59,10 +60,23 @@ class PayBack extends Command
                             $transaction->save();
                         }
 
+                        $trans = [
+                            'user_id' => $user->id,
+                            'order_id' => Str::random(10),
+                            'email' => $user->email,
+                            'status' => 'success',
+                            'amount' => $paybackAmount,
+                            'type' => '5% Payback',
+                            'reference' => Str::random(10),
+                            'customer' => $user->number,
+                            'paid_at' => now(),
+                        ];
+
                         $mailData = [
                             'paybackAmount' => $paybackAmount
                         ];
 
+                        Transaction::create($trans);
                         $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.payback', compact('paybackAmount'))->render());
                         Mail::to($user->email)->send(new Mailer($mailData, 'template.payback', ' Payback Successful'));
                     }

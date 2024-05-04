@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 use App\Services\WhatsAppService;
 use App\Mail\Mailer;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class CalculateCashback extends Command
 {
@@ -21,7 +22,7 @@ class CalculateCashback extends Command
     public function handle()
     {
         $whatsAppService = app(WhatsAppService::class);
-        $users = User::with('wallet')->select('id', 'email', 'whatsappNumber')->get();
+        $users = User::with('wallet')->select('id', 'email', 'whatsappNumber', 'number')->get();
         $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up'];
 
         foreach ($users as $user) {
@@ -48,10 +49,23 @@ class CalculateCashback extends Command
                         $transaction->save();
                     }
 
+                    $trans = [
+                        'user_id' => $user->id,
+                        'order_id' => Str::random(10),
+                        'email' => $user->email,
+                        'status' => 'success',
+                        'amount' => $cashbackAmount,
+                        'type' => '1% Cashback',
+                        'reference' => Str::random(10),
+                        'customer' => $user->number,
+                        'paid_at' => now(),
+                    ];
+
                     $mailData = [
                         'cashbackAmount' => $cashbackAmount
                     ];
 
+                    Transaction::create($trans);
                     $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.cashback', compact('cashbackAmount'))->render());
                     Mail::to($user->email)->send(new Mailer($mailData, 'template.cashback', ' Cashback Successful'));
                 }

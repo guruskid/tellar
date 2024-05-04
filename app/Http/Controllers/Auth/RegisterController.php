@@ -118,6 +118,10 @@ class RegisterController extends Controller
 
         $Data['OTP'] = $otp;
         Mail::to($mailData['email'])->send(new Mailer($Data, 'template.otp', 'OTP (One Time Password)'));
+
+        // Flash success message to the session
+        session()->flash('success', 'A One Time Password (OTP) has been sent to your email. Please check your email and use the OTP to verify your account.');
+
         return $user;
     }
 }

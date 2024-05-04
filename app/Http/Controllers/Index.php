@@ -13,6 +13,7 @@ use App\Models\Dataprice;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class Index extends Controller
 {
@@ -80,7 +81,8 @@ class Index extends Controller
                 // Update user's status and set email_verified_at
                 User::where('email', $userEmail)->update([
                     'status' => 'active',
-                    'email_verified_at' => now()
+                    'email_verified_at' => now(),
+                    'referral' => Str::random(6),
                 ]);
 
                 // Check if the user already has a wallet

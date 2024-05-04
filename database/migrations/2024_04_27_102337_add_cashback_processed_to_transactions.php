@@ -12,7 +12,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('transactions', function (Blueprint $table) {
-            //
             $table->boolean('cashback_processed')->default(false);
         });
     }
