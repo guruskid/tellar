@@ -50,6 +50,20 @@ class RegisterController extends Controller
         return view('auth.signup');
     }
 
+    public function showReferralForm($referral)
+    {
+        // Check if the referral code is valid
+        $referrer = User::where('referral', $referral)->first();
+
+        if ($referrer) {
+            // If valid, pass the referral code to the registration form view
+            return view('auth.signup', ['referralCode' => $referral]);
+        }
+
+        // If the referral code is not valid, proceed with normal registration
+        return view('auth.signup');
+    }
+
     /**
      * Get a validator for an incoming registration request.
      *
@@ -65,6 +79,7 @@ class RegisterController extends Controller
             'number' => ['required', 'digits:11', 'unique:users'],
             'password' => ['required', 'min:8', 'same:confirmPassword'],
             'confirmPassword' => ['required', 'min:8', 'same:password'],
+            'referral_code' => ['nullable', 'exists:users,referral'],
         ], [
             'fName.required' => 'First name is required',
             'fName.string' => 'First name must be string',
@@ -107,7 +122,8 @@ class RegisterController extends Controller
             'lName' => $mailData['lName'],
             'email' => $mailData['email'],
             'number' => $mailData['number'],
-            'password' => Hash::make($mailData['password'])
+            'password' => Hash::make($mailData['password']),
+            'referred_by' => $mailData['referral_code'],
         ]);
 
         // Generate OTP

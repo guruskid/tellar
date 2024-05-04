@@ -67,6 +67,7 @@ Route::post('auth/signin', [App\Http\Controllers\Auth\LoginController::class, 'l
 // Sign Up Routes...
 Route::get('auth/signup', [App\Http\Controllers\Auth\RegisterController::class, 'showRegistrationForm']);
 Route::post('auth/signup', [App\Http\Controllers\Auth\RegisterController::class, 'register'])->name('signup');
+Route::get('auth/signup/{referral}', [App\Http\Controllers\Auth\RegisterController::class, 'showReferralForm']);
 
 // Sign Out Route...
 Route::any('auth/signout', [App\Http\Controllers\Auth\LoginController::class, 'logout'])->name('signout');

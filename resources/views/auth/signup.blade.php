@@ -137,6 +137,9 @@
                                         </div>
                                         {{-- <span class="text-danger">@error('fName'){{$message}}@enderror</span> --}}
                                     </div>
+                                    @if(isset($referralCode))
+                                        <input type="hidden" name="referral_code" value="{{ $referralCode }}">
+                                    @endif
                                     <div class="col-md-6">
                                         <div class="mb-3">
                                             <input type="text" class="form-control @error('lName') is-invalid @enderror" name="lName"
