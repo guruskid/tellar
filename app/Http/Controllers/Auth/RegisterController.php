@@ -126,6 +126,15 @@ class RegisterController extends Controller
             'referred_by' => $mailData['referral_code'],
         ]);
 
+        // Increment referral count for referrer
+        if ($mailData['referral_code']) {
+            $referrer = User::where('referral', $mailData['referral_code'])->first();
+            if ($referrer) {
+                $referrer->referral_count += 1;
+                $referrer->save();
+            }
+        }
+
         // Generate OTP
         $otp = rand(123456, 999999);
         Session::put('otp', $otp);

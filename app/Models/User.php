@@ -25,6 +25,7 @@ class User extends Authenticatable
         'number',
         'password',
         'referred_by',
+        'referral_count',
     ];
 
     /**
