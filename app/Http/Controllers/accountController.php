@@ -276,6 +276,8 @@ Stay online without overspending – Tellar's cheap data plans have got you cove
 
             return redirect('/account')->with('success', 'Whatsapp number verified successfully');
             // return redirect('/account')->with('success', 'OTP verified successfully');
+        } else {
+            return redirect('/account/whatsapp-otp')->with('error', 'Invalid OTP');
         }
     }
 }

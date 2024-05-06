@@ -116,6 +116,8 @@ class RegisterController extends Controller
      */
     protected function create(array $mailData)
     {
+        $referralCode = isset($mailData['referral_code']) ? $mailData['referral_code'] : null;
+
         // Create the user
         $user = User::create([
             'fName' => $mailData['fName'],
@@ -123,12 +125,12 @@ class RegisterController extends Controller
             'email' => $mailData['email'],
             'number' => $mailData['number'],
             'password' => Hash::make($mailData['password']),
-            'referred_by' => $mailData['referral_code'],
+            'referred_by' => $referralCode,
         ]);
 
         // Increment referral count for referrer
-        if ($mailData['referral_code']) {
-            $referrer = User::where('referral', $mailData['referral_code'])->first();
+        if ($referralCode) {
+            $referrer = User::where('referral', $referralCode)->first();
             if ($referrer) {
                 $referrer->referral_count += 1;
                 $referrer->save();
