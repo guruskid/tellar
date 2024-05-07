@@ -44,7 +44,7 @@ class ReferralReward extends Command
                 if ($referrer->wallet) {
                     // Referrer has a wallet
                     if ($user->referral_count >= 5 && $referrer->wallet->current_balance >= 100) {
-                        $Amount = 2000;
+                        $Amount = 500;
                         $user->wallet->increment('current_balance', $Amount);
 
                         $user->update(['referral_count' => 0]);

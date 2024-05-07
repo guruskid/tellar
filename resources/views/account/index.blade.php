@@ -145,7 +145,8 @@
                         @if (Session::has('success'))
                         <div class="alert alert-success alert-dismissible fade show" role="alert"">
                             {{ Session::get('success') }}
-                            <button type=" button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            <button type=" button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
+                            </button>
                         </div>
                         @endif
 
@@ -158,9 +159,20 @@
                         <div class="bg-white shadow-md rounded p-4">
                             <!-- Orders History
           ============================================= -->
-                            <h6>Dashboard</h6>
-                            <h4 class="mb-4">Welcome, {{ucfirst(Auth::user()->fName).' '.ucfirst(Auth::user()->lName)}}!
-                            </h4>
+          <div class="row">
+              <div class="col-6">
+                                    <h6>Dashboard</h6>
+                                    <h4 class="mb-4">Welcome, {{ucfirst(Auth::user()->fName).' '.ucfirst(Auth::user()->lName)}}!</h4>
+                                </div>
+                                <div class="col-6">
+                                    <h6>Your Referral Link</h6>
+                                    <div class="d-flex">
+                                        <input id="referral_link_input" type="text" class="form-control form-control-solid me-3 flex-grow-1" readonly  name="search" value="{{env('APP_URL').'/auth/signup/'.Auth::user()->referral}}"/>
+                    
+                                        <button id="referral_link_copy_btn" class="btn btn-primary fw-bolder flex-shrink-0" data-clipboard-target="#referral_link_input" ><i class="fas fa-clipboard"></i></button>
+                                    </div>
+                                </div>
+                            </div>
                             <hr class="mx-n4">
 
                             <div class="row">
@@ -171,12 +183,8 @@
                                         <h2 class="text-6 mb-4">Unique Account Number</h2>
                                         <p>Deposit or transfer funds into your unique Tellar account number for instant
                                             wallet top up. </p>
-                                        {{-- <p><span class="text-danger">Please note:</span> a 1% charge capped at ₦50
-                                            applies to transactions into your unique
-                                            Taller account. For example, a ₦1000 payment incurs a ₦10 deduction, while
-                                            transactions exceeding ₦5000 incur a flat ₦50 charge.</p> --}}
-                                        {{-- <p>Generate your unique account below if not yet created.</p> --}}
-                                        <a href="{{ route('unique') }}" class="btn btn-primary mt-3 mb-3">Generate Unique
+                                        <a href="{{ route('unique') }}" class="btn btn-primary mt-3 mb-3">Generate
+                                            Unique
                                             Account</a>
                                     </div>
                                 </div>
@@ -200,20 +208,10 @@
                                             <h6 class="text-muted">Total Transactions</h6>
                                             <p class="text-5">{{$transactionsCount}}</p>
                                         </div>
-                                        {{-- <div class="col-6 col-sm-6">
-                                            <h6 class="text-muted">Funded Balance</h6>
-                                            <p class="text-5">&#x20A6;250</p>
-                                        </div> --}}
                                     </div>
                                     <button class="btn btn-primary w-100 mt-3" data-bs-target="#top-up"
                                         data-bs-toggle="modal">Top Up</button>
                                 </div>
-
-                                <!-- Total Transactions Column -->
-                                {{-- <div class="col-md-6 col-sm-12 p-3 mt-3 mt-sm-0">
-                                    <h6 class="text-muted">Total Transactions</h6>
-                                    <p class="text-5">0</p>
-                                </div> --}}
                             </div>
                             <div id="top-up" class="modal fade" role="dialog" aria-hidden="true">
                                 <div class="modal-dialog modal-dialog-centered" role="document">
@@ -273,21 +271,29 @@
                                     <tbody>
                                         <tr>
                                             <th scope="row">{{$index+1}}</th>
-                                            @if ($transaction->status == 'success' || $transaction->status == 'Approved')
+                                            @if ($transaction->status == 'success' || $transaction->status ==
+                                            'Approved')
                                             <td class="text-success">{{$transaction->order_id}}</td>
                                             <td class="text-success">{{$transaction->type}}</td>
                                             <td class="align-middle text-success">@currency($transaction->amount)</td>
-                                            <td class="align-middle text-success">{{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}</td>
-                                            @elseif($transaction->status == 'pending' || $transaction->status == 'Processing')
+                                            <td class="align-middle text-success">
+                                                {{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}
+                                            </td>
+                                            @elseif($transaction->status == 'pending' || $transaction->status ==
+                                            'Processing')
                                             <td class="text-info">{{$transaction->order_id}}</td>
                                             <td class="text-info">{{$transaction->type}}</td>
                                             <td class="align-middle text-info">@currency($transaction->amount)</td>
-                                            <td class="align-middle text-info">{{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}</td>
+                                            <td class="align-middle text-info">
+                                                {{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}
+                                            </td>
                                             @else
                                             <td class="text-danger">{{$transaction->order_id}}</td>
                                             <td class="text-danger">{{$transaction->type}}</td>
                                             <td class="align-middle text-danger">@currency($transaction->amount)</td>
-                                            <td class="align-middle text-danger">{{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}</td>
+                                            <td class="align-middle text-danger">
+                                                {{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}
+                                            </td>
                                             @endif
                                         </tr>
                                     </tbody>
@@ -328,6 +334,34 @@
         <script src="{{URL('vendor/bootstrap/js/bootstrap.bundle.min.js')}}"></script>
         <script src="{{URL('vendor/owl.carousel/owl.carousel.min.js')}}"></script>
         <script src="{{URL('js/theme.js')}}"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.8/clipboard.min.js"></script>
+
+        <script>
+            $(document).ready(function () {
+                var button = $('#referral_link_copy_btn');
+                var input = $('#referral_link_input');
+
+                button.on('click', function () {
+                    input.select();
+                    document.execCommand('copy');
+                    var buttonCaption = button.html();
+                    //Add bgcolor
+                    input.addClass('bg-success text-white');
+
+                    button.html('Copied!');
+
+                    setTimeout(function () {
+                        button.html(buttonCaption);
+
+                        // Remove bgcolor
+                        input.removeClass('bg-success text-white');
+                    }, 3000); // 3seconds
+                });
+
+                // Initialize ClipboardJS
+                new ClipboardJS(button[0]);
+            }); 
+            </script>
 </body>
 
 </html>
