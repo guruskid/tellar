@@ -22,7 +22,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('app:update-data-price')->everyMinute();
         $schedule->command('app:pay-back')->monthly();
         $schedule->command('app:referral-reward')->everyMinute();
-        $schedule->command('app:refarral-code')->everyMinute();
+        // $schedule->command('app:refarral-code')->everyMinute();
     }
 
     /**
