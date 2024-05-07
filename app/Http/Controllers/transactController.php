@@ -814,6 +814,7 @@ class transactController extends Controller
                     $responseMessage = view('template.whatsapp.first', [
                         'firstName' => ucfirst($whatsappuser->fName),
                         'lastName' => ucfirst($whatsappuser->lName),
+                        'referral' => env('APP_URL') . '/auth/signup/' . $whatsappuser->referral
                     ])->render();
                     $whatsAppService->whatsApp($number, $responseMessage);
                 } else {
