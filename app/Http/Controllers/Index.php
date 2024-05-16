@@ -45,7 +45,11 @@ class Index extends Controller
     {
         if ($request->ajax()) {
             $productCode = $request->input('productCode');
-            $price = DataPrice::where('productCode', $productCode)->value('price');
+            if (Auth::user()->role == 007) {
+                $price = DataPrice::where('productCode', $productCode)->value('agentPrice');
+            } else {
+                $price = DataPrice::where('productCode', $productCode)->value('price');
+            }
 
             // Log the received product code and price
             // Log::info('Received product code: ' . $productCode . ', Received price: ' . $price);

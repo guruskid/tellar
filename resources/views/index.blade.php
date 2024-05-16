@@ -291,8 +291,14 @@
                                                 @foreach($dataprice as $dataprices)
                                                 @if($dataprices->network == '9 Mobile')
                                                 <option value="{{ $dataprices->productCode }}">
-                                                    {{ $dataprices->network }} {{ $dataprices->datasize }} -
-                                                    {{ $dataprices->validity }} (&#x20A6; {{ $dataprices->price }})
+                                                    {{ $dataprices->network }} {{ $dataprices->datasize }} - 
+                                                    {{ $dataprices->validity }} (&#x20A6; 
+                                                    @if(Auth::check() && Auth::user()->role == 007)
+                                                        {{ $dataprices->agentPrice }}
+                                                    @else
+                                                        {{ $dataprices->price }}
+                                                    @endif
+                                                    )
                                                 </option>
                                                 @endif
                                                 @endforeach
@@ -302,15 +308,22 @@
                                             <select class="form-select datanetwork-select" name="datanetwork">
                                                 <option value="" selected disabled>MTN Data Plan</option>
                                                 @foreach($dataprice as $dataprices)
-                                                @if($dataprices->network == 'MTN')
-                                                <option value="{{ $dataprices->productCode }}">
-                                                    {{ $dataprices->network }} {{ $dataprices->datasize }} -
-                                                    {{ $dataprices->validity }} (&#x20A6; {{ $dataprices->price }})
-                                                </option>
-                                                @endif
+                                                    @if($dataprices->network == 'MTN')
+                                                        <option value="{{ $dataprices->productCode }}">
+                                                            {{ $dataprices->network }} {{ $dataprices->datasize }} - 
+                                                            {{ $dataprices->validity }} (&#x20A6; 
+                                                            @if(Auth::check() && Auth::user()->role == 007)
+                                                                {{ $dataprices->agentPrice }}
+                                                            @else
+                                                                {{ $dataprices->price }}
+                                                            @endif
+                                                            )
+                                                        </option>
+                                                    @endif
                                                 @endforeach
                                             </select>
                                         </div>
+                                        
                                         <input class="form-control" id="dataAmount" name="dataamount" type="hidden"
                                             value="">
                                         <div class="mb-3" id="GLOData" style="display: none;">
@@ -319,8 +332,14 @@
                                                 @foreach($dataprice as $dataprices)
                                                 @if($dataprices->network == 'GLO')
                                                 <option value="{{ $dataprices->productCode }}">
-                                                    {{ $dataprices->network }} {{ $dataprices->datasize }} -
-                                                    {{ $dataprices->validity }} (&#x20A6; {{ $dataprices->price }})
+                                                    {{ $dataprices->network }} {{ $dataprices->datasize }} - 
+                                                    {{ $dataprices->validity }} (&#x20A6; 
+                                                    @if(Auth::check() && Auth::user()->role == 007)
+                                                        {{ $dataprices->agentPrice }}
+                                                    @else
+                                                        {{ $dataprices->price }}
+                                                    @endif
+                                                    )
                                                 </option>
                                                 @endif
                                                 @endforeach
@@ -332,8 +351,14 @@
                                                 @foreach($dataprice as $dataprices)
                                                 @if($dataprices->network == 'Airtel')
                                                 <option value="{{ $dataprices->productCode }}">
-                                                    {{ $dataprices->network }} {{ $dataprices->datasize }} -
-                                                    {{ $dataprices->validity }} (&#x20A6; {{ $dataprices->price }})
+                                                    {{ $dataprices->network }} {{ $dataprices->datasize }} - 
+                                                    {{ $dataprices->validity }} (&#x20A6; 
+                                                    @if(Auth::check() && Auth::user()->role == 007)
+                                                        {{ $dataprices->agentPrice }}
+                                                    @else
+                                                        {{ $dataprices->price }}
+                                                    @endif
+                                                    )
                                                 </option>
                                                 @endif
                                                 @endforeach

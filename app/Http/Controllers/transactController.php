@@ -214,7 +214,11 @@ class transactController extends Controller
             // Check if user's wallet exists and has sufficient balance
             if (optional(Auth::user()->wallet)->current_balance >= $amount) {
                 // Deduct the amount from the user's wallet
-                Auth::user()->wallet->decrement('current_balance', $amount);
+                if (Auth::user()->role == 007) {
+                    Auth::user()->wallet->decrement('current_balance', $amount * 0.985);
+                } else {
+                    Auth::user()->wallet->decrement('current_balance', $amount);
+                }
 
                 // Check if the transaction has already been processed
                 if (session()->has('airtime_top_up_processed')) {
@@ -233,13 +237,16 @@ class transactController extends Controller
                 // Call the dataArtime method
                 $airtimedata = $this->dataArtime("phoneNumber", $number, $network, $amount, $service_id, $service_type);
 
+                // Calculate the amount based on the user's role
+                $amountToStore = Auth::user()->role == 007 ? $amount * 0.985 : $amount;
+
                 // Create transaction record
                 $airtimedb = [
                     'user_id' => Auth::id(),
                     'order_id' => $transcriptId,
                     'email' => $email,
                     'status' => $airtimedata['details']['status'],
-                    'amount' => $amount,
+                    'amount' => $amountToStore,
                     'type' => $provider . ' Airtime Top Up',
                     'reference' => $airtimedata['details']['trans_id'],
                     'customer' => $airtimedata['details']['details']['phoneNumber'],
@@ -826,6 +833,9 @@ class transactController extends Controller
                     if ($wallet->current_balance < 100) {
                         $walletBalance = $wallet->current_balance;
                         $whatsAppService->whatsApp($number, view('template.whatsapp.lowbalance', compact('walletBalance'))->render());
+
+                        // End user session
+                        WhatsappApi::where('whatsappNumber', $number)->delete();
                     } else {
                         WhatsappApi::updateOrCreate(
                             ['whatsappNumber' => $number],
@@ -993,18 +1003,23 @@ class transactController extends Controller
                         WhatsappApi::where('whatsappNumber', $number)->delete();
                         $whatsAppService->whatsApp($number, "Insufficient funds. Your wallet balance is not enough to complete the transaction.");
                     } else {
-                        $wallet->decrement('current_balance', $price);
+                        if ($whatsappuser->role = 007) {
+                            $wallet->decrement('current_balance', $price * 0.985);
+                        } else {
+                            $wallet->decrement('current_balance', $price);
+                        }
                         $airtimedata = $this->dataArtime("phoneNumber", $recipientNumber, $network, $price, $service_id, $serviceType);
                         $transcriptId = Str::random(10);
                         $transactionType = $network . ' Airtime Top Up';
 
                         if (isset($airtimedata['message']) && $airtimedata['message'] == 'success' && isset($airtimedata['details']['status']) && $airtimedata['details']['status']) {
+                            $amountToStore = $whatsappuser->role == 007 ? $price * 0.985 : $price;
                             Transaction::create([
                                 'order_id' => $transcriptId,
                                 'user_id' => $whatsappuser->id,
                                 'email' => $whatsappuser->email,
                                 'status' => $airtimedata['details']['status'],
-                                'amount' => $price,
+                                'amount' => $amountToStore,
                                 'type' => $transactionType,
                                 'reference' => $airtimedata['details']['trans_id'],
                                 'customer' => $recipientNumber,
@@ -1092,7 +1107,11 @@ class transactController extends Controller
                     $networkData = Dataprice::where('productCode', $whatsappapi->productCode)->first();
                     $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
                     $originalAmount = $networkData->originalPrice;
-                    $price = $networkData->price;
+                    if ($whatsappuser->role == 007) {
+                        $price = $networkData->agentPrice;
+                    } else {
+                        $price = $networkData->price;
+                    }
                     $service_id = $networkData->service_id;
                     $requestType = $networkData->requestType;
                     $network = $whatsappapi->network;
@@ -1269,7 +1288,11 @@ class transactController extends Controller
                         // Access and use the data
                         $datasize = $data->datasize;
                         $validity = $data->validity;
-                        $price = $data->price;
+                        if ($whatsappuser->role = 007) {
+                            $price = $data->agentPrice;
+                        } else {
+                            $price = $data->price;
+                        }
                         $network = $data->network;
                         $walletBalance = $wallet->current_balance;
                         $service_id = $data->service_id;
@@ -1301,7 +1324,11 @@ class transactController extends Controller
 
                         // Extract the necessary information
                         $product = $selectedData->productCode;
-                        $prices = $selectedData->price;
+                        if ($whatsappuser->role = 007) {
+                            $prices = $selectedData->agentPrice;
+                        } else {
+                            $prices = $selectedData->price;
+                        }
                         $datasize = $selectedData->datasize;
                         $validity = $selectedData->validity;
                         $network = $selectedData->network;
@@ -1340,7 +1367,11 @@ class transactController extends Controller
 
                         // Extract the necessary information
                         $product = $selectedData->productCode;
-                        $prices = $selectedData->price;
+                        if ($whatsappuser->role = 007) {
+                            $prices = $selectedData->agentPrice;
+                        } else {
+                            $prices = $selectedData->price;
+                        }
                         $datasize = $selectedData->datasize;
                         $validity = $selectedData->validity;
                         $network = $selectedData->network;
@@ -1379,7 +1410,11 @@ class transactController extends Controller
 
                         // Extract the necessary information
                         $product = $selectedData->productCode;
-                        $prices = $selectedData->price;
+                        if ($whatsappuser->role = 007) {
+                            $prices = $selectedData->agentPrice;
+                        } else {
+                            $prices = $selectedData->price;
+                        }
                         $datasize = $selectedData->datasize;
                         $validity = $selectedData->validity;
                         $network = $selectedData->network;
@@ -1418,7 +1453,11 @@ class transactController extends Controller
 
                         // Extract the necessary information
                         $product = $selectedData->productCode;
-                        $prices = $selectedData->price;
+                        if ($whatsappuser->role = 007) {
+                            $prices = $selectedData->agentPrice;
+                        } else {
+                            $prices = $selectedData->price;
+                        }
                         $datasize = $selectedData->datasize;
                         $validity = $selectedData->validity;
                         $network = $selectedData->network;
@@ -1499,7 +1538,11 @@ class transactController extends Controller
                         // Access and use the data
                         $datasize = $data->datasize;
                         $validity = $data->validity;
-                        $price = $data->price;
+                        if ($whatsappuser->role == 007) {
+                            $price = $data->agentPrice;
+                        } else {
+                            $price = $data->price;
+                        }
                         $network = $data->network;
                         $walletBalance = $wallet->current_balance;
                         $service_id = $data->service_id;
@@ -1531,7 +1574,11 @@ class transactController extends Controller
 
                         // Extract the necessary information
                         $product = $selectedData->productCode;
-                        $prices = $selectedData->price;
+                        if ($whatsappuser->role = 007) {
+                            $prices = $selectedData->agentPrice;
+                        } else {
+                            $prices = $selectedData->price;
+                        }
                         $datasize = $selectedData->datasize;
                         $validity = $selectedData->validity;
                         $network = $selectedData->network;
@@ -1570,7 +1617,11 @@ class transactController extends Controller
 
                         // Extract the necessary information
                         $product = $selectedData->productCode;
-                        $prices = $selectedData->price;
+                        if ($whatsappuser->role = 007) {
+                            $prices = $selectedData->agentPrice;
+                        } else {
+                            $prices = $selectedData->price;
+                        }
                         $datasize = $selectedData->datasize;
                         $validity = $selectedData->validity;
                         $network = $selectedData->network;
@@ -1609,7 +1660,11 @@ class transactController extends Controller
 
                         // Extract the necessary information
                         $product = $selectedData->productCode;
-                        $prices = $selectedData->price;
+                        if ($whatsappuser->role = 007) {
+                            $prices = $selectedData->agentPrice;
+                        } else {
+                            $prices = $selectedData->price;
+                        }
                         $datasize = $selectedData->datasize;
                         $validity = $selectedData->validity;
                         $network = $selectedData->network;
@@ -1648,7 +1703,11 @@ class transactController extends Controller
 
                         // Extract the necessary information
                         $product = $selectedData->productCode;
-                        $prices = $selectedData->price;
+                        if ($whatsappuser->role = 007) {
+                            $prices = $selectedData->agentPrice;
+                        } else {
+                            $prices = $selectedData->price;
+                        }
                         $datasize = $selectedData->datasize;
                         $validity = $selectedData->validity;
                         $network = $selectedData->network;
