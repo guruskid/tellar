@@ -45,7 +45,7 @@ class Index extends Controller
     {
         if ($request->ajax()) {
             $productCode = $request->input('productCode');
-            if (Auth::user()->role == 007) {
+            if (Auth::check() && Auth::user()->role == 007) {
                 $price = DataPrice::where('productCode', $productCode)->value('agentPrice');
             } else {
                 $price = DataPrice::where('productCode', $productCode)->value('price');
