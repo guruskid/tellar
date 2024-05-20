@@ -1148,14 +1148,26 @@ class transactController extends Controller
                                 'paid_at' => now(),
                             ]);
 
-                            $mailData = [
-                                'transact' => $transcriptId,
-                                'network' => $network,
-                                'datasize' => $networkData->datasize,
-                                'validity' => $networkData->validity,
-                                'number' => $recipientNumber,
-                                'amount' => $price,
-                            ];
+                            if ($whatsappapi->responseChoice == 'third' && $whatsappuser->role == 007) {
+                                $mailData = [
+                                    'transact' => $transcriptId,
+                                    'network' => $network,
+                                    'datasize' => $networkData->datasize,
+                                    'validity' => $networkData->validity,
+                                    'number' => $recipientNumber,
+                                    'amount' => $networkData->price,
+                                ];
+                            } else {
+                                $mailData = [
+                                    'transact' => $transcriptId,
+                                    'network' => $network,
+                                    'datasize' => $networkData->datasize,
+                                    'validity' => $networkData->validity,
+                                    'number' => $recipientNumber,
+                                    'amount' => $price,
+                                ];
+                            }
+
                             //End user session
                             WhatsappApi::where('whatsappNumber', $number)->delete();
 
@@ -1240,6 +1252,9 @@ class transactController extends Controller
                     if ($wallet->current_balance < 100) {
                         $walletBalance = $wallet->current_balance;
                         $whatsAppService->whatsApp($number, view('template.whatsapp.lowbalance', compact('walletBalance'))->render());
+
+                        // End user session
+                        WhatsappApi::where('whatsappNumber', $number)->delete();
                     } else {
                         WhatsappApi::updateOrCreate(
                             ['whatsappNumber' => $number],
