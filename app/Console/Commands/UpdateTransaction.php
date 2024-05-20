@@ -83,9 +83,17 @@ class UpdateTransaction extends Command
 
                 // Log the update
                 Log::info('Transaction Updated: ' . $transaction->id . ' Status: ' . $check['details']['status']);
+            } elseif (isset($check['details']['status']) && $check['message'] == 'failure') {
+                // Update the transaction status in the local database
+                $update = Transaction::where('reference', $reference)->update([
+                    'status' => $check['details']['status'],
+                ]);
+
+                // Log the update
+                Log::warning('Transaction Update Failed: ' . $transaction->id . ' Status: ' . $check['details']['status']);
             } else {
-                // Log if the update failed or the API response was not successful
-                Log::warning('Failed to update transaction: ' . $transaction->id . ' Response: ' . json_encode($check));
+                // Log any unexpected response
+                Log::error('Unexpected response for transaction: ' . $transaction->id . ' Response: ' . json_encode($check));
             }
         }
     }
