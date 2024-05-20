@@ -19,7 +19,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('app:update-data-price')->daily();
         $schedule->command('app:delete-inactive-users')->everyMinute();
         $schedule->command('app:update-transaction')->everyMinute();
-        $schedule->command('app:calculate-cashback')->hourly();
+        $schedule->command('app:calculate-cashback')->everyTwoMinutes();
         $schedule->command('app:pay-back')->monthly();
         $schedule->command('app:referral-reward')->everyThirtyMinutes();
         // $schedule->command('app:refarral-code')->everyMinute();

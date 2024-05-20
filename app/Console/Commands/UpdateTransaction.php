@@ -82,7 +82,7 @@ class UpdateTransaction extends Command
                 ]);
 
                 // Log the update
-                Log::info('Transaction Updated: ' . $transaction->id . ' Status: ' . $check['details']['status']);
+                // Log::info('Transaction Updated: ' . $transaction->id . ' Status: ' . $check['details']['status']);
             } elseif (isset($check['details']['status']) && $check['message'] == 'failure') {
                 // Update the transaction status in the local database
                 $update = Transaction::where('reference', $reference)->update([
@@ -90,10 +90,7 @@ class UpdateTransaction extends Command
                 ]);
 
                 // Log the update
-                Log::warning('Transaction Update Failed: ' . $transaction->id . ' Status: ' . $check['details']['status']);
-            } else {
-                // Log any unexpected response
-                Log::error('Unexpected response for transaction: ' . $transaction->id . ' Response: ' . json_encode($check));
+                // Log::warning('Transaction Update Failed: ' . $transaction->id . ' Status: ' . $check['details']['status']);
             }
         }
     }
