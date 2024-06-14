@@ -35,6 +35,8 @@ Route::get('/support', function () {
 //     return view('404');
 // });
 
+
+
 Route::get('/test', function () {
     // return view('template.otp');
     $mailData = [
@@ -95,6 +97,17 @@ Route::post('/payment/webhook', [App\Http\Controllers\transactController::class,
 Route::post('/chat/whatsapp', [App\Http\Controllers\transactController::class, 'whatsAppHandle']);
 
 Route::get('/webchat', [App\Http\Controllers\transactController::class, 'whatsApp']);
+// Route::get('/btc', [App\Http\Controllers\transactController::class, 'BTCaddress']);
+// Route::get('/btcaccount', [App\Http\Controllers\transactController::class, 'address']);
+// Route::get('/btcsend', [App\Http\Controllers\transactController::class, 'sendTestnetAsset']);
+// Route::get('/prv', [App\Http\Controllers\transactController::class, 'generatePrivateKey']);
+// Route::get('/admin', [App\Http\Controllers\transactController::class, 'BTCAdmin']);
+// Route::get('/bitcoin', [App\Http\Controllers\transactController::class, 'createAccount']);
+// Route::get('/address', [App\Http\Controllers\transactController::class, 'generateDepositAddress']);
+// Route::get('/naira', [App\Http\Controllers\transactController::class, 'convertToNaira']);
+// Route::any('/handle-transaction', [App\Http\Controllers\transactController::class, 'handleIncomingTransaction']);
+// Route::get('/hook', [App\Http\Controllers\transactController::class, 'createWebhook']);
+
 
 // airtime route and view
 Route::get('airtime', [App\Http\Controllers\transactController::class, 'showOrder'])->name('airtime')->defaults('type', 'airtime');

@@ -33,10 +33,10 @@ class PayBack extends Command
     public function handle()
     {
         $whatsAppService = app(WhatsAppService::class);
-        $users = User::with('wallet')->select('id', 'email', 'whatsappNumber', 'number')->get();
+        $users = User::with('wallet')->select('id', 'email', 'whatsappNumber', 'number', 'created_at')->get();
         foreach ($users as $user) {
             // Ensure the wallet relationship exists for the user
-            if ($user->wallet) {
+            if ($user->wallet && $user->created_at) {
                 // Calculate the date 3 months ago from now
                 $threeMonthsAgo = Carbon::now()->subMonths(3);
 
@@ -55,10 +55,8 @@ class PayBack extends Command
                         $user->wallet->increment('current_balance', $paybackAmount);
 
                         // Mark transactions as processed for payback
-                        foreach ($transactions as $transaction) {
-                            $transaction->pay_back = 1;
-                            $transaction->save();
-                        }
+                        $transaction->pay_back = 1;
+                        $transaction->save();
 
                         $trans = [
                             'user_id' => $user->id,

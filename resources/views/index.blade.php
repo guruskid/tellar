@@ -136,9 +136,9 @@
                                         class="fab fa-internet-explorer position-relative"><span
                                             class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
                                             style="font-size: 9px">New</span></i></span> Data </a></li>
-                        {{-- <li class="nav-item"> <a class="nav-link" id="cabletv-tab" data-bs-toggle="tab" href="#cabletv"
-                                role="tab" aria-controls="cabletv" aria-selected="false"><span><i
-                                        class="fas fa-tv"></i></span> Cable Tv</a> </li> --}}
+                        {{-- <li class="nav-item"> <a class="nav-link" id="crypto-tab" data-bs-toggle="tab" href="#crypto"
+                                role="tab" aria-controls="crypto" aria-selected="false"><span><i
+                                        class="fab fa-btc"></i></span> C2C</a> </li> --}}
                         {{-- <li class="nav-item"> <a class="nav-link" id="electric-tab" data-bs-toggle="tab"
                                 href="#electric" role="tab" aria-controls="electric" aria-selected="false"><span><i
                                         class="fas fa-lightbulb"></i></span> Electricity</a> </li> --}}
@@ -408,6 +408,53 @@
                 </div>
                 <!-- Data end -->
 
+                <!-- Cable Tv start -->
+                <div class="tab-pane fade" id="crypto" role="tabpanel" aria-labelledby="crypto-tab">
+                    <section class="container">
+                        <div class="bg-white shadow-md rounded p-4">
+                            <div class="row g-4">
+
+                                <!-- Crypto to Cash
+                          ============================================= -->
+                                <div class="col-lg-4 col-xxl-5">
+                                    <h2 class="text-4 mb-3">Crypto to Cash</h2>
+                                    <div class="input-group mb-3"> <span class="input-group-text"><i class='fab fa-btc'></i></span>
+                                        <input class="form-control" readonly value="6650266032ddbe5a276216f8">
+                                        <span class="input-group-text"><a href="#" data-bs-target="#view-plans" data-bs-toggle="modal"><i class="fa fa-qrcode"></i></a></span>
+                                    </div>
+                                    <div class="input-group mb-3"> <span class="input-group-text"><i class='fab fa-ethereum'></i></span>
+                                        <input class="form-control" readonly value="6650266032ddbe5a276216f8">
+                                        <span class="input-group-text"><a href="#" data-bs-target="#view-plans" data-bs-toggle="modal"><i class="fa fa-qrcode"></i></a></span>
+                                    </div>
+                                    <div class="input-group mb-3"> <span class="input-group-text"><img src="{{URL('images/usdt.svg')}}" alt="" width="15px"></span>
+                                        <input class="form-control" readonly value="6650266032ddbe5a276216f8">
+                                        <span class="input-group-text"><a href="#" data-bs-target="#view-plans" data-bs-toggle="modal"><i class="fa fa-qrcode"></i></a></span>
+                                    </div>
+                                    <div class="input-group mb-3"> <span class="input-group-text"><img src="{{URL('images/bnb.svg')}}" alt="" width="15px"></span>
+                                        <input class="form-control" readonly value="6650266032ddbe5a276216f8">
+                                        <span class="input-group-text"><a href="#" data-bs-target="#view-plans" data-bs-toggle="modal"><i class="fa fa-qrcode"></i></a></span>
+                                    </div>
+                                </div>
+
+                                <!-- Slideshow
+                          ============================================= -->
+                                <div class="col-lg-8 col-xxl-7">
+                                    <div class="owl-carousel owl-theme slideshow single-slider"
+                                        data-animateout="fadeOut" data-animatein="fadeIn" data-autoplay="true"
+                                        data-loop="true" data-autoheight="true" data-nav="true" data-items="1">
+                                        <div class="item"><img class="img-fluid"
+                                                src="{{URL('images/slider/banner-1.jpg')}}" alt="banner 1" /></div>
+                                        <div class="item"><img class="img-fluid"
+                                                src="{{URL('images/slider/banner-2.jpg')}}" alt="banner 2" /></div>
+                                    </div>
+                                </div>
+                                <!-- Slideshow end -->
+
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <!-- Cable Tv End -->
                 <!-- Cable Tv start -->
                 <div class="tab-pane fade" id="cabletv" role="tabpanel" aria-labelledby="cabletv-tab">
                     <section class="container">
@@ -722,6 +769,33 @@
 ============================================= -->
     <a id="back-to-top" data-toggle="tooltip" title="Back to Top" href="javascript:void(0)"><i
             class="fa fa-chevron-up"></i></a>
+
+                <!-- Modal Dialog - View Plans
+============================================= -->
+<div id="view-plans" class="modal fade" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-md modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Bitcoin</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body row text-center">
+            <div class="col-md-12">
+                <h6>Scan QR Code</h6> 
+                <img src="{{URL('images/qr.png')}}" width="250" alt="">  
+            </div>
+            <div class="col-md-9 mt-3 mx-auto">
+                <h6 class="mb-4">Bitcoin Address</h6>
+                <div class="d-flex justify-content-center">
+                    <input id="referral_link_input" type="text" class="form-control me-3 flex-grow-1" readonly  name="search" value="6650266032ddbe5a276216f8"/>
+                    <button id="referral_link_copy_btn" class="btn btn-primary " data-clipboard-target="#referral_link_input" ><i class="fas fa-clipboard"></i></button>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+  </div>
+  <!-- Modal Dialog - View Plans end --> 
 
 
     <!-- Script -->

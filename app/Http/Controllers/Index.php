@@ -8,12 +8,17 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use App\Mail\Mailer;
 use App\Models\Airtimeprice;
+use App\Models\CryptoVa;
+use App\Models\Cryptowallet;
 use App\Models\Wallet;
 use App\Models\Dataprice;
+use App\MOdels\TatumCryptoAlert;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use GuzzleHttp\Client;
+use Illuminate\Support\Facades\Crypt;
 
 class Index extends Controller
 {
@@ -50,10 +55,6 @@ class Index extends Controller
             } else {
                 $price = DataPrice::where('productCode', $productCode)->value('price');
             }
-
-            // Log the received product code and price
-            // Log::info('Received product code: ' . $productCode . ', Received price: ' . $price);
-            // Return JSON response with price
             return Response::json(['price' => $price, 'productCode' => $productCode]);
         }
     }
@@ -64,6 +65,43 @@ class Index extends Controller
 
         return view('auth.reg-otp');
     }
+
+    // public function generateDepositAddress($accountId)
+    // {
+    //     $url = env('TATUM_URL') . "/offchain/account/{$accountId}/address";
+
+    //     $client = new Client();
+    //     $response = $client->post($url, [
+    //         'headers' => [
+    //             'x-api-key' => env('TATUM_API_KEY'),
+    //             'Content-Type' => 'application/json',
+    //         ]
+    //     ]);
+
+    //     return json_decode($response->getBody(), true);
+    // }
+
+    // public function createWebhook($currency, $accountId)
+    // {
+    //     $url = env('TATUM_URL') . '/subscription';
+
+    //     $client = new Client();
+    //     $response = $client->post($url, [
+    //         'headers' => [
+    //             'x-api-key' => env('TATUM_API_KEY'),
+    //             'Content-Type' => 'application/json',
+    //         ],
+    //         'json' => [
+    //             'type' => 'ACCOUNT_INCOMING_BLOCKCHAIN_TRANSACTION',
+    //             'attr' => [
+    //                 'id' => $accountId,
+    //                 'url' => env('APP_URL') . '/handle-transaction'
+    //             ]
+    //         ]
+    //     ]);
+
+    //     return json_decode($response->getBody(), true);
+    // }
 
     public function otpReg(Request $request)
     {
@@ -88,6 +126,39 @@ class Index extends Controller
                     'email_verified_at' => now(),
                     'referral' => Str::random(6),
                 ]);
+
+                // $cryptoVA = CryptoVa::where('user_id', Auth::user()->id)->first();
+
+                // $BTC = $this->generateDepositAddress($cryptoVA->BTC_identityId);
+                // $ETH = $this->generateDepositAddress($cryptoVA->ETH_identityId);
+                // $USDT = $this->generateDepositAddress($cryptoVA->USDT_identityId);
+                // $BNB = $this->generateDepositAddress($cryptoVA->BNB_identityId);
+
+                // Cryptowallet::create([
+                //     'user_id' => Auth::user()->id,
+                //     'BTC' => $BTC['address'],
+                //     'BTC_derivationKey' => $BTC['derivationKey'],
+                //     'ETH' => $ETH['address'],
+                //     'ETH_derivationKey' => $ETH['derivationKey'],
+                //     'USDT' => $USDT['address'],
+                //     'USDT_derivationKey' => $USDT['derivationKey'],
+                //     'BNB' => $BNB['address'],
+                //     'BNB_derivationKey' => $BNB['derivationKey'],
+                // ]);
+
+                // $BTCNotification = $this->createWebhook('BTC', $cryptoVA->BTC_identityId);
+                // $ETHNotification = $this->createWebhook('ETH', $cryptoVA->ETH_identityId);
+                // $USDTNotification = $this->createWebhook('USDT', $cryptoVA->USDT_identityId);
+                // $BNBNotification = $this->createWebhook('BNB', $cryptoVA->BNB_identityId);
+
+                // TatumCryptoAlert::create([
+                //     'user_id' => Auth::user()->id,
+                //     'BTC_notification_id' => $BTCNotification['id'],
+                //     'ETH_notification_id' => $ETHNotification['id'],
+                //     'USDT_notification_id' => $USDTNotification['id'],
+                //     'BNB_notification_id' => $BNBNotification['id'],
+                // ]);
+
 
                 // Check if the user already has a wallet
                 $user = User::where('email', $userEmail)->first();

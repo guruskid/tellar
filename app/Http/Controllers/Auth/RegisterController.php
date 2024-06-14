@@ -12,6 +12,10 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use App\Models\Custodial;
+use GuzzleHttp\Client;
+use App\Models\CryptoVa;
+use GuzzleHttp\Exception\RequestException;
 
 class RegisterController extends Controller
 {
@@ -114,6 +118,42 @@ class RegisterController extends Controller
      * @param  array  $data
      * @return \App\Models\User
      */
+
+    // public function createAccount($currency, $xpub, $user)
+    // {
+
+    //     $url = env('TATUM_URL') . '/ledger/account';
+    //     $client = new Client();
+
+    //     try {
+    //         $response = $client->post($url, [
+    //             'headers' => [
+    //                 'x-api-key' => env('TATUM_API_KEY'),
+    //                 'Content-Type' => 'application/json',
+    //             ],
+    //             'json' => [
+    //                 'currency' => $currency,
+    //                 'xpub' => $xpub,
+    //                 'customer' => [
+    //                     'externalId' => $user,
+    //                     'customerCountry' => 'NG',
+    //                     'providerCountry' => 'NG'
+    //                 ],
+    //                 'accountingCurrency' => 'NGN',
+    //                 'type' => 'CASH' // Make sure this field is expected by the API
+    //             ]
+    //         ]);
+
+    //         return json_decode($response->getBody(), true);
+    //     } catch (RequestException $e) {
+    //         if ($e->hasResponse()) {
+    //             $responseBody = $e->getResponse()->getBody()->getContents();
+    //             // Log the response or return it to understand the error
+    //             return 'Request Error: ' . $responseBody;
+    //         }
+    //         return 'Request Exception: ' . $e->getMessage();
+    //     }
+    // }
     protected function create(array $mailData)
     {
         $referralCode = isset($mailData['referral_code']) ? $mailData['referral_code'] : null;
@@ -127,6 +167,36 @@ class RegisterController extends Controller
             'password' => Hash::make($mailData['password']),
             'referred_by' => $referralCode,
         ]);
+
+        // // Read from database
+        // $custodial = Custodial::first();
+
+        // $externalId = $user->fName . $user->id;
+
+        // // Create BTC Account
+        // $bitcoinVA = $this->createAccount('BTC', $custodial->btc_xpub, $externalId);
+        // $ethereumVA = $this->createAccount('ETH', $custodial->eth_xpub, $externalId);
+        // $usdtVA = $this->createAccount('USDT', $custodial->usdt_xpub, $externalId);
+        // $binanceVA = $this->createAccount('BNB', $custodial->bnb_address, $externalId);
+
+        // // Create Crypto Virtual Account for each currency
+        // CryptoVa::create([
+        //     'user_id' => $user->id,
+        //     'customerId' => $bitcoinVA['customerId'],
+        //     'BTC_Currency' => $bitcoinVA['currency'],
+        //     'BTC_identityId' => $bitcoinVA['id'],
+        //     'BTC_xpub' => $bitcoinVA['xpub'],
+        //     'ETH_Currency' => $ethereumVA['currency'],
+        //     'ETH_identityId' => $ethereumVA['id'],
+        //     'ETH_xpub' => $ethereumVA['xpub'],
+        //     'USDT_Currency' => $usdtVA['currency'],
+        //     'USDT_identityId' => $usdtVA['id'],
+        //     'USDT_xpub' => $usdtVA['xpub'],
+        //     'BNB_Currency' => $binanceVA['currency'],
+        //     'BNB_identityId' => $binanceVA['id'],
+        //     'BNB_xpub' => $binanceVA['xpub'],
+
+        // ]);
 
         // Increment referral count for referrer
         if ($referralCode) {
