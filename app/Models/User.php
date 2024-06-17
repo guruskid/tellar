@@ -27,6 +27,9 @@ class User extends Authenticatable
         'referral',
         'referred_by',
         'referral_count',
+        'telegram_id',
+        'telegram_username',
+        'is_telegram_verified'
     ];
 
     /**

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\WhatsappApi;
+use App\Models\TelegramApi;
 use Carbon\Carbon;
 
 class DeleteInactiveUsers extends Command
@@ -29,13 +30,13 @@ class DeleteInactiveUsers extends Command
     {
         $threshold = Carbon::now()->subMinutes(5);
 
-        $usersToDelete = WhatsappApi::where('updated_at', '<=', $threshold)->get();
+        $telegramUsersToDelete = TelegramApi::where('updated_at', '<=', $threshold)->get();
+        $whatsappUsersToDelete = WhatsappApi::where('updated_at', '<=', $threshold)->get();
+
+        $usersToDelete = $telegramUsersToDelete->merge($whatsappUsersToDelete);
 
         foreach ($usersToDelete as $user) {
             $user->delete();
-            $this->info("User deleted: $user->email");
         }
-
-        $this->info('Inactive users deleted.');
     }
 }

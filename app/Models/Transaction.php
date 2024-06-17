@@ -15,6 +15,7 @@ class Transaction extends Model
         'email',
         'status',
         'amount',
+        'channel',
         'type',
         'reference',
         'customer',

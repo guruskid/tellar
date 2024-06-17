@@ -94,9 +94,11 @@ Route::get('/status/details', [App\Http\Controllers\transactController::class, '
 // payment and callback
 Route::get('/payment/check/', [App\Http\Controllers\transactController::class, 'handleGatewayCallback']);
 Route::post('/payment/webhook', [App\Http\Controllers\transactController::class, 'webHandle']);
-Route::post('/chat/whatsapp', [App\Http\Controllers\transactController::class, 'whatsAppHandle']);
+Route::post('/chat/whatsapp', [App\Http\Controllers\whatsappController::class, 'whatsAppHandle']);
+Route::post('/chat/telegram', [App\Http\Controllers\telegramController::class, 'webhook']);
+Route::get('/set-webhook', [App\Http\Controllers\telegramController::class, 'setWebhook']);
 
-Route::get('/webchat', [App\Http\Controllers\transactController::class, 'whatsApp']);
+// Route::get('/webchat', [App\Http\Controllers\transactController::class, 'whatsApp']);
 // Route::get('/btc', [App\Http\Controllers\transactController::class, 'BTCaddress']);
 // Route::get('/btcaccount', [App\Http\Controllers\transactController::class, 'address']);
 // Route::get('/btcsend', [App\Http\Controllers\transactController::class, 'sendTestnetAsset']);

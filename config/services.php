@@ -31,4 +31,15 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'telegram' => [
+        'bots' => [
+            'Tellarngbot' => [
+                'token' => env('TELEGRAM_BOT_TOKEN'),
+            ],
+        ],
+
+        'default' => 'Tellarngbot', // Set the default bot name
+    ],
+
+
 ];

@@ -11,9 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('tatum_crypto_alerts', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
+        Schema::table('transactions', function (Blueprint $table) {
+            $table->string('channel')->nullable();
         });
     }
 
@@ -22,6 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('tatum_crypto_alerts');
+        Schema::table('transactions', function (Blueprint $table) {
+            $table->dropColumn('channel');
+        });
     }
 };

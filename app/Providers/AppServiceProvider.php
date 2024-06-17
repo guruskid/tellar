@@ -5,6 +5,8 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Blade;
 use App\Services\WhatsAppService;
+use Telegram\Bot\Laravel\Facades\Telegram;
+use App\Console\Commands\TelegramOptionsCommand;
 
 class AppServiceProvider extends ServiceProvider
 {
