@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('telegram_apis', function (Blueprint $table) {
             $table->id();
-            $table->string('telegram_username')->unique();
+            $table->string('telegram_username')->nullable()->unique();
             $table->string('initial_greeting')->nullable();
             $table->string('type')->nullable();
             $table->string('response')->nullable();
