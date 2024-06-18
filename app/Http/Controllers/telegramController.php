@@ -41,6 +41,15 @@ class telegramController extends Controller
     }
     public function webhook(Request $request)
     {
+        // Define validation rules
+        $rules = [
+            'message.chat.username' => 'required|string',
+            'message.text' => 'required|string',
+        ];
+
+        // Validate the request
+        $validatedData = $request->validate($rules);
+
         $update = Telegram::commandsHandler(true);
         $whatsAppService = app(WhatsAppService::class);
 
