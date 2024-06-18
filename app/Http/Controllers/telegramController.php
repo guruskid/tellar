@@ -28,6 +28,7 @@ class telegramController extends Controller
     {
         $telegramToken = env('TELEGRAM_BOT_TOKEN');
         $webhookUrl = env('APP_URL') . '/chat/telegram'; // Replace with your actual webhook URL
+        // $webhookUrl = env('TELLARBOT') . '/chat/telegram'; // Replace with your actual webhook URL
 
         $response = Http::post("https://api.telegram.org/bot{$telegramToken}/setWebhook", [
             'url' => $webhookUrl
@@ -61,7 +62,11 @@ class telegramController extends Controller
             if ($message) {
                 $chatId = $message->getChat()->getId();
                 $text = strtolower($message->getText());
-                $username = $message->getChat()->getUsername(); // Get the username
+                // $username = $message->getChat()->getUsername(); // Get the username
+                $identifier = $message->getChat()->getUsername();
+
+                // Use chat ID if username is not available
+                $username = $identifier ? $identifier : $chatId;
 
                 $buttonText = 'Get Account with US';
                 $buttonUrl = env('APP_URL') . '/auth/signup/';
