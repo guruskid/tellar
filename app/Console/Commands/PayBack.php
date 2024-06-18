@@ -6,6 +6,7 @@ use Illuminate\Console\Command;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\WhatsAppService;
+use Telegram\Bot\Laravel\Facades\Telegram;
 use App\Mail\Mailer;
 use Illuminate\Support\Facades\Mail;
 use Carbon\Carbon;
@@ -77,6 +78,15 @@ class PayBack extends Command
                         Transaction::create($trans);
                         $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.payback', compact('paybackAmount'))->render());
                         Mail::to($user->email)->send(new Mailer($mailData, 'template.payback', ' Payback Successful'));
+
+                        // Send Telegram message if the user has a telegram_id
+                        if ($user && $user->telegram_id) {
+                            $telegramMessage = view('template.telegram.payback', compact('paybackAmount'))->render();
+                            Telegram::sendMessage([
+                                'chat_id' => $user->telegram_id,
+                                'text' => $telegramMessage,
+                            ]);
+                        }
                     }
                 }
             }

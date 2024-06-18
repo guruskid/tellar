@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Wallet;
 use Illuminate\Support\Facades\Log;
 use App\Services\WhatsAppService;
+use Telegram\Bot\Laravel\Facades\Telegram;
 use App\Mail\Mailer;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -68,6 +69,15 @@ class CalculateCashback extends Command
                     Transaction::create($trans);
                     $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.cashback', compact('cashbackAmount'))->render());
                     Mail::to($user->email)->send(new Mailer($mailData, 'template.cashback', ' Cashback Successful'));
+
+                    // Send Telegram message if the user has a telegram_id
+                    if ($user && $user->telegram_id) {
+                        $telegramMessage = view('template.telegram.cashback', compact('cashbackAmount'))->render();
+                        Telegram::sendMessage([
+                            'chat_id' => $user->telegram_id,
+                            'text' => $telegramMessage,
+                        ]);
+                    }
                 }
             }
         }
