@@ -34,7 +34,7 @@ class PayBack extends Command
     public function handle()
     {
         $whatsAppService = app(WhatsAppService::class);
-        $users = User::with('wallet')->select('id', 'email', 'whatsappNumber', 'number', 'created_at')->get();
+        $users = User::with('wallet')->select('id', 'email', 'whatsappNumber', 'number', 'telegram_id', 'created_at')->get();
         foreach ($users as $user) {
             // Ensure the wallet relationship exists for the user
             if ($user->wallet && $user->created_at) {
