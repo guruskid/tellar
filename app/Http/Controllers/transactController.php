@@ -296,6 +296,8 @@ class transactController extends Controller
                         Transaction::create($transactionData);
 
                         Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.wallet', 'Wallet Top Up Successful'));
+
+                        return view('settle.payment-success', compact('transactionDetails'));
                     } elseif ($metadataChannel == 'data') {
                         // Data purchase
                         $dataprice = Dataprice::where('productCode', $transactionDetails['data']['metadata']['network'])->first();
