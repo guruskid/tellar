@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Cache;
 use App\Mail\Mailer;
 use App\Models\Airtimeprice;
 use App\Models\CryptoVa;
@@ -25,13 +26,19 @@ class Index extends Controller
 
     public function index()
     {
-        $dataprice = Dataprice::all();
-        $airtimeprice = Airtimeprice::all();
+        // Cache the results for 60 minutes to reduce database load
+        $dataprice = Cache::remember('dataprice', 60, function () {
+            return Dataprice::all();
+        });
+
+        $airtimeprice = Cache::remember('airtimeprice', 60, function () {
+            return Airtimeprice::all();
+        });
 
         // Check if the user is authenticated
         if (Auth::check()) {
             // Retrieve the authenticated user
-            $user = User::find(Auth::user()->id);
+            $user = Auth::user();
 
             // Check if the user exists and their status is active
             if ($user && $user->status === 'active') {
@@ -50,11 +57,13 @@ class Index extends Controller
     {
         if ($request->ajax()) {
             $productCode = $request->input('productCode');
+            // Determine the price based on the user's role
             if (Auth::check() && Auth::user()->role == 007) {
-                $price = DataPrice::where('productCode', $productCode)->value('agentPrice');
+                $price = Dataprice::where('productCode', $productCode)->value('agentPrice');
             } else {
-                $price = DataPrice::where('productCode', $productCode)->value('price');
+                $price = Dataprice::where('productCode', $productCode)->value('price');
             }
+
             return Response::json(['price' => $price, 'productCode' => $productCode]);
         }
     }
