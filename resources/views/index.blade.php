@@ -224,9 +224,9 @@
                                         data-animateout="fadeOut" data-animatein="fadeIn" data-autoplay="true"
                                         data-loop="true" data-autoheight="true" data-nav="true" data-items="1">
                                         <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/banner-1.jpg')}}" alt="banner 1" /></div>
+                                                src="{{URL('images/slider/airtime.jpg')}}" alt="banner 1" /></div>
                                         <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/banner-2.jpg')}}" alt="banner 2" /></div>
+                                                src="{{URL('images/slider/bot.jpg')}}" alt="banner 2" /></div>
                                     </div>
                                 </div>
                                 <!-- Slideshow end -->
