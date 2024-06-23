@@ -1015,7 +1015,7 @@ class telegramController extends Controller
                             if ($telegramuser->role = 007) {
                                 $wallet->decrement('current_balance', $price * 0.985);
                             } else {
-                                $wallet->decrement('current_balance', $price);
+                                $wallet->decrement('current_balance', $price * 0.99);
                             }
                             $airtimedata = dataArtime("phoneNumber", $recipientNumber, $network, $price, $service_id, $serviceType);
                             $transcriptId = Str::random(10);

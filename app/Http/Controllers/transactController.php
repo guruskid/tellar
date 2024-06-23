@@ -152,14 +152,17 @@ class transactController extends Controller
                 if ($data['message'] == 'success' && $status) {
                     Transaction::create($datadb);
                     Mail::to($dataEmail)->send(new Mailer($mailData, 'template.data', $provider . ' Data Top Up Successful'));
+                    session()->forget('data_top_up_processed');
                     return view('settle.data-payment-process', compact('data', 'dataAmount', 'transcriptId', 'provider'));
                 } elseif ($data['message'] == 'failure') {
                     Auth::user()->wallet->increment('current_balance', $dataAmount);
+                    session()->forget('data_top_up_processed');
                     return back();
                 } else {
                     // VTPass recharge failed
                     Transaction::create($datadb);
                     Auth::user()->wallet->increment('current_balance', $dataAmount);
+                    session()->forget('data_top_up_processed');
                     return view('settle.data-payment-fail', compact('data', 'dataAmount', 'transcriptId', 'provider'));
                 }
             } else {
@@ -189,7 +192,7 @@ class transactController extends Controller
                 if (Auth::user()->role == 007) {
                     Auth::user()->wallet->decrement('current_balance', $amount * 0.985);
                 } else {
-                    Auth::user()->wallet->decrement('current_balance', $amount);
+                    Auth::user()->wallet->decrement('current_balance', $amount * 0.995);
                 }
 
                 // Check if the transaction has already been processed
@@ -210,7 +213,7 @@ class transactController extends Controller
                 $airtimedata = dataArtime("phoneNumber", $number, $network, $amount, $service_id, $service_type);
 
                 // Calculate the amount based on the user's role
-                $amountToStore = Auth::user()->role == 007 ? $amount * 0.985 : $amount;
+                $amountToStore = Auth::user()->role == 007 ? $amount * 0.985 : $amount * 0.995;
 
                 // Create transaction record
                 $airtimedb = [
@@ -240,9 +243,11 @@ class transactController extends Controller
 
                 if ($airtimedata['message'] == 'success' && $airtimedata['details']['status']) {
                     Mail::to($email)->send(new Mailer($mailData, 'template.airtime', $provider . ' Airtime Top Up Successful'));
+                    session()->forget('airtime_top_up_processed');
                     return view('settle.airtime-payment-process', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 } else {
                     Auth::user()->wallet->increment('current_balance', $amount);
+                    session()->forget('airtime_top_up_processed');
                     return view('settle.airtime-payment-fail', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 }
             } else {
@@ -784,15 +789,26 @@ class transactController extends Controller
 
     public function AppHandle(Request $request)
     {
+        // Instantiate WhatsAppService
         $whatsAppService = app(WhatsAppService::class);
 
+        // Validate request
         $request->validate([
-            'number' => 'required|numeric|digits:13',
+            'number' => 'required|numeric|digits:11',
         ], [
             'number.required' => 'WhatsApp enabled number is required',
             'number.numeric' => 'WhatsApp enabled number must be numeric',
-            'number.digits' => 'WhatsApp enabled number must be 13 digits',
+            'number.digits' => 'WhatsApp enabled number must be 11 digits',
         ]);
+
+        // Check if the number starts with "0" and its length is 11
+        if (substr($request->number, 0, 1) === "0" && strlen($request->number) === 11) {
+            // Replace the "0" with "234" to get the international format
+            $internationalNumber = "234" . substr($request->number, 1);
+        } else {
+            // If the number is not in the expected format, use the original number
+            $internationalNumber = $request->number;
+        }
 
         // Generate OTP
         $OTP = rand(123456, 999999);
@@ -800,32 +816,19 @@ class transactController extends Controller
         // Encrypt OTP and store it in the session
         session()->put('otp', $OTP);
         session()->put('otp_time', now()->addMinutes(15));
-        session()->put('number', $request->number);
+        session()->put('number', $internationalNumber);
 
         // Prepare mail data
         $mailData = [
-            'OTP' => $OTP, // Store encrypted OTP
+            'OTP' => $OTP,
             'fname' => ucfirst(Auth::user()->fName),
             'lname' => ucfirst(Auth::user()->lName),
         ];
 
-        // Prepare message
-        $message = "
-Hi *{$mailData['fname']} {$mailData['lname']}*,
-
-Welcome to *Tellar*! 🎉
-
-Please use the following OTP (One-Time Password) sent to your WhatsApp to verify your number and unlock all the exciting features awaiting you:
-
-*{$OTP}*
-
-Stay online without overspending – Tellar's cheap data plans have got you covered! 📱💸
-";
-
         // Send WhatsApp message with OTP
-        $whatsAppService->whatsApp($request->number, $message);
+        $whatsAppService->whatsApp($internationalNumber, view('template.whatsapp.otp', compact('mailData'))->render());
 
         // Redirect with success message
-        return redirect('account/whatsapp-otp')->with('success', 'OTP has been sent to your Whatsapp');
+        return redirect('account/whatsapp-otp')->with('success', 'OTP has been sent to your WhatsApp');
     }
 }
