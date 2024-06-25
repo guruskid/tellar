@@ -24,70 +24,133 @@ class CalculateCashback extends Command
     public function handle()
     {
         $whatsAppService = app(WhatsAppService::class);
+        $users = User::with('wallet')->select('id', 'email', 'whatsappNumber', 'number', 'telegram_id')->get();
         $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up'];
 
-        // Use chunking to process users in smaller batches
-        User::with('wallet')->select('id', 'email', 'whatsappNumber', 'number', 'telegram_id')->chunk(100, function ($users) use ($whatsAppService, $type) {
-            foreach ($users as $user) {
-                // Ensure the wallet relationship exists for the user
-                if ($user->wallet) {
-                    // Use whereEmail() scope for cleaner syntax
-                    $transactions = Transaction::where('email', $user->email)
-                        ->whereIn('type', $type)
-                        ->where('status', 'Approved')
-                        ->where('cashback_processed', 0)
-                        ->get();
+        foreach ($users as $user) {
+            // Ensure the wallet relationship exists for the user
+            if ($user->wallet) {
+                $transactions = Transaction::where('email', $user->email)
+                    ->whereIn('type', $type)
+                    ->where('status', 'Approved')
+                    ->where('cashback_processed', 0) // Only consider transactions not yet processed for cashback
+                    ->get();
 
-                    if ($transactions->count() >= 5) {
-                        $totalAmount = $transactions->sum('amount');
-                        $cashbackAmount = $totalAmount * 0.01;
+                $transactionCount = $transactions->count();
 
-                        // Use a database transaction to ensure atomicity
-                        DB::transaction(function () use ($user, $cashbackAmount, $transactions) {
-                            // Increment the current balance
-                            $user->wallet->increment('current_balance', $cashbackAmount);
+                if ($transactionCount >= 5) {
+                    $totalAmount = $transactions->sum('amount');
+                    $cashbackAmount = $totalAmount * 0.01;
 
-                            // Mark transactions as processed for cashback
-                            foreach ($transactions as $transaction) {
-                                $transaction->update(['cashback_processed' => 1]);
-                            }
+                    // Increment the current balance
+                    $user->wallet->increment('current_balance', $cashbackAmount);
 
-                            $trans = [
-                                'user_id' => $user->id,
-                                'order_id' => Str::random(10),
-                                'email' => $user->email,
-                                'status' => 'success',
-                                'amount' => $cashbackAmount,
-                                'type' => '1% Cashback',
-                                'reference' => Str::random(10),
-                                'customer' => $user->number,
-                                'paid_at' => now(),
-                            ];
+                    // Mark transactions as processed for cashback
+                    foreach ($transactions as $transaction) {
+                        $transaction->cashback_processed = 1;
+                        $transaction->save();
+                    }
 
-                            Transaction::create($trans);
-                        });
+                    $trans = [
+                        'user_id' => $user->id,
+                        'order_id' => Str::random(10),
+                        'email' => $user->email,
+                        'status' => 'success',
+                        'amount' => $cashbackAmount,
+                        'type' => '1% Cashback',
+                        'reference' => Str::random(10),
+                        'customer' => $user->number,
+                        'paid_at' => now(),
+                    ];
 
-                        $mailData = [
-                            'cashbackAmount' => $cashbackAmount,
-                        ];
+                    $mailData = [
+                        'cashbackAmount' => $cashbackAmount
+                    ];
 
-                        // Notify via WhatsApp
-                        $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.cashback', compact('cashbackAmount'))->render());
+                    Transaction::create($trans);
+                    $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.cashback', compact('cashbackAmount'))->render());
+                    Mail::to($user->email)->send(new Mailer($mailData, 'template.cashback', ' Cashback Successful'));
 
-                        // Notify via Email
-                        Mail::to($user->email)->send(new Mailer($mailData, 'template.cashback', 'Cashback Successful'));
-
-                        // Notify via Telegram if user has a telegram_id
-                        if ($user->telegram_id) {
-                            $telegramMessage = view('template.telegram.cashback', compact('cashbackAmount'))->render();
-                            Telegram::sendMessage([
-                                'chat_id' => $user->telegram_id,
-                                'text' => $telegramMessage,
-                            ]);
-                        }
+                    // Send Telegram message if the user has a telegram_id
+                    if ($user && $user->telegram_id) {
+                        $telegramMessage = view('template.telegram.cashback', compact('cashbackAmount'))->render();
+                        Telegram::sendMessage([
+                            'chat_id' => $user->telegram_id,
+                            'text' => $telegramMessage,
+                        ]);
                     }
                 }
             }
-        });
+        }
     }
+
+    // public function handle()
+    // {
+    //     $whatsAppService = app(WhatsAppService::class);
+    //     $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up'];
+
+    //     // Use chunking to process users in smaller batches
+    //     User::with('wallet')->select('id', 'email', 'whatsappNumber', 'number', 'telegram_id')->chunk(100, function ($users) use ($whatsAppService, $type) {
+    //         foreach ($users as $user) {
+    //             // Ensure the wallet relationship exists for the user
+    //             if ($user->wallet) {
+    //                 // Use whereEmail() scope for cleaner syntax
+    //                 $transactions = Transaction::where('email', $user->email)
+    //                     ->whereIn('type', $type)
+    //                     ->where('status', 'Approved')
+    //                     ->where('cashback_processed', 0)
+    //                     ->get();
+
+    //                 if ($transactions->count() >= 5) {
+    //                     $totalAmount = $transactions->sum('amount');
+    //                     $cashbackAmount = $totalAmount * 0.01;
+
+    //                     // Use a database transaction to ensure atomicity
+    //                     DB::transaction(function () use ($user, $cashbackAmount, $transactions) {
+    //                         // Increment the current balance
+    //                         $user->wallet->increment('current_balance', $cashbackAmount);
+
+    //                         // Mark transactions as processed for cashback
+    //                         foreach ($transactions as $transaction) {
+    //                             $transaction->update(['cashback_processed' => 1]);
+    //                         }
+
+    //                         $trans = [
+    //                             'user_id' => $user->id,
+    //                             'order_id' => Str::random(10),
+    //                             'email' => $user->email,
+    //                             'status' => 'success',
+    //                             'amount' => $cashbackAmount,
+    //                             'type' => '1% Cashback',
+    //                             'reference' => Str::random(10),
+    //                             'customer' => $user->number,
+    //                             'paid_at' => now(),
+    //                         ];
+
+    //                         Transaction::create($trans);
+    //                     });
+
+    //                     $mailData = [
+    //                         'cashbackAmount' => $cashbackAmount,
+    //                     ];
+
+    //                     // Notify via WhatsApp
+    //                     $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.cashback', compact('cashbackAmount'))->render());
+
+    //                     // Notify via Email
+    //                     Mail::to($user->email)->send(new Mailer($mailData, 'template.cashback', 'Cashback Successful'));
+
+    //                     // Notify via Telegram if user has a telegram_id
+    //                     if ($user->telegram_id) {
+    //                         $telegramMessage = view('template.telegram.cashback', compact('cashbackAmount'))->render();
+    //                         Telegram::sendMessage([
+    //                             'chat_id' => $user->telegram_id,
+    //                             'text' => $telegramMessage,
+    //                         ]);
+    //                     }
+    //                 }
+    //             }
+    //         }
+    //     });
+    // }
 }
