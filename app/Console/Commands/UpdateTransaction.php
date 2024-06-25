@@ -6,6 +6,7 @@ use App\Models\Transaction;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\DB;
 
 class UpdateTransaction extends Command
 {
@@ -26,72 +27,90 @@ class UpdateTransaction extends Command
     /**
      * Execute the console command.
      */
+    // public function handle()
+    // {
+    //     // $status = Transaction::where('status', 'pending')->get();
+    //     $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up'];
+    //     $transactions = Transaction::select('id', 'status', 'reference')->whereIn('type', $type)->where('status', 'Processing')->get();
+
+    //     $token = env('MOBILENIG_API_KEY');
+    //     $url = env('MOBILENIG_API_KEY_URL') . '/query';
+    //     $authorization = "Bearer " . $token;
+    //     $content_type = "application/json";
+
+    //     // Loop through each transaction
+    //     foreach ($transactions as $transaction) {
+    //         $reference = $transaction->reference;
+    //         $data = ["trans_id" => $reference];
+
+    //         // Make the API request to check the status of the transaction
+    //         $response = Http::withHeaders([
+    //             'Authorization' => $authorization,
+    //             'Content-Type' => $content_type
+    //         ])->get($url, $data);
+
+    //         // Parse the response
+    //         $check = $response->json();
+
+    //         // If the response indicates success and contains status details
+    //         if (isset($check['details']['status']) && $check['message'] == 'success') {
+    //             // Update the transaction status in the local database
+    //             $update = Transaction::where('reference', $reference)->update([
+    //                 'status' => $check['details']['status'],
+    //             ]);
+
+    //             // Log the update
+    //             // Log::info('Transaction Updated: ' . $transaction->id . ' Status: ' . $check['details']['status']);
+    //         } elseif (isset($check['details']['status']) && $check['message'] == 'failure') {
+    //             // Update the transaction status in the local database
+    //             $update = Transaction::where('reference', $reference)->update([
+    //                 'status' => $check['details']['status'],
+    //             ]);
+    //         }
+    //     }
+    // }
+
     public function handle()
     {
-        // $status = Transaction::where('status', 'pending')->get();
-        $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up'];
-        $transactions = Transaction::select('id', 'status', 'reference')->whereIn('type', $type)->where('status', 'Processing')->get();
+        $type = [
+            'Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up',
+            '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up',
+            'Airtel Airtime Top Up', '9 Mobile Airtime Top Up'
+        ];
 
         $token = env('MOBILENIG_API_KEY');
         $url = env('MOBILENIG_API_KEY_URL') . '/query';
         $authorization = "Bearer " . $token;
         $content_type = "application/json";
 
-        // // Get the reference of the first transaction to check
-        // $reference = $status->pluck('reference')->first();
+        // Process transactions in chunks
+        Transaction::select('id', 'status', 'reference')
+            ->whereIn('type', $type)
+            ->where('status', 'Processing')
+            ->chunk(100, function ($transactions) use ($url, $authorization, $content_type) {
+                foreach ($transactions as $transaction) {
+                    $reference = $transaction->reference;
+                    $data = ["trans_id" => $reference];
 
-        // $data = ["trans_id" => $reference];
+                    // Make the API request to check the status of the transaction
+                    $response = Http::withHeaders([
+                        'Authorization' => $authorization,
+                        'Content-Type' => $content_type
+                    ])->get($url, $data);
 
-        // $response = Http::withHeaders([
-        //     'Authorization' => $authorization,
-        //     'Content-Type' => $content_type
-        // ])->get($url, $data);
+                    // Parse the response
+                    $check = $response->json();
 
-        // // return $response->json();
-        // $check = $response->json();
+                    // If the response indicates success and contains status details
+                    if (isset($check['details']['status'])) {
+                        // Update the transaction status in the local database
+                        $newStatus = $check['details']['status'];
+                        Transaction::where('reference', $reference)->update(['status' => $newStatus]);
 
-        // if (isset($check['details']['status']) && $check['message'] == 'success') {
-        //     // Update the transaction status in the local database
-        //     $update = Transaction::where('reference', $reference)->update([
-        //         'status' => $check['details']['status'],
-        //     ]);
-
-        //     // Log the update
-        //     Log::info('Transaction Updated: ' . $update);
-        // }
-
-        // Loop through each transaction
-        foreach ($transactions as $transaction) {
-            $reference = $transaction->reference;
-            $data = ["trans_id" => $reference];
-
-            // Make the API request to check the status of the transaction
-            $response = Http::withHeaders([
-                'Authorization' => $authorization,
-                'Content-Type' => $content_type
-            ])->get($url, $data);
-
-            // Parse the response
-            $check = $response->json();
-
-            // If the response indicates success and contains status details
-            if (isset($check['details']['status']) && $check['message'] == 'success') {
-                // Update the transaction status in the local database
-                $update = Transaction::where('reference', $reference)->update([
-                    'status' => $check['details']['status'],
-                ]);
-
-                // Log the update
-                // Log::info('Transaction Updated: ' . $transaction->id . ' Status: ' . $check['details']['status']);
-            } elseif (isset($check['details']['status']) && $check['message'] == 'failure') {
-                // Update the transaction status in the local database
-                $update = Transaction::where('reference', $reference)->update([
-                    'status' => $check['details']['status'],
-                ]);
-
-                // Log the update
-                // Log::warning('Transaction Update Failed: ' . $transaction->id . ' Status: ' . $check['details']['status']);
-            }
-        }
+                        // Log the update
+                        // Log::info('Transaction Updated: ' . $transaction->id . ' Status: ' . $newStatus);
+                    }
+                }
+            });
     }
 }

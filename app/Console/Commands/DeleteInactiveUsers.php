@@ -26,17 +26,38 @@ class DeleteInactiveUsers extends Command
     /**
      * Execute the console command.
      */
+    // public function handle()
+    // {
+    //     $threshold = Carbon::now()->subMinutes(5);
+
+    //     $telegramUsersToDelete = TelegramApi::where('updated_at', '<=', $threshold)->get();
+    //     $whatsappUsersToDelete = WhatsappApi::where('updated_at', '<=', $threshold)->get();
+
+    //     $usersToDelete = $telegramUsersToDelete->merge($whatsappUsersToDelete);
+
+    //     foreach ($usersToDelete as $user) {
+    //         $user->delete();
+    //     }
+    // }
+
     public function handle()
     {
         $threshold = Carbon::now()->subMinutes(5);
 
-        $telegramUsersToDelete = TelegramApi::where('updated_at', '<=', $threshold)->get();
-        $whatsappUsersToDelete = WhatsappApi::where('updated_at', '<=', $threshold)->get();
+        // Process Telegram users in chunks
+        TelegramApi::where('updated_at', '<=', $threshold)
+            ->chunk(100, function ($telegramUsers) {
+                foreach ($telegramUsers as $user) {
+                    $user->delete();
+                }
+            });
 
-        $usersToDelete = $telegramUsersToDelete->merge($whatsappUsersToDelete);
-
-        foreach ($usersToDelete as $user) {
-            $user->delete();
-        }
+        // Process WhatsApp users in chunks
+        WhatsappApi::where('updated_at', '<=', $threshold)
+            ->chunk(100, function ($whatsappUsers) {
+                foreach ($whatsappUsers as $user) {
+                    $user->delete();
+                }
+            });
     }
 }
