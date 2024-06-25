@@ -1074,6 +1074,11 @@ class telegramController extends Controller
                                     $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.airtimetopup', compact('mailData'))->render());
                                 }
                             } elseif (isset($airtimedata['message']) && $airtimedata['message'] == 'failure' && isset($airtimedata['details']['status']) && $airtimedata['details']['status']) {
+
+                                // Example transaction type
+                                $transactionType = 'Airtime Purchase'; // Ensure this is defined according to your application logic
+
+
                                 // Wallet balance added on a failure
                                 $wallet->increment('current_balance', $price);
 
