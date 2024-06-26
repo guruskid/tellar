@@ -44,7 +44,7 @@ class telegramController extends Controller
     public function webhook(Request $request)
     {
         $update = Telegram::commandsHandler(true);
-        $whatsAppService = app(WhatsAppService::class);
+        // $whatsAppService = app(WhatsAppService::class);
 
         // Debug the update to understand its structure
         // Log::info('Telegram update: ', $update->toArray());
@@ -61,7 +61,7 @@ class telegramController extends Controller
     private function processUpdate($update)
     {
 
-        $update = Telegram::commandsHandler(true);
+        // $update = Telegram::commandsHandler(true);
         $whatsAppService = app(WhatsAppService::class);
 
         // Process the update
