@@ -145,19 +145,25 @@ class telegramController extends Controller
                 } elseif (filter_var($text, FILTER_VALIDATE_EMAIL) && $telegramapi && $telegramapi->response === 'exist_account') {
                     $checkdb = User::where('email', $text)->first();
                     if ($checkdb) {
-                        $checkdb->update([
-                            'telegram_id' => $chatId,
-                            'telegram_username' => $username,
-                            'is_telegram_verified' => now(),
-                        ]);
+                        if ($checkdb->telegram_id && $checkdb->telegram_username && $checkdb->is_telegram_verified !== null) {
+                            Telegram::sendMessage([
+                                'chat_id' => $chatId,
+                                'text' => 'This account has been linked to another user, meaning you can\'t link another account to it',
+                            ]);
+                        } else {
+                            $checkdb->update([
+                                'telegram_id' => $chatId,
+                                'telegram_username' => $username,
+                                'is_telegram_verified' => now(),
+                            ]);
 
+                            Telegram::sendMessage([
+                                'chat_id' => $chatId,
+                                'text' => view('template.telegram.link')->render(),
+                            ]);
 
-                        Telegram::sendMessage([
-                            'chat_id' => $chatId,
-                            'text' => view('template.telegram.link')->render(),
-                        ]);
-
-                        TelegramApi::where('telegram_username', $username)->delete();
+                            TelegramApi::where('telegram_username', $username)->delete();
+                        }
                     } else {
                         Telegram::sendMessage([
                             'chat_id' => $chatId,
