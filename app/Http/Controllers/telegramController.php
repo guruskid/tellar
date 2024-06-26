@@ -40,16 +40,26 @@ class telegramController extends Controller
             return response()->json(['status' => 'Failed to set webhook', 'response' => $response->body()]);
         }
     }
+
     public function webhook(Request $request)
     {
-        // Define validation rules
-        // $rules = [
-        //     'message.chat.username' => 'required|string',
-        //     'message.text' => 'required|string',
-        // ];
+        $update = Telegram::commandsHandler(true);
+        $whatsAppService = app(WhatsAppService::class);
 
-        // // Validate the request
-        // $validatedData = $request->validate($rules);
+        // Debug the update to understand its structure
+        // Log::info('Telegram update: ', $update->toArray());
+
+        // Check if update is a collection or a single update
+        if (is_array($update)) {
+            foreach ($update as $singleUpdate) {
+                $this->processUpdate($singleUpdate);
+            }
+        } else {
+            $this->processUpdate($update);
+        }
+    }
+    private function processUpdate($update)
+    {
 
         $update = Telegram::commandsHandler(true);
         $whatsAppService = app(WhatsAppService::class);
