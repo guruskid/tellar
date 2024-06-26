@@ -37,7 +37,7 @@ class UpdateTransaction extends Command
     {
         $whatsAppService = app(WhatsAppService::class);
         $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up'];
-        $transactions = Transaction::select('id', 'status', 'reference', 'user_id', 'amount', 'failed_role')
+        $transactions = Transaction::select('id', 'status', 'reference', 'user_id', 'amount', 'failed_count')
             ->whereIn('type', $type)
             ->where('status', 'Processing')
             ->get();
