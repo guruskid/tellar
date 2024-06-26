@@ -43,19 +43,16 @@ class telegramController extends Controller
 
     public function webhook(Request $request)
     {
-        $update = Telegram::commandsHandler(true);
+        $updates = Telegram::commandsHandler(true);
         // $whatsAppService = app(WhatsAppService::class);
 
-        // Debug the update to understand its structure
-        // Log::info('Telegram update: ', $update->toArray());
-
-        // Check if update is a collection or a single update
-        if (is_array($update)) {
-            foreach ($update as $singleUpdate) {
-                $this->processUpdate($singleUpdate);
+        // Check if updates are in a collection
+        if ($updates instanceof \Illuminate\Support\Collection) {
+            foreach ($updates as $update) {
+                $this->processUpdate($update);
             }
         } else {
-            $this->processUpdate($update);
+            $this->processUpdate($updates);
         }
     }
     private function processUpdate($update)
