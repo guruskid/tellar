@@ -69,14 +69,14 @@ class UpdateTransaction extends Command
                     $user = $transaction->user; // Assuming the Transaction model has a relationship with the User model
 
                     if ($user && $user->wallet) {
-                        if ($transaction->failed_role != 1) {
+                        if ($transaction->failed_count != 1) {
                             $user->wallet->increment('current_balance', $transaction->amount);
 
                             // Log the wallet update
                             Log::info('Wallet Updated: User ID ' . $user->id . ' Amount: ' . $transaction->amount . 'Transaction ID: ' . $transaction->reference);
 
                             $transaction->update([
-                                'failed_role' => 1,
+                                'failed_count' => 1,
                             ]);
                         }
 
