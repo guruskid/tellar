@@ -33,10 +33,14 @@ class UpdateTransaction extends Command
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(WhatsAppService $whatsAppService)
     {
-        $whatsAppService = app(WhatsAppService::class);
-        $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up'];
+        $type = [
+            'Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up',
+            'Airtel Data Top Up', '9 Mobile Data Top Up',
+            'Airtime Top Up', 'MTN Airtime Top Up',
+            'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up'
+        ];
         $transactions = Transaction::select('id', 'status', 'reference', 'user_id', 'amount', 'failed_count')
             ->whereIn('type', $type)
             ->where('status', 'Processing')
@@ -51,73 +55,150 @@ class UpdateTransaction extends Command
             $reference = $transaction->reference;
             $data = ["trans_id" => $reference];
 
-            $response = Http::withHeaders([
-                'Authorization' => $authorization,
-                'Content-Type' => $content_type
-            ])->get($url, $data);
+            try {
+                $response = Http::withHeaders([
+                    'Authorization' => $authorization,
+                    'Content-Type' => $content_type
+                ])->get($url, $data);
 
-            $check = $response->json();
+                $check = $response->json();
 
-            if (isset($check['details']['status']) && $check['message'] == 'success') {
-                $transaction->update([
-                    'status' => $check['details']['status'],
-                ]);
+                if (isset($check['details']['status'])) {
+                    $transaction->update(['status' => $check['details']['status']]);
 
-                // Log::info('Transaction Updated: ' . $transaction->id . ' Status: ' . $check['details']['status']);
-            } elseif (isset($check['details']['status']) && $check['message'] == 'failure') {
-                if ($check['details']['status'] == 'Cancelled') {
-                    $user = $transaction->user; // Assuming the Transaction model has a relationship with the User model
+                    if ($check['message'] == 'failure' && $check['details']['status'] == 'Cancelled') {
+                        $user = $transaction->user; // Assuming the Transaction model has a relationship with the User model
 
-                    if ($user && $user->wallet) {
-                        if ($transaction->failed_count != 1) {
+                        if ($user && $user->wallet && $transaction->failed_count != 1) {
                             $user->wallet->increment('current_balance', $transaction->amount);
 
-                            // Log the wallet update
-                            Log::info('Wallet Updated: User ID ' . $user->id . ' Amount: ' . $transaction->amount . 'Transaction ID: ' . $transaction->reference);
+                            Log::info('Wallet Updated: User ID ' . $user->id . ' Amount: ' . $transaction->amount . ' Transaction ID: ' . $transaction->reference);
 
-                            $transaction->update([
-                                'failed_count' => 1,
-                            ]);
-                        }
+                            $transaction->update(['failed_count' => 1]);
 
-                        $transaction->update([
-                            'status' => $check['details']['status'],
-                        ]);
+                            $trans = [
+                                'user_id' => $user->id,
+                                'order_id' => Str::random(10),
+                                'email' => $user->email,
+                                'status' => 'success',
+                                'amount' => $transaction->amount,
+                                'type' => 'Failed Transaction',
+                                'reference' => Str::random(10),
+                                'customer' => $user->number,
+                                'paid_at' => now(),
+                            ];
 
-                        $trans = [
-                            'user_id' => $user->id,
-                            'order_id' => Str::random(10),
-                            'email' => $user->email,
-                            'status' => 'success',
-                            'amount' => $transaction->amount,
-                            'type' => 'Failed Transaction',
-                            'reference' => Str::random(10),
-                            'customer' => $user->number,
-                            'paid_at' => now(),
-                        ];
+                            $mailData = [
+                                'amount' => $transaction->amount,
+                                'reference' => $trans['reference'],
+                            ];
 
-                        $mailData = [
-                            'amount' => $transaction->amount,
-                            'reference' => $trans['reference'],
-                        ];
+                            Transaction::create($trans);
 
-                        Transaction::create($trans);
-                        $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.failed', compact('amount',))->render());
-                        Mail::to($user->email)->send(new Mailer($mailData, 'template.failed', ' Failed Transaction'));
+                            $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.failed', ['amount' => $transaction->amount])->render());
+                            Mail::to($user->email)->send(new Mailer($mailData, 'template.failed', 'Failed Transaction'));
 
-                        // Send Telegram message if the user has a telegram_id
-                        if ($user && $user->telegram_id) {
-                            $telegramMessage = view('template.telegram.failed', compact('amount'))->render();
-                            Telegram::sendMessage([
-                                'chat_id' => $user->telegram_id,
-                                'text' => $telegramMessage,
-                            ]);
+                            if ($user->telegram_id) {
+                                $telegramMessage = view('template.telegram.failed', ['amount' => $transaction->amount])->render();
+                                Telegram::sendMessage([
+                                    'chat_id' => $user->telegram_id,
+                                    'text' => $telegramMessage,
+                                ]);
+                            }
                         }
                     }
                 }
+            } catch (\Exception $e) {
+                Log::error('Error processing transaction ID ' . $transaction->id . ': ' . $e->getMessage());
             }
         }
     }
+
+    // public function handle()
+    // {
+    //     $whatsAppService = app(WhatsAppService::class);
+    //     $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up'];
+    //     $transactions = Transaction::select('id', 'status', 'reference', 'user_id', 'amount', 'failed_count')
+    //         ->whereIn('type', $type)
+    //         ->where('status', 'Processing')
+    //         ->get();
+
+    //     $token = env('MOBILENIG_API_KEY');
+    //     $url = env('MOBILENIG_API_KEY_URL') . '/query';
+    //     $authorization = "Bearer " . $token;
+    //     $content_type = "application/json";
+
+    //     foreach ($transactions as $transaction) {
+    //         $reference = $transaction->reference;
+    //         $data = ["trans_id" => $reference];
+
+    //         $response = Http::withHeaders([
+    //             'Authorization' => $authorization,
+    //             'Content-Type' => $content_type
+    //         ])->get($url, $data);
+
+    //         $check = $response->json();
+
+    //         if (isset($check['details']['status']) && $check['message'] == 'success') {
+    //             $transaction->update([
+    //                 'status' => $check['details']['status'],
+    //             ]);
+
+    //             // Log::info('Transaction Updated: ' . $transaction->id . ' Status: ' . $check['details']['status']);
+    //         } elseif (isset($check['details']['status']) && $check['message'] == 'failure') {
+    //             if ($check['details']['status'] == 'Cancelled') {
+    //                 $user = $transaction->user; // Assuming the Transaction model has a relationship with the User model
+
+    //                 if ($user && $user->wallet) {
+    //                     if ($transaction->failed_count != 1) {
+    //                         $user->wallet->increment('current_balance', $transaction->amount);
+
+    //                         // Log the wallet update
+    //                         Log::info('Wallet Updated: User ID ' . $user->id . ' Amount: ' . $transaction->amount . 'Transaction ID: ' . $transaction->reference);
+
+    //                         $transaction->update([
+    //                             'failed_count' => 1,
+    //                         ]);
+    //                     }
+
+    //                     $transaction->update([
+    //                         'status' => $check['details']['status'],
+    //                     ]);
+
+    //                     $trans = [
+    //                         'user_id' => $user->id,
+    //                         'order_id' => Str::random(10),
+    //                         'email' => $user->email,
+    //                         'status' => 'success',
+    //                         'amount' => $transaction->amount,
+    //                         'type' => 'Failed Transaction',
+    //                         'reference' => Str::random(10),
+    //                         'customer' => $user->number,
+    //                         'paid_at' => now(),
+    //                     ];
+
+    //                     $mailData = [
+    //                         'amount' => $transaction->amount,
+    //                         'reference' => $trans['reference'],
+    //                     ];
+
+    //                     Transaction::create($trans);
+    //                     $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.failed', compact('amount',))->render());
+    //                     Mail::to($user->email)->send(new Mailer($mailData, 'template.failed', ' Failed Transaction'));
+
+    //                     // Send Telegram message if the user has a telegram_id
+    //                     if ($user && $user->telegram_id) {
+    //                         $telegramMessage = view('template.telegram.failed', compact('amount'))->render();
+    //                         Telegram::sendMessage([
+    //                             'chat_id' => $user->telegram_id,
+    //                             'text' => $telegramMessage,
+    //                         ]);
+    //                     }
+    //                 }
+    //             }
+    //         }
+    //     }
+    // }
 
     // public function handle()
     // {
