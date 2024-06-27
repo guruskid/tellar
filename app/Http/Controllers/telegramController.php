@@ -54,7 +54,7 @@ class telegramController extends Controller
         $update = Telegram::commandsHandler(true);
         $whatsAppService = app(WhatsAppService::class);
 
-        Log::info($update);
+        // Log::info($update);
 
         // Process the update
         if ($update) {
