@@ -62,6 +62,7 @@ class UpdateTransaction extends Command
                 ])->get($url, $data);
 
                 $check = $response->json();
+                Log::info('API Response for Transaction ID ' . $transaction->id . ': ' . json_encode($check));
 
                 if (isset($check['details']['status'])) {
                     $transaction->update(['status' => $check['details']['status']]);
@@ -107,6 +108,8 @@ class UpdateTransaction extends Command
                             }
                         }
                     }
+                } else {
+                    Log::warning('No status found in API response for Transaction ID ' . $transaction->id);
                 }
             } catch (\Exception $e) {
                 Log::error('Error processing transaction ID ' . $transaction->id . ': ' . $e->getMessage());
