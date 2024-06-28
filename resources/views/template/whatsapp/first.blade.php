@@ -2,9 +2,7 @@ Hi *{{ $firstName }} {{ $lastName }}*,
 
 Welcome back to *Tellar*! 🎉
 
-Your referral link is: *{{ $referral }}*
-
-Get ready to explore our range of services, all at your fingertips. Whether it's topping up your airtime, purchasing data, or managing your wallet, we've got you covered!
+Your referral link is: *{{ $referral }}* 
 
 Simply reply with the number corresponding to the service you need:
 
