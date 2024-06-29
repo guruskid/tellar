@@ -68,7 +68,7 @@ class UpdateTransaction extends Command
                     $transaction->update(['status' => $check['details']['status']]);
 
                     if ($check['message'] == 'failure' && $check['details']['status'] == 'Cancelled') {
-                        $user = $transaction->user; // Assuming the Transaction model has a relationship with the User model
+                        $user = $transaction->user_id; // Assuming the Transaction model has a relationship with the User model
 
                         if ($user) {
                             Log::alert('Failed Transaction: User ID ' . $user->id . ' Amount: ' . $transaction->amount . ' Transaction ID: ' . $transaction->reference);
