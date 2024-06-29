@@ -20,5 +20,6 @@ class Transaction extends Model
         'reference',
         'customer',
         'paid_at',
+        'failed_count',
     ];
 }
