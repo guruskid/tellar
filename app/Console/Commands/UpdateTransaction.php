@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\WhatsAppService;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use App\Mail\Mailer;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
@@ -64,56 +65,16 @@ class UpdateTransaction extends Command
                 ])->get($url, $data);
 
                 $check = $response->json();
-                // Log::info('API Response for Transaction ID ' . $transaction->id . ': ' . json_encode($check));
+
+                $user = User::with('wallet')->find($transaction->user_id);
 
                 if (isset($check['details']['status'])) {
                     $transaction->update(['status' => $check['details']['status']]);
 
                     if ($check['message'] == 'failure' && $check['details']['status'] == 'Cancelled') {
-                        // Assuming the Transaction model has a relationship with the User model
-                        $user = User::with('wallet')->find($transaction->user_id);
-
-                        if ($user) {
-                            if ($user->wallet && $transaction->failed_count != 1) {
-                                $user->wallet->increment('current_balance', $transaction->amount);
-
-                                // Log::info('Wallet Updated: User ID ' . $user->id . ' Amount: ' . $transaction->amount . ' Transaction ID: ' . $transaction->reference);
-
-                                $transaction->update(['failed_count' => 1]);
-
-                                $trans = [
-                                    'user_id' => $user->id,
-                                    'order_id' => Str::random(10),
-                                    'email' => $user->email,
-                                    'status' => 'success',
-                                    'amount' => $transaction->amount,
-                                    'type' => 'Failed Transaction',
-                                    'reference' => Str::random(10),
-                                    'customer' => $user->number,
-                                    'paid_at' => now(),
-                                ];
-
-                                $mailData = [
-                                    'amount' => $transaction->amount,
-                                    'reference' => $trans['reference'],
-                                ];
-
-                                Transaction::create($trans);
-
-                                $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.failed', compact('mailData'))->render());
-                                Mail::to($user->email)->send(new Mailer($mailData, 'template.failed', 'Failed Transaction'));
-
-                                if ($user->telegram_id) {
-                                    $telegramMessage = view('template.telegram.failed', compact('mailData'))->render();
-                                    Telegram::sendMessage([
-                                        'chat_id' => $user->telegram_id,
-                                        'text' => $telegramMessage,
-                                    ]);
-                                }
-                            }
-                        } else {
-                            Log::alert('Failed Transaction: User not found for Transaction ID ' . $transaction->reference);
-                        }
+                        $this->handleFailedTransaction($transaction, $user, $whatsAppService);
+                    } elseif ($check['message'] == 'success' && $check['details']['status'] == 'Processing' && Carbon::parse($transaction->updated_at)->addMinutes(10)->isPast()) {
+                        $this->notifyProcessingTransaction($transaction, $user, $whatsAppService);
                     }
                 } else {
                     Log::warning('No status found in API response for Transaction ID ' . $transaction->id);
@@ -121,6 +82,72 @@ class UpdateTransaction extends Command
             } catch (\Exception $e) {
                 Log::error('Error processing transaction ID ' . $transaction->id . ': ' . $e->getMessage());
             }
+        }
+    }
+
+    private function handleFailedTransaction($transaction, $user, $whatsAppService)
+    {
+        if ($user && $user->wallet && $transaction->failed_count != 1) {
+            $user->wallet->increment('current_balance', $transaction->amount);
+            $transaction->update(['failed_count' => 1]);
+
+            $trans = [
+                'user_id' => $user->id,
+                'order_id' => Str::random(10),
+                'email' => $user->email,
+                'status' => 'success',
+                'amount' => $transaction->amount,
+                'type' => 'Failed Transaction',
+                'reference' => Str::random(10),
+                'customer' => $user->number,
+                'paid_at' => now(),
+            ];
+
+            $mailData = [
+                'amount' => $transaction->amount,
+                'reference' => $trans['reference'],
+            ];
+
+            Transaction::create($trans);
+            $this->notifyUser($user, $mailData, $whatsAppService);
+        } elseif (!$user) {
+            Log::alert('Failed Transaction: User not found for Transaction ID ' . $transaction->reference);
+        }
+    }
+
+    private function notifyProcessingTransaction($transaction, $user, $whatsAppService)
+    {
+        if ($user) {
+            $mailData = [
+                'amount' => $transaction->amount,
+                'type' => $transaction->type,
+                'reference' => $transaction->reference,
+            ];
+
+            $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.processing', compact('mailData'))->render());
+            Mail::to($user->email)->send(new Mailer($mailData, 'template.processing', 'Processing Transaction'));
+
+            if ($user->telegram_id) {
+                $telegramMessage = view('template.telegram.processing', compact('mailData'))->render();
+                Telegram::sendMessage([
+                    'chat_id' => $user->telegram_id,
+                    'text' => $telegramMessage,
+                ]);
+            }
+        }
+    }
+
+    private function notifyUser($user, $mailData, $whatsAppService)
+    {
+        $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.failed', compact('mailData'))->render());
+        Mail::to($user->email)->send(new Mailer($mailData, 'template.failed', 'Failed Transaction'));
+
+        if ($user->telegram_id) {
+            $telegramMessage = view('template.telegram.failed', compact('mailData'))->render();
+            Telegram::sendMessage([
+                'chat_id' => $user->telegram_id,
+                'text' => $telegramMessage,
+            ]);
         }
     }
 }
