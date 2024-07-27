@@ -127,21 +127,23 @@
     ============================================= -->
             <div class="bg-secondary">
                 <div class="container">
-                    <ul class="nav nav-tabs border-bottom style-3" id="myTab" role="tablist">
+                    <ul class="nav nav-tabs border-bottom justify-content-center style-3" id="myTab" role="tablist">
                         <li class="nav-item"> <a class="nav-link" id="airtime-tab" data-bs-toggle="tab" href="#airtime"
                                 role="tab" aria-controls="airtime" aria-selected="true"><span><i
                                         class="fas fa-mobile-alt"></i></span> Airtime</a> </li>
                         <li class="nav-item"> <a class="nav-link active" id="data-tab" data-bs-toggle="tab" href="#data"
                                 role="tab" aria-controls="data" aria-selected="false"><span><i
                                         class="fab fa-internet-explorer position-relative"><span
-                                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                                            style="font-size: 9px">New</span></i></span> Data </a></li>
+                                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success"
+                                            style="font-size: 9px">Often</span></i></span> Data </a></li>
                         {{-- <li class="nav-item"> <a class="nav-link" id="crypto-tab" data-bs-toggle="tab" href="#crypto"
                                 role="tab" aria-controls="crypto" aria-selected="false"><span><i
                                         class="fab fa-btc"></i></span> C2C</a> </li> --}}
-                        {{-- <li class="nav-item"> <a class="nav-link" id="electric-tab" data-bs-toggle="tab"
+                        <li class="nav-item"> <a class="nav-link" id="electric-tab" data-bs-toggle="tab"
                                 href="#electric" role="tab" aria-controls="electric" aria-selected="false"><span><i
-                                        class="fas fa-lightbulb"></i></span> Electricity</a> </li> --}}
+                                        class="fas fa-lightbulb position-relative"><span
+                                        class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-info"
+                                        style="font-size: 9px">New</span></i></span> Electricity</a> </li>
                         {{-- <li class="nav-item"> <a class="nav-link" id="pin-tab" data-bs-toggle="tab" href="#pin"
                                 role="tab" aria-controls="pin" aria-selected="false"><span><i
                                         class="fas fa-diagnoses"></i></span> Pin</a> </li> --}}
@@ -224,9 +226,9 @@
                                         data-animateout="fadeOut" data-animatein="fadeIn" data-autoplay="true"
                                         data-loop="true" data-autoheight="true" data-nav="true" data-items="1">
                                         <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/airtime.jpg')}}" alt="banner 1" /></div>
+                                                src="{{URL('images/slider/airtime.jpg')}}" alt="Airtime" /></div>
                                         <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/bot.jpg')}}" alt="banner 2" /></div>
+                                                src="{{URL('images/slider/bot.jpg')}}" alt="Bot" /></div>
                                     </div>
                                 </div>
                                 <!-- Slideshow end -->
@@ -409,7 +411,7 @@
                 <!-- Data end -->
 
                 <!-- Cable Tv start -->
-                <div class="tab-pane fade" id="crypto" role="tabpanel" aria-labelledby="crypto-tab">
+                {{-- <div class="tab-pane fade" id="crypto" role="tabpanel" aria-labelledby="crypto-tab">
                     <section class="container">
                         <div class="bg-white shadow-md rounded p-4">
                             <div class="row g-4">
@@ -453,10 +455,10 @@
                             </div>
                         </div>
                     </section>
-                </div>
+                </div> --}}
                 <!-- Cable Tv End -->
                 <!-- Cable Tv start -->
-                <div class="tab-pane fade" id="cabletv" role="tabpanel" aria-labelledby="cabletv-tab">
+                {{-- <div class="tab-pane fade" id="cabletv" role="tabpanel" aria-labelledby="cabletv-tab">
                     <section class="container">
                         <div class="bg-white shadow-md rounded p-4">
                             <div class="row g-4">
@@ -475,14 +477,14 @@
                                                 <option>Startime</option>
                                             </select>
                                         </div>
-                                        {{-- <div class="mb-3">
+                                        <div class="mb-3">
                                   <input type="text" class="form-control" data-bv-field="number" id="mobileNumber" required
                                     placeholder="Enter Mobile Number">
-                                </div> --}}
-                                        {{-- <div class="input-group mb-3"> <span class="input-group-text">$</span>
+                                </div>
+                                        <div class="input-group mb-3"> <span class="input-group-text">$</span>
                                   <input class="form-control" id="amount" placeholder="Enter Amount" required type="text">
-                                </div> --}}
-                                        {{-- <div class="d-grid"><a class="btn btn-primary" href="recharge-order-summary.html">Subscribe</a></div> --}}
+                                </div>
+                                        <div class="d-grid"><a class="btn btn-primary" href="recharge-order-summary.html">Subscribe</a></div>
                                     </form>
                                 </div>
                                 <!-- Mobile Recharge end -->
@@ -504,7 +506,7 @@
                             </div>
                         </div>
                     </section>
-                </div>
+                </div> --}}
                 <!-- Cable Tv End -->
 
                 <!-- Electricity start -->
@@ -516,32 +518,67 @@
                                 <!-- Mobile Recharge
                           ============================================= -->
                                 <div class="col-lg-4 col-xxl-5">
-                                    <h2 class="text-4 mb-3">Electricity Subscription</h2>
-                                    <form id="recharge-bill" method="post">
+                                    <div class="row">
+                                        @if (Auth::check())
+                                        <div class="col-6 col-md-6">
+                                            <h2 class="text-4 mb-3">Electricity Top Up</h2>
+                                        </div>
+                                        <div class="col-6 col-md-6 text-end">
+                                            <p class="text-2 text-info">Wallet:
+                                                @currency(Auth::user()->wallet->current_balance)</p>
+                                        </div>
+                                        @else
+                                        <div class="col-6 col-md-6">
+                                            <h2 class="text-4 mb-3">Electricity Top Up</h2>
+                                        </div>
+                                        @endif
+                                    </div>
+                                    <form id="recharge-bill" method="GET" action="{{Route('electricity')}}">
                                         <div class="mb-3">
-                                            <select class="form-select" id="operator" required="">
-                                                <option value="">Select Your Operator</option>
-                                                <option>PHED</option>
-                                                <option>AEDC</option>
-                                                <option>EEDC</option>
-                                                <option>IBEDC</option>
-                                                <option>JED</option>
-                                                <option>KAEDCO</option>
-                                                <option>KEDCO</option>
+                                            <select class="form-select" id="electricselect" name="electricselect">
+                                                <option value="" selected disabled>Select Your Operator</option>
+                                                @foreach($electric as $electrics)
+                                                    <option value="{{ $electrics->service_id }}">{{ $electrics->provider }} ({{ $electrics->region }})</option>
+                                                @endforeach
                                             </select>
                                         </div>
-                                        {{-- <div class="mb-3">
-                                  <input type="text" class="form-control" data-bv-field="number" id="mobileNumber" required
-                                    placeholder="Meter Number">
-                                </div>
-                                <div class="mb-3">
-                                  <input type="text" class="form-control" data-bv-field="number" id="mobileNumber" required
-                                    placeholder="Enter Mobile Number">
-                                </div>
-                                <div class="input-group mb-3"> <span class="input-group-text">$</span>
-                                  <input class="form-control" id="amount" placeholder="Enter Amount" required type="text">
-                                </div>
-                                <div class="d-grid"><a class="btn btn-primary" href="recharge-order-summary.html">Recharge</a></div> --}}
+                                        <div class="mb-1">
+                                            <input type="text" class="form-control" data-bv-field="number" id="meterNumber" name="meterNumber" placeholder="Meter Number">
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-center text-primary mt-3" id="meterLoading">
+                                            <div class="spinner-grow" role="status" aria-hidden="true" style="margin-right: 20px" id=""></div>
+                                            <strong>Loading...</strong>
+                                        </div>
+                                        <input type="hidden" name="meterid" id="meterid">
+                                        <div class="mb-3 text-center mt-1">
+                                            <span id="meterName"></span>
+                                        </div>
+                                        <span class="small" id="meterErrornum"></span>
+                                        <div class="input-group mb-3" id="electricamountField">
+                                            <span class="input-group-text">&#x20A6;</span>
+                                            <input class="form-control" id="electricamount" name="electricamount"
+                                                placeholder="Enter Amount" type="text">
+                                            <span class="input-group-text">.00</span>
+                                        </div>
+                                        <div class="mb-3" id="meterMobileNumberField">
+                                            <input type="text" class="form-control" id="meterMobileNumber" name="meterMobileNumber" placeholder="080xxxxxxxx">
+                                            <span class="small" id="meternumErrornum"></span>
+                                        </div>
+                                        <span class="small" id="electricError"></span>
+                                        <div class="input-group mb-3" id="electricEmailField">
+                                            <span class="input-group-text">@</span>
+                                            @if (Auth::user())
+                                            <input type="email" class="form-control" id="electricEmail" name="electricemail"
+                                                value="{{Auth::user()->email}}" readonly="readonly">
+                                            @else
+                                            <input type="email" class="form-control" id="electricEmail" name="electricemail"
+                                                placeholder="Enter Email">
+                                            @endif
+                                        </div>
+                                        <span class="small" id="electricErrorem"></span>
+                                        <div class="d-grid">
+                                            <button type="submit" class="btn btn-primary" id="electricTopup">Top Up</button>
+                                        </div>
                                     </form>
                                 </div>
                                 <!-- Mobile Recharge end -->
@@ -553,9 +590,9 @@
                                         data-animateout="fadeOut" data-animatein="fadeIn" data-autoplay="true"
                                         data-loop="true" data-autoheight="true" data-nav="true" data-items="1">
                                         <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/banner-1.jpg')}}" alt="banner 1" /></div>
+                                                src="{{URL('images/slider/electric.jpg')}}" alt="Electricity Banner" /></div>
                                         <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/banner-2.jpg')}}" alt="banner 2" /></div>
+                                                src="{{URL('images/slider/electric1.jpg')}}" alt="Electricity Banner" /></div>
                                     </div>
                                 </div>
                                 <!-- Slideshow end -->
@@ -567,7 +604,7 @@
                 <!-- Electricity end -->
 
                 <!-- Pin start -->
-                <div class="tab-pane fade" id="pin" role="tabpanel" aria-labelledby="pin-tab">
+                {{-- <div class="tab-pane fade" id="pin" role="tabpanel" aria-labelledby="pin-tab">
                     <section class="container">
                         <div class="bg-white shadow-md rounded p-4">
                             <div class="row g-4">
@@ -619,11 +656,11 @@
                             </div>
                         </div>
                     </section>
-                </div>
+                </div> --}}
                 <!-- Pin end -->
 
                 <!-- Bet start -->
-                <div class="tab-pane fade" id="bet" role="tabpanel" aria-labelledby="bet-tab">
+                {{-- <div class="tab-pane fade" id="bet" role="tabpanel" aria-labelledby="bet-tab">
                     <section class="container">
                         <div class="bg-white shadow-md rounded p-4">
                             <div class="row g-4">
@@ -674,7 +711,7 @@
                             </div>
                         </div>
                     </section>
-                </div>
+                </div> --}}
                 <!-- Bet end -->
             </div>
 
@@ -693,28 +730,17 @@
                                     src="{{URL('images/brands/operator/airtel1.png')}}" alt="Airtel" /></a></div>
                         <div class="item"><a href="#"><img class="img-fluid"
                                     src="{{URL('images/brands/operator/glo.png')}}" alt="Glo" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid"
-                                    src="{{URL('images/brands/operator/dstv.png')}}" alt="DSTV" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid"
-                                    src="{{URL('images/brands/operator/gotv.png')}}" alt="GOTV" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid"
-                                    src="{{URL('images/brands/operator/Startimes.png')}}" alt="Startimes" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid"
-                                    src="{{URL('images/brands/operator/JED.png')}}" alt="JED" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid"
-                                    src="{{URL('images/brands/operator/KAEDCO.png')}}" alt="KAEDCO" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid"
-                                    src="{{URL('images/brands/operator/KEDCO.png')}}" alt="KEDCO" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid"
-                                    src="{{URL('images/brands/operator/PHED.png')}}" alt="PHED" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid"
-                                    src="{{URL('images/brands/operator/IKEDC.png')}}" alt="IKEDC" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid"
-                                    src="{{URL('images/brands/operator/AEDC.png')}}" alt="AEDC" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid"
-                                    src="{{URL('images/brands/operator/EEDC.png')}}" alt="EEDC" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid"
-                                    src="{{URL('images/brands/operator/IBEDC.png')}}" alt="IBEDC" /></a></div>
+                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/dstv.png')}}" alt="DSTV" /></a></div> --}}
+                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/gotv.png')}}" alt="GOTV" /></a></div> --}}
+                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/Startimes.png')}}" alt="Startimes" /></a></div> --}}
+                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/JED.png')}}" alt="JED" /></a></div> --}}
+                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/KAEDCO.png')}}" alt="KAEDCO" /></a></div> --}}
+                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/KEDCO.png')}}" alt="KEDCO" /></a></div> --}}
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/PHED.png')}}" alt="PHED" /></a></div>
+                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/IKEDC.png')}}" alt="IKEDC" /></a></div> --}}
+                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/AEDC.png')}}" alt="AEDC" /></a></div> --}}
+                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/EEDC.png')}}" alt="EEDC" /></a></div> --}}
+                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/IBEDC.png')}}" alt="IBEDC" /></a></div> --}}
                     </div>
                 </div>
             </div>
@@ -806,6 +832,7 @@
 
     <script>
         $(document).ready(function () {
+            let enterPressed = false;
             // Airtime Top Up
             const operator = $('#operator').hide();
             const amount = $('#amount').hide();
@@ -831,9 +858,176 @@
             const dataEmailField = $('#dataEmailField').hide();
             const dataNetwork = $('#dataOperator').hide();
 
+            // Electricity
+            const electric = $('#electricselect');
+            const meterNumberField = $('#meterNumber').parent().hide();
+            const meterNumber = $('#meterNumber').hide();
+            const meterName = $('#meterName').hide();
+            const meterErrornum = $('#meterErrornum').hide();
+            const meterLoading = $('#meterLoading').removeClass('d-flex').hide();
+            const electricEmailField = $('#electricEmailField').hide();
+            const electricEmail = $('#electricEmail').hide();
+            const electricamountField = $('#electricamountField').hide();
+            const electricamount = $('#electricamount').hide();
+            const electricError = $('#electricError').hide();
+            const electricErrorem = $('#electricErrorem').hide();
+            const electricTopup = $('#electricTopup').hide();
+            const meterid = $('#meterid');
+            const meterMobileNumberField = $('#meterMobileNumberField').hide();
+            const meterMobileNumber = $('#meterMobileNumber').hide();
+            const meternumErrornum = $('#meternumErrornum').hide();
+
+
+            electric.on('change', function () {
+                const selectedelectric = $(this).val();
+                if (selectedelectric !== "" && selectedelectric !== null) {
+                    meterNumberField.show();
+                    meterNumber.show();
+                } else {
+                    meterNumber.hide();
+                    meterNumberField.hide();
+                }
+
+                // Clear previous meter number value and error
+                meterNumber.val('');
+                meterErrornum.hide();
+                meterName.hide();
+            });
+
+
+            meterNumber.on('input', function () {  // Changed to 'input' event
+                const input = $(this).val();
+                if (!/^\d*$/.test(input)) {
+                    meterErrornum.addClass('text-danger').html('Only numbers are allowed').show();
+                } else {
+                    meterErrornum.hide();
+                }
+
+                // Fetch details when the meter number input changes
+                const serviceId = electric.val();
+                const meternumber = $(this).val();
+
+                if (serviceId && meternumber && /^\d*$/.test(meternumber)) {
+                    fetchElectricityDetail(serviceId, meternumber);
+                } else {
+                    meterName.hide();
+                    meterErrornum.addClass('text-danger').html('Please enter a valid meter number').show();
+                    electricamountField.hide();
+                    electricamount.hide();
+
+                }
+            });
+
+
+            function fetchElectricityDetail(serviceId, meternumber) {
+                meterLoading.addClass('d-flex');
+                meterName.hide();
+                $.ajax({
+                    url: '/electvent',  // Ensure this endpoint is correct
+                    type: 'GET',
+                    data: {
+                        service_id: serviceId,
+                        meternumber: meternumber,
+                        _token: '{{ csrf_token() }}'  // Ensure CSRF token is included
+                    },
+                    success: function(response) {
+                        meterLoading.removeClass('d-flex').hide();
+                        if (response.success) {
+                            if (response.data.details) {
+                                const customerDetails = response.data.details.customerDetails;
+                                const customerName = extractCustomerName(customerDetails);
+                                if (customerName) {
+                                    meterName.html(customerName).addClass('text-success').show();
+                                    meterid.val(customerName);
+                                    electricamountField.show();
+                                    electricamount.show();
+                                } else {
+                                    meterName.html('Customer details not found, please recheck meter number').addClass('text-danger').show();
+                                    electricamountField.hide();
+                                    electricamount.hide();
+                                }
+                            } else {
+                                meterName.html('Customer details not found, please recheck meter number').addClass('text-danger').show();
+                                electricamountField.hide();
+                                electricamount.hide();
+                            }
+                        } else if (response.failure) {
+                            meterName.html('Invalid meter number or Service Provider').addClass('text-danger').show();
+                            electricamountField.hide();
+                            electricamount.hide();
+                    } else {
+                            meterName.html('Invalid meter number or Service Provider').addClass('text-danger').show();
+                            electricamountField.hide();
+                            electricamount.hide();
+                        }
+                    },
+                    error: function() {
+                        meterLoading.removeClass('d-flex').hide();
+                        meterName.html('An error occurred while fetching details').addClass('text-danger').show();
+                    }
+                });
+            }
+
+            function extractCustomerName(details) {
+                if (!details) {
+                    return null;
+                }
+                const match = details.match(/CUSTOMER Name: ([^|]+)/);
+                return match ? match[1].trim() : 'Customer name not found';
+            }
+
+            electricamount.on('input', function () {
+                const input = $(this).val();
+                if (!/^\d*$/.test(input)) {
+                    electricError.addClass('text-danger').html('Only numbers are allowed').show();
+                } else if(input < 99) {
+                    electricError.addClass('text-danger').html('Amount should be greater than ' + '&#x20A6;' + input ).show();
+                    meterMobileNumber.hide();
+                    meterMobileNumberField.hide(); 
+                } else {
+                    electricError.hide();
+                    meterMobileNumber.show();
+                    meterMobileNumberField.show();
+                }
+            })
+
+            meterMobileNumber.on('input', function () {
+                const input = $(this).val();
+                const inputLength = input.length;
+                if (!/^\d*$/.test(input)) {
+                    meternumErrornum.addClass('text-danger').html('Only numbers are allowed').show();
+                } else if(inputLength < 11 || inputLength > 11) {
+                    meternumErrornum.addClass('text-danger').html('11 digits are required').show();
+                } else if(authUser && authUser !== 'null') {
+                    meternumErrornum.hide();
+                    electricTopup.show();
+                    electricEmailField.show();
+                    electricEmail.show();
+                } else {
+                    meternumErrornum.hide();
+                    electricEmailField.show();
+                    electricEmail.show();
+                }
+            })
+
+            electricEmail.on('input', function () {
+                const input = $(this).val();
+                if (!/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(input)) {
+                    electricErrorem.addClass('text-danger').html('Please enter a valid email address').show();
+                    electricTopup.hide(); 
+                } else {
+                    electricErrorem.hide();
+                    electricTopup.show();
+                }
+            })
+
+            
+            // Airtime Recharge
             mobileNumber.on('input', function () {
                 enterPressed = false;
-                const inputLength = $(this).val().length;
+
+                const input = $(this).val();
+                const inputLength = input.length;
 
                 if (inputLength < 11) {
                     errorNum.addClass('text-danger').html('11 digits are required').show();

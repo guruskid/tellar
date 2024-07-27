@@ -13,6 +13,7 @@ use App\Models\CryptoVa;
 use App\Models\Cryptowallet;
 use App\Models\Wallet;
 use App\Models\Dataprice;
+use App\Models\Electricity;
 use App\MOdels\TatumCryptoAlert;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Response;
@@ -35,6 +36,10 @@ class Index extends Controller
             return Airtimeprice::all();
         });
 
+        $electric = Cache::remember('electricity', 60, function () {
+            return Electricity::all();
+        });
+
         // Check if the user is authenticated
         if (Auth::check()) {
             // Retrieve the authenticated user
@@ -43,13 +48,13 @@ class Index extends Controller
             // Check if the user exists and their status is active
             if ($user && $user->status === 'active') {
                 // User is active, proceed to the index view
-                return view('index', compact('dataprice', 'airtimeprice'));
+                return view('index', compact('dataprice', 'airtimeprice', 'electric'));
             } else {
                 return view('auth.reg-otp');
             }
         } else {
             // User is not authenticated, proceed to the index view
-            return view('index', compact('dataprice', 'airtimeprice'));
+            return view('index', compact('dataprice', 'airtimeprice', 'electric'));
         }
     }
 

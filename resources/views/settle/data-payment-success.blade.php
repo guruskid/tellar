@@ -132,7 +132,7 @@
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Date</div>
-                                <div class="col-sm text-sm-end fw-600">{{ \Carbon\Carbon::parse($data['details']['trans_id'])->diffForHumans() }}</div><div class="col-sm text-sm-end fw-600">06-Feb-2019</div>
+                                <div class="col-sm text-sm-end fw-600">{{ \Carbon\Carbon::parse($data['details']['trans_id'])->diffForHumans() }}</div>
                             </div>
                             <hr>
                             <div class="row">

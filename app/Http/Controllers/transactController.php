@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use App\Mail\Mailer;
 use App\Models\Wallet;
 use App\Models\Airtimeprice;
+use App\Models\Electricity;
 use App\Models\Transaction;
 use Illuminate\Support\Facades\Mail;
 use App\Models\Dataprice;
@@ -19,22 +20,14 @@ use Telegram\Bot\Laravel\Facades\Telegram;
 
 class transactController extends Controller
 {
-    private function redirectToPayment($dataAmount, $dataEmail, $dataNumber, $dataNetwork, $subject, $channel)
+    private function redirectToPayment($dataAmount, $dataEmail, $metadata)
     {
         $paystack = new Paystack();
-
-        $transcriptId = Str::random(10); // Adjust the length as needed
 
         $transactionData = [
             'amount' => $dataAmount . '00',
             'email' => $dataEmail,
-            'metadata' => json_encode([
-                'order_id' => $transcriptId,
-                'subject' => $subject,
-                'number' => $dataNumber,
-                'network' => $dataNetwork,
-                'channel' => $channel,
-            ]),
+            'metadata' => json_encode($metadata),
         ];
 
         $paystack->getAuthorizationUrl($transactionData);
@@ -45,35 +38,51 @@ class transactController extends Controller
 
     public function showOrder(Request $request, $type)
     {
-        $number = $request->input('number');
-        $network = $request->input('network');
-        $amount = $request->input('amount');
-        $email = $request->input('email');
+        if ($type == 'airtime') {
+            $number = $request->input('number');
+            $network = $request->input('network');
+            $amount = $request->input('amount');
+            $email = $request->input('email');
 
-        $dataNumber = $request->input('datanumeber');
-        $dataNetwork = urlencode(Crypt::encrypt($request->input('datanetwork')));
-        $dataAmount = $request->input('dataamount');
-        $dataEmail = $request->input('dataemail');
+            $airtimeNetworkName = Airtimeprice::where('service_id', $network)->value('network');
 
-        // Fetch Network information based on the selected network
-        $dataNetworkName = ($type == 'airtime') ? null : DataPrice::where('productCode', Crypt::decrypt(urldecode($dataNetwork)))->value('network');
-        $airtimeNetworkName = ($type == 'airtime') ? Airtimeprice::where('service_id', $network)->value('network') : null;
+            if ($number == null || $network == null || $amount == null || $email == null) {
+                return redirect()->back();
+            }
 
-        // Check if all required fields are present
-        if (($type == 'airtime' && ($number == null || $network == null || $amount == null || $email == null))
-            || ($type == 'data' && ($dataNetwork == null || $dataNumber == null || $dataAmount == null || $dataEmail == null))
-        ) {
-            return redirect()->back();
+            return view('settle.airtime-order', compact('number', 'network', 'amount', 'email', 'airtimeNetworkName'));
+        } elseif ($type == 'data') {
+            $dataNumber = $request->input('datanumeber');
+            $dataNetwork = urlencode(Crypt::encrypt($request->input('datanetwork')));
+            $dataAmount = $request->input('dataamount');
+            $dataEmail = $request->input('dataemail');
+
+            $dataNetworkName = DataPrice::where('productCode', Crypt::decrypt(urldecode($dataNetwork)))->value('network');
+
+            if ($dataNetwork == null || $dataNumber == null || $dataAmount == null || $dataEmail == null) {
+                return redirect()->back();
+            }
+
+            return view('settle.data-order', compact('dataNetwork', 'dataNumber', 'dataAmount', 'dataEmail', 'dataNetworkName'));
+        } elseif ($type == 'electricity') {
+            $meternumber = $request->input('meterNumber');
+            $electricamount = $request->input('electricamount');
+            $electricemail = $request->input('electricemail');
+            $meterid = $request->input('meterid');
+            $meterMobileNumber = $request->input('meterMobileNumber');
+
+            $electricdb = Electricity::where('service_id', $request->input('electricselect'))->first();
+
+            if ($electricdb === null || $meternumber === null || $electricamount === null || $electricemail === null) {
+                return redirect()->back();
+            }
+
+            $electricselect = $electricdb->provider;
+
+            return view('settle.electricity-order', compact('electricselect', 'meternumber', 'electricamount', 'meterMobileNumber', 'electricemail', 'meterid'));
         }
 
-        $view = ($type == 'airtime') ? 'settle.airtime-order' : 'settle.data-order';
-
-        // Prepare data array based on the order type
-        $data = ($type == 'airtime') ? compact('number', 'network', 'amount', 'email', 'airtimeNetworkName') : compact('dataNetwork', 'dataNumber', 'dataAmount', 'dataEmail', 'dataNetworkName');
-
-        // Return view with data
-        // dd($data);
-        return view($view, $data);
+        return redirect()->back();
     }
 
     public function processData($dataNumber, $dataNetwork, $dataAmount, $dataEmail)
@@ -171,7 +180,14 @@ class transactController extends Controller
             }
         } else {
             // User is not authenticated, redirect to payment page
-            return $this->redirectToPayment($dataAmount, $dataEmail, $dataNumber, Crypt::decrypt($dataNetwork), "{$provider} Data Top Up", 'data');
+            $metadata = [
+                'number' => $dataNumber,
+                'network' => Crypt::decrypt($dataNetwork),
+                'order_id' => Str::random(10),
+                'subject' => $provider . ' ' . "Data Top Up",
+                'channel' => 'data',
+            ];
+            return $this->redirectToPayment($dataAmount, $dataEmail, $metadata);
         }
     }
 
@@ -256,9 +272,94 @@ class transactController extends Controller
             }
         } else {
             // User is not authenticated, redirect to payment page
-            return $this->redirectToPayment($amount, $email, $number, $network, "{$provider} Airtime Top Up", 'airtime');
+            $metadata = [
+                'number' => $number,
+                'network' => $network,
+                'order_id' => Str::random(10),
+                'subject' => $provider . ' ' . "Airtime Top Up",
+                'channel' => 'airtime',
+            ];
+            return $this->redirectToPayment($amount, $email, $metadata);
         }
     }
+
+    public function processElectricity($electricselect, $meternumber, $electricamount, $meterMobileNumber, $electricemail, $meterid)
+    {
+        $electricity = Electricity::where('provider', $electricselect)->first();
+
+        $provider = ($electricity) ? $electricity->service_id : 'None';
+
+        if (Auth::check()) {
+            if (optional(Auth::user()->wallet)->current_balance >= $electricamount) {
+                Auth::user()->wallet->decrement('current_balance', $electricamount);
+                if (session()->has('electricity_top_up_processed')) {
+                    Auth::user()->wallet->increment('current_balance', $electricamount);
+                    session()->forget('electricity_top_up_processed');
+                    return redirect()->route('home');
+                }
+
+                $service_id = $electricity->service_id;
+                $transcriptId = Str::random(10);
+
+                $electric = electricity($service_id, $meternumber, $electricamount, $electricemail, $meterMobileNumber, $transcriptId, base64_decode($meterid));
+                // dd($electric);
+
+                $eletricdb = [
+                    'user_id' => Auth::id(),
+                    'order_id' => $transcriptId,
+                    'email' => $electricemail,
+                    'status' => $electric['details']['status'],
+                    'amount' => $electricamount,
+                    'channel' => 'web',
+                    'type' => $electricselect . ' Electricity Top Up',
+                    'reference' => $electric['details']['trans_id'],
+                    'customer' => $electric['details']['details']['customerNumber'],
+                    'paid_at' => now(),
+                ];
+
+                Transaction::create($eletricdb);
+
+                session()->put('electricity_top_up_processed', true);
+
+                // Send email notification
+                $mailData = [
+                    'transact' => $eletricdb['order_id'],
+                    'provider' => $eletricdb['type'],
+                    'token' => $electric['details']['details']['token'],
+                    'amount' => $electricamount,
+                ];
+
+                if ($electric['message'] == 'success' && $electric['details']['status'] == 'Approved') {
+                    session()->forget('electricity_top_up_processed');
+                    Mail::to($electricemail)->send(new Mailer($mailData, 'template.electricity', $electricselect . ' Electricity Top Up Successful'));
+                    return view('settle.electricity-payment-success', compact('electric', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
+                } elseif ($electric['message'] == 'success' && $electric['details']['status'] == 'Processing') {
+                    session()->forget('electricity_top_up_processed');
+                    Mail::to($electricemail)->send(new Mailer($mailData, 'template.electricity', $electricselect . ' Electricity Top Up Processing'));
+                    return view('settle.electricity-payment-process', compact('electric', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
+                } else {
+                    Auth::user()->wallet->increment('current_balance', $electricamount);
+                    session()->forget('electricity_top_up_processed');
+                    return view('settle.electricity-payment-fail', compact('electric', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
+                }
+            } else {
+                return view('settle.insufficient');
+            }
+        } else {
+            $metadata = [
+                'meternumber' => $meternumber,
+                'provider' => $provider,
+                'order_id' => Str::random(10),
+                'subject' => $electricity->provider . ' ' . "Electricity Top Up",
+                'channel' => 'electricity',
+                'email' => $electricemail,
+                'mobile' => $meterMobileNumber,
+                'meterid' => base64_decode($meterid)
+            ];
+            return $this->redirectToPayment($electricamount, $electricemail, $metadata);
+        }
+    }
+
 
     public function handleGatewayCallback(Request $request)
     {
@@ -337,7 +438,7 @@ class transactController extends Controller
                                 Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
                                 return view('settle.payment-success', compact('transactionDetails'));
                             } elseif ($transactionData['status'] == 'Processing') {
-                                Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
+                                Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Processing'));
                                 return view('settle.payment-pending', compact('transactionDetails'));
                             } else {
                                 return view('settle.payment-failure', compact('transactionDetails'));
@@ -374,7 +475,48 @@ class transactController extends Controller
                                 Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
                                 return view('settle.payment-success', compact('transactionDetails'));
                             } elseif ($transactionData['status'] == 'Processing') {
-                                Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
+                                Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Processing'));
+                                return view('settle.payment-pending', compact('transactionDetails'));
+                            } else {
+                                return view('settle.payment-failure', compact('transactionDetails'));
+                            }
+                        }
+                    } elseif ($metadataChannel == 'electricity') {
+                        $electricity = Electricity::where('service_id', $transactionDetails['data']['metadata']['provider'])->first();
+
+                        if ($electricity) {
+                            $mailData = [
+                                'transact' => $order_id,
+                                'network' => $electricity->provider,
+                                'amount' => $transactionData['amount'],
+                                'meternumber' => $transactionDetails['data']['metadata']['meternumber'],
+                            ];
+                            $transcriptId = Str::random(10);
+
+                            $electricitydata = $electric = electricity($transactionDetails['data']['metadata']['provider'], $transactionDetails['data']['metadata']['meternumber'], $transactionData['amount'], $transactionDetails['data']['metadata']['email'], $transactionDetails['data']['metadata']['mobile'], $transcriptId, $transactionDetails['data']['metadata']['meterid']);
+
+                            if ($electricitydata['message'] == 'success' && $electricitydata['details']['status']) {
+                                $transactionData['status'] = 'Approved';
+                            } elseif ($electricitydata['message'] == 'success' && !$electricitydata['details']['status']) {
+                                $transactionData['status'] = 'Processing';
+                            } else {
+                                $transactionData['status'] = 'failure';
+                            }
+
+                            Transaction::create($transactionData);
+
+                            $mailData = [
+                                'transact' => $order_id,
+                                'provider' => $electricity->provider,
+                                'token' => $electricitydata['details']['details']['token'],
+                                'amount' => $transactionData['amount'],
+                            ];
+
+                            if ($transactionData['status'] == 'Approved') {
+                                Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Successful'));
+                                return view('settle.payment-success', compact('transactionDetails'));
+                            } elseif ($transactionData['status'] == 'Processing') {
+                                Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
                                 return view('settle.payment-pending', compact('transactionDetails'));
                             } else {
                                 return view('settle.payment-failure', compact('transactionDetails'));

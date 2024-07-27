@@ -63,16 +63,15 @@
 
             <!-- Primary Navigation
         ============================================= -->
-            <nav class="primary-menu navbar navbar-expand-lg">
-              <div id="header-nav" class="collapse navbar-collapse">
-                <ul class="navbar-nav">
-                  <li ><a href="{{URL('/')}}">Home</a></li>
-                  <li ><a href="{{URL('/status')}}">Status</a></li>
-                  <li ><a href="{{URL('/faq')}}">FAQs</a></li>
-                  <li ><a href="{{URL('/support')}}">Support</a></li>
-                </ul>
-              </div>
-            </nav>
+        <nav class="primary-menu navbar navbar-expand-lg">
+          <div id="header-nav" class="collapse navbar-collapse">
+              <ul class="navbar-nav">
+                  <li class="active"><a href="{{URL('/')}}">Home</a></li>
+                  <li><a href="{{URL('/status')}}">Status</a></li>
+                  <li><a href="{{URL('/support')}}">Support</a></li>
+              </ul>
+          </div>
+      </nav>
             <!-- Primary Navigation end -->
 
             <!-- Collapse Button
@@ -84,16 +83,7 @@
     =============================== -->
             <nav class="login-signup navbar navbar-expand">
               <ul class="navbar-nav">
-                {{-- @if (Session::has('LogUser'))
-                <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
-                  href="{{Route('account')}}">Dashboard</a></li>
-                  @else
-                  <li><a href="{{ route('signin')}}">Sign In</a> </li>
-                  <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
-                          href="{{Route('signup')}}">Sign
-                          Up</a></li>
-                @endif --}}
-
+                
                 @guest
                     @if (Route::has('signin'))
                         <li><a href="{{ route('signin')}}">Sign In</a> </li>

@@ -97,7 +97,6 @@ Route::post('/payment/webhook', [App\Http\Controllers\transactController::class,
 Route::post('/chat/whatsapp', [App\Http\Controllers\whatsappController::class, 'whatsAppHandle']);
 Route::post('/chat/telegram', [App\Http\Controllers\telegramController::class, 'webhook']);
 Route::get('/set-webhook', [App\Http\Controllers\telegramController::class, 'setWebhook']);
-
 // Route::get('/webchat', [App\Http\Controllers\transactController::class, 'whatsApp']);
 // Route::get('/btc', [App\Http\Controllers\transactController::class, 'BTCaddress']);
 // Route::get('/btcaccount', [App\Http\Controllers\transactController::class, 'address']);
@@ -120,6 +119,12 @@ Route::get('airtime-payment-success', [App\Http\Controllers\transactController::
 Route::get('data', [App\Http\Controllers\transactController::class, 'showOrder'])->name('data')->defaults('type', 'data');
 Route::any('data-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\transactController::class, 'processData'])->name('data-pay');
 Route::get('data-payment-success', [App\Http\Controllers\transactController::class, 'showDataPaymentSuccess']);
+
+// Electricity route and view
+Route::get('electricity', [App\Http\Controllers\transactController::class, 'showOrder'])->name('electricity')->defaults('type', 'electricity');
+Route::any('electricity-pay/{electricselect}/{meternumber}/{electricamount}/{meterMobileNumber}/{electricemail}/{meterid}/', [App\Http\Controllers\transactController::class, 'processElectricity'])->name('electricity-pay');
+Route::get('electricity-payment-success', [App\Http\Controllers\transactController::class, 'showElectricityPaymentSuccess']);
+Route::get('/electvent', [App\Http\Controllers\electricityController::class, 'electvent']);
 
 Route::get('/datacheck', [App\Http\Controllers\transactController::class, 'dataApi']);
 

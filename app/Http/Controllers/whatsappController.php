@@ -761,6 +761,7 @@ class whatsappController extends Controller
                 })->orderByDesc('created_at')->get();
 
                 if ($transactions->isNotEmpty()) {
+                    WhatsappApi::where('whatsappNumber', $number)->delete();
                     $whatsAppService->whatsApp($number, view('template.whatsapp.transactview', compact('transactions'))->render());
                 } else {
                     WhatsappApi::where('whatsappNumber', $number)->delete();
