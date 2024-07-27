@@ -25,7 +25,7 @@ class CalculateCashback extends Command
     {
         $whatsAppService = app(WhatsAppService::class);
         $users = User::with('wallet')->select('id', 'email', 'whatsappNumber', 'number', 'telegram_id')->get();
-        $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up'];
+        $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up', 'PHED Electricity Top Up'];
 
         foreach ($users as $user) {
             // Ensure the wallet relationship exists for the user

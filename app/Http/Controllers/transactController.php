@@ -364,7 +364,8 @@ class transactController extends Controller
     public function handleGatewayCallback(Request $request)
     {
         $paystack = new Paystack();
-        $transactionDetails = $paystack->getPaymentData($request->input('trxref'));
+        $trxref = $request->input('trxref');
+        $transactionDetails = $paystack->getPaymentData($trxref);
 
         // Check if payment is successful
         if (isset($transactionDetails['data']['status']) && $transactionDetails['data']['status'] == 'success') {
