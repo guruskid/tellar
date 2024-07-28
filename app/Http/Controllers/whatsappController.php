@@ -756,7 +756,7 @@ class whatsappController extends Controller
                     'lastName' => ucfirst($whatsappuser->lName),
                 ])->render();
                 $whatsAppService->whatsApp($number, $responseMessage);
-            } elseif ((filter_var($message, FILTER_VALIDATE_EMAIL) || Str::length($message) === 10) && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->type === 'transaction' && $whatsappapi->response === '4') {
+            } elseif ((filter_var($message, FILTER_VALIDATE_EMAIL) || Str::length($message) === 10) && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->type === 'transaction' && $whatsappapi->response === '47') {
                 $transactions = Transaction::where(function ($query) use ($message) {
                     $query->where('email', $message)
                         ->orWhere('order_id', $message);
