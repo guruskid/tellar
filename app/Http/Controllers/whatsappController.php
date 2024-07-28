@@ -710,9 +710,11 @@ class whatsappController extends Controller
                     }
                 }
             } elseif ($message === '3' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
+                $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
+            } elseif ($message === '4' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
                 // $whatsAppService->whatsApp($number, 'Wallet Top Up, is been work on');
                 $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
-                $responseMessage = view('template.whatsapp.wallet', [
+                $responseMessage = view('template.whatsapp.account', [
                     'firstName' => ucfirst($whatsappuser->fName),
                     'lastName' => ucfirst($whatsappuser->lName),
                     'walletBalance' => $wallet->current_balance,
@@ -744,7 +746,7 @@ class whatsappController extends Controller
                     WhatsappApi::where('whatsappNumber', $number)->delete();
                     $whatsAppService->whatsApp($number, $responseMessage);
                 }
-            } elseif ($message === '4' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
+            } elseif ($message === '47' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
                 WhatsappApi::updateOrCreate(
                     ['whatsappNumber' => $number],
                     ['type' => 'transaction', 'response' => $message]
@@ -831,23 +833,24 @@ class whatsappController extends Controller
 
                             // Send Mail to user
                             Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.airtime', $transactionType . ' Successful'));
+                            $whatsAppService->whatsApp($number, view('template.whatsapp.airtimetopup', compact('mailData'))->render());
 
                             // Check if the number starts with "0" and its length is 11
-                            if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
-                                // Replace the "0" with "234" to get the international format
-                                $internationalNumber = "234" . substr($recipientNumber, 1);
-                            } else {
-                                // If the number is not in the expected format, use the original number
-                                $internationalNumber = $recipientNumber;
-                            }
+                            // if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
+                            //     // Replace the "0" with "234" to get the international format
+                            //     $internationalNumber = "234" . substr($recipientNumber, 1);
+                            // } else {
+                            //     // If the number is not in the expected format, use the original number
+                            //     $internationalNumber = $recipientNumber;
+                            // }
 
                             // Send WhatsApp message
-                            if ($whatsappapi->responseChoice == 'third') {
-                                $numbers = [$number, $internationalNumber];
-                                $whatsAppService->whatsApp($numbers, view('template.whatsapp.airtimetopup', compact('mailData'))->render());
-                            } else {
-                                $whatsAppService->whatsApp($number, view('template.whatsapp.airtimetopup', compact('mailData'))->render());
-                            }
+                            // if ($whatsappapi->responseChoice == 'third') {
+                            //     $numbers = [$number, $internationalNumber];
+                            //     $whatsAppService->whatsApp($numbers, view('template.whatsapp.airtimetopup', compact('mailData'))->render());
+                            // } else {
+                            //     $whatsAppService->whatsApp($number, view('template.whatsapp.airtimetopup', compact('mailData'))->render());
+                            // }
                         } elseif (isset($airtimedata['message']) && $airtimedata['message'] == 'failure' && isset($airtimedata['details']['status']) && $airtimedata['details']['status']) {
 
                             // Example transaction type
@@ -882,23 +885,24 @@ class whatsappController extends Controller
 
                             // Send Mail to user
                             Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.fail', $transactionType . ' Failed'));
+                            $whatsAppService->whatsApp($number, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
 
                             // Check if the number starts with "0" and its length is 11
-                            if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
-                                // Replace the "0" with "234" to get the international format
-                                $internationalNumber = "234" . substr($recipientNumber, 1);
-                            } else {
-                                // If the number is not in the expected format, use the original number
-                                $internationalNumber = $recipientNumber;
-                            }
+                            // if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
+                            //     // Replace the "0" with "234" to get the international format
+                            //     $internationalNumber = "234" . substr($recipientNumber, 1);
+                            // } else {
+                            //     // If the number is not in the expected format, use the original number
+                            //     $internationalNumber = $recipientNumber;
+                            // }
 
                             // Send WhatsApp message
-                            if ($whatsappapi->responseChoice == 'third') {
-                                $numbers = [$number, $internationalNumber];
-                                $whatsAppService->whatsApp($numbers, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
-                            } else {
-                                $whatsAppService->whatsApp($number, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
-                            }
+                            // if ($whatsappapi->responseChoice == 'third') {
+                            //     $numbers = [$number, $internationalNumber];
+                            //     $whatsAppService->whatsApp($numbers, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
+                            // } else {
+                            //     $whatsAppService->whatsApp($number, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
+                            // }
                         }
                     }
                 } elseif ($whatsappapi->type == 'data') {
@@ -973,23 +977,24 @@ class whatsappController extends Controller
 
                             // Send Mail to user
                             Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.data', $transactionType . ' Successful'));
+                            $whatsAppService->whatsApp($number, view('template.whatsapp.datatopup', compact('mailData'))->render());
 
                             // Check if the number starts with "0" and its length is 11
-                            if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
-                                // Replace the "0" with "234" to get the international format
-                                $internationalNumber = "234" . substr($recipientNumber, 1);
-                            } else {
-                                // If the number is not in the expected format, use the original number
-                                $internationalNumber = $recipientNumber;
-                            }
+                            // if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
+                            //     // Replace the "0" with "234" to get the international format
+                            //     $internationalNumber = "234" . substr($recipientNumber, 1);
+                            // } else {
+                            //     // If the number is not in the expected format, use the original number
+                            //     $internationalNumber = $recipientNumber;
+                            // }
 
                             // Send WhatsApp message
-                            if ($whatsappapi->responseChoice == 'third') {
-                                $numbers = [$number, $internationalNumber];
-                                $whatsAppService->whatsApp($numbers, view('template.whatsapp.datatopup', compact('mailData'))->render());
-                            } else {
-                                $whatsAppService->whatsApp($number, view('template.whatsapp.datatopup', compact('mailData'))->render());
-                            }
+                            // if ($whatsappapi->responseChoice == 'third') {
+                            //     $numbers = [$number, $internationalNumber];
+                            //     $whatsAppService->whatsApp($numbers, view('template.whatsapp.datatopup', compact('mailData'))->render());
+                            // } else {
+                            //     $whatsAppService->whatsApp($number, view('template.whatsapp.datatopup', compact('mailData'))->render());
+                            // }
                         } elseif (isset($data['message']) && $data['message'] == 'failure' && isset($data['details']['status']) && $data['details']['status']) {
                             // Wallet balance added on a failure
                             $wallet->increment('current_balance', $price);
@@ -1020,23 +1025,24 @@ class whatsappController extends Controller
 
                             // Send Mail to user
                             Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.fail', $transactionType . ' Failed'));
+                            $whatsAppService->whatsApp($number, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
 
                             // Check if the number starts with "0" and its length is 11
-                            if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
-                                // Replace the "0" with "234" to get the international format
-                                $internationalNumber = "234" . substr($recipientNumber, 1);
-                            } else {
-                                // If the number is not in the expected format, use the original number
-                                $internationalNumber = $recipientNumber;
-                            }
+                            // if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
+                            //     // Replace the "0" with "234" to get the international format
+                            //     $internationalNumber = "234" . substr($recipientNumber, 1);
+                            // } else {
+                            //     // If the number is not in the expected format, use the original number
+                            //     $internationalNumber = $recipientNumber;
+                            // }
 
                             // Send WhatsApp message
-                            if ($whatsappapi->responseChoice == 'third') {
-                                $numbers = [$number, $internationalNumber];
-                                $whatsAppService->whatsApp($numbers, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
-                            } else {
-                                $whatsAppService->whatsApp($number, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
-                            }
+                            // if ($whatsappapi->responseChoice == 'third') {
+                            //     $numbers = [$number, $internationalNumber];
+                            //     $whatsAppService->whatsApp($numbers, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
+                            // } else {
+                            //     $whatsAppService->whatsApp($number, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
+                            // }
                         } else {
                             // Wallet Increase
                             $wallet->increment('current_balance', $price);

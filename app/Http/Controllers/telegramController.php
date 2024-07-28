@@ -923,10 +923,12 @@ class telegramController extends Controller
                         }
                     }
                 } elseif ($text == '3' && $telegramapi && $telegramapi->initial_greeting === 'hello') {
+                    TelegramApi::where('telegram_username', $username)->delete();
+                } elseif ($text == '4' && $telegramapi && $telegramapi->initial_greeting === 'hello') {
                     $wallet = Wallet::where('user_id', $telegramuser->id)->first();
                     Telegram::sendMessage([
                         'chat_id' => $chatId,
-                        'text' => view('template.telegram.wallet', [
+                        'text' => view('template.telegram.account', [
                             'firstName' => ucfirst($telegramuser->fName),
                             'lastName' => ucfirst($telegramuser->lName),
                             'walletBalance' => $wallet->current_balance,
@@ -960,7 +962,7 @@ class telegramController extends Controller
                         ]);
                         TelegramApi::where('telegram_username', $username)->delete();
                     }
-                } elseif ($text == '4' && $telegramapi && $telegramapi->initial_greeting === 'hello') {
+                } elseif ($text == '47' && $telegramapi && $telegramapi->initial_greeting === 'hello') {
                     TelegramApi::updateOrCreate(
                         ['telegram_username' => $username],
                         ['type' => 'transaction', 'response' => $text]
@@ -1058,29 +1060,33 @@ class telegramController extends Controller
                                 Mail::to($telegramuser->email)->send(new Mailer($mailData, 'template.airtime', $transactionType . ' Successful'));
 
                                 // Check if the number starts with "0" and its length is 11
-                                if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
-                                    // Replace the "0" with "234" to get the international format
-                                    $internationalNumber = "234" . substr($recipientNumber, 1);
-                                } else {
-                                    // If the number is not in the expected format, use the original number
-                                    $internationalNumber = $recipientNumber;
-                                }
+                                // if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
+                                //     // Replace the "0" with "234" to get the international format
+                                //     $internationalNumber = "234" . substr($recipientNumber, 1);
+                                // } else {
+                                //     // If the number is not in the expected format, use the original number
+                                //     $internationalNumber = $recipientNumber;
+                                // }
 
                                 // Send WhatsApp message
-                                if ($telegramapi->responseChoice == 'third') {
-                                    $numbers = [$telegramuser->whatsappNumber, $internationalNumber];
-                                    Telegram::sendMessage([
-                                        'chat_id' => $chatId,
-                                        'text' => view('template.telegram.airtimetopup', compact('mailData'))->render(),
-                                    ]);
-                                    $whatsAppService->whatsApp($numbers, view('template.whatsapp.airtimetopup', compact('mailData'))->render());
-                                } else {
-                                    Telegram::sendMessage([
-                                        'chat_id' => $chatId,
-                                        'text' => view('template.telegram.airtimetopup', compact('mailData'))->render(),
-                                    ]);
-                                    $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.airtimetopup', compact('mailData'))->render());
-                                }
+                                Telegram::sendMessage([
+                                    'chat_id' => $chatId,
+                                    'text' => view('template.telegram.airtimetopup', compact('mailData'))->render(),
+                                ]);
+                                // if ($telegramapi->responseChoice == 'third') {
+                                //     $numbers = [$telegramuser->whatsappNumber, $internationalNumber];
+                                //     Telegram::sendMessage([
+                                //         'chat_id' => $chatId,
+                                //         'text' => view('template.telegram.airtimetopup', compact('mailData'))->render(),
+                                //     ]);
+                                //     $whatsAppService->whatsApp($numbers, view('template.whatsapp.airtimetopup', compact('mailData'))->render());
+                                // } else {
+                                //     Telegram::sendMessage([
+                                //         'chat_id' => $chatId,
+                                //         'text' => view('template.telegram.airtimetopup', compact('mailData'))->render(),
+                                //     ]);
+                                //     $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.airtimetopup', compact('mailData'))->render());
+                                // }
                             } elseif (isset($airtimedata['message']) && $airtimedata['message'] == 'failure' && isset($airtimedata['details']['status']) && $airtimedata['details']['status']) {
 
                                 // Example transaction type
@@ -1118,29 +1124,33 @@ class telegramController extends Controller
                                 Mail::to($telegramuser->email)->send(new Mailer($mailData, 'template.fail', $transactionType . ' Failed'));
 
                                 // Check if the number starts with "0" and its length is 11
-                                if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
-                                    // Replace the "0" with "234" to get the international format
-                                    $internationalNumber = "234" . substr($recipientNumber, 1);
-                                } else {
-                                    // If the number is not in the expected format, use the original number
-                                    $internationalNumber = $recipientNumber;
-                                }
+                                // if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
+                                //     // Replace the "0" with "234" to get the international format
+                                //     $internationalNumber = "234" . substr($recipientNumber, 1);
+                                // } else {
+                                //     // If the number is not in the expected format, use the original number
+                                //     $internationalNumber = $recipientNumber;
+                                // }
 
                                 // Send WhatsApp message
-                                if ($telegramapi->responseChoice == 'third') {
-                                    $numbers = [$telegramuser->whatsappNumber, $internationalNumber];
-                                    Telegram::sendMessage([
-                                        'chat_id' => $chatId,
-                                        'text' => view('template.telegram.fail', compact('mailData', 'transactionType'))->render(),
-                                    ]);
-                                    $whatsAppService->whatsApp($numbers, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
-                                } else {
-                                    Telegram::sendMessage([
-                                        'chat_id' => $chatId,
-                                        'text' => view('template.telegram.fail', compact('mailData', 'transactionType'))->render(),
-                                    ]);
-                                    $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
-                                }
+                                Telegram::sendMessage([
+                                    'chat_id' => $chatId,
+                                    'text' => view('template.telegram.fail', compact('mailData', 'transactionType'))->render(),
+                                ]);
+                                // if ($telegramapi->responseChoice == 'third') {
+                                //     $numbers = [$telegramuser->whatsappNumber, $internationalNumber];
+                                //     Telegram::sendMessage([
+                                //         'chat_id' => $chatId,
+                                //         'text' => view('template.telegram.fail', compact('mailData', 'transactionType'))->render(),
+                                //     ]);
+                                //     $whatsAppService->whatsApp($numbers, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
+                                // } else {
+                                //     Telegram::sendMessage([
+                                //         'chat_id' => $chatId,
+                                //         'text' => view('template.telegram.fail', compact('mailData', 'transactionType'))->render(),
+                                //     ]);
+                                //     $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
+                                // }
                             }
                         }
                     } elseif ($telegramapi->type == 'data') {
@@ -1221,29 +1231,33 @@ class telegramController extends Controller
                                 Mail::to($telegramuser->email)->send(new Mailer($mailData, 'template.data', $transactionType . ' Successful'));
 
                                 // Check if the number starts with "0" and its length is 11
-                                if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
-                                    // Replace the "0" with "234" to get the international format
-                                    $internationalNumber = "234" . substr($recipientNumber, 1);
-                                } else {
-                                    // If the number is not in the expected format, use the original number
-                                    $internationalNumber = $recipientNumber;
-                                }
+                                // if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
+                                //     // Replace the "0" with "234" to get the international format
+                                //     $internationalNumber = "234" . substr($recipientNumber, 1);
+                                // } else {
+                                //     // If the number is not in the expected format, use the original number
+                                //     $internationalNumber = $recipientNumber;
+                                // }
 
                                 // Send WhatsApp message
-                                if ($telegramapi->responseChoice == 'third') {
-                                    $numbers = [$telegramuser->whatsappNumber, $internationalNumber];
-                                    Telegram::sendMessage([
-                                        'chat_id' => $chatId,
-                                        'text' => view('template.telegram.datatopup', compact('mailData'))->render(),
-                                    ]);
-                                    $whatsAppService->whatsApp($numbers, view('template.whatsapp.datatopup', compact('mailData'))->render());
-                                } else {
-                                    Telegram::sendMessage([
-                                        'chat_id' => $chatId,
-                                        'text' => view('template.telegram.datatopup', compact('mailData'))->render(),
-                                    ]);
-                                    $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.datatopup', compact('mailData'))->render());
-                                }
+                                Telegram::sendMessage([
+                                    'chat_id' => $chatId,
+                                    'text' => view('template.telegram.datatopup', compact('mailData'))->render(),
+                                ]);
+                                // if ($telegramapi->responseChoice == 'third') {
+                                //     $numbers = [$telegramuser->whatsappNumber, $internationalNumber];
+                                //     Telegram::sendMessage([
+                                //         'chat_id' => $chatId,
+                                //         'text' => view('template.telegram.datatopup', compact('mailData'))->render(),
+                                //     ]);
+                                //     $whatsAppService->whatsApp($numbers, view('template.whatsapp.datatopup', compact('mailData'))->render());
+                                // } else {
+                                //     Telegram::sendMessage([
+                                //         'chat_id' => $chatId,
+                                //         'text' => view('template.telegram.datatopup', compact('mailData'))->render(),
+                                //     ]);
+                                //     $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.datatopup', compact('mailData'))->render());
+                                // }
                             } elseif (isset($data['message']) && $data['message'] == 'failure' && isset($data['details']['status']) && $data['details']['status']) {
                                 // Wallet balance added on a failure
                                 $wallet->increment('current_balance', $price);
@@ -1276,29 +1290,33 @@ class telegramController extends Controller
                                 Mail::to($telegramuser->email)->send(new Mailer($mailData, 'template.fail', $transactionType . ' Failed'));
 
                                 // Check if the number starts with "0" and its length is 11
-                                if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
-                                    // Replace the "0" with "234" to get the international format
-                                    $internationalNumber = "234" . substr($recipientNumber, 1);
-                                } else {
-                                    // If the number is not in the expected format, use the original number
-                                    $internationalNumber = $recipientNumber;
-                                }
+                                // if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
+                                //     // Replace the "0" with "234" to get the international format
+                                //     $internationalNumber = "234" . substr($recipientNumber, 1);
+                                // } else {
+                                //     // If the number is not in the expected format, use the original number
+                                //     $internationalNumber = $recipientNumber;
+                                // }
 
                                 // Send WhatsApp message
-                                if ($telegramapi->responseChoice == 'third') {
-                                    $numbers = [$telegramuser->whatsappNumber, $internationalNumber];
-                                    Telegram::sendMessage([
-                                        'chat_id' => $chatId,
-                                        'text' => view('template.telegram.fail', compact('mailData', 'transactionType'))->render(),
-                                    ]);
-                                    $whatsAppService->whatsApp($numbers, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
-                                } else {
-                                    Telegram::sendMessage([
-                                        'chat_id' => $chatId,
-                                        'text' => view('template.telegram.fail', compact('mailData', 'transactionType'))->render(),
-                                    ]);
-                                    $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
-                                }
+                                Telegram::sendMessage([
+                                    'chat_id' => $chatId,
+                                    'text' => view('template.telegram.fail', compact('mailData', 'transactionType'))->render(),
+                                ]);
+                                // if ($telegramapi->responseChoice == 'third') {
+                                //     $numbers = [$telegramuser->whatsappNumber, $internationalNumber];
+                                //     Telegram::sendMessage([
+                                //         'chat_id' => $chatId,
+                                //         'text' => view('template.telegram.fail', compact('mailData', 'transactionType'))->render(),
+                                //     ]);
+                                //     $whatsAppService->whatsApp($numbers, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
+                                // } else {
+                                //     Telegram::sendMessage([
+                                //         'chat_id' => $chatId,
+                                //         'text' => view('template.telegram.fail', compact('mailData', 'transactionType'))->render(),
+                                //     ]);
+                                //     $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
+                                // }
                             } else {
                                 // Wallet Increase
                                 $wallet->increment('current_balance', $price);
