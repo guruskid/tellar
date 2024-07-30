@@ -666,6 +666,11 @@ class transactController extends Controller
                 'channel' => $payload->metadata->channel ?? null,
                 'network' => $payload->metadata->network ?? null,
                 'number' => $payload->metadata->number ?? null,
+                'meternumber' => $payload->metadata->meternumber ?? null,
+                'provider' => $payload->metadata->provider ?? null,
+                'meter_email' => $payload->metadata->meter_email ?? null,
+                'mobile' => $payload->metadata->mobile ?? null,
+                'meterid' => $payload->metadata->meterid ?? null,
             ];
 
 
@@ -822,6 +827,47 @@ class transactController extends Controller
                                 return view('settle.payment-failure', compact('transactionDetails'));
                             }
                         }
+                    } elseif ($transactionDetails['channel'] === 'electricity') {
+                        $electricity = Electricity::where('service_id', $transactionDetails['provider'])->first();
+
+                        if ($electricity) {
+                            $mailData = [
+                                'transact' => $transactionDetails['order_id'],
+                                'network' => $electricity->provider,
+                                'amount' => $transactionData['amount'],
+                                'meternumber' => $transactionDetails['meternumber'],
+                            ];
+                            $transcriptId = Str::random(10);
+
+                            $electricitydata = $electric = electricity($transactionDetails['provider'], $transactionDetails['meternumber'], $transactionData['amount'], $transactionDetails['meter_email'], $transactionDetails['mobile'], $transcriptId, $transactionDetails['meterid']);
+
+                            if ($electricitydata['message'] == 'success' && $electricitydata['details']['status']) {
+                                $transactionData['status'] = 'Approved';
+                            } elseif ($electricitydata['message'] == 'success' && !$electricitydata['details']['status']) {
+                                $transactionData['status'] = 'Processing';
+                            } else {
+                                $transactionData['status'] = 'failure';
+                            }
+
+                            Transaction::create($transactionData);
+
+                            $mailData = [
+                                'transact' => $transactionDetails['order_id'],
+                                'provider' => $electricity->provider,
+                                'token' => $electricitydata['details']['details']['token'],
+                                'amount' => $transactionData['amount'],
+                            ];
+
+                            if ($transactionData['status'] == 'Approved') {
+                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Successful'));
+                                return view('settle.payment-success', compact('transactionDetails'));
+                            } elseif ($transactionData['status'] == 'Processing') {
+                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
+                                return view('settle.payment-pending', compact('transactionDetails'));
+                            } else {
+                                return view('settle.payment-failure', compact('transactionDetails'));
+                            }
+                        }
                     } elseif ($transactionDetails['channel'] === 'wallet' && $user) {
                         // Wallet channel logic
                         $mailData = [
@@ -934,6 +980,47 @@ class transactController extends Controller
                             }
                         } else {
                             return view('settle.payment-failure', compact('transactionDetails'));
+                        }
+                    } elseif ($transactionDetails['channel'] === 'electricity') {
+                        $electricity = Electricity::where('service_id', $transactionDetails['provider'])->first();
+
+                        if ($electricity) {
+                            $mailData = [
+                                'transact' => $transactionDetails['order_id'],
+                                'network' => $electricity->provider,
+                                'amount' => $transactionData['amount'],
+                                'meternumber' => $transactionDetails['meternumber'],
+                            ];
+                            $transcriptId = Str::random(10);
+
+                            $electricitydata = $electric = electricity($transactionDetails['provider'], $transactionDetails['meternumber'], $transactionData['amount'], $transactionDetails['meter_email'], $transactionDetails['mobile'], $transcriptId, $transactionDetails['meterid']);
+
+                            if ($electricitydata['message'] == 'success' && $electricitydata['details']['status']) {
+                                $transactionData['status'] = 'Approved';
+                            } elseif ($electricitydata['message'] == 'success' && !$electricitydata['details']['status']) {
+                                $transactionData['status'] = 'Processing';
+                            } else {
+                                $transactionData['status'] = 'failure';
+                            }
+
+                            Transaction::create($transactionData);
+
+                            $mailData = [
+                                'transact' => $transactionDetails['order_id'],
+                                'provider' => $electricity->provider,
+                                'token' => $electricitydata['details']['details']['token'],
+                                'amount' => $transactionData['amount'],
+                            ];
+
+                            if ($transactionData['status'] == 'Approved') {
+                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Successful'));
+                                return view('settle.payment-success', compact('transactionDetails'));
+                            } elseif ($transactionData['status'] == 'Processing') {
+                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
+                                return view('settle.payment-pending', compact('transactionDetails'));
+                            } else {
+                                return view('settle.payment-failure', compact('transactionDetails'));
+                            }
                         }
                     } elseif ($transactionDetails['channel'] === 'wallet' && $user) {
                         // Wallet channel logic
