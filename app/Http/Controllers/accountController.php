@@ -258,7 +258,7 @@ class accountController extends Controller
             $user->save();
 
             $message = "
-Hi there,
+My Boss,
 
 Welcome back to *Tellar*! 🎉
 

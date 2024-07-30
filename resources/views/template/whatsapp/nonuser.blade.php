@@ -1,4 +1,4 @@
-Hi there,
+My Boss,
 
 Welcome to *Tellar*! 🎉
 

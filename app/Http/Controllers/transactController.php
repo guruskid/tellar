@@ -17,6 +17,7 @@ use App\Models\Dataprice;
 use Illuminate\Support\Facades\Crypt;
 use App\Services\WhatsAppService;
 use Telegram\Bot\Laravel\Facades\Telegram;
+use Illuminate\Support\Facades\Log;
 
 class transactController extends Controller
 {
@@ -352,7 +353,7 @@ class transactController extends Controller
                 'order_id' => Str::random(10),
                 'subject' => $electricity->provider . ' ' . "Electricity Top Up",
                 'channel' => 'electricity',
-                'email' => $electricemail,
+                'meter_email' => $electricemail,
                 'mobile' => $meterMobileNumber,
                 'meterid' => base64_decode($meterid)
             ];
@@ -365,28 +366,51 @@ class transactController extends Controller
     {
         $paystack = new Paystack();
         $trxref = $request->input('trxref');
-        $transactionDetails = $paystack->getPaymentData($trxref);
+        $transactionDatas = $paystack->getPaymentData($trxref);
 
         // Check if payment is successful
-        if (isset($transactionDetails['data']['status']) && $transactionDetails['data']['status'] == 'success') {
-            $order_id = $transactionDetails['data']['metadata']['order_id'];
+        if (isset($transactionDatas['data']['status']) && $transactionDatas['data']['status'] == 'success') {
+
+            $transactionDetails = [
+                'order_id' => $transactionDatas['data']['metadata']['order_id'] ?? null,
+                'subject' => $transactionDatas['data']['metadata']['subject'] ?? null,
+                'transaction_date' => $transactionDatas['data']['paid_at'] ?? null,
+                'amount' => $transactionDatas['data']['amount'] / 100 ?? null,
+                'status' => $transactionDatas['data']['status'] ?? null,
+                'network' => $transactionDatas['data']['metadata']['network'] ?? null,
+                'email' => $transactionDatas['data']['customer']['email'] ?? null,
+                'number' => $transactionDatas['data']['metadata']['phone'] ?? null,
+                'reference' => $transactionDatas['data']['reference'] ?? null,
+                'customer_code' => $transactionDatas['data']['customer']['customer_code'] ?? null,
+                'pay_channel' => $transactionDatas['data']['channel'] ?? null,
+                'channel' => $transactionDatas['data']['metadata']['channel'] ?? null,
+                'meternumber' => $transactionDatas['data']['metadata']['meternumber'] ?? null,
+                'provider' => $transactionDatas['data']['metadata']['provider'] ?? null,
+                'mobile' => $transactionDatas['data']['metadata']['mobile'] ?? null,
+                'meterid' => $transactionDatas['data']['metadata']['meterid'] ?? null,
+                'meter_email' => $transactionDatas['data']['metadata']['meter_email'] ?? null,
+            ];
+
+            $order_id = $transactionDetails['order_id'];
 
             // Check if the order_id already exists
             if (!Transaction::where('order_id', $order_id)->exists()) {
                 $transactionData = [
                     'order_id'  => $order_id,
-                    'email'     => $transactionDetails['data']['customer']['email'],
-                    'status'    => $transactionDetails['data']['status'],
-                    'amount'    => $transactionDetails['data']['amount'] / 100,
+                    'email'     => $transactionDetails['email'],
+                    'status'    => $transactionDetails['status'],
+                    'amount'    => $transactionDetails['amount'],
                     'channel'   => 'web',
-                    'type'      => $transactionDetails['data']['metadata']['subject'],
-                    'reference' => $transactionDetails['data']['reference'],
-                    'customer'  => $transactionDetails['data']['customer']['customer_code'],
-                    'paid_at'   => $transactionDetails['data']['paid_at'],
+                    'type'      => $transactionDetails['subject'],
+                    'reference' => $transactionDetails['reference'],
+                    'customer'  => $transactionDetails['customer_code'],
+                    'paid_at'   => $transactionDetails['transaction_date'],
+                    'network'   => $transactionDetails['network'],
+                    'number' => $transactionDetails['number'],
                 ];
 
-                if ($transactionDetails['data']['channel'] == 'card') {
-                    $metadataChannel = $transactionDetails['data']['metadata']['channel'];
+                if ($transactionDetails['pay_channel'] == 'card') {
+                    $metadataChannel = $transactionDetails['channel'];
 
                     if ($metadataChannel == 'wallet' && Auth::check()) {
                         // Wallet top-up
@@ -402,12 +426,12 @@ class transactController extends Controller
                         $transactionData['user_id'] = $user->id;
                         Transaction::create($transactionData);
 
-                        Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.wallet', 'Wallet Top Up Successful'));
+                        Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.wallet', 'Wallet Top Up Successful'));
 
                         return view('settle.payment-success', compact('transactionDetails'));
                     } elseif ($metadataChannel == 'data') {
                         // Data purchase
-                        $dataprice = Dataprice::where('productCode', $transactionDetails['data']['metadata']['network'])->first();
+                        $dataprice = Dataprice::where('productCode', $transactionDetails['network'])->first();
 
                         if ($dataprice) {
                             $mailData = [
@@ -416,14 +440,14 @@ class transactController extends Controller
                                 'amount' => $transactionData['amount'],
                                 'datasize' => $dataprice->datasize,
                                 'validity' => $dataprice->validity,
-                                'number' => $transactionDetails['data']['metadata']['number'],
+                                'number' => $transactionDetails['number'],
                             ];
 
                             $service_id = $dataprice->service_id;
                             $requestType = $dataprice->requestType;
                             $originalAmount = $dataprice->originalPrice;
 
-                            $data = dataArtime("beneficiary", $transactionDetails['data']['metadata']['number'], $transactionDetails['data']['metadata']['network'], $originalAmount, $service_id, $requestType);
+                            $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
 
                             if ($data['message'] == 'success' && $data['details']['status']) {
                                 $transactionData['status'] = 'Approved';
@@ -436,10 +460,10 @@ class transactController extends Controller
                             Transaction::create($transactionData);
 
                             if ($transactionData['status'] == 'Approved') {
-                                Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
+                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
                                 return view('settle.payment-success', compact('transactionDetails'));
                             } elseif ($transactionData['status'] == 'Processing') {
-                                Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Processing'));
+                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Processing'));
                                 return view('settle.payment-pending', compact('transactionDetails'));
                             } else {
                                 return view('settle.payment-failure', compact('transactionDetails'));
@@ -447,20 +471,20 @@ class transactController extends Controller
                         }
                     } elseif ($metadataChannel == 'airtime') {
                         // Airtime top-up
-                        $airtime = Airtimeprice::where('service_id', $transactionDetails['data']['metadata']['network'])->first();
+                        $airtime = Airtimeprice::where('service_id', $transactionDetails['network'])->first();
 
                         if ($airtime) {
                             $mailData = [
                                 'transact' => $order_id,
                                 'network' => $airtime->network,
                                 'amount' => $transactionData['amount'],
-                                'number' => $transactionDetails['data']['metadata']['number'],
+                                'number' => $transactionDetails['number'],
                             ];
 
                             $service_id = $airtime->service_id;
                             $service_type = $airtime->service_type;
 
-                            $airtimedata = dataArtime("phoneNumber", $transactionDetails['data']['metadata']['number'], $transactionDetails['data']['metadata']['network'], $transactionData['amount'], $service_id, $service_type);
+                            $airtimedata = dataArtime("phoneNumber", $transactionDetails['number'], $transactionDetails['network'], $transactionData['amount'], $service_id, $service_type);
 
                             if ($airtimedata['message'] == 'success' && $airtimedata['details']['status']) {
                                 $transactionData['status'] = 'Approved';
@@ -473,28 +497,28 @@ class transactController extends Controller
                             Transaction::create($transactionData);
 
                             if ($transactionData['status'] == 'Approved') {
-                                Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
+                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
                                 return view('settle.payment-success', compact('transactionDetails'));
                             } elseif ($transactionData['status'] == 'Processing') {
-                                Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Processing'));
+                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Processing'));
                                 return view('settle.payment-pending', compact('transactionDetails'));
                             } else {
                                 return view('settle.payment-failure', compact('transactionDetails'));
                             }
                         }
                     } elseif ($metadataChannel == 'electricity') {
-                        $electricity = Electricity::where('service_id', $transactionDetails['data']['metadata']['provider'])->first();
+                        $electricity = Electricity::where('service_id', $transactionDetails['provider'])->first();
 
                         if ($electricity) {
                             $mailData = [
                                 'transact' => $order_id,
                                 'network' => $electricity->provider,
                                 'amount' => $transactionData['amount'],
-                                'meternumber' => $transactionDetails['data']['metadata']['meternumber'],
+                                'meternumber' => $transactionDetails['meternumber'],
                             ];
                             $transcriptId = Str::random(10);
 
-                            $electricitydata = $electric = electricity($transactionDetails['data']['metadata']['provider'], $transactionDetails['data']['metadata']['meternumber'], $transactionData['amount'], $transactionDetails['data']['metadata']['email'], $transactionDetails['data']['metadata']['mobile'], $transcriptId, $transactionDetails['data']['metadata']['meterid']);
+                            $electricitydata = $electric = electricity($transactionDetails['provider'], $transactionDetails['meternumber'], $transactionData['amount'], $transactionDetails['meter_email'], $transactionDetails['mobile'], $transcriptId, $transactionDetails['meterid']);
 
                             if ($electricitydata['message'] == 'success' && $electricitydata['details']['status']) {
                                 $transactionData['status'] = 'Approved';
@@ -514,10 +538,10 @@ class transactController extends Controller
                             ];
 
                             if ($transactionData['status'] == 'Approved') {
-                                Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Successful'));
+                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Successful'));
                                 return view('settle.payment-success', compact('transactionDetails'));
                             } elseif ($transactionData['status'] == 'Processing') {
-                                Mail::to($transactionDetails['data']['customer']['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
+                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
                                 return view('settle.payment-pending', compact('transactionDetails'));
                             } else {
                                 return view('settle.payment-failure', compact('transactionDetails'));
@@ -612,8 +636,6 @@ class transactController extends Controller
         $input = $request->getContent();
         $whatsAppService = app(WhatsAppService::class);
 
-        // Log::info($input);
-
         // Define Paystack secret key
         $paystackSecretKey = env('PAYSTACK_SECRET_KEY'); // Make sure to set your secret key in config/services.php
 
@@ -631,20 +653,36 @@ class transactController extends Controller
             // For example, you can retrieve information about the payment
             $payload = $event->data;
 
+            $transactionDetails = [
+                'order_id' => $payload->metadata->order_id ?? null,
+                'subject' => $payload->metadata->subject ?? null,
+                'transaction_date' => $payload->paid_at ?? null,
+                'amount' => $payload->amount / 100 ?? null,
+                'email' => $payload->customer->email ?? null,
+                'reference' => $payload->reference ?? null,
+                'status' => $payload->status ?? null,
+                'customer' => $payload->customer->customer_code ?? null,
+                'pay_channel' => $payload->channel ?? null,
+                'channel' => $payload->metadata->channel ?? null,
+                'network' => $payload->metadata->network ?? null,
+                'number' => $payload->metadata->number ?? null,
+            ];
+
+
             // Find user by email
-            $user = User::where('email', $payload->customer->email)->first();
+            $user = User::where('email', $transactionDetails['email'])->first();
 
             // Check if user exists
-            if ($user && $payload->channel === 'dedicated_nuban') {
+            if ($user && $transactionDetails['pay_channel'] === 'dedicated_nuban') {
                 // Check if the transaction has already been processed
-                $existingTransaction = Transaction::where('reference', $payload->reference)->first();
+                $existingTransaction = Transaction::where('reference', $transactionDetails['reference'])->first();
 
                 if (!$existingTransaction) {
                     // Retrieve the wallet for the user
                     $wallet = Wallet::where('user_id', $user->id)->first();
 
                     // Add the amount to the user's wallet balance
-                    $wallet->current_balance += $payload->amount / 100;
+                    $wallet->current_balance += $transactionDetails['amount'];
                     $wallet->save();
 
                     // Generate a random transaction ID
@@ -653,14 +691,14 @@ class transactController extends Controller
                     // Insert into the transaction table
                     Transaction::create([
                         'order_id' => $transactionId,
-                        'email' => $payload->customer->email,
-                        'status' => $payload->status,
-                        'amount' => $payload->amount / 100,
+                        'email' => $transactionDetails['email'],
+                        'status' => $transactionDetails['status'],
+                        'amount' => $transactionDetails['amount'],
                         'channel' => 'Bank Transfer',
                         'type' => 'Bank Transfer', // You may adjust this as per your business logic
-                        'reference' => $payload->reference,
-                        'customer' => $payload->customer->customer_code,
-                        'paid_at' => $payload->paid_at,
+                        'reference' => $transactionDetails['reference'],
+                        'customer' => $transactionDetails['customer'],
+                        'paid_at' => $transactionDetails['transaction_date'],
                     ]);
 
                     // Prepare data for email
@@ -668,7 +706,7 @@ class transactController extends Controller
                         'fName' => $user->fName,
                         'lName' => $user->lName,
                         'transact' => $transactionId,
-                        'amount' => $payload->amount / 100,
+                        'amount' => $transactionDetails['amount'],
                     ];
 
                     // Send notification
@@ -687,42 +725,42 @@ class transactController extends Controller
                         ]);
                     }
                 }
-            } elseif ($payload->channel === 'bank_transfer') {
-                $existingTransaction = Transaction::where('reference', $payload->reference)->first();
+            } elseif ($transactionDetails['pay_channel'] === 'bank_transfer') {
+                $existingTransaction = Transaction::where('reference', $transactionDetails['reference'])->first();
 
                 $transactionData = [
-                    'order_id' => $event->data->metadata->order_id,
-                    'email' => $event->data->customer->email,
-                    'status' => $event->data->status,
-                    'amount' => $event->data->amount / 100,
+                    'order_id' => $transactionDetails['order_id'],
+                    'email' => $transactionDetails['email'],
+                    'status' => $transactionDetails['status'],
+                    'amount' => $transactionDetails['amount'],
                     'channel' => 'Dynamic Virtual Account',
                     'type' => 'Bank Transfer',
-                    'reference' => $event->data->reference,
-                    'customer' => $event->data->customer->customer_code,
-                    'paid_at' => $event->data->paid_at,
+                    'reference' => $transactionDetails['reference'],
+                    'customer' => $transactionDetails['customer'],
+                    'paid_at' => $transactionDetails['transaction_date'],
                 ];
 
                 if (!$existingTransaction) {
-                    if ($event->data->metadata->channel === 'data') {
+                    if ($transactionDetails['channel'] === 'data') {
                         // Data channel logic
-                        $dataprice = Dataprice::where('productCode', $event->data->metadata->network)->first();
+                        $dataprice = Dataprice::where('productCode', $transactionDetails['network'])->first();
 
                         // Proceed with data logic...
                         if ($dataprice) {
                             $mailData = [
-                                'transact' => $event->data->metadata->order_id,
+                                'transact' => $transactionData['order_id'],
                                 'network' => $dataprice->network,
-                                'amount' => $event->data->amount / 100,
+                                'amount' => $transactionData['amount'],
                                 'datasize' => $dataprice->datasize,
                                 'validity' => $dataprice->validity,
-                                'number' => $event->data->metadata->number,
+                                'number' => $transactionData['customer'],
                             ];
 
                             $service_id = $dataprice->service_id;
                             $requestType = $dataprice->requestType;
                             $originalAmount = $dataprice->originalPrice;
 
-                            $data = dataArtime("beneficiary", $event->data->metadata->number, $event->data->metadata->network, $originalAmount, $service_id, $requestType);
+                            $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
 
                             if ($data['message'] == 'success' && $data['details']['status']) {
                                 $transactionData['status'] = 'Approved';
@@ -737,31 +775,31 @@ class transactController extends Controller
                             if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
                                 Mail::to($event->data->customer->email)->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
                                 if ($transactionData['status'] == 'Approved') {
-                                    return view('settle.payment-success', compact('transactionData'));
+                                    return view('settle.payment-success', compact('transactionDetails'));
                                 } else {
-                                    return view('settle.payment-pending', compact('transactionData'));
+                                    return view('settle.payment-pending', compact('transactionDetails'));
                                 }
                             } else {
-                                return view('settle.payment-failure', compact('transactionData'));
+                                return view('settle.payment-failure', compact('transactionDetails'));
                             }
                         }
-                    } elseif ($event->data->metadata->channel === 'airtime') {
+                    } elseif ($transactionDetails['channel'] === 'airtime') {
                         // Airtime channel logic
-                        $airtime = Airtimeprice::where('service_id', $event->data->metadata->network)->first();
+                        $airtime = Airtimeprice::where('service_id', $transactionDetails['network'])->first();
 
                         // Proceed with airtime logic...
                         if ($airtime) {
                             $mailData = [
-                                'transact' => $event->data->metadata->order_id,
+                                'transact' => $transactionDetails['order_id'],
                                 'network' => $airtime->network,
-                                'amount' => $event->data->amount / 100,
-                                'number' => $event->data->metadata->number,
+                                'amount' => $transactionDetails['amount'],
+                                'number' => $transactionDetails['customer'],
                             ];
 
                             $service_id = $airtime->service_id;
                             $service_type = $airtime->service_type;
 
-                            $airtimedata = dataArtime("phoneNumber", $event->data->metadata->number, $event->data->metadata->network, $event->data->amount / 100, $service_id, $service_type);
+                            $airtimedata = dataArtime("phoneNumber", $transactionDetails['number'], $transactionDetails['network'], $transactionDetails['amount'], $service_id, $service_type);
 
                             if ($airtimedata['message'] == 'success' && $airtimedata['details']['status']) {
                                 $transactionData['status'] = 'Approved';
@@ -774,28 +812,28 @@ class transactController extends Controller
                             Transaction::create($transactionData);
 
                             if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
-                                Mail::to($event->data->customer->email)->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
+                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
                                 if ($transactionData['status'] == 'Approved') {
-                                    return view('settle.payment-success', compact('transactionData'));
+                                    return view('settle.payment-success', compact('transactionDetails'));
                                 } else {
-                                    return view('settle.payment-pending', compact('transactionData'));
+                                    return view('settle.payment-pending', compact('transactionDetails'));
                                 }
                             } else {
-                                return view('settle.payment-failure', compact('transactionData'));
+                                return view('settle.payment-failure', compact('transactionDetails'));
                             }
                         }
-                    } elseif ($event->data->metadata->channel === 'wallet' && $user) {
+                    } elseif ($transactionDetails['channel'] === 'wallet' && $user) {
                         // Wallet channel logic
                         $mailData = [
-                            'transact' => $event->data->metadata->order_id,
-                            'amount' => $event->data->amount / 100, // Convert amount back to naira from kobo
+                            'transact' => $transactionDetails['order_id'],
+                            'amount' => $transactionDetails['amount'], // Convert amount back to naira from kobo
                             'fname' => $user->fName,
                             'lname' => $user->lName,
                         ];
 
                         // Increment user's wallet balance
                         $wallet = Wallet::where('user_id', $user->id)->first();
-                        $wallet->increment('current_balance', $event->data->amount / 100);
+                        $wallet->increment('current_balance', $transactionDetails['amount']);
 
                         // Create a transaction record for wallet top-up
                         $transactionData['type'] = 'Wallet Top Up';
@@ -805,42 +843,42 @@ class transactController extends Controller
                         // Send email notification
                         Mail::to($user->email)->send(new Mailer($mailData, 'template.wallet', 'Wallet Top Up Successful'));
 
-                        return view('settle.payment-success', compact('transactionData'));
+                        return view('settle.payment-success', compact('transactionDetails'));
                     }
                 }
-            } elseif ($payload->channel === 'ussd') {
-                $existingTransaction = Transaction::where('reference', $payload->reference)->first();
+            } elseif ($transactionDetails['pay_channel'] === 'ussd') {
+                $existingTransaction = Transaction::where('reference', $transactionDetails['reference'])->first();
 
                 $transactionData = [
-                    'order_id' => $event->data->metadata->order_id,
-                    'email' => $event->data->customer->email,
-                    'status' => $event->data->status,
-                    'amount' => $event->data->amount / 100,
+                    'order_id' => $transactionDetails['order_id'],
+                    'email' => $transactionDetails['email'],
+                    'status' => $transactionDetails['status'],
+                    'amount' => $transactionDetails['amount'],
                     'channel' => 'ussd',
                     'type' => 'Bank Transfer',
-                    'reference' => $event->data->reference,
-                    'customer' => $event->data->customer->customer_code,
-                    'paid_at' => $event->data->paid_at,
+                    'reference' => $transactionDetails['reference'],
+                    'customer' => $transactionDetails['customer'],
+                    'paid_at' => $transactionDetails['transaction_date'],
                 ];
 
                 if (!$existingTransaction) {
-                    if ($event->data->metadata->channel === 'data') {
-                        $dataprice = Dataprice::where('productCode', $event->data->metadata->network)->first();
+                    if ($transactionDetails['channel'] === 'data') {
+                        $dataprice = Dataprice::where('productCode', $transactionDetails['network'])->first();
 
                         $mailData = [
-                            'transact' => $event->data->metadata->order_id,
+                            'transact' => $transactionDetails['order_id'],
                             'network' => $dataprice->network,
-                            'amount' => $event->data->amount / 100,
+                            'amount' => $transactionDetails['amount'],
                             'datasize' => $dataprice->datasize,
                             'validity' => $dataprice->validity,
-                            'number' => $event->data->metadata->number,
+                            'number' => $transactionDetails['number'],
                         ];
 
                         $service_id = $dataprice->service_id;
                         $requestType = $dataprice->requestType;
                         $originalAmount = $dataprice->originalPrice;
 
-                        $data = dataArtime("beneficiary", $event->data->metadata->number, $event->data->metadata->network, $originalAmount, $service_id, $requestType);
+                        $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
 
                         if ($data['message'] == 'success' && $data['details']['status']) {
                             $transactionData['status'] = 'Approved';
@@ -853,7 +891,7 @@ class transactController extends Controller
                         Transaction::create($transactionData);
 
                         if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
-                            Mail::to($event->data->customer->email)->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
+                            Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
                             if ($transactionData['status'] == 'Approved') {
                                 return view('settle.payment-success', compact('transactionDetails'));
                             } else {
@@ -862,20 +900,20 @@ class transactController extends Controller
                         } else {
                             return view('settle.payment-failure', compact('transactionDetails'));
                         }
-                    } elseif ($event->data->metadata->channel === 'airtime') {
-                        $airtime = Airtimeprice::where('service_id', $event->data->metadata->network)->first();
+                    } elseif ($transactionDetails['channel'] === 'airtime') {
+                        $airtime = Airtimeprice::where('service_id', $transactionDetails['network'])->first();
 
                         $mailData = [
-                            'transact' => $event->data->metadata->order_id,
+                            'transact' => $transactionDetails['order_id'],
                             'network' => $airtime->network,
-                            'amount' => $event->data->amount / 100,
-                            'number' => $event->data->metadata->number,
+                            'amount' => $transactionDetails['amount'],
+                            'number' => $transactionDetails['number'],
                         ];
 
                         $service_id = $airtime->service_id;
                         $service_type = $airtime->service_type;
 
-                        $airtimedata = dataArtime("phoneNumber", $event->data->metadata->number, $event->data->metadata->network, $event->data->amount / 100, $service_id, $service_type);
+                        $airtimedata = dataArtime("phoneNumber", $transactionDetails['number'], $transactionDetails['network'], $transactionDetails['amount'], $service_id, $service_type);
 
                         if ($airtimedata['message'] == 'success' && $airtimedata['details']['status']) {
                             $transactionData['status'] = 'Approved';
@@ -888,7 +926,7 @@ class transactController extends Controller
                         Transaction::create($transactionData);
 
                         if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
-                            Mail::to($event->data->customer->email)->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
+                            Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
                             if ($transactionData['status'] == 'Approved') {
                                 return view('settle.payment-success', compact('transactionDetails'));
                             } else {
@@ -897,18 +935,18 @@ class transactController extends Controller
                         } else {
                             return view('settle.payment-failure', compact('transactionDetails'));
                         }
-                    } elseif ($event->data->metadata->channel === 'wallet' && $user) {
+                    } elseif ($transactionDetails['channel'] === 'wallet' && $user) {
                         // Wallet channel logic
                         $mailData = [
-                            'transact' => $event->data->metadata->order_id,
-                            'amount' => $event->data->amount / 100, // Convert amount back to naira from kobo
+                            'transact' => $transactionDetails['transaction_date'],
+                            'amount' => $transactionDetails['amount'], // Convert amount back to naira from kobo
                             'fname' => $user->fName,
                             'lname' => $user->lName,
                         ];
 
                         // Increment user's wallet balance
                         $wallet = Wallet::where('user_id', $user->id)->first();
-                        $wallet->increment('current_balance', $event->data->amount / 100);
+                        $wallet->increment('current_balance', $transactionDetails['amount']);
 
                         // Create a transaction record for wallet top-up
                         $transactionData['type'] = 'Wallet Top Up';
@@ -918,7 +956,7 @@ class transactController extends Controller
                         // Send email notification
                         Mail::to($user->email)->send(new Mailer($mailData, 'template.wallet', 'Wallet Top Up Successful'));
 
-                        return view('settle.payment-success', compact('transactionData'));
+                        return view('settle.payment-success', compact('transactionDetails'));
                     }
                 }
             }

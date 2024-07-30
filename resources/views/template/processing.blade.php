@@ -60,7 +60,7 @@
                                             <table class="row" width="100%" cellpadding="0" cellspacing="0" border="0">
                                                 <tr>
                                                     <td style="font-size: 24px; line-height: 38px; color: #1B2653;">
-                                                        <span style="font-weight: bold; color: #0071cc;">Hi there,</span>
+                                                        <span style="font-weight: bold; color: #0071cc;">My Boss,</span>
                                                     </td>
                                                 </tr>
                                                 <tr>
