@@ -31,40 +31,109 @@ class PayBack extends Command
     /**
      * Execute the console command.
      */
+    // public function handle()
+    // {
+    //     $whatsAppService = app(WhatsAppService::class);
+    //     $users = User::with('wallet')->select('id', 'email', 'whatsappNumber', 'number', 'telegram_id', 'created_at')->get();
+    //     foreach ($users as $user) {
+    //         // Ensure the wallet relationship exists for the user
+    //         if ($user->wallet && $user->created_at) {
+    //             // Calculate the date 3 months ago from now
+    //             $threeMonthsAgo = Carbon::now()->subMonths(3);
+
+    //             // Check if user joined more than 3 months ago
+    //             if ($user->created_at->lte($threeMonthsAgo)) {
+    //                 $transactions = Transaction::where('email', $user->email)
+    //                     ->where('status', 'Approved')
+    //                     ->where('cashback_processed', 1) // Only consider transactions already processed for cashback
+    //                     ->get();
+
+    //                 foreach ($transactions as $transaction) {
+    //                     // Apply 5% cashback to the transaction amount
+    //                     $paybackAmount = $transaction->amount * 0.05;
+
+    //                     // Increment the current balance
+    //                     $user->wallet->increment('current_balance', $paybackAmount);
+
+    //                     // Mark transactions as processed for payback
+    //                     $transaction->pay_back = 1;
+    //                     $transaction->save();
+
+    //                     $trans = [
+    //                         'user_id' => $user->id,
+    //                         'order_id' => Str::random(10),
+    //                         'email' => $user->email,
+    //                         'status' => 'success',
+    //                         'amount' => $paybackAmount,
+    //                         'type' => '5% Payback',
+    //                         'reference' => Str::random(10),
+    //                         'customer' => $user->number,
+    //                         'paid_at' => now(),
+    //                     ];
+
+    //                     $mailData = [
+    //                         'paybackAmount' => $paybackAmount
+    //                     ];
+
+    //                     Transaction::create($trans);
+    //                     $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.payback', compact('paybackAmount'))->render());
+    //                     Mail::to($user->email)->send(new Mailer($mailData, 'template.payback', ' Payback Successful'));
+
+    //                     // Send Telegram message if the user has a telegram_id
+    //                     if ($user && $user->telegram_id) {
+    //                         $telegramMessage = view('template.telegram.payback', compact('paybackAmount'))->render();
+    //                         Telegram::sendMessage([
+    //                             'chat_id' => $user->telegram_id,
+    //                             'text' => $telegramMessage,
+    //                         ]);
+    //                     }
+    //                 }
+    //             }
+    //         }
+    //     }
+    // }
+
     public function handle()
     {
         $whatsAppService = app(WhatsAppService::class);
         $users = User::with('wallet')->select('id', 'email', 'whatsappNumber', 'number', 'telegram_id', 'created_at')->get();
+
         foreach ($users as $user) {
             // Ensure the wallet relationship exists for the user
             if ($user->wallet && $user->created_at) {
                 // Calculate the date 3 months ago from now
-                $threeMonthsAgo = Carbon::now()->subMonths(3);
+                $monthly = Carbon::now()->subMonths();
 
                 // Check if user joined more than 3 months ago
-                if ($user->created_at->lte($threeMonthsAgo)) {
+                if ($user->created_at->lte($monthly)) {
                     $transactions = Transaction::where('email', $user->email)
                         ->where('status', 'Approved')
                         ->where('cashback_processed', 1) // Only consider transactions already processed for cashback
+                        ->where('pay_back', 0) // Consider only transactions not yet processed for payback
                         ->get();
+
+                    $totalPaybackAmount = 0;
 
                     foreach ($transactions as $transaction) {
                         // Apply 5% cashback to the transaction amount
                         $paybackAmount = $transaction->amount * 0.05;
-
-                        // Increment the current balance
-                        $user->wallet->increment('current_balance', $paybackAmount);
+                        $totalPaybackAmount += $paybackAmount;
 
                         // Mark transactions as processed for payback
                         $transaction->pay_back = 1;
                         $transaction->save();
+                    }
+
+                    if ($totalPaybackAmount > 0) {
+                        // Increment the current balance by the total payback amount
+                        $user->wallet->increment('current_balance', $totalPaybackAmount);
 
                         $trans = [
                             'user_id' => $user->id,
                             'order_id' => Str::random(10),
                             'email' => $user->email,
                             'status' => 'success',
-                            'amount' => $paybackAmount,
+                            'amount' => $totalPaybackAmount,
                             'type' => '5% Payback',
                             'reference' => Str::random(10),
                             'customer' => $user->number,
@@ -72,16 +141,16 @@ class PayBack extends Command
                         ];
 
                         $mailData = [
-                            'paybackAmount' => $paybackAmount
+                            'paybackAmount' => $totalPaybackAmount
                         ];
 
                         Transaction::create($trans);
-                        $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.payback', compact('paybackAmount'))->render());
+                        $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.payback', compact('totalPaybackAmount'))->render());
                         Mail::to($user->email)->send(new Mailer($mailData, 'template.payback', ' Payback Successful'));
 
                         // Send Telegram message if the user has a telegram_id
-                        if ($user && $user->telegram_id) {
-                            $telegramMessage = view('template.telegram.payback', compact('paybackAmount'))->render();
+                        if ($user->telegram_id) {
+                            $telegramMessage = view('template.telegram.payback', compact('totalPaybackAmount'))->render();
                             Telegram::sendMessage([
                                 'chat_id' => $user->telegram_id,
                                 'text' => $telegramMessage,

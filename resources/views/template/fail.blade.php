@@ -74,13 +74,13 @@
                                                             <br>
                                                             - Amount: <strong>@currency($mailData['amount'])</strong>
                                                             <br>
-                                                            - Network: <strong>{{ $mailData['network'] }}</strong>
+                                                            - Provider: <strong>{{ $mailData['network'] }}</strong>
                                                             <br>
                                                             - Recipient Number: <strong>{{ $mailData['number'] }}</strong>
                                                             <br>
                                                             - Transaction ID: <strong>{{ $mailData['transact'] }}</strong>
                                                             <br><br>
-                                                            Please check the recipient number and try again later. If the issue persists, we recommend contacting your network provider for assistance.
+                                                            Please check the recipient number and try again later. If the issue persists, we recommend contacting your provider for assistance.
                                                     </td>
                                                 </tr>
                                                 <tr>

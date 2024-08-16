@@ -16,6 +16,7 @@ use App\Models\Transaction;
 use Illuminate\Support\Str;
 use App\Models\Dataprice;
 use App\Models\Airtimeprice;
+use App\Models\Electricity;
 use App\Mail\Mailer;
 use Illuminate\Support\Facades\Mail;
 use App\Services\WhatsAppService;
@@ -112,6 +113,7 @@ class telegramController extends Controller
                     ]);
                 } elseif ($text == 'hello') {
                     if ($telegramuser) {
+                        TelegramApi::where('telegram_username', $username)->delete();
                         TelegramApi::updateOrCreate([
                             'telegram_username' => $username,
                         ], [
@@ -175,7 +177,7 @@ class telegramController extends Controller
 
                         TelegramApi::where('telegram_username', $username)->delete();
                     }
-                } elseif ($text == '1' && $telegramapi && $telegramapi->initial_greeting === 'hello') {
+                } elseif ($text == '1' && $telegramapi && $telegramapi->initial_greeting === 'hello' && $telegramapi->response === null) {
                     $wallet = Wallet::where('user_id', $telegramuser->id)->first();
                     if ($wallet) {
                         if ($wallet->current_balance < 100) {
@@ -361,7 +363,7 @@ class telegramController extends Controller
                             'text' => 'The amount must be between 100 and 10000.',
                         ]);
                     }
-                } elseif ($text == '2' && $telegramapi && $telegramapi->initial_greeting === 'hello') {
+                } elseif ($text == '2' && $telegramapi && $telegramapi->initial_greeting === 'hello' && $telegramapi->response === null) {
                     $wallet = Wallet::where('user_id', $telegramuser->id)->first();
                     if ($wallet) {
                         if ($wallet->current_balance < 100) {
@@ -655,7 +657,8 @@ class telegramController extends Controller
                     TelegramApi::updateOrCreate(
                         ['telegram_username' => $username],
                         [
-                            'responseChoice' => 'third', 'choice' => $text
+                            'responseChoice' => 'third',
+                            'choice' => $text
                         ]
                     );
 
@@ -922,9 +925,119 @@ class telegramController extends Controller
                             return;
                         }
                     }
-                } elseif ($text == '3' && $telegramapi && $telegramapi->initial_greeting === 'hello') {
-                    TelegramApi::where('telegram_username', $username)->delete();
-                } elseif ($text == '4' && $telegramapi && $telegramapi->initial_greeting === 'hello') {
+                } elseif ($text == '3' && $telegramapi && $telegramapi->initial_greeting === 'hello' && $telegramapi->response === null) {
+                    $electricData = Electricity::all();
+
+                    TelegramApi::updateOrCreate(
+                        ['telegram_username' => $username],
+                        ['type' => 'electric', 'response' => $text]
+                    );
+
+                    if ($electricData->isNotEmpty()) {
+                        $text = '';
+
+                        foreach ($electricData as $key => $data) {
+                            $provider = $data->provider;
+                            $region = $data->region;
+
+                            $text .= ($key + 1) . '. ' . '*' . $provider . '*' . ' - ' . '_' . $region . '_' . "\n";
+                        }
+
+                        Telegram::sendMessage([
+                            'chat_id' => $chatId,
+                            'text' => view('template.telegram.eletricselect', [
+                                'firstName' => ucfirst($telegramuser->fName),
+                                'lastName' => ucfirst($telegramuser->lName),
+                                'message' => $text
+                            ])->render(),
+                        ]);
+                    }
+                } elseif (in_array($text, ['1', '2', '3', '4', '5']) && $telegramapi && $telegramapi->type == 'electric' && $telegramapi->response == '3') {
+                    $electricData = Electricity::find($text);
+
+                    if ($electricData) {
+                        TelegramApi::updateOrCreate(
+                            ['telegram_username' => $username],
+                            ['service_id' => $electricData->service_id]
+                        );
+
+                        Telegram::sendMessage([
+                            'chat_id' => $chatId,
+                            'text' => view('template.telegram.electric', [
+                                'firstName' => ucfirst($telegramuser->fName),
+                                'lastName' => ucfirst($telegramuser->lName),
+                            ])->render(),
+                        ]);
+                    } else {
+                        Telegram::sendMessage([
+                            'chat_id' => $chatId,
+                            'text' => "Invalid option selected. Check your Options again.",
+                        ]);
+                    }
+                } elseif ($text && preg_replace('/\(hello\d*)\b/i', '', $text) && $telegramapi && $telegramapi->type === 'electric' && !$telegramapi->requestType && !$telegramapi->thirdnumber) {
+                    if (is_numeric($text)) {
+                        $electricVent = electricity_vent($telegramapi->service_id, $text);
+
+                        if ($electricVent['message'] == 'success') {
+                            $customerDetails = $electricVent['details']['customerDetails'];
+                            preg_match('/CUSTOMER Name:\s*([^|]+)/', $customerDetails, $matches);
+                            $customerName = trim($matches[1]);
+
+                            TelegramApi::updateOrCreate(
+                                ['telegram_username' => $username],
+                                [
+                                    'requestType' => $customerName,
+                                    'thirdnumber' => $text,
+                                ]
+                            );
+
+                            Telegram::sendMessage([
+                                'chat_id' => $chatId,
+                                'text' => view('template.telegram.eletricamount', [
+                                    'firstName' => ucfirst($telegramuser->fName),
+                                    'lastName' => ucfirst($telegramuser->lName),
+                                    'customer' => $customerName
+                                ])
+                            ]);
+                        } else {
+                            Telegram::sendMessage([
+                                'chat_id' => $chatId,
+                                'text' => 'Check your Meter Number',
+                            ]);
+                        }
+                    } else {
+                        Telegram::sendMessage([
+                            'chat_id' => $chatId,
+                            'text' => 'Only meter number is allowed',
+                        ]);
+                    }
+                } elseif (is_numeric($text) && $telegramapi && $telegramapi->type === 'electric' && $telegramapi->requestType && $telegramapi->thirdnumber) {
+                    $amount = (float)$text;
+
+                    if ($amount >= 100) {
+                        TelegramApi::updateOrCreate(
+                            ['telegram_username' => $username],
+                            ['amount' => $amount]
+                        );
+
+                        $elect = Electricity::where('service_id', $telegramapi->service_id)->first();
+
+                        Telegram::sendMessage([
+                            'chat_id' => $chatId,
+                            'text' => view('template.telegram.electricconfirm', [
+                                'firstName' => ucfirst($telegramuser->fName),
+                                'lastName' => ucfirst($telegramuser->lName),
+                                'amount' => $amount,
+                                'provider' => $elect->provider,
+                            ])->render(),
+                        ]);
+                    } else {
+                        Telegram::sendMessage([
+                            'chat_id' => $chatId,
+                            'text' => 'Amount must be greater than NGN *100* Naira',
+                        ]);
+                    }
+                } elseif ($text == '4' && $telegramapi && $telegramapi->initial_greeting === 'hello' && $telegramapi->response === null) {
                     $wallet = Wallet::where('user_id', $telegramuser->id)->first();
                     Telegram::sendMessage([
                         'chat_id' => $chatId,
@@ -993,7 +1106,7 @@ class telegramController extends Controller
                         ]);
                         TelegramApi::where('telegram_username', $username)->delete();
                     }
-                } elseif (strtolower($text) === 'confirm' && $telegramapi && $telegramapi->telegram_username === $username && $telegramapi->network && ($telegramapi->productCode || $telegramapi->amount)) {
+                } elseif (strtolower($text) === 'confirm' && $telegramapi && $telegramapi->telegram_username === $username && $telegramapi->network && ($telegramapi->productCode || $telegramapi->amount || $telegramapi->thirdnumber)) {
                     if ($telegramapi->type == 'airtime') {
                         $networkData = Airtimeprice::where('network', $telegramapi->network)->first();
                         $wallet = Wallet::where('user_id', $telegramuser->id)->first();
@@ -1328,6 +1441,102 @@ class telegramController extends Controller
                                     'text' => view('template.telegram.servicesdown')->render(),
                                 ]);
                                 $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.servicesdown')->render());
+                            }
+                        }
+                    } elseif ($telegramapi->type == 'electric') {
+                        $electricity = Electricity::where('service_id', $telegramapi->service_id)->first();
+                        $wallet = Wallet::where('user_id', $telegramuser->id)->first();
+                        $price = $telegramapi->amount;
+
+                        if ($wallet->current_balance < $price) {
+
+                            Telegram::sendMessage([
+                                'chat_id' => $chatId,
+                                'text' => view('template.telegram.insufficient', compact('walletBalance'))->render(),
+                            ]);
+
+                            //End user session
+                            TelegramApi::where('telegram_username', $username)->delete();
+                        } else {
+                            $wallet->decrement('current_balance', $price);
+                            $transcriptId = Str::random(10);
+                            $transactionType = $electricity->provider . ' Electricity Top Up';
+                            $electric = electricity($telegramapi->service_id, $telegramapi->thirdnumber, $price, $telegramuser->email, $telegramuser->number, $transcriptId, $telegramapi->requestType);
+
+                            if (isset($electric['message']) && $electric['message'] == 'success' && isset($electric['details']['status']) && $electric['details']['status']) {
+                                Transaction::create([
+                                    'order_id' => $transcriptId,
+                                    'user_id' => $telegramuser->id,
+                                    'email' => $telegramuser->email,
+                                    'status' => $electric['details']['status'] ?? null,
+                                    'amount' => $price,
+                                    'channel' => 'telegram',
+                                    'type' => $transactionType,
+                                    'reference' => $electric['details']['trans_id'],
+                                    'customer' => $telegramapi->thirdnumber,
+                                    'paid_at' => now(),
+                                ]);
+
+                                $mailData = [
+                                    'transact' => $transcriptId,
+                                    'provider' => $electricity->provider,
+                                    'number' => $telegramapi->thirdnumber,
+                                    'amount' => $price,
+                                    'token' => $electric['details']['details']['token'],
+                                ];
+
+                                //End user session
+                                TelegramApi::where('telegram_username', $username)->delete();
+
+                                // Send Mail to user
+                                Mail::to($telegramuser->email)->send(new Mailer($mailData, 'template.electricity', $transactionType . ' Successful'));
+                                Telegram::sendMessage([
+                                    'chat_id' => $chatId,
+                                    'text' => view('template.telegram.electrictopup', compact('mailData'))->render(),
+                                ]);
+                            } elseif (isset($data['message']) && $data['message'] == 'failure' && isset($data['details']['status']) && $data['details']['status']) {
+                                // Wallet balance added on a failure
+                                $wallet->increment('current_balance', $price);
+
+                                Transaction::create([
+                                    'order_id' => $transcriptId,
+                                    'user_id' => $telegramuser->id,
+                                    'email' => $telegramuser->email,
+                                    'status' => $electric['details']['status'],
+                                    'amount' => $price,
+                                    'channel' => 'telegram',
+                                    'type' => $transactionType,
+                                    'reference' => $electric['details']['trans_id'],
+                                    'customer' => $telegramapi->thirdnumber,
+                                    'paid_at' => now(),
+                                ]);
+
+                                $mailData = [
+                                    'transact' => $transcriptId,
+                                    'network' => $electricity->provider,
+                                    'number' => $telegramapi->thirdnumber,
+                                    'amount' => $price,
+                                ];
+
+                                //End user session
+                                TelegramApi::where('telegram_username', $username)->delete();
+
+                                Mail::to($telegramuser->email)->send(new Mailer($mailData, 'template.fail', $transactionType . ' Failed'));
+                                Telegram::sendMessage([
+                                    'chat_id' => $chatId,
+                                    'text' => view('template.telegram.fail', compact('mailData', 'transactionType'))->render(),
+                                ]);
+                            } else {
+                                // Wallet Increase
+                                $wallet->increment('current_balance', $price);
+
+                                //End user session
+                                TelegramApi::where('telegram_username', $username)->delete();
+
+                                Telegram::sendMessage([
+                                    'chat_id' => $chatId,
+                                    'text' => view('template.telegram.servicesdown')->render(),
+                                ]);
                             }
                         }
                     }

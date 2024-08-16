@@ -10,10 +10,12 @@ use App\Models\User;
 use App\Models\Transaction;
 use App\Models\Airtimeprice;
 use App\Models\Dataprice;
+use App\Models\Electricity;
 use App\Models\Wallet;
 use App\Models\Account;
 use App\Services\WhatsAppService;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 
 class whatsappController extends Controller
 {
@@ -40,6 +42,7 @@ class whatsappController extends Controller
 
             if (strtolower($message) === 'hello') {
                 if ($whatsappuser) {
+                    WhatsappApi::where('whatsappNumber', $number)->delete();
                     WhatsappApi::updateOrCreate([
                         'whatsappNumber' => $number,
                         'initial_greeting' => $message,
@@ -53,7 +56,7 @@ class whatsappController extends Controller
                 } else {
                     $whatsAppService->whatsApp($number, view('template.whatsapp.nonuser')->render());
                 }
-            } elseif ($message === '1' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
+            } elseif ($message === '1' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello' && $whatsappapi->response === null) {
                 $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
                 if ($wallet) {
                     if ($wallet->current_balance < 100) {
@@ -203,7 +206,7 @@ class whatsappController extends Controller
                     // Send error message for amount out of range
                     $whatsAppService->whatsApp($number, 'The amount must be between 100 and 10000.');
                 }
-            } elseif ($message === '2' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
+            } elseif ($message === '2' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello' && $whatsappapi->response === null) {
                 $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
                 if ($wallet) {
                     if ($wallet->current_balance < 100) {
@@ -464,7 +467,8 @@ class whatsappController extends Controller
                 WhatsappApi::updateOrCreate(
                     ['whatsappNumber' => $number],
                     [
-                        'responseChoice' => 'third', 'choice' => $message
+                        'responseChoice' => 'third',
+                        'choice' => $message
                     ]
                 );
                 $responseMessage = view('template.whatsapp.thirddata', [
@@ -709,10 +713,103 @@ class whatsappController extends Controller
                         return;
                     }
                 }
-            } elseif ($message === '3' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
-                $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
-            } elseif ($message === '4' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello') {
-                // $whatsAppService->whatsApp($number, 'Wallet Top Up, is been work on');
+            } elseif ($message === '3' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello' && $whatsappapi->response === null) {
+                $electricData = Electricity::all();
+
+                WhatsappApi::updateOrCreate(
+                    ['whatsappNumber' => $number],
+                    ['type' => 'electric', 'response' => $message]
+                );
+
+                if ($electricData->isNotEmpty()) {
+                    $message = '';
+
+                    foreach ($electricData as $key => $data) {
+                        $provider = $data->provider;
+                        $region = $data->region;
+
+                        $message .= ($key + 1) . '. ' . '*' . $provider . '*' . ' - ' . '_' . $region . '_' . "\n";
+                    }
+
+                    $responseMessage = view('template.whatsapp.eletricselect', [
+                        'firstName' => ucfirst($whatsappuser->fName),
+                        'lastName' => ucfirst($whatsappuser->lName),
+                        'message' => $message
+                    ])->render();
+
+                    $whatsAppService->whatsApp($number, $responseMessage);
+                }
+            } elseif (in_array($message, ['1', '2', '3', '4', '5']) && $whatsappapi && $whatsappapi->type == 'electric' && $whatsappapi->response == '3') {
+                // Find the electricity data based on the user's choice
+                $electricData = Electricity::find($message);
+
+                if ($electricData) {
+                    WhatsappApi::updateOrCreate(
+                        ['whatsappNumber' => $number],
+                        ['service_id' => $electricData->service_id]
+                    );
+                    // Send the response back to the user with the selected provider's information
+                    $responseMessage = view('template.whatsapp.electric', [
+                        'firstName' => ucfirst($whatsappuser->fName),
+                        'lastName' => ucfirst($whatsappuser->lName),
+                    ])->render();
+
+                    $whatsAppService->whatsApp($number, $responseMessage);
+                } else {
+                    // Handle the case where the data is not found
+                    $whatsAppService->whatsApp($number, 'Invalid option selected. Check your Options again.');
+                }
+            } elseif ($message && preg_replace('/\b(hello\d*)\b/i', '', $message) && $whatsappapi && $whatsappapi->type === 'electric' && !$whatsappapi->requestType && !$whatsappapi->thirdnumber) {
+                if (is_numeric($message)) {
+                    $electricVent = electricity_vent($whatsappapi->service_id, $message);
+                    if ($electricVent['message'] == 'success') {
+                        $customerDetails = $electricVent['details']['customerDetails'];
+                        preg_match('/CUSTOMER Name:\s*([^|]+)/', $customerDetails, $matches);
+                        $customerName = trim($matches[1]);
+
+                        WhatsappApi::updateOrCreate(
+                            ['whatsappNumber' => $number],
+                            [
+                                'requestType' => $customerName,
+                                'thirdnumber' => $message,
+                            ]
+                        );
+
+                        $responseMessage = view('template.whatsapp.eletricamount', [
+                            'firstName' => ucfirst($whatsappuser->fName),
+                            'lastName' => ucfirst($whatsappuser->lName),
+                            'customer' => $customerName,
+                        ])->render();
+                        $whatsAppService->whatsApp($number, $responseMessage);
+                    } else {
+                        $whatsAppService->whatsApp($number, 'Check your Meter Number');
+                    }
+                } else {
+                    $whatsAppService->whatsApp($number, 'Only meter number is allowed');
+                }
+            } elseif (is_numeric($message) && $whatsappapi && $whatsappapi->requestType && $whatsappapi->thirdnumber && $whatsappapi->whatsappNumber === $number && $whatsappapi->type === 'electric') {
+                $amount = (float)$message;
+
+                if ($amount >= 100) {
+                    WhatsappApi::updateOrCreate(
+                        ['whatsappNumber' => $number],
+                        ['amount' => $amount]
+                    );
+
+                    $elect = Electricity::where('service_id', $whatsappapi->service_id)->first();
+
+                    $responseMessage = view('template.whatsapp.electricconfirm', [
+                        'firstName' => ucfirst($whatsappuser->fName),
+                        'lastName' => ucfirst($whatsappuser->lName),
+                        'amount' => $amount,
+                        'provider' => $elect->provider,
+                    ])->render();
+                    $whatsAppService->whatsApp($number, $responseMessage);
+                    return;
+                } else {
+                    $whatsAppService->whatsApp($number, 'Amount need to be greater than NGN *100* Naira');
+                }
+            } elseif ($message === '4' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello' && $whatsappapi->response === null) {
                 $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
                 $responseMessage = view('template.whatsapp.account', [
                     'firstName' => ucfirst($whatsappuser->fName),
@@ -769,7 +866,7 @@ class whatsappController extends Controller
                     WhatsappApi::where('whatsappNumber', $number)->delete();
                     $whatsAppService->whatsApp($number, 'No transaction found for this email or transaction ID. *00* or *0* to cancel');
                 }
-            } elseif (strtolower($message) === 'confirm' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->network && ($whatsappapi->productCode || $whatsappapi->amount)) {
+            } elseif (strtolower($message) === 'confirm' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->amount && ($whatsappapi->network || $whatsappapi->productCode || $whatsappapi->thirdnumber)) {
 
                 if ($whatsappapi->type == 'airtime') {
                     $networkData = Airtimeprice::where('network', $whatsappapi->network)->first();
@@ -1043,6 +1140,91 @@ class whatsappController extends Controller
                             // } else {
                             //     $whatsAppService->whatsApp($number, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
                             // }
+                        } else {
+                            // Wallet Increase
+                            $wallet->increment('current_balance', $price);
+                            // End user session
+                            WhatsappApi::where('whatsappNumber', $number)->delete();
+
+                            $whatsAppService->whatsApp($number, view('template.whatsapp.servicesdown')->render());
+                        }
+                    }
+                } elseif ($whatsappapi->type == 'electric') {
+                    $electricity = Electricity::where('service_id', $whatsappapi->service_id)->first();
+                    $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
+                    $price = $whatsappapi->amount;
+
+                    if ($wallet->current_balance < $price) {
+                        $whatsAppService->whatsApp($number, view('template.whatsapp.insufficient', compact('walletBalance'))->render());
+
+                        // End user session
+                        WhatsappApi::where('whatsappNumber', $number)->delete();
+                    } else {
+                        $wallet->decrement('current_balance', $price);
+                        $transcriptId = Str::random(10);
+                        $transactionType = $electricity->provider . ' Electricity Top Up';
+                        $electric = electricity($whatsappapi->service_id, $whatsappapi->thirdnumber, $price, $whatsappuser->email, $whatsappuser->number, $transcriptId, $whatsappapi->requestType);
+
+                        if (isset($electric['message']) && $electric['message'] == 'success' && isset($electric['details']['status']) && $electric['details']['status']) {
+                            Transaction::create([
+                                'order_id' => $transcriptId,
+                                'user_id' => $whatsappuser->id,
+                                'email' => $whatsappuser->email,
+                                'status' => $electric['details']['status'] ?? null,
+                                'amount' => $price,
+                                'channel' => 'whatsapp',
+                                'type' => $transactionType,
+                                'reference' => $electric['details']['trans_id'],
+                                'customer' => $whatsappapi->thirdnumber,
+                                'paid_at' => now(),
+                            ]);
+
+                            $mailData = [
+                                'transact' => $transcriptId,
+                                'provider' => $electricity->provider,
+                                'number' => $whatsappapi->thirdnumber,
+                                'amount' => $price,
+                                'token' => $electric['details']['details']['token'],
+                            ];
+
+                            // End user session
+                            WhatsappApi::where('whatsappNumber', $number)->delete();
+
+                            // Send Mail to user
+                            Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.electricity', $transactionType . ' Successful'));
+                            $whatsAppService->whatsApp($number, view('template.whatsapp.electrictopup', compact('mailData'))->render());
+                        } elseif (isset($data['message']) && $data['message'] == 'failure' && isset($data['details']['status']) && $data['details']['status']) {
+
+                            // Wallet balance added on a failure
+                            $wallet->increment('current_balance', $price);
+
+
+                            Transaction::create([
+                                'order_id' => $transcriptId,
+                                'user_id' => $whatsappuser->id,
+                                'email' => $whatsappuser->email,
+                                'status' => $electric['details']['status'],
+                                'amount' => $price,
+                                'channel' => 'whatsapp',
+                                'type' => $transactionType,
+                                'reference' => $electric['details']['trans_id'],
+                                'customer' => $whatsappapi->thirdnumber,
+                                'paid_at' => now(),
+                            ]);
+
+                            $mailData = [
+                                'transact' => $transcriptId,
+                                'network' => $electricity->provider,
+                                'number' => $whatsappapi->thirdnumber,
+                                'amount' => $price,
+                            ];
+
+                            // End user session
+                            WhatsappApi::where('whatsappNumber', $number)->delete();
+
+                            // Send Mail to user
+                            Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.fail', $transactionType . ' Failed'));
+                            $whatsAppService->whatsApp($number, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
                         } else {
                             // Wallet Increase
                             $wallet->increment('current_balance', $price);

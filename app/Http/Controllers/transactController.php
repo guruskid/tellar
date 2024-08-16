@@ -993,7 +993,7 @@ class transactController extends Controller
                             ];
                             $transcriptId = Str::random(10);
 
-                            $electricitydata = $electric = electricity($transactionDetails['provider'], $transactionDetails['meternumber'], $transactionData['amount'], $transactionDetails['meter_email'], $transactionDetails['mobile'], $transcriptId, $transactionDetails['meterid']);
+                            $electricitydata = electricity($transactionDetails['provider'], $transactionDetails['meternumber'], $transactionData['amount'], $transactionDetails['meter_email'], $transactionDetails['mobile'], $transcriptId, $transactionDetails['meterid']);
 
                             if ($electricitydata['message'] == 'success' && $electricitydata['details']['status']) {
                                 $transactionData['status'] = 'Approved';
