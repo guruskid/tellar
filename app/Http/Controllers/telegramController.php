@@ -974,7 +974,7 @@ class telegramController extends Controller
                             'text' => "Invalid option selected. Check your Options again.",
                         ]);
                     }
-                } elseif ($text && preg_replace('/\(hello\d*)\b/i', '', $text) && $telegramapi && $telegramapi->type === 'electric' && !$telegramapi->requestType && !$telegramapi->thirdnumber) {
+                } elseif ($text && preg_replace('/\(hello\d*\)\b/i', '', $text) && $telegramapi && $telegramapi->type === 'electric' && !$telegramapi->requestType && !$telegramapi->thirdnumber) {
                     if (is_numeric($text)) {
                         $electricVent = electricity_vent($telegramapi->service_id, $text);
 
