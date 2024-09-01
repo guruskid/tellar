@@ -620,10 +620,12 @@ class transactController extends Controller
 
         $amount = $request->input('topUpAmount');
         $email = Auth::user()->email;
-        $number = null; // If you don't have a specific number for wallet top-up
-        $network = null; // If it's not applicable for wallet top-up
-
-        return $this->redirectToPayment($amount, $email, $number, $network, 'Wallet Top Up', 'wallet');
+        $metadata = [
+            'order_id' => Str::random(10),
+            'subject' => "Wallet Top Up",
+            'channel' => 'wallet',
+        ];
+        return $this->redirectToPayment($amount, $email, $metadata);
     }
     public function webHandle(Request $request)
     {
