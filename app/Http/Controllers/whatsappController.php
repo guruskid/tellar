@@ -866,7 +866,7 @@ class whatsappController extends Controller
                     WhatsappApi::where('whatsappNumber', $number)->delete();
                     $whatsAppService->whatsApp($number, 'No transaction found for this email or transaction ID. *00* or *0* to cancel');
                 }
-            } elseif (strtolower($message) === 'confirm' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->amount && ($whatsappapi->network || $whatsappapi->productCode || $whatsappapi->thirdnumber)) {
+            } elseif (strtolower($message) === 'confirm' && $whatsappapi && $whatsappapi->whatsappNumber === $number && ($whatsappapi->amount || $whatsappapi->network || $whatsappapi->productCode || $whatsappapi->thirdnumber)) {
 
                 if ($whatsappapi->type == 'airtime') {
                     $networkData = Airtimeprice::where('network', $whatsappapi->network)->first();
