@@ -976,13 +976,14 @@ class whatsappController extends Controller
                                 'network' => $network,
                                 'number' => $recipientNumber,
                                 'amount' => $price,
+                                'transactionType' => $transactionType
                             ];
 
                             // End user session
                             WhatsappApi::where('whatsappNumber', $number)->delete();
 
                             // Send Mail to user
-                            Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.fail', $transactionType . ' Failed'));
+                            Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.fail', $mailData['transactionType'] . ' Failed'));
                             $whatsAppService->whatsApp($number, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
 
                             // Check if the number starts with "0" and its length is 11
