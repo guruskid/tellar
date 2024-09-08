@@ -875,6 +875,8 @@ class whatsappController extends Controller
                     $serviceType = $networkData->service_type;
                     $network = $whatsappapi->network;
                     $price = $whatsappapi->amount;
+                    $transactionType = $network . ' Airtime Top Up';
+
 
                     // Determine the recipient number based on the response choice
                     if ($whatsappapi->responseChoice == 'self') {
@@ -901,7 +903,6 @@ class whatsappController extends Controller
                         }
                         $airtimedata = dataArtime("phoneNumber", $recipientNumber, $network, $price, $service_id, $serviceType);
                         $transcriptId = Str::random(10);
-                        $transactionType = $network . ' Airtime Top Up';
 
                         if (isset($airtimedata['message']) && $airtimedata['message'] == 'success' && isset($airtimedata['details']['status']) && $airtimedata['details']['status']) {
                             $amountToStore = $whatsappuser->role == 007 ? $price * 0.985 : $price;
@@ -951,7 +952,7 @@ class whatsappController extends Controller
                         } elseif (isset($airtimedata['message']) && $airtimedata['message'] == 'failure' && isset($airtimedata['details']['status']) && $airtimedata['details']['status']) {
 
                             // Example transaction type
-                            $transactionType = 'Airtime Purchase'; // Ensure this is defined according to your application logic
+                            // $transactionType = 'Airtime Purchase'; // Ensure this is defined according to your application logic
 
                             // Wallet balance added on a failure
                             $wallet->increment('current_balance', $price);
@@ -1006,14 +1007,17 @@ class whatsappController extends Controller
                     $networkData = Dataprice::where('productCode', $whatsappapi->productCode)->first();
                     $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
                     $originalAmount = $networkData->originalPrice;
+                    $service_id = $networkData->service_id;
+                    $requestType = $networkData->requestType;
+                    $network = $whatsappapi->network;
+                    $transactionType = $network . ' Data Top Up';
+
+
                     if ($whatsappuser->role == 007) {
                         $price = $networkData->agentPrice;
                     } else {
                         $price = $networkData->price;
                     }
-                    $service_id = $networkData->service_id;
-                    $requestType = $networkData->requestType;
-                    $network = $whatsappapi->network;
 
                     // Define recipient number based on response choice
                     if ($whatsappapi->responseChoice == 'self') {
@@ -1033,7 +1037,6 @@ class whatsappController extends Controller
                         $wallet->decrement('current_balance', $price);
                         $data = dataArtime("beneficiary", $recipientNumber, $whatsappapi->productCode, $originalAmount, $service_id, $requestType);
                         $transcriptId = Str::random(10);
-                        $transactionType = $network . ' Data Top Up';
 
                         if (isset($data['message']) && $data['message'] == 'success' && isset($data['details']['status']) && $data['details']['status']) {
                             Transaction::create([
@@ -1153,6 +1156,7 @@ class whatsappController extends Controller
                     $electricity = Electricity::where('service_id', $whatsappapi->service_id)->first();
                     $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
                     $price = $whatsappapi->amount;
+                    $transactionType = $electricity->provider . ' Electricity Top Up';
 
                     if ($wallet->current_balance < $price) {
                         $whatsAppService->whatsApp($number, view('template.whatsapp.insufficient', compact('walletBalance'))->render());
@@ -1162,7 +1166,6 @@ class whatsappController extends Controller
                     } else {
                         $wallet->decrement('current_balance', $price);
                         $transcriptId = Str::random(10);
-                        $transactionType = $electricity->provider . ' Electricity Top Up';
                         $electric = electricity($whatsappapi->service_id, $whatsappapi->thirdnumber, $price, $whatsappuser->email, $whatsappuser->number, $transcriptId, $whatsappapi->requestType);
 
                         if (isset($electric['message']) && $electric['message'] == 'success' && isset($electric['details']['status']) && $electric['details']['status']) {
