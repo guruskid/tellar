@@ -1106,7 +1106,7 @@ class telegramController extends Controller
                         ]);
                         TelegramApi::where('telegram_username', $username)->delete();
                     }
-                } elseif (strtolower($text) === 'confirm' && $telegramapi && $telegramapi->telegram_username === $username && $telegramapi->network && ($telegramapi->productCode || $telegramapi->amount || $telegramapi->thirdnumber)) {
+                } elseif (strtolower($text) === 'confirm' && $telegramapi && $telegramapi->telegram_username === $username && ($telegramapi->network || $telegramapi->productCode || $telegramapi->amount || $telegramapi->thirdnumber)) {
                     if ($telegramapi->type == 'airtime') {
                         $networkData = Airtimeprice::where('network', $telegramapi->network)->first();
                         $wallet = Wallet::where('user_id', $telegramuser->id)->first();
