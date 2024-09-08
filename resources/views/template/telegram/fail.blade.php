@@ -2,7 +2,7 @@
 {{$transactionType}} Failed
 
 Details:
-- Amount: @currency($mailData['amount'])
+- Amount: @currency($mailData['amount']) 
 - Provider: {{ $mailData['network'] }}
 - Recipient Number: {{ $mailData['number'] }}
 - Transaction ID: {{ $mailData['transact'] }}
