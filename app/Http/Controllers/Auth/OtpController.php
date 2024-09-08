@@ -44,7 +44,7 @@ class OtpController extends Controller
 
         if ($otp == $request->otp) {
             if ($otp_time > now()) {
-                return redirect('reset/' . $request->id)->with('success', 'OTP verified successfully');
+                return redirect('auth/reset/' . $request->id)->with('success', 'OTP verified successfully');
             } else {
                 return redirect('forget')->with('error', 'OTP has expired, please try again');
             }
