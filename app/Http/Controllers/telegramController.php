@@ -1228,13 +1228,14 @@ class telegramController extends Controller
                                     'network' => $network,
                                     'number' => $recipientNumber,
                                     'amount' => $price,
+                                    'transactionType' => $transactionType
                                 ];
 
                                 // End user session
                                 TelegramApi::where('telegram_username', $username)->delete();
 
                                 // Send Mail to user
-                                Mail::to($telegramuser->email)->send(new Mailer($mailData, 'template.fail', $transactionType . ' Failed'));
+                                Mail::to($telegramuser->email)->send(new Mailer($mailData, 'template.fail', $mailData['transactionType'] . ' Failed'));
 
                                 // Check if the number starts with "0" and its length is 11
                                 // if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
@@ -1396,13 +1397,14 @@ class telegramController extends Controller
                                     'network' => $network,
                                     'number' => $recipientNumber,
                                     'amount' => $price,
+                                    'transactionType' => $transactionType,
                                 ];
 
                                 // End user session
                                 TelegramApi::where('telegram_username', $username)->delete();
 
                                 // Send Mail to user
-                                Mail::to($telegramuser->email)->send(new Mailer($mailData, 'template.fail', $transactionType . ' Failed'));
+                                Mail::to($telegramuser->email)->send(new Mailer($mailData, 'template.fail', $mailData['transactionType'] . ' Failed'));
 
                                 // Check if the number starts with "0" and its length is 11
                                 // if (substr($recipientNumber, 0, 1) === "0" && strlen($recipientNumber) === 11) {
@@ -1519,12 +1521,13 @@ class telegramController extends Controller
                                     'network' => $electricity->provider,
                                     'number' => $telegramapi->thirdnumber,
                                     'amount' => $price,
+                                    'transactionType' => $transactionType
                                 ];
 
                                 //End user session
                                 TelegramApi::where('telegram_username', $username)->delete();
 
-                                Mail::to($telegramuser->email)->send(new Mailer($mailData, 'template.fail', $transactionType . ' Failed'));
+                                Mail::to($telegramuser->email)->send(new Mailer($mailData, 'template.fail', $mailData['transactionType'] . ' Failed'));
                                 Telegram::sendMessage([
                                     'chat_id' => $chatId,
                                     'text' => view('template.telegram.fail', compact('mailData', 'transactionType'))->render(),
