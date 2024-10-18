@@ -821,7 +821,7 @@ class whatsappController extends Controller
                     ['type' => 'wallet', 'response' => $message]
                 );
                 $whatsAppService->whatsApp($number, $responseMessage);
-            } elseif ($message === '46' && $whatsappapi && $whatsappapi->type === 'wallet' && $whatsappapi->response === '3') {
+            } elseif ($message === '46' && $whatsappapi && $whatsappapi->type === 'wallet' && $whatsappapi->response === '4') {
                 $account = Account::where('user_id', $whatsappuser->id)->first();
                 if ($account) {
                     $responseMessage = view('template.whatsapp.virtualaccount', [
