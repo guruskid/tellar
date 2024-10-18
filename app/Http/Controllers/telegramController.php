@@ -1051,7 +1051,7 @@ class telegramController extends Controller
                         ['telegram_username' => $username],
                         ['type' => 'wallet', 'response' => $text]
                     );
-                } elseif ($text === '46' && $telegramapi && $telegramapi->type === 'wallet' && $telegramapi->response === '3') {
+                } elseif ($text === '46' && $telegramapi && $telegramapi->type === 'wallet' && $telegramapi->response === '4') {
                     $account = Account::where('user_id', $telegramuser->id)->first();
                     if ($account) {
                         Telegram::sendMessage([
