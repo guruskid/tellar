@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
 use App\Models\User;
+use App\Models\Campus;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use App\Mail\Mailer;
@@ -16,6 +17,7 @@ use App\Models\Custodial;
 use GuzzleHttp\Client;
 use App\Models\CryptoVa;
 use GuzzleHttp\Exception\RequestException;
+use Illuminate\Http\Request;
 
 class RegisterController extends Controller
 {
@@ -66,6 +68,71 @@ class RegisterController extends Controller
 
         // If the referral code is not valid, proceed with normal registration
         return view('auth.signup');
+    }
+
+    public function campus()
+    {
+        return view('auth.campus');
+    }
+
+    public function storeCampus(Request $request)
+    {
+        // dd(request()->all());
+        $request->validate([
+            'first_name' => ['required', 'string', 'max:15', 'regex:/^[a-zA-Z]+$/u'],
+            'last_name' => ['required', 'string', 'max:15', 'regex:/^[a-zA-Z]+$/u'],
+            'email' => ['required', 'email', 'max:30', 'unique:campuses,email'],
+            'phone' => ['required', 'digits:11', 'unique:campuses,phone'],
+            'university' => ['required'],
+            'year_of_study' => ['required'],
+            'matriculation_number' => ['required', 'unique:campuses,matriculation_number'],
+            'motivation' => ['required'],
+        ], [
+            'first_name.required' => 'First name is required',
+            'first_name.string' => 'First name must be string',
+            'first_name.max' => 'First name must be less than 15 characters',
+            'first_name.regex' => 'First name must only contain letters',
+            'last_name.required' => 'Last name is required',
+            'last_name.string' => 'Last name must be string',
+            'last_name.max' => 'Last name must be less than 15 characters',
+            'email.required' => 'Email is required',
+            'email.email' => 'Email must be a valid email address',
+            'email.max' => 'Email must be less than 30 characters',
+            'email.unique' => 'Email is already registered',
+            'phone.required' => 'Phone number is required',
+            'phone.digits' => 'Phone number must be 11 digits',
+            'phone.unique' => 'Phone number is already registered',
+            'university.required' => 'University is required',
+            'year_of_study.required' => 'Year of study is required',
+            'matriculation_number.required' => 'Matriculation number is required',
+            'matriculation_number.unique' => 'Matriculation number is already registered',
+            'motivation.required' => 'Motivation is required',
+        ]);
+
+        // Handle file upload (if any)
+        $studentIdPath = null;
+        if ($request->hasFile('student_id')) {
+            $studentIdPath = $request->file('student_id')->store('student_ids', 'public'); // Store in the public disk
+        }
+
+        Campus::create([
+            'first_name' => $request->first_name,
+            'last_name' => $request->last_name,
+            'email' => $request->email,
+            'phone' => $request->phone,
+            'university' => $request->university,
+            'year_of_study' => $request->year_of_study,
+            'matriculation_number' => $request->matriculation_number,
+            'student_id' => $studentIdPath,
+            'motivation' => $request->motivation,
+        ]);
+
+        return response()->json(['success' => true]);
+    }
+
+    public function campus_Success()
+    {
+        return view('campusregsuccess');
     }
 
     /**

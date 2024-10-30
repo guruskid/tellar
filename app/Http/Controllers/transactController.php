@@ -341,6 +341,7 @@ class transactController extends Controller
                 } else {
                     Auth::user()->wallet->increment('current_balance', $electricamount);
                     session()->forget('electricity_top_up_processed');
+                    Mail::to($electricemail)->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
                     return view('settle.electricity-payment-fail', compact('electric', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
                 }
             } else {
@@ -466,6 +467,7 @@ class transactController extends Controller
                                 Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Processing'));
                                 return view('settle.payment-pending', compact('transactionDetails'));
                             } else {
+                                Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
                                 return view('settle.payment-failure', compact('transactionDetails'));
                             }
                         }
@@ -503,6 +505,7 @@ class transactController extends Controller
                                 Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Processing'));
                                 return view('settle.payment-pending', compact('transactionDetails'));
                             } else {
+                                Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
                                 return view('settle.payment-failure', compact('transactionDetails'));
                             }
                         }
@@ -544,6 +547,7 @@ class transactController extends Controller
                                 Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
                                 return view('settle.payment-pending', compact('transactionDetails'));
                             } else {
+                                Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
                                 return view('settle.payment-failure', compact('transactionDetails'));
                             }
                         }
@@ -780,13 +784,14 @@ class transactController extends Controller
                             Transaction::create($transactionData);
 
                             if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
-                                Mail::to($event->data->customer->email)->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
+                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
                                 if ($transactionData['status'] == 'Approved') {
                                     return view('settle.payment-success', compact('transactionDetails'));
                                 } else {
                                     return view('settle.payment-pending', compact('transactionDetails'));
                                 }
                             } else {
+                                Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
                                 return view('settle.payment-failure', compact('transactionDetails'));
                             }
                         }
@@ -826,6 +831,7 @@ class transactController extends Controller
                                     return view('settle.payment-pending', compact('transactionDetails'));
                                 }
                             } else {
+                                Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
                                 return view('settle.payment-failure', compact('transactionDetails'));
                             }
                         }
@@ -867,6 +873,7 @@ class transactController extends Controller
                                 Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
                                 return view('settle.payment-pending', compact('transactionDetails'));
                             } else {
+                                Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
                                 return view('settle.payment-failure', compact('transactionDetails'));
                             }
                         }
@@ -946,6 +953,7 @@ class transactController extends Controller
                                 return view('settle.payment-pending', compact('transactionDetails'));
                             }
                         } else {
+                            Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
                             return view('settle.payment-failure', compact('transactionDetails'));
                         }
                     } elseif ($transactionDetails['channel'] === 'airtime') {
@@ -981,6 +989,7 @@ class transactController extends Controller
                                 return view('settle.payment-pending', compact('transactionDetails'));
                             }
                         } else {
+                            Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
                             return view('settle.payment-failure', compact('transactionDetails'));
                         }
                     } elseif ($transactionDetails['channel'] === 'electricity') {
@@ -1021,6 +1030,7 @@ class transactController extends Controller
                                 Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
                                 return view('settle.payment-pending', compact('transactionDetails'));
                             } else {
+                                Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
                                 return view('settle.payment-failure', compact('transactionDetails'));
                             }
                         }

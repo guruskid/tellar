@@ -997,6 +997,14 @@ class whatsappController extends Controller
                             // } else {
                             //     $whatsAppService->whatsApp($number, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
                             // }
+                        } else {
+                            // Wallet Increase
+                            $wallet->increment('current_balance', $price);
+                            // End user session
+                            WhatsappApi::where('whatsappNumber', $number)->delete();
+
+                            Mail::to($whatsappuser->email)->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+                            $whatsAppService->whatsApp($number, view('template.whatsapp.servicesdown')->render());
                         }
                     }
                 } elseif ($whatsappapi->type == 'data') {
@@ -1145,6 +1153,7 @@ class whatsappController extends Controller
                             // End user session
                             WhatsappApi::where('whatsappNumber', $number)->delete();
 
+                            Mail::to($whatsappuser->email)->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
                             $whatsAppService->whatsApp($number, view('template.whatsapp.servicesdown')->render());
                         }
                     }
