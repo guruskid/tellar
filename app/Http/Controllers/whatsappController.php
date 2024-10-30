@@ -1230,6 +1230,7 @@ class whatsappController extends Controller
                             // End user session
                             WhatsappApi::where('whatsappNumber', $number)->delete();
 
+                            Mail::to($whatsappuser->email)->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
                             $whatsAppService->whatsApp($number, view('template.whatsapp.servicesdown')->render());
                         }
                     }
