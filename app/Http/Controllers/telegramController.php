@@ -106,6 +106,9 @@ class telegramController extends Controller
                 $telegramuser = User::where('telegram_username', $username)->first();
                 $telegramapi = TelegramApi::where('telegram_username', $username)->first();
 
+                $wallet = Wallet::where('user_id', $telegramuser->id)->first();
+                $walletBalance = $wallet->current_balance;
+
                 if ($text == '/start') {
                     Telegram::sendMessage([
                         'chat_id' => $chatId,
@@ -178,10 +181,10 @@ class telegramController extends Controller
                         TelegramApi::where('telegram_username', $username)->delete();
                     }
                 } elseif ($text == '1' && $telegramapi && $telegramapi->initial_greeting === 'hello' && $telegramapi->response === null) {
-                    $wallet = Wallet::where('user_id', $telegramuser->id)->first();
+
                     if ($wallet) {
                         if ($wallet->current_balance < 100) {
-                            $walletBalance = $wallet->current_balance;
+
                             Telegram::sendMessage([
                                 'chat_id' => $chatId,
                                 'text' => view('template.telegram.lowbalance', compact('walletBalance'))->render(),
@@ -209,7 +212,6 @@ class telegramController extends Controller
                         ]);
                     }
                 } elseif ($text === '7' && $telegramapi && $telegramapi->type === 'airtime' && $telegramapi->response === '1') {
-                    $wallet = Wallet::where('user_id', $telegramuser->id)->first();
 
                     TelegramApi::updateOrCreate(
                         ['telegram_username' => $username],
@@ -364,10 +366,8 @@ class telegramController extends Controller
                         ]);
                     }
                 } elseif ($text == '2' && $telegramapi && $telegramapi->initial_greeting === 'hello' && $telegramapi->response === null) {
-                    $wallet = Wallet::where('user_id', $telegramuser->id)->first();
                     if ($wallet) {
                         if ($wallet->current_balance < 100) {
-                            $walletBalance = $wallet->current_balance;
                             Telegram::sendMessage([
                                 'chat_id' => $chatId,
                                 'text' => view('template.telegram.lowbalance', compact('walletBalance'))->render(),
@@ -419,7 +419,6 @@ class telegramController extends Controller
 
                     // Fetch data based on the selected network
                     $networkData = Dataprice::where('network', $networkName)->get();
-                    $wallet = Wallet::where('user_id', $telegramuser->id)->first();
 
                     // Check if data was found for the selected network
                     if ($networkData->isNotEmpty()) {
@@ -698,7 +697,6 @@ class telegramController extends Controller
 
                     // Fetch data based on the selected network
                     $networkData = Dataprice::where('network', $networkName)->get();
-                    $wallet = Wallet::where('user_id', $telegramuser->id)->first();
 
                     // Check if data was found for the selected network
                     if ($networkData->isNotEmpty()) {
@@ -1038,7 +1036,6 @@ class telegramController extends Controller
                         ]);
                     }
                 } elseif ($text == '4' && $telegramapi && $telegramapi->initial_greeting === 'hello' && $telegramapi->response === null) {
-                    $wallet = Wallet::where('user_id', $telegramuser->id)->first();
                     Telegram::sendMessage([
                         'chat_id' => $chatId,
                         'text' => view('template.telegram.account', [
@@ -1109,7 +1106,6 @@ class telegramController extends Controller
                 } elseif (strtolower($text) === 'confirm' && $telegramapi && $telegramapi->telegram_username === $username && ($telegramapi->network || $telegramapi->productCode || $telegramapi->amount || $telegramapi->thirdnumber)) {
                     if ($telegramapi->type == 'airtime') {
                         $networkData = Airtimeprice::where('network', $telegramapi->network)->first();
-                        $wallet = Wallet::where('user_id', $telegramuser->id)->first();
                         $service_id = $networkData->service_id;
                         $serviceType = $networkData->service_type;
                         $network = $telegramapi->network;
@@ -1128,7 +1124,6 @@ class telegramController extends Controller
                         }
 
                         if ($wallet->current_balance < $price) {
-                            $walletBalance = $wallet->current_balance;
                             Telegram::sendMessage([
                                 'chat_id' => $chatId,
                                 'text' => view('template.telegram.insufficient', compact('walletBalance'))->render(),
@@ -1269,7 +1264,6 @@ class telegramController extends Controller
                         }
                     } elseif ($telegramapi->type == 'data') {
                         $networkData = Dataprice::where('productCode', $telegramapi->productCode)->first();
-                        $wallet = Wallet::where('user_id', $telegramuser->id)->first();
                         $originalAmount = $networkData->originalPrice;
                         $service_id = $networkData->service_id;
                         $requestType = $networkData->requestType;
@@ -1296,7 +1290,6 @@ class telegramController extends Controller
                             TelegramApi::where('telegram_username', $username)->delete();
 
                             // If wallet balance is less than the transaction amount, show an error message
-                            $walletBalance = $wallet->current_balance;
                             Telegram::sendMessage([
                                 'chat_id' => $chatId,
                                 'text' => view('template.telegram.insufficient', compact('walletBalance'))->render(),
@@ -1449,7 +1442,6 @@ class telegramController extends Controller
                         }
                     } elseif ($telegramapi->type == 'electric') {
                         $electricity = Electricity::where('service_id', $telegramapi->service_id)->first();
-                        $wallet = Wallet::where('user_id', $telegramuser->id)->first();
                         $price = $telegramapi->amount;
                         $transactionType = $electricity->provider . ' Electricity Top Up';
 
