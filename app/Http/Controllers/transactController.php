@@ -302,43 +302,96 @@ class transactController extends Controller
                 $service_id = $electricity->service_id;
                 $transcriptId = Str::random(10);
 
+                // $electric = electricity($service_id, $meternumber, $electricamount, $electricemail, $meterMobileNumber, $transcriptId, base64_decode($meterid));
+                // // dd($electric);
+
+                // if(isset($electric['details']) && is_array($electric['details']) && isset($electric['details']['status']){
+
+                // }
+                // $eletricdb = [
+                //     'user_id' => Auth::id(),
+                //     'order_id' => $transcriptId,
+                //     'email' => $electricemail,
+                //     'status' => $electric['details']['status'],
+                //     'amount' => $electricamount,
+                //     'channel' => 'web',
+                //     'type' => $electricselect . ' Electricity Top Up',
+                //     'reference' => $electric['details']['trans_id'],
+                //     'customer' => $electric['details']['details']['customerNumber'],
+                //     'paid_at' => now(),
+                // ];
+
+                // Transaction::create($eletricdb);
+
+                // session()->put('electricity_top_up_processed', true);
+
+                // // Send email notification
+                // $mailData = [
+                //     'transact' => $eletricdb['order_id'],
+                //     'provider' => $eletricdb['type'],
+                //     'token' => $electric['details']['details']['token'],
+                //     'amount' => $electricamount,
+                // ];
+
+                // if ($electric['message'] == 'success' && $electric['details']['status'] == 'Approved') {
+                //     session()->forget('electricity_top_up_processed');
+                //     Mail::to($electricemail)->send(new Mailer($mailData, 'template.electricity', $electricselect . ' Electricity Top Up Successful'));
+                //     return view('settle.electricity-payment-success', compact('electric', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
+                // } elseif ($electric['message'] == 'success' && $electric['details']['status'] == 'Processing') {
+                //     session()->forget('electricity_top_up_processed');
+                //     Mail::to($electricemail)->send(new Mailer($mailData, 'template.electricity', $electricselect . ' Electricity Top Up Processing'));
+                //     return view('settle.electricity-payment-process', compact('electric', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
+                // } else {
+                //     Auth::user()->wallet->increment('current_balance', $electricamount);
+                //     session()->forget('electricity_top_up_processed');
+                //     Mail::to($electricemail)->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+                //     return view('settle.electricity-payment-fail', compact('electric', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
+                // }
                 $electric = electricity($service_id, $meternumber, $electricamount, $electricemail, $meterMobileNumber, $transcriptId, base64_decode($meterid));
-                // dd($electric);
 
-                $eletricdb = [
-                    'user_id' => Auth::id(),
-                    'order_id' => $transcriptId,
-                    'email' => $electricemail,
-                    'status' => $electric['details']['status'],
-                    'amount' => $electricamount,
-                    'channel' => 'web',
-                    'type' => $electricselect . ' Electricity Top Up',
-                    'reference' => $electric['details']['trans_id'],
-                    'customer' => $electric['details']['details']['customerNumber'],
-                    'paid_at' => now(),
-                ];
+                // Check if `$electric` contains the expected data structure
+                if (isset($electric['details']) && is_array($electric['details']) && isset($electric['details']['status'])) {
+                    $eletricdb = [
+                        'user_id' => Auth::id(),
+                        'order_id' => $transcriptId,
+                        'email' => $electricemail,
+                        'status' => $electric['details']['status'],
+                        'amount' => $electricamount,
+                        'channel' => 'web',
+                        'type' => $electricselect . ' Electricity Top Up',
+                        'reference' => $electric['details']['trans_id'],
+                        'customer' => $electric['details']['details']['customerNumber'],
+                        'paid_at' => now(),
+                    ];
 
-                Transaction::create($eletricdb);
+                    Transaction::create($eletricdb);
 
-                session()->put('electricity_top_up_processed', true);
+                    session()->put('electricity_top_up_processed', true);
 
-                // Send email notification
-                $mailData = [
-                    'transact' => $eletricdb['order_id'],
-                    'provider' => $eletricdb['type'],
-                    'token' => $electric['details']['details']['token'],
-                    'amount' => $electricamount,
-                ];
+                    // Send email notification
+                    $mailData = [
+                        'transact' => $eletricdb['order_id'],
+                        'provider' => $eletricdb['type'],
+                        'token' => $electric['details']['details']['token'],
+                        'amount' => $electricamount,
+                    ];
 
-                if ($electric['message'] == 'success' && $electric['details']['status'] == 'Approved') {
-                    session()->forget('electricity_top_up_processed');
-                    Mail::to($electricemail)->send(new Mailer($mailData, 'template.electricity', $electricselect . ' Electricity Top Up Successful'));
-                    return view('settle.electricity-payment-success', compact('electric', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
-                } elseif ($electric['message'] == 'success' && $electric['details']['status'] == 'Processing') {
-                    session()->forget('electricity_top_up_processed');
-                    Mail::to($electricemail)->send(new Mailer($mailData, 'template.electricity', $electricselect . ' Electricity Top Up Processing'));
-                    return view('settle.electricity-payment-process', compact('electric', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
+                    if ($electric['message'] == 'success' && $electric['details']['status'] == 'Approved') {
+                        session()->forget('electricity_top_up_processed');
+                        Mail::to($electricemail)->send(new Mailer($mailData, 'template.electricity', $electricselect . ' Electricity Top Up Successful'));
+                        return view('settle.electricity-payment-success', compact('electric', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
+                    } elseif ($electric['message'] == 'success' && $electric['details']['status'] == 'Processing') {
+                        session()->forget('electricity_top_up_processed');
+                        Mail::to($electricemail)->send(new Mailer($mailData, 'template.electricity', $electricselect . ' Electricity Top Up Processing'));
+                        return view('settle.electricity-payment-process', compact('electric', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
+                    } else {
+                        Auth::user()->wallet->increment('current_balance', $electricamount);
+                        session()->forget('electricity_top_up_processed');
+                        Mail::to($electricemail)->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+                        return view('settle.electricity-payment-fail', compact('electric', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
+                    }
                 } else {
+                    // Handle the case where `$electric` does not have the expected structure
                     Auth::user()->wallet->increment('current_balance', $electricamount);
                     session()->forget('electricity_top_up_processed');
                     Mail::to($electricemail)->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
@@ -849,29 +902,34 @@ class transactController extends Controller
 
                             $electricitydata = $electric = electricity($transactionDetails['provider'], $transactionDetails['meternumber'], $transactionData['amount'], $transactionDetails['meter_email'], $transactionDetails['mobile'], $transcriptId, $transactionDetails['meterid']);
 
-                            if ($electricitydata['message'] == 'success' && $electricitydata['details']['status']) {
-                                $transactionData['status'] = 'Approved';
-                            } elseif ($electricitydata['message'] == 'success' && !$electricitydata['details']['status']) {
-                                $transactionData['status'] = 'Processing';
-                            } else {
-                                $transactionData['status'] = 'failure';
-                            }
+                            if (isset($electricitydata['details']) && is_array($electricitydata['details']) && isset($electricitydata['details']['status'])) {
+                                if ($electricitydata['message'] == 'success' && $electricitydata['details']['status']) {
+                                    $transactionData['status'] = 'Approved';
+                                } elseif ($electricitydata['message'] == 'success' && !$electricitydata['details']['status']) {
+                                    $transactionData['status'] = 'Processing';
+                                } else {
+                                    $transactionData['status'] = 'failure';
+                                }
 
-                            Transaction::create($transactionData);
+                                Transaction::create($transactionData);
 
-                            $mailData = [
-                                'transact' => $transactionDetails['order_id'],
-                                'provider' => $electricity->provider,
-                                'token' => $electricitydata['details']['details']['token'],
-                                'amount' => $transactionData['amount'],
-                            ];
+                                $mailData = [
+                                    'transact' => $transactionDetails['order_id'],
+                                    'provider' => $electricity->provider,
+                                    'token' => $electricitydata['details']['details']['token'],
+                                    'amount' => $transactionData['amount'],
+                                ];
 
-                            if ($transactionData['status'] == 'Approved') {
-                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Successful'));
-                                return view('settle.payment-success', compact('transactionDetails'));
-                            } elseif ($transactionData['status'] == 'Processing') {
-                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
-                                return view('settle.payment-pending', compact('transactionDetails'));
+                                if ($transactionData['status'] == 'Approved') {
+                                    Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Successful'));
+                                    return view('settle.payment-success', compact('transactionDetails'));
+                                } elseif ($transactionData['status'] == 'Processing') {
+                                    Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
+                                    return view('settle.payment-pending', compact('transactionDetails'));
+                                } else {
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+                                    return view('settle.payment-failure', compact('transactionDetails'));
+                                }
                             } else {
                                 Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
                                 return view('settle.payment-failure', compact('transactionDetails'));
