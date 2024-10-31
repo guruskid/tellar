@@ -395,7 +395,7 @@ class transactController extends Controller
                     Auth::user()->wallet->increment('current_balance', $electricamount);
                     session()->forget('electricity_top_up_processed');
                     Mail::to($electricemail)->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
-                    return view('settle.electricity-payment-fail', compact('electric', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
+                    return view('settle.servicesdown');
                 }
             } else {
                 return view('settle.insufficient');
