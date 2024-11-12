@@ -132,7 +132,7 @@
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Date</div>
-                                <div class="col-sm text-sm-end fw-600">{{ \Carbon\Carbon::parse($electric['details']['trans_id'])->diffForHumans() }}</div>
+                                <div class="col-sm text-sm-end fw-600">{{ \Carbon\Carbon::parse($mailData['date'])->diffForHumans() }}</div>
                             </div>
                             <hr>
                             <div class="row">
@@ -141,7 +141,7 @@
                             </div>
                             <hr>
                             <div class="bg-light-4 rounded p-3">
-                                <div class="col-sm text-center text-4 fw-500">@hyphenate($electric['details']['details']['token'])</div>
+                                <div class="col-sm text-center text-4 fw-500">@hyphenate($mailData['token'])</div>
                             </div>
                             @if (Auth::user())
                             <hr>

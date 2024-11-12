@@ -758,11 +758,9 @@ class whatsappController extends Controller
                 }
             } elseif ($message && preg_replace('/\b(hello\d*)\b/i', '', $message) && $whatsappapi && $whatsappapi->type === 'electric' && !$whatsappapi->requestType && !$whatsappapi->thirdnumber) {
                 if (is_numeric($message)) {
-                    $electricVent = electricity_vent($whatsappapi->service_id, $message);
-                    if ($electricVent['message'] == 'success') {
-                        $customerDetails = $electricVent['details']['customerDetails'];
-                        preg_match('/CUSTOMER Name:\s*([^|]+)/', $customerDetails, $matches);
-                        $customerName = trim($matches[1]);
+                    $electricVent = getelect($message, $whatsappapi->service_id);
+                    if ($electricVent['code'] == '000') {
+                        $customerName = $electricVent['content']['Customer_Name'];
 
                         WhatsappApi::updateOrCreate(
                             ['whatsappNumber' => $number],
@@ -1170,18 +1168,19 @@ class whatsappController extends Controller
                     } else {
                         $wallet->decrement('current_balance', $price);
                         $transcriptId = Str::random(10);
-                        $electric = electricity($whatsappapi->service_id, $whatsappapi->thirdnumber, $price, $whatsappuser->email, $whatsappuser->number, $transcriptId, $whatsappapi->requestType);
+                        // $electric = electricity($whatsappapi->service_id, $whatsappapi->thirdnumber, $price, $whatsappuser->email, $whatsappuser->number, $transcriptId, $whatsappapi->requestType);
+                        $electric = payelect($whatsappapi->service_id, $whatsappapi->thirdnumber, $price, $whatsappuser->number);
 
-                        if (isset($electric['message']) && $electric['message'] == 'success' && isset($electric['details']['status']) && $electric['details']['status']) {
+                        if (isset($electric['code']) && $electric['code'] == '000' && isset($electric['content']['transactions']['status']) && $electric['content']['transactions']['status']) {
                             Transaction::create([
                                 'order_id' => $transcriptId,
                                 'user_id' => $whatsappuser->id,
                                 'email' => $whatsappuser->email,
-                                'status' => $electric['details']['status'] ?? null,
+                                'status' => $electric['content']['transactions']['status'] ?? null,
                                 'amount' => $price,
                                 'channel' => 'whatsapp',
                                 'type' => $transactionType,
-                                'reference' => $electric['details']['trans_id'],
+                                'reference' => $electric['content']['transactions']['transactionId'],
                                 'customer' => $whatsappapi->thirdnumber,
                                 'paid_at' => now(),
                             ]);
@@ -1191,7 +1190,7 @@ class whatsappController extends Controller
                                 'provider' => $electricity->provider,
                                 'number' => $whatsappapi->thirdnumber,
                                 'amount' => $price,
-                                'token' => $electric['details']['details']['token'],
+                                'token' => $electric['token'],
                             ];
 
                             // End user session
@@ -1200,7 +1199,7 @@ class whatsappController extends Controller
                             // Send Mail to user
                             Mail::to($whatsappuser->email)->send(new Mailer($mailData, 'template.electricity', $transactionType . ' Successful'));
                             $whatsAppService->whatsApp($number, view('template.whatsapp.electrictopup', compact('mailData'))->render());
-                        } elseif (isset($data['message']) && $data['message'] == 'failure' && isset($data['details']['status']) && $data['details']['status']) {
+                        } elseif (isset($electric['code']) && $electric['code'] == '016') {
 
                             // Wallet balance added on a failure
                             $wallet->increment('current_balance', $price);
@@ -1210,11 +1209,11 @@ class whatsappController extends Controller
                                 'order_id' => $transcriptId,
                                 'user_id' => $whatsappuser->id,
                                 'email' => $whatsappuser->email,
-                                'status' => $electric['details']['status'],
+                                'status' => $electric['content']['transactions']['status'],
                                 'amount' => $price,
                                 'channel' => 'whatsapp',
                                 'type' => $transactionType,
-                                'reference' => $electric['details']['trans_id'],
+                                'reference' => $electric['content']['transactions']['transactionId'],
                                 'customer' => $whatsappapi->thirdnumber,
                                 'paid_at' => now(),
                             ]);

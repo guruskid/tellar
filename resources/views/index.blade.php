@@ -923,58 +923,44 @@
                 meterLoading.addClass('d-flex');
                 meterName.hide();
                 $.ajax({
-                    url: '/electvent',  // Ensure this endpoint is correct
+                    url: '/electvent', // Ensure this endpoint is correct
                     type: 'GET',
                     data: {
                         service_id: serviceId,
                         meternumber: meternumber,
-                        _token: '{{ csrf_token() }}'  // Ensure CSRF token is included
+                        _token: '{{ csrf_token() }}' // Ensure CSRF token is included
                     },
-                    success: function(response) {
+                    success: function (response) {
+                        console.log("API Response:", response); // Debugging: log the full response
+
                         meterLoading.removeClass('d-flex').hide();
-                        if (response.success) {
-                            if (response.data.details) {
-                                const customerDetails = response.data.details.customerDetails;
-                                const customerName = extractCustomerName(customerDetails);
-                                if (customerName) {
-                                    meterName.html(customerName).addClass('text-success').show();
-                                    meterid.val(customerName);
-                                    electricamountField.show();
-                                    electricamount.show();
-                                } else {
-                                    meterName.html('Customer details not found, please recheck meter number').addClass('text-danger').show();
-                                    electricamountField.hide();
-                                    electricamount.hide();
-                                }
+                        if (response.success && response.data.code === "000") {
+                            if (response.data.content && response.data.content.Customer_Name) {
+                                const customerName = response.data.content.Customer_Name;
+                                meterName.html(customerName).addClass('text-success').show();
+                                meterid.val(customerName); // Assuming meterid is an input field to store the customer name
+                                electricamountField.show();
+                                electricamount.show();
                             } else {
-                                meterName.html('Customer details not found, please recheck meter number').addClass('text-danger').show();
-                                electricamountField.hide();
-                                electricamount.hide();
+                                showErrorMessage('Customer details not found, please recheck meter number');
                             }
-                        } else if (response.failure) {
-                            meterName.html('Invalid meter number or Service Provider').addClass('text-danger').show();
-                            electricamountField.hide();
-                            electricamount.hide();
-                    } else {
-                            meterName.html('Invalid meter number or Service Provider').addClass('text-danger').show();
-                            electricamountField.hide();
-                            electricamount.hide();
+                        } else {
+                            showErrorMessage('Invalid meter number or Service Provider');
                         }
                     },
-                    error: function() {
+                    error: function () {
                         meterLoading.removeClass('d-flex').hide();
-                        meterName.html('An error occurred while fetching details').addClass('text-danger').show();
+                        showErrorMessage('An error occurred while fetching details');
                     }
                 });
             }
 
-            function extractCustomerName(details) {
-                if (!details) {
-                    return null;
-                }
-                const match = details.match(/CUSTOMER Name: ([^|]+)/);
-                return match ? match[1].trim() : 'Customer name not found';
+            function showErrorMessage(message) {
+                meterName.html(message).addClass('text-danger').show();
+                electricamountField.hide();
+                electricamount.hide();
             }
+
 
             electricamount.on('input', function () {
                 const input = $(this).val();
@@ -1148,24 +1134,6 @@
                     dataEmail.hide();
                 }
             });
-
-            // if (!authUser) {
-            //     dataEmail.on('input', function () {
-            //         const dataInputEmail = $(this).val();
-            //         const filter = /^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;
-
-            //         if (!filter.test(dataInputEmail)) {
-            //             dataErrorem.show().addClass('text-danger').html('Enter a valid email');
-            //             dataTopup.hide();
-            //         } else {
-            //             dataErrorem.hide();
-            //             dataTopup.show();
-            //         }
-            //     });
-            // } else {
-            //     dataTopup.show();
-            // }
-
             
 
             dataEmail.on('input', function() {

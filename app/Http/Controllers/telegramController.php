@@ -974,12 +974,11 @@ class telegramController extends Controller
                     }
                 } elseif ($text && preg_replace('/\(hello\d*\)\b/i', '', $text) && $telegramapi && $telegramapi->type === 'electric' && !$telegramapi->requestType && !$telegramapi->thirdnumber) {
                     if (is_numeric($text)) {
-                        $electricVent = electricity_vent($telegramapi->service_id, $text);
+                        // $electricVent = electricity_vent($telegramapi->service_id, $text);
+                        $electricVent = getelect($text, $telegramapi->service_id);
 
-                        if ($electricVent['message'] == 'success') {
-                            $customerDetails = $electricVent['details']['customerDetails'];
-                            preg_match('/CUSTOMER Name:\s*([^|]+)/', $customerDetails, $matches);
-                            $customerName = trim($matches[1]);
+                        if ($electricVent['code'] == '000') {
+                            $customerName = $electricVent['content']['Customer_Name'];
 
                             TelegramApi::updateOrCreate(
                                 ['telegram_username' => $username],
@@ -1458,18 +1457,19 @@ class telegramController extends Controller
                             $wallet->decrement('current_balance', $price);
                             $transcriptId = Str::random(10);
 
-                            $electric = electricity($telegramapi->service_id, $telegramapi->thirdnumber, $price, $telegramuser->email, $telegramuser->number, $transcriptId, $telegramapi->requestType);
+                            // $electric = electricity($telegramapi->service_id, $telegramapi->thirdnumber, $price, $telegramuser->email, $telegramuser->number, $transcriptId, $telegramapi->requestType);
+                            $electric = payelect($telegramapi->service_id, $telegramapi->thirdnumber, $price, $telegramuser->number);
 
-                            if (isset($electric['message']) && $electric['message'] == 'success' && isset($electric['details']['status']) && $electric['details']['status']) {
+                            if (isset($electric['code']) && $electric['code'] == '000' && isset($electric['content']['transactions']['status']) && $electric['content']['transactions']['status']) {
                                 Transaction::create([
                                     'order_id' => $transcriptId,
                                     'user_id' => $telegramuser->id,
                                     'email' => $telegramuser->email,
-                                    'status' => $electric['details']['status'] ?? null,
+                                    'status' => $electric['content']['transactions']['status'] ?? null,
                                     'amount' => $price,
                                     'channel' => 'telegram',
                                     'type' => $transactionType,
-                                    'reference' => $electric['details']['trans_id'],
+                                    'reference' => $electric['content']['transactions']['transactionId'],
                                     'customer' => $telegramapi->thirdnumber,
                                     'paid_at' => now(),
                                 ]);
@@ -1479,7 +1479,7 @@ class telegramController extends Controller
                                     'provider' => $electricity->provider,
                                     'number' => $telegramapi->thirdnumber,
                                     'amount' => $price,
-                                    'token' => $electric['details']['details']['token'],
+                                    'token' => $electric['token'],
                                 ];
 
                                 //End user session
@@ -1491,7 +1491,7 @@ class telegramController extends Controller
                                     'chat_id' => $chatId,
                                     'text' => view('template.telegram.electrictopup', compact('mailData'))->render(),
                                 ]);
-                            } elseif (isset($data['message']) && $data['message'] == 'failure' && isset($data['details']['status']) && $data['details']['status']) {
+                            } elseif (isset($electric['code']) && $electric['code'] == '016') {
                                 // Wallet balance added on a failure
                                 $wallet->increment('current_balance', $price);
 
@@ -1499,11 +1499,11 @@ class telegramController extends Controller
                                     'order_id' => $transcriptId,
                                     'user_id' => $telegramuser->id,
                                     'email' => $telegramuser->email,
-                                    'status' => $electric['details']['status'],
+                                    'status' => $electric['content']['transactions']['status'],
                                     'amount' => $price,
                                     'channel' => 'telegram',
                                     'type' => $transactionType,
-                                    'reference' => $electric['details']['trans_id'],
+                                    'reference' => $electric['content']['transactions']['transactionId'],
                                     'customer' => $telegramapi->thirdnumber,
                                     'paid_at' => now(),
                                 ]);

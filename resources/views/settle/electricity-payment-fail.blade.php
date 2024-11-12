@@ -124,7 +124,7 @@
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Date</div>
-                                <div class="col-sm text-sm-end fw-600">{{ \Carbon\Carbon::parse($electric['details']['trans_id'])->diffForHumans() }}</div>
+                                <div class="col-sm text-sm-end fw-600">{{ \Carbon\Carbon::parse($mailData['date'])->diffForHumans() }}</div>
                             </div>
                             <hr>
                             <div class="row">
