@@ -87,7 +87,7 @@ if (!function_exists('getelect')) {
     function getelect($meternumber, $serviceID)
     {
 
-        $url = 'https://vtpass.com/api/merchant-verify';
+        $url = env('VT_PASS_URL') . '/api/merchant-verify';
 
         $requestData = [
             'billersCode' => $meternumber,
@@ -108,7 +108,7 @@ if (!function_exists('getelect')) {
 if (!function_exists('payelect')) {
     function payelect($serviceID, $meternumber, $amount, $phone)
     {
-        $url = 'https://vtpass.com/api/pay';
+        $url = env('VT_PASS_URL') . '/api/pay';
         $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdH') . '_tellar_' . Str::random(5);
 
         $requestData = [
