@@ -1267,7 +1267,7 @@ class telegramController extends Controller
                         $service_id = $networkData->service_id;
                         $requestType = $networkData->requestType;
                         $network = $telegramapi->network;
-                        $transactionType = $network . ' Data Top Up';
+                        $transactionType = $networkData->datasize . ' ' . $network . ' Data Top Up';
 
 
                         if ($telegramuser->role == 007) {

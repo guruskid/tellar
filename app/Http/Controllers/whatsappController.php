@@ -1011,7 +1011,7 @@ class whatsappController extends Controller
                     $service_id = $networkData->service_id;
                     $requestType = $networkData->requestType;
                     $network = $whatsappapi->network;
-                    $transactionType = $network . ' Data Top Up';
+                    $transactionType = $networkData->datasize . ' ' . $network . ' Data Top Up';
 
 
                     if ($whatsappuser->role == 007) {

@@ -93,6 +93,7 @@ class transactController extends Controller
 
         // Define $provider with a default value
         $provider = ($dataprice) ? $dataprice->network : 'None';
+        $datasize = $dataprice->datasize;
 
         // Check if user is authenticated
         if (Auth::check()) {
@@ -138,7 +139,7 @@ class transactController extends Controller
                     'status' => $status,
                     'amount' => $dataAmount,
                     'channel' => 'web',
-                    'type' => $provider . ' Data Top Up',
+                    'type' => $datasize . ' ' . $provider . ' Data Top Up',
                     'reference' => isset($data['details']['trans_id']) ? $data['details']['trans_id'] : null,
                     'customer' => isset($data['details']['details']['beneficiary']) ? $data['details']['details']['beneficiary'] : null,
                     'paid_at' => now(),
@@ -153,7 +154,7 @@ class transactController extends Controller
                     'transact' => $datadb['order_id'],
                     'network' => $dataprice->network,
                     'amount' => $dataAmount,
-                    'datasize' => $dataprice->datasize,
+                    'datasize' => $datasize,
                     'validity' => $dataprice->validity,
                     'number' => $dataNumber,
                 ];
@@ -185,7 +186,7 @@ class transactController extends Controller
                 'number' => $dataNumber,
                 'network' => Crypt::decrypt($dataNetwork),
                 'order_id' => Str::random(10),
-                'subject' => $provider . ' ' . "Data Top Up",
+                'subject' => $datasize . ' ' . $provider . ' ' . "Data Top Up",
                 'channel' => 'data',
             ];
             return $this->redirectToPayment($dataAmount, $dataEmail, $metadata);
@@ -413,7 +414,7 @@ class transactController extends Controller
                     'status'    => $transactionDetails['status'],
                     'amount'    => $transactionDetails['amount'],
                     'channel'   => 'web',
-                    'type'      => $transactionDetails['subject'],
+                    'type'      => 'Card' . '/' . $transactionDetails['subject'],
                     'reference' => $transactionDetails['reference'],
                     'customer'  => $transactionDetails['customer_code'],
                     'paid_at'   => $transactionDetails['transaction_date'],
@@ -762,7 +763,7 @@ class transactController extends Controller
                     'status' => $transactionDetails['status'],
                     'amount' => $transactionDetails['amount'],
                     'channel' => 'Dynamic Virtual Account',
-                    'type' => 'Bank Transfer',
+                    'type' => 'Bank Transfer' . '/' . $transactionDetails['subject'],
                     'reference' => $transactionDetails['reference'],
                     'customer' => $transactionDetails['customer'],
                     'paid_at' => $transactionDetails['transaction_date'],
@@ -933,7 +934,7 @@ class transactController extends Controller
                     'status' => $transactionDetails['status'],
                     'amount' => $transactionDetails['amount'],
                     'channel' => 'ussd',
-                    'type' => 'Bank Transfer',
+                    'type' => 'USSD' . '/' . $transactionDetails['subject'],
                     'reference' => $transactionDetails['reference'],
                     'customer' => $transactionDetails['customer'],
                     'paid_at' => $transactionDetails['transaction_date'],
