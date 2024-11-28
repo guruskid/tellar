@@ -305,6 +305,7 @@ class transactController extends Controller
 
                 // $electric = electricity($service_id, $meternumber, $electricamount, $electricemail, $meterMobileNumber, $transcriptId, base64_decode($meterid));
                 $electric = payelect($service_id, $meternumber, $electricamount, $meterMobileNumber);
+                Log::info($electric);
 
                 // Check if `$electric` contains the expected data structure
                 if (isset($electric['code']) && $electric['code'] == "000" && is_array($electric['content']) && isset($electric['content']['transactions'])) {
@@ -318,7 +319,8 @@ class transactController extends Controller
                         'channel' => 'web',
                         'type' => $electricselect . ' Electricity Top Up',
                         'reference' => $electric['content']['transactions']['transactionId'],
-                        'customer' => $electric['customerNumber'],
+                        // 'customer' => $electric['customerNumber'],
+                        'customer' => isset($electric['customerNumber']) ? $electric['customerNumber'] : $electric['content']['transactions']['unique_element'],
                         'paid_at' => now(),
                     ];
 
