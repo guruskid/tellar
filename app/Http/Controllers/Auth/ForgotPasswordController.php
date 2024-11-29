@@ -66,7 +66,11 @@ class ForgotPasswordController extends Controller
             Session::put('otp', $OTP);
             Session::put('otp_time', now()->addMinutes(15));
 
-            $mailData['OTP'] = $OTP;
+            // $mailData['OTP'] = $OTP;
+
+            $mailData = [
+                'OTP' => $OTP,
+            ];
 
             if (Mail::to($request->account)->send(new Mailer($mailData, 'template.otp', 'OTP (One Time Password)'))) {
                 return redirect('auth/otp/' . $id)->with('success', 'OTP has been sent to your email address');
