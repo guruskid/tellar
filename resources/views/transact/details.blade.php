@@ -129,7 +129,7 @@
                                         <div class="col-lg-9 col-xl-10 form-group">
                                             <input type="text" class="form-control form-control-lg shadow"
                                                 name="transid" id="mobilenumber"
-                                                placeholder="Transaction ID, Phone number, Email Address">
+                                                placeholder="Transaction ID, Email Address">
                                         </div>
                                         <div class="col-lg-3 col-xl-2 form-group d-grid">
                                             <button class="btn btn-primary shadow btn-lg" type="submit"><i
