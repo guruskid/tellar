@@ -42,7 +42,8 @@ class accountController extends Controller
             // Retrieve Transactions associated with the user
             if (filter_var($user->email, FILTER_VALIDATE_EMAIL)) {
                 // If it's an email address, retrieve Transactions by email
-                $transactions = Transaction::where('email', $user->email)->orderBy('created_at', 'desc')->get();
+                // $transactions = Transaction::where('email', $user->email)->orderBy('created_at', 'desc')->get();
+                $transactions = Transaction::where('email', $user->email)->orderBy('created_at', 'desc')->limit(5)->get();
                 $transactionsCount = Transaction::where('email', $user->email)->whereIn('type', $type)->count();
             } else {
                 // If it's not an email address, retrieve Transactions by user ID
@@ -50,10 +51,22 @@ class accountController extends Controller
                 $transactionsCount = Transaction::where('user_id', $user->id)->whereIn('type', $type)->count();
             }
 
-            return view('account.index', compact('walletData', 'transactions', 'transactionsCount'));
+            if ($user->role == 1) {
+                return view('account.index', compact('walletData', 'transactions', 'transactionsCount'));
+            } elseif ($user->role == 2) {
+                $alltransact = Transaction::where('status', 'Processing')->orderby('created_at', 'desc')->get();
+                // $alltransact = Transaction::where('status', 'Approved')->orderby('created_at', 'desc')->get();
+                return view('account.index', compact('walletData', 'transactions', 'transactionsCount', 'alltransact'));
+                // return view('account.index', compact('walletData', 'transactions', 'transactionsCount'));
+            } elseif ($user->role == 7) {
+                return view('account.index', compact('walletData', 'transactions', 'transactionsCount'));
+            } else {
+                Auth::logout();
+                return redirect()->route('signin')->with('error', 'Unauthorized access.');
+            }
         } else {
             // User not authenticated, redirect to login or handle as needed
-            return redirect()->route('login')->with('error', 'Please log in to access your account.');
+            return redirect()->route('signin')->with('error', 'Please log in to access your account.');
         }
     }
 

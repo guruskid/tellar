@@ -130,6 +130,12 @@
                             <li class="nav-item"><a class="nav-link active" href="{{URL('account')}}"><span
                                         class="me-2"><i class="fa fa-tachometer"
                                             aria-hidden="true"></i></span>DashBoard</a></li>
+                            @if (Auth::user()->role == 2)
+                            <li class="nav-item"><a class="nav-link" href="{{URL('account/profile')}}"><span
+                                class="me-2"><i class="fas fa-user"></i></span>All Users</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{URL('account/profile')}}"><span
+                                class="me-2"><i class="fas fa-user"></i></span>All Transaction</a></li>
+                            @endif
                             <li class="nav-item"><a class="nav-link" href="{{URL('account/profile')}}"><span
                                         class="me-2"><i class="fas fa-user"></i></span>Personal Information</a></li>
                             <li class="nav-item"><a class="nav-link" href="{{URL('account/favorites')}}"><span
@@ -255,6 +261,43 @@
                             </div>
 
                             <hr class="mx-n4">
+                            @if (Auth::user()->role == 2)
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr class="text-muted">
+                                            <th>#</th>
+                                            <th>Transction ID</th>
+                                            <th>Service</th>
+                                            <th>Amount</th>
+                                            <th>Date & Time</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    @if ($alltransact->count() > 0)
+                                    @foreach($alltransact as $index => $transaction)
+                                    <tbody>
+                                        <tr>
+                                            <th scope="row">{{$index+1}}</th>
+                                            <td>{{$transaction->order_id}}</td>
+                                            <td>{{$transaction->type}}</td>
+                                            <td class="align-middle">@currency($transaction->amount)</td>
+                                            <td class="align-middle">
+                                                {{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}
+                                            </td>
+                                            <td class="text-warning">{{$transaction->status}}</td>
+                                            <td><button type="button" class="btn btn-secondary btn-sm">Refund</button></td>
+                                            <td>{{$transaction->reference}}</td>
+                                        </tr>
+                                    </tbody>
+                                    @endforeach
+                                    @else
+                                    <td colspan="6" class="text-muted text-5 text-center">No Transactions found!</td>
+                                    @endif
+                                </table>
+                            </div> 
+                            @else
                             <div class="table-responsive">
                                 <table class="table table-hover">
                                     <thead>
@@ -271,8 +314,7 @@
                                     <tbody>
                                         <tr>
                                             <th scope="row">{{$index+1}}</th>
-                                            @if ($transaction->status == 'success' || $transaction->status ==
-                                            'Approved')
+                                            @if ($transaction->status == 'success' || $transaction->status == 'Approved')
                                             <td class="text-success">{{$transaction->order_id}}</td>
                                             <td class="text-success">{{$transaction->type}}</td>
                                             <td class="align-middle text-success">@currency($transaction->amount)</td>
@@ -302,7 +344,8 @@
                                     <td colspan="6" class="text-muted text-5 text-center">No Transactions found!</td>
                                     @endif
                                 </table>
-                            </div>
+                            </div>    
+                            @endif
                             <!-- Orders History end -->
                         </div>
                     </div>
