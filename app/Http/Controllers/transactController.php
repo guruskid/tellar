@@ -19,6 +19,7 @@ use App\Services\WhatsAppService;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
+use Carbon\Carbon;
 
 class transactController extends Controller
 {
@@ -1145,22 +1146,158 @@ class transactController extends Controller
         return redirect('account/whatsapp-otp')->with('success', 'OTP has been sent to your WhatsApp');
     }
 
+    // public function refundTransaction($reference)
+    // {
+    //     $whatsAppService = app(WhatsAppService::class);
+
+    //     $token = env('MOBILENIG_API_KEY');
+    //     $url = env('MOBILENIG_API_KEY_URL') . '/query';
+    //     $authorization = "Bearer " . $token;
+    //     $content_type = "application/json";
+
+    //     $data = ["trans_id" => $reference];
+
+    //     $response = Http::withHeaders([
+    //         'Authorization' => $authorization,
+    //         'Content-Type' => $content_type
+    //     ])->get($url, $data);
+
+    //     $check = $response->json();
+    //     $transaction = Transaction::where('reference', $reference)->first();
+    //     $user = User::with('wallet')->find($transaction->user_id);
+
+
+    //     if (isset($check['details']['status'])) {
+    //         $transaction->update(['status' => $check['details']['status']]);
+
+    //         if ($check['message'] == 'failure' && $check['details']['status'] == 'Cancelled') {
+
+    //             if ($user && $user->wallet && $transaction->failed_count != 1) {
+    //                 $user->wallet->increment('current_balance', $transaction->amount);
+    //                 $transaction->update(['failed_count' => 1]);
+
+    //                 $trans = [
+    //                     'user_id' => $user->id,
+    //                     'order_id' => Str::random(10),
+    //                     'email' => $user->email,
+    //                     'status' => 'success',
+    //                     'amount' => $transaction->amount,
+    //                     'type' => 'Failed Transaction',
+    //                     'reference' => Str::random(10),
+    //                     'customer' => $user->number,
+    //                     'paid_at' => now(),
+    //                 ];
+
+    //                 $mailData = [
+    //                     'amount' => $transaction->amount,
+    //                     'reference' => $trans['reference'],
+    //                 ];
+
+    //                 Transaction::create($trans);
+
+    //                 $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.failed', compact('mailData'))->render());
+    //                 Mail::to($user->email)->send(new Mailer($mailData, 'template.failed', 'Failed Transaction'));
+
+    //                 if ($user->telegram_id) {
+    //                     $telegramMessage = view('template.telegram.failed', compact('mailData'))->render();
+    //                     Telegram::sendMessage([
+    //                         'chat_id' => $user->telegram_id,
+    //                         'text' => $telegramMessage,
+    //                     ]);
+    //                 }
+    //             }
+    //         } elseif ($check['message'] == 'success' && $check['details']['status'] == 'Processing' && Carbon::parse($transaction->updated_at)->addMinutes(10)->isPast()) {
+    //             if ($user) {
+    //                 $mailData = [
+    //                     'amount' => $transaction->amount,
+    //                     'type' => $transaction->type,
+    //                     'reference' => $transaction->reference,
+    //                 ];
+
+    //                 $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.processing', compact('mailData'))->render());
+    //                 Mail::to($user->email)->send(new Mailer($mailData, 'template.processing', 'Processing Transaction'));
+
+    //                 if ($user->telegram_id) {
+    //                     $telegramMessage = view('template.telegram.processing', compact('mailData'))->render();
+    //                     Telegram::sendMessage([
+    //                         'chat_id' => $user->telegram_id,
+    //                         'text' => $telegramMessage,
+    //                     ]);
+    //                 }
+    //             }
+    //         }
+    //     }
+    // }
+
     public function refundTransaction($reference)
     {
+        $whatsAppService = app(WhatsAppService::class);
         $token = env('MOBILENIG_API_KEY');
         $url = env('MOBILENIG_API_KEY_URL') . '/query';
         $authorization = "Bearer " . $token;
-        $content_type = "application/json";
 
-        $data = ["trans_id" => $reference];
-
-        $response = Http::withHeaders([
-            'Authorization' => $authorization,
-            'Content-Type' => $content_type
-        ])->get($url, $data);
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => $authorization,
+                'Content-Type' => 'application/json',
+            ])->get($url, ['trans_id' => $reference]);
+        } catch (\Exception $e) {
+            Log::error('HTTP Request failed: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to fetch transaction details. Please try again.');
+        }
 
         $check = $response->json();
+        $transaction = Transaction::where('reference', $reference)->first();
 
-        Log::info($check);
+        if (!$transaction) {
+            return redirect()->back()->with('error', 'Transaction not found.');
+        }
+
+        $user = User::with('wallet')->find($transaction->user_id);
+        if (!$user) {
+            return redirect()->back()->with('error', 'User associated with the transaction not found.');
+        }
+
+        $newStatus = $check['details']['status'] ?? null;
+        if ($newStatus && $newStatus !== $transaction->status) {
+            $transaction->update(['status' => $newStatus]);
+        }
+
+        if ($check['message'] === 'failure' && $newStatus === 'Cancelled') {
+            if ($user->wallet && $transaction->failed_count != 1) {
+                $user->wallet->increment('current_balance', $transaction->amount);
+                $transaction->update(['failed_count' => 1]);
+
+                $trans = [
+                    'user_id' => $user->id,
+                    'order_id' => Str::random(10),
+                    'email' => $user->email,
+                    'status' => 'success',
+                    'amount' => $transaction->amount,
+                    'type' => 'Failed Transaction',
+                    'reference' => Str::random(10),
+                    'customer' => $user->number,
+                    'paid_at' => now(),
+                ];
+
+                Transaction::create($trans);
+
+                $mailData = [
+                    'amount' => $transaction->amount,
+                    'reference' => $trans['reference'],
+                ];
+
+                $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.failed', compact('mailData'))->render());
+                Mail::to($user->email)->send(new Mailer($mailData, 'template.failed', 'Failed Transaction'));
+
+                return redirect()->back()->with('success', 'Transaction refunded successfully.');
+            } else {
+                return redirect()->back()->with('error', 'Refund already processed or wallet not found.');
+            }
+        } elseif ($check['message'] === 'success' && $newStatus === 'Processing' && Carbon::parse($transaction->updated_at)->addMinutes(10)->isPast()) {
+            return redirect()->back()->with('info', 'Transaction is still processing. User has been notified.');
+        }
+
+        return redirect()->back()->with('error', 'Transaction status did not require any action.');
     }
 }
