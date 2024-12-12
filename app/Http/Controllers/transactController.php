@@ -1295,6 +1295,24 @@ class transactController extends Controller
                 return redirect()->back()->with('error', 'Refund already processed or wallet not found.');
             }
         } elseif ($check['message'] === 'success' && $newStatus === 'Processing' && Carbon::parse($transaction->updated_at)->addMinutes(10)->isPast()) {
+            if ($user) {
+                $mailData = [
+                    'amount' => $transaction->amount,
+                    'type' => $transaction->type,
+                    'reference' => $transaction->reference,
+                ];
+
+                $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.processing', compact('mailData'))->render());
+                Mail::to($user->email)->send(new Mailer($mailData, 'template.processing', 'Processing Transaction'));
+
+                if ($user->telegram_id) {
+                    $telegramMessage = view('template.telegram.processing', compact('mailData'))->render();
+                    Telegram::sendMessage([
+                        'chat_id' => $user->telegram_id,
+                        'text' => $telegramMessage,
+                    ]);
+                }
+            }
             return redirect()->back()->with('info', 'Transaction is still processing. User has been notified.');
         }
 
