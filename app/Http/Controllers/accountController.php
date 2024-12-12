@@ -54,8 +54,8 @@ class accountController extends Controller
             if ($user->role == 1) {
                 return view('account.index', compact('walletData', 'transactions', 'transactionsCount'));
             } elseif ($user->role == 2) {
-                // $alltransact = Transaction::where('status', 'Processing')->orderby('created_at', 'desc')->get();
-                $alltransact = Transaction::where('status', 'Approved')->orderby('created_at', 'desc')->get();
+                $alltransact = Transaction::where('status', 'Processing')->orderby('created_at', 'desc')->get();
+                // $alltransact = Transaction::where('status', 'Approved')->orderby('created_at', 'desc')->get();
                 return view('account.index', compact('walletData', 'transactions', 'transactionsCount', 'alltransact'));
                 // return view('account.index', compact('walletData', 'transactions', 'transactionsCount'));
             } elseif ($user->role == 7) {
