@@ -70,6 +70,12 @@ Route::post('auth/signin', [App\Http\Controllers\Auth\LoginController::class, 'l
 Route::get('auth/signup', [App\Http\Controllers\Auth\RegisterController::class, 'showRegistrationForm']);
 Route::post('auth/signup', [App\Http\Controllers\Auth\RegisterController::class, 'register'])->name('signup');
 Route::get('auth/signup/{referral}', [App\Http\Controllers\Auth\RegisterController::class, 'showReferralForm']);
+Route::get('/campus', [App\Http\Controllers\Auth\RegisterController::class, 'campus']);
+Route::post('/campus', [App\Http\Controllers\Auth\RegisterController::class, 'storeCampus'])->name('ambassador');
+
+Route::get('/campus-success', function () {
+    return view('campusregsuccess'); // Assuming you have a `success.blade.php` view
+})->name('success.campus');
 
 // Sign Out Route...
 Route::any('auth/signout', [App\Http\Controllers\Auth\LoginController::class, 'logout'])->name('signout');
@@ -150,4 +156,6 @@ Route::middleware('auth')->group(function () {
 
     Route::get('account/whatsapp-otp', [App\Http\Controllers\accountController::class, 'whatsappOtp']);
     Route::post('account/whatsapp-otp', [App\Http\Controllers\accountController::class, 'whatsappOtpHandle'])->name('whatsapp-otp');
+
+    Route::any('refund/{reference}', [App\Http\Controllers\transactController::class, 'refundTransaction'])->name('refund');
 });

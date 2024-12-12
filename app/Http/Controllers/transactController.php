@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Crypt;
 use App\Services\WhatsAppService;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
 
 class transactController extends Controller
 {
@@ -1142,5 +1143,24 @@ class transactController extends Controller
 
         // Redirect with success message
         return redirect('account/whatsapp-otp')->with('success', 'OTP has been sent to your WhatsApp');
+    }
+
+    public function refundTransaction($reference)
+    {
+        $token = env('MOBILENIG_API_KEY');
+        $url = env('MOBILENIG_API_KEY_URL') . '/query';
+        $authorization = "Bearer " . $token;
+        $content_type = "application/json";
+
+        $data = ["trans_id" => $reference];
+
+        $response = Http::withHeaders([
+            'Authorization' => $authorization,
+            'Content-Type' => $content_type
+        ])->get($url, $data);
+
+        $check = $response->json();
+
+        Log::info($check);
     }
 }

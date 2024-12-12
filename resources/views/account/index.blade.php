@@ -287,7 +287,8 @@
                                                 {{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}
                                             </td>
                                             <td class="text-warning">{{$transaction->status}}</td>
-                                            <td><button type="button" class="btn btn-secondary btn-sm">Refund</button></td>
+                                            {{-- <td><button type="button" class="btn btn-secondary btn-sm">Refund</button></td> --}}
+                                            <td><a href="{{route('refund', [$transaction->reference])}}" class="btn btn-secondary btn-sm">Refund</a></td>
                                             <td>{{$transaction->reference}}</td>
                                         </tr>
                                     </tbody>
