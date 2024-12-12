@@ -1303,7 +1303,7 @@ class transactController extends Controller
                 ];
 
                 $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.processing', compact('mailData'))->render());
-                Mail::to($user->email)->send(new Mailer($mailData, 'template.processing', 'Processing Transaction'));
+                // Mail::to($user->email)->send(new Mailer($mailData, 'template.processing', 'Processing Transaction'));
 
                 if ($user->telegram_id) {
                     $telegramMessage = view('template.telegram.processing', compact('mailData'))->render();
