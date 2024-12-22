@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Wallet;
 use Illuminate\Support\Facades\Log;
 use App\Services\WhatsAppService;
+use App\Models\Dataprice;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use App\Mail\Mailer;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +26,17 @@ class CalculateCashback extends Command
     {
         $whatsAppService = app(WhatsAppService::class);
         $users = User::with('wallet')->select('id', 'email', 'whatsappNumber', 'number', 'telegram_id')->get();
-        $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up', 'PHED Electricity Top Up'];
+        // $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up', 'PHED Electricity Top Up'];
+
+        $dataprice = Dataprice::pluck('datasize')->toArray();
+        $type = array_merge(
+            ['Data Top Up', 'Airtime Top Up', 'PHED Electricity Top Up'],
+            array_map(fn($size) => "$size MTN Data Top Up", $dataprice),
+            array_map(fn($size) => "$size GLO Data Top Up", $dataprice),
+            array_map(fn($size) => "$size Airtel Data Top Up", $dataprice),
+            array_map(fn($size) => "$size 9 Mobile Data Top Up", $dataprice),
+            ['MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up']
+        );
 
         foreach ($users as $user) {
             // Ensure the wallet relationship exists for the user

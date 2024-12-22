@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
+use App\Models\Dataprice;
 use App\Services\WhatsAppService;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use App\Mail\Mailer;
@@ -37,12 +38,30 @@ class UpdateTransaction extends Command
 
     public function handle(WhatsAppService $whatsAppService)
     {
-        $type = [
-            'Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up',
-            'Airtel Data Top Up', '9 Mobile Data Top Up',
-            'Airtime Top Up', 'MTN Airtime Top Up',
-            'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up', 'PHED Electricity Top Up'
-        ];
+        // $dataprice = Dataprice::pluck('datasize');
+        // $type = [
+        //     'Data Top Up',
+        //     $dataprice . ' MTN Data Top Up',
+        //     $dataprice . ' GLO Data Top Up',
+        //     $dataprice . ' Airtel Data Top Up',
+        //     $dataprice . ' 9 Mobile Data Top Up',
+        //     'Airtime Top Up',
+        //     'MTN Airtime Top Up',
+        //     'GLO Airtime Top Up',
+        //     'Airtel Airtime Top Up',
+        //     '9 Mobile Airtime Top Up',
+        //     'PHED Electricity Top Up'
+        // ];
+
+        $dataprice = Dataprice::pluck('datasize')->toArray();
+        $type = array_merge(
+            ['Data Top Up', 'Airtime Top Up', 'PHED Electricity Top Up'],
+            array_map(fn($size) => "$size MTN Data Top Up", $dataprice),
+            array_map(fn($size) => "$size GLO Data Top Up", $dataprice),
+            array_map(fn($size) => "$size Airtel Data Top Up", $dataprice),
+            array_map(fn($size) => "$size 9 Mobile Data Top Up", $dataprice),
+            ['MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up']
+        );
 
         $transactions = Transaction::select('id', 'status', 'reference', 'user_id', 'amount', 'failed_count')
             ->whereIn('type', $type)
