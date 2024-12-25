@@ -266,7 +266,13 @@
                                     </div>
                                 </div>
                             </div>
-
+                            <hr class="mx-n4">
+                            <div class="row">
+                                <div class="col-6 col-md-3">z;l,lxx,l,</div>
+                                <div class="col-6 col-md-3">z;l,lxx,l,</div>
+                                <div class="col-6 col-md-3">z;l,lxx,l,</div>
+                                <div class="col-6 col-md-3">z;l,lxx,l,</div>
+                            </div>
                             <hr class="mx-n4">
                             @if (Auth::user()->role == 2)
                             <div class="table-responsive">
