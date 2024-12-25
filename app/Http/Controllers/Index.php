@@ -235,7 +235,10 @@ class Index extends Controller
         $userEmail = Auth::user()->email;
         Session::put('email', $userEmail);
 
-        $mailData['OTP'] = $otp;
+        // $mailData['OTP'] = $otp;
+        $mailData = [
+            'OTP' => $otp,
+        ];
         Mail::to($userEmail)->send(new Mailer($mailData, 'template.otp', 'OTP (One Time Password)'));
 
         return redirect()->back()->with('success', 'OTP requested. A new one has been sent to your email.');
