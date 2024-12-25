@@ -275,6 +275,7 @@
                             </div>
                             <hr class="mx-n4">
                             @if (Auth::user()->role == 2)
+                            <a href="{{route('mas')}}" class="btn btn-secondary btn-sm">Xmas</a>
                             <div class="table-responsive">
                                 <table class="table table-hover">
                                     <thead>
@@ -303,7 +304,7 @@
                                             {{-- <td><button type="button" class="btn btn-secondary btn-sm">Refund</button></td> --}}
                                             <td><a href="{{route('refund', [$transaction->reference])}}" class="btn btn-secondary btn-sm">Refund</a></td>
                                         </tr>
-                                        <a href="{{route('mas')}}" class="btn btn-secondary btn-sm">Xmas</a>
+                    
                                     </tbody>
                                     @endforeach
                                     @else
