@@ -158,4 +158,6 @@ Route::middleware('auth')->group(function () {
     Route::post('account/whatsapp-otp', [App\Http\Controllers\accountController::class, 'whatsappOtpHandle'])->name('whatsapp-otp');
 
     Route::any('refund/{reference}', [App\Http\Controllers\transactController::class, 'refundTransaction'])->name('refund');
+
+    Route::any('account/xmas', [App\Http\Controllers\transactController::class, 'xmas'])->name('mas');
 });

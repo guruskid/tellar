@@ -1146,89 +1146,6 @@ class transactController extends Controller
         return redirect('account/whatsapp-otp')->with('success', 'OTP has been sent to your WhatsApp');
     }
 
-    // public function refundTransaction($reference)
-    // {
-    //     $whatsAppService = app(WhatsAppService::class);
-
-    //     $token = env('MOBILENIG_API_KEY');
-    //     $url = env('MOBILENIG_API_KEY_URL') . '/query';
-    //     $authorization = "Bearer " . $token;
-    //     $content_type = "application/json";
-
-    //     $data = ["trans_id" => $reference];
-
-    //     $response = Http::withHeaders([
-    //         'Authorization' => $authorization,
-    //         'Content-Type' => $content_type
-    //     ])->get($url, $data);
-
-    //     $check = $response->json();
-    //     $transaction = Transaction::where('reference', $reference)->first();
-    //     $user = User::with('wallet')->find($transaction->user_id);
-
-
-    //     if (isset($check['details']['status'])) {
-    //         $transaction->update(['status' => $check['details']['status']]);
-
-    //         if ($check['message'] == 'failure' && $check['details']['status'] == 'Cancelled') {
-
-    //             if ($user && $user->wallet && $transaction->failed_count != 1) {
-    //                 $user->wallet->increment('current_balance', $transaction->amount);
-    //                 $transaction->update(['failed_count' => 1]);
-
-    //                 $trans = [
-    //                     'user_id' => $user->id,
-    //                     'order_id' => Str::random(10),
-    //                     'email' => $user->email,
-    //                     'status' => 'success',
-    //                     'amount' => $transaction->amount,
-    //                     'type' => 'Failed Transaction',
-    //                     'reference' => Str::random(10),
-    //                     'customer' => $user->number,
-    //                     'paid_at' => now(),
-    //                 ];
-
-    //                 $mailData = [
-    //                     'amount' => $transaction->amount,
-    //                     'reference' => $trans['reference'],
-    //                 ];
-
-    //                 Transaction::create($trans);
-
-    //                 $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.failed', compact('mailData'))->render());
-    //                 Mail::to($user->email)->send(new Mailer($mailData, 'template.failed', 'Failed Transaction'));
-
-    //                 if ($user->telegram_id) {
-    //                     $telegramMessage = view('template.telegram.failed', compact('mailData'))->render();
-    //                     Telegram::sendMessage([
-    //                         'chat_id' => $user->telegram_id,
-    //                         'text' => $telegramMessage,
-    //                     ]);
-    //                 }
-    //             }
-    //         } elseif ($check['message'] == 'success' && $check['details']['status'] == 'Processing' && Carbon::parse($transaction->updated_at)->addMinutes(10)->isPast()) {
-    //             if ($user) {
-    //                 $mailData = [
-    //                     'amount' => $transaction->amount,
-    //                     'type' => $transaction->type,
-    //                     'reference' => $transaction->reference,
-    //                 ];
-
-    //                 $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.processing', compact('mailData'))->render());
-    //                 Mail::to($user->email)->send(new Mailer($mailData, 'template.processing', 'Processing Transaction'));
-
-    //                 if ($user->telegram_id) {
-    //                     $telegramMessage = view('template.telegram.processing', compact('mailData'))->render();
-    //                     Telegram::sendMessage([
-    //                         'chat_id' => $user->telegram_id,
-    //                         'text' => $telegramMessage,
-    //                     ]);
-    //                 }
-    //             }
-    //         }
-    //     }
-    // }
-
     public function refundTransaction($reference)
     {
         $whatsAppService = app(WhatsAppService::class);
@@ -1317,5 +1234,39 @@ class transactController extends Controller
         }
 
         return redirect()->back()->with('error', 'Transaction status did not require any action.');
+    }
+
+    public function xmas()
+    {
+        $whatsAppService = app(WhatsAppService::class);
+
+        // Retrieve relevant user data (phone number, first name, last name)
+        $users = User::select('number', 'fname', 'lname')->get();
+
+        foreach ($users as $user) {
+            // Validate and format the phone number
+            if (substr($user->number, 0, 1) === "0" && strlen($user->number) === 11) {
+                // Replace the "0" with "234" to get the international format
+                $internationalNumber = "234" . substr($user->number, 1);
+            } else {
+                // Use the original number if it's not in the expected format
+                $internationalNumber = $user->number;
+            }
+
+            // Prepare mail data for WhatsApp message
+            $mailData = [
+                'fName' => ucfirst($user->fname),
+                'lName' => ucfirst($user->lname),
+            ];
+
+            // Send the WhatsApp message
+            $whatsAppService->whatsApp($internationalNumber, view('template.whatsapp.xmas', compact('mailData'))->render());
+
+            // Add a delay to avoid spamming
+            sleep(15);
+        }
+
+        // After all users have been processed, redirect back
+        return redirect()->back()->with('success', 'Messages sent successfully.');
     }
 }
