@@ -36,9 +36,6 @@ class whatsappController extends Controller
         $whatsappapi = WhatsappApi::where('whatsappNumber', $number)->first();
         // $transactions = Transaction::where('email', $whatsappuser->email)->get();
 
-        $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
-        $walletBalance = $wallet->current_balance;
-
         if (isset($data['message'])) {
             $message = $data['message'];
             $messageLength = strlen($message);
@@ -60,7 +57,8 @@ class whatsappController extends Controller
                     $whatsAppService->whatsApp($number, view('template.whatsapp.nonuser')->render());
                 }
             } elseif ($message === '1' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello' && $whatsappapi->response === null) {
-
+                $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
+                // $walletBalance = $wallet->current_balance;
                 if ($wallet) {
                     if ($wallet->current_balance < 100) {
                         $whatsAppService->whatsApp($number, view('template.whatsapp.lowbalance', compact('walletBalance'))->render());
@@ -78,6 +76,7 @@ class whatsappController extends Controller
                     $whatsAppService->whatsApp($number, "No wallet attached to this number");
                 }
             } elseif ($message === '7' && $whatsappapi && $whatsappapi->type === 'airtime' && $whatsappapi->response === '1') {
+                $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
                 WhatsappApi::updateOrCreate(
                     ['whatsappNumber' => $number],
                     ['responseChoice' => 'self', 'choice' => $message]
@@ -208,6 +207,7 @@ class whatsappController extends Controller
                     $whatsAppService->whatsApp($number, 'The amount must be between 100 and 10000.');
                 }
             } elseif ($message === '2' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello' && $whatsappapi->response === null) {
+                $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
                 if ($wallet) {
                     if ($wallet->current_balance < 100) {
                         $whatsAppService->whatsApp($number, view('template.whatsapp.lowbalance', compact('walletBalance'))->render());
@@ -250,6 +250,7 @@ class whatsappController extends Controller
 
                 // Fetch data based on the selected network
                 $networkData = Dataprice::where('network', $networkName)->get();
+                $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
 
                 // Check if data was found for the selected network
                 if ($networkData->isNotEmpty()) {
@@ -500,6 +501,7 @@ class whatsappController extends Controller
 
                 // Fetch data based on the selected network
                 $networkData = Dataprice::where('network', $networkName)->get();
+                $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
 
                 // Check if data was found for the selected network
                 if ($networkData->isNotEmpty()) {
@@ -805,6 +807,7 @@ class whatsappController extends Controller
                     $whatsAppService->whatsApp($number, 'Amount need to be greater than NGN *100* Naira');
                 }
             } elseif ($message === '4' && $whatsappapi && $whatsappapi->whatsappNumber === $number && $whatsappapi->initial_greeting === 'hello' && $whatsappapi->response === null) {
+                $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
                 $responseMessage = view('template.whatsapp.account', [
                     'firstName' => ucfirst($whatsappuser->fName),
                     'lastName' => ucfirst($whatsappuser->lName),
@@ -869,6 +872,7 @@ class whatsappController extends Controller
                     $network = $whatsappapi->network;
                     $price = $whatsappapi->amount;
                     $transactionType = $network . ' Airtime Top Up';
+                    $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
 
 
                     // Determine the recipient number based on the response choice
@@ -1012,6 +1016,7 @@ class whatsappController extends Controller
                     $requestType = $networkData->requestType;
                     $network = $whatsappapi->network;
                     $transactionType = $networkData->datasize . ' ' . $network . ' Data Top Up';
+                    $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
 
 
                     if ($whatsappuser->role == 007) {
@@ -1159,6 +1164,7 @@ class whatsappController extends Controller
                     $electricity = Electricity::where('service_id', $whatsappapi->service_id)->first();
                     $price = $whatsappapi->amount;
                     $transactionType = $electricity->provider . ' Electricity Top Up';
+                    $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
 
                     if ($wallet->current_balance < $price) {
                         $whatsAppService->whatsApp($number, view('template.whatsapp.insufficient', compact('walletBalance'))->render());
