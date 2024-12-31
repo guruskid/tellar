@@ -20,6 +20,7 @@ use Telegram\Bot\Laravel\Facades\Telegram;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 use Carbon\Carbon;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class transactController extends Controller
 {
@@ -1241,7 +1242,7 @@ class transactController extends Controller
         $whatsAppService = app(WhatsAppService::class);
 
         // Retrieve relevant user data (phone number, first name, last name)
-        $users = User::select('number', 'fname', 'lname')->get();
+        $users = User::select('number', 'fname', 'lname', 'whatsappNumber')->get();
 
         foreach ($users as $user) {
             // Validate and format the phone number
@@ -1260,7 +1261,8 @@ class transactController extends Controller
             ];
 
             // Send the WhatsApp message
-            $whatsAppService->whatsApp($internationalNumber, view('template.whatsapp.xmas', compact('mailData'))->render());
+            $numbers = [$internationalNumber, $user->whatsappNumber];
+            $whatsAppService->whatsApp($numbers, view('template.whatsapp.newyear', compact('mailData'))->render());
 
             // Add a delay to avoid spamming
             sleep(15);
@@ -1268,5 +1270,45 @@ class transactController extends Controller
 
         // After all users have been processed, redirect back
         return redirect()->back()->with('success', 'Messages sent successfully.');
+    }
+
+    public function newUsers()
+    {
+        $whatsAppService = app(WhatsAppService::class);
+
+        // Load the Excel file
+        $filePath = storage_path('app/public/Camp-3.xlsx'); // Adjust the path as needed
+        $spreadsheet = IOFactory::load($filePath);
+        $sheet = $spreadsheet->getActiveSheet();
+        $rows = $sheet->toArray();
+
+        foreach ($rows as $row) {
+            $number = $row[0]; // Assuming the numbers are in the first column
+
+            // Validate and format the phone number
+            $number = $this->validatePhoneNumber($number); // Implement this function as needed
+            if (!$number) {
+                continue; // Skip invalid numbers
+            }
+
+            // Send the WhatsApp message
+            // Log::info($number);
+            $whatsAppService->whatsApp($number, view('template.whatsapp.promo')->render());
+
+            // Add a delay to avoid spamming
+            sleep(20);
+        }
+    }
+
+    // Helper function to validate and format phone numbers
+    private function validatePhoneNumber($number)
+    {
+        // Add validation logic, e.g., check if the number is valid and in the correct format
+        $number = preg_replace('/\D/', '', $number); // Remove non-numeric characters
+        if (strlen($number) < 10 || strlen($number) > 15) {
+            return false; // Invalid number
+        }
+
+        return $number;
     }
 }
