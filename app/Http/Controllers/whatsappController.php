@@ -36,12 +36,12 @@ class whatsappController extends Controller
         $whatsappapi = WhatsappApi::where('whatsappNumber', $number)->first();
         // $transactions = Transaction::where('email', $whatsappuser->email)->get();
 
-        $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
-        $walletBalance = $wallet->current_balance;
-
         if (isset($data['message'])) {
             $message = $data['message'];
             $messageLength = strlen($message);
+
+            $wallet = Wallet::where('user_id', $whatsappuser->id)->first();
+            $walletBalance = $wallet->current_balance;
 
             if (strtolower($message) === 'hello') {
                 if ($whatsappuser) {
