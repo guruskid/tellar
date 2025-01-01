@@ -267,12 +267,55 @@
                                 </div>
                             </div>
                             <hr class="mx-n4">
-                            <div class="row">
-                                <div class="col-6 col-md-3">z;l,lxx,l,</div>
-                                <div class="col-6 col-md-3">z;l,lxx,l,</div>
-                                <div class="col-6 col-md-3">z;l,lxx,l,</div>
-                                <div class="col-6 col-md-3">z;l,lxx,l,</div>
+                            <div class="row g-4">
+                                <!-- User Summary -->
+                                <div class="col-12 col-md-6 col-lg-3">
+                                    <div class="card shadow-sm border-0">
+                                        <div class="card-body text-center">
+                                            <h2 class="text-primary fw-bold">{{$allusers->count()}}</h2>
+                                            <h6 class="text-muted">Total Users</h6>
+                                            <hr>
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    <h6 class="text-success fw-bold">{{$allusers->where('status', 'active')->count()}}</h6>
+                                                    <small class="text-muted">Active Users</small>
+                                                </div>
+                                                <div class="col-6">
+                                                    <h6 class="text-danger fw-bold">{{$allusers->where('status', 'inactive')->count()}}</h6>
+                                                    <small class="text-muted">Inactive Users</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            
+                                <!-- Placeholder for other cards -->
+                                <div class="col-12 col-md-6 col-lg-3">
+                                    <div class="card shadow-sm border-0">
+                                        <div class="card-body text-center">
+                                            <h2 class="text-primary fw-bold">z;l,lxx,l,</h2>
+                                            <h6 class="text-muted">Placeholder</h6>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6 col-lg-3">
+                                    <div class="card shadow-sm border-0">
+                                        <div class="card-body text-center">
+                                            <h2 class="text-primary fw-bold">z;l,lxx,l,</h2>
+                                            <h6 class="text-muted">Placeholder</h6>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6 col-lg-3">
+                                    <div class="card shadow-sm border-0">
+                                        <div class="card-body text-center">
+                                            <h2 class="text-primary fw-bold">z;l,lxx,l,</h2>
+                                            <h6 class="text-muted">Placeholder</h6>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
+                            
                             <hr class="mx-n4">
                             @if (Auth::user()->role == 2)
                             <a href="{{route('mas')}}" class="btn btn-secondary btn-sm">Xmas</a>

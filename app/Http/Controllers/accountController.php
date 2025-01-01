@@ -36,6 +36,9 @@ class accountController extends Controller
             // View transactions
             $transactions = $user->transactions;
 
+            // All users
+            $allusers = User::all();
+
             // Transactions Count
             $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up', 'PHED Electricity Top Up'];
 
@@ -56,7 +59,7 @@ class accountController extends Controller
             } elseif ($user->role == 2) {
                 $alltransact = Transaction::where('status', 'Processing')->orderby('created_at', 'desc')->get();
                 // $alltransact = Transaction::where('status', 'Approved')->orderby('created_at', 'desc')->get();
-                return view('account.index', compact('walletData', 'transactions', 'transactionsCount', 'alltransact'));
+                return view('account.index', compact('walletData', 'transactions', 'transactionsCount', 'alltransact', 'allusers'));
                 // return view('account.index', compact('walletData', 'transactions', 'transactionsCount'));
             } elseif ($user->role == 7) {
                 return view('account.index', compact('walletData', 'transactions', 'transactionsCount'));
