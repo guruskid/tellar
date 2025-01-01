@@ -278,11 +278,11 @@
                                             <div class="row">
                                                 <div class="col-6">
                                                     <h6 class="text-success fw-bold">{{$allusers->where('status', 'active')->count()}}</h6>
-                                                    <small class="text-muted">Active Users</small>
+                                                    <small class="text-muted">Active</small>
                                                 </div>
                                                 <div class="col-6">
                                                     <h6 class="text-danger fw-bold">{{$allusers->where('status', 'inactive')->count()}}</h6>
-                                                    <small class="text-muted">Inactive Users</small>
+                                                    <small class="text-muted">Inactive</small>
                                                 </div>
                                             </div>
                                         </div>
@@ -293,8 +293,19 @@
                                 <div class="col-12 col-md-6 col-lg-3">
                                     <div class="card shadow-sm border-0">
                                         <div class="card-body text-center">
-                                            <h2 class="text-primary fw-bold">z;l,lxx,l,</h2>
-                                            <h6 class="text-muted">Placeholder</h6>
+                                            <h2 class="text-primary fw-bold">{{$alltransactions->count()}}</h2>
+                                            <h6 class="text-muted">Total Transactions</h6>
+                                            <hr>
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    <h6 class="text-warning fw-bold">{{$alltransactions->where('status', 'Processing')->count()}}</h6>
+                                                    <small class="text-muted">Pending</small>
+                                                </div>
+                                                <div class="col-6">
+                                                    <h6 class="text-secondary fw-bold">{{$alltransactions->whereIn('status', ['Cancelled', 'failure'])->count()}}</h6>
+                                                    <small class="text-muted">Cancel / Fail</small>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
