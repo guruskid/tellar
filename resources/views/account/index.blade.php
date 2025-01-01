@@ -312,8 +312,19 @@
                                 <div class="col-12 col-md-6 col-lg-3">
                                     <div class="card shadow-sm border-0">
                                         <div class="card-body text-center">
-                                            <h2 class="text-primary fw-bold">z;l,lxx,l,</h2>
-                                            <h6 class="text-muted">Placeholder</h6>
+                                            <h5 class="text-primary fw-bold">@currency($allwallets->sum('current_balance'))</h5>
+                                            <h6 class="text-muted">Users Wallet Balance</h6>
+                                            <hr>
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    <h6 class="text-warning fw-bold">0</h6>
+                                                    <small class="text-muted">Mobile</small>
+                                                </div>
+                                                <div class="col-6">
+                                                    <h6 class="text-secondary fw-bold">0</h6>
+                                                    <small class="text-muted">VTPass</small>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
