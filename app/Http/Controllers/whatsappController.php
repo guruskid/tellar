@@ -11,6 +11,7 @@ use App\Models\Transaction;
 use App\Models\Airtimeprice;
 use App\Models\Dataprice;
 use App\Models\Electricity;
+use App\Models\ThirdWallet;
 use App\Models\Wallet;
 use App\Models\Account;
 use App\Services\WhatsAppService;
@@ -922,6 +923,10 @@ class whatsappController extends Controller
                                 'paid_at' => now(),
                             ]);
 
+                            ThirdWallet::query()->update([
+                                'mobilenig' => $airtimedata['details']['wallet_balance'],
+                            ]);
+
                             $mailData = [
                                 'transact' => $transcriptId,
                                 'network' => $network,
@@ -1065,6 +1070,10 @@ class whatsappController extends Controller
                                 'paid_at' => now(),
                             ]);
 
+                            ThirdWallet::query()->update([
+                                'mobilenig' => $data['details']['wallet_balance'],
+                            ]);
+
                             if ($whatsappapi->responseChoice == 'third' && $whatsappuser->role == 007) {
                                 $mailData = [
                                     'transact' => $transcriptId,
@@ -1197,6 +1206,11 @@ class whatsappController extends Controller
                                 'reference' => $electric['content']['transactions']['transactionId'],
                                 'customer' => $whatsappapi->thirdnumber,
                                 'paid_at' => now(),
+                            ]);
+
+                            $vtpass = getBalance();
+                            ThirdWallet::query()->update([
+                                'vtpass' => $vtpass['contents']['balance'],
                             ]);
 
                             $mailData = [

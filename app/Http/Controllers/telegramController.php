@@ -17,6 +17,7 @@ use Illuminate\Support\Str;
 use App\Models\Dataprice;
 use App\Models\Airtimeprice;
 use App\Models\Electricity;
+use App\Models\ThirdWallet;
 use App\Mail\Mailer;
 use Illuminate\Support\Facades\Mail;
 use App\Services\WhatsAppService;
@@ -105,9 +106,7 @@ class telegramController extends Controller
                 // Find User
                 $telegramuser = User::where('telegram_username', $username)->first();
                 $telegramapi = TelegramApi::where('telegram_username', $username)->first();
-
-                $wallet = Wallet::where('user_id', $telegramuser->id)->first();
-                $walletBalance = $wallet->current_balance;
+                // $walletBalance = $wallet->current_balance;
 
                 if ($text == '/start') {
                     Telegram::sendMessage([
@@ -182,6 +181,8 @@ class telegramController extends Controller
                     }
                 } elseif ($text == '1' && $telegramapi && $telegramapi->initial_greeting === 'hello' && $telegramapi->response === null) {
 
+                    $wallet = Wallet::where('user_id', $telegramuser->id)->first();
+
                     if ($wallet) {
                         if ($wallet->current_balance < 100) {
 
@@ -212,6 +213,8 @@ class telegramController extends Controller
                         ]);
                     }
                 } elseif ($text === '7' && $telegramapi && $telegramapi->type === 'airtime' && $telegramapi->response === '1') {
+
+                    $wallet = Wallet::where('user_id', $telegramuser->id)->first();
 
                     TelegramApi::updateOrCreate(
                         ['telegram_username' => $username],
@@ -366,6 +369,9 @@ class telegramController extends Controller
                         ]);
                     }
                 } elseif ($text == '2' && $telegramapi && $telegramapi->initial_greeting === 'hello' && $telegramapi->response === null) {
+
+                    $wallet = Wallet::where('user_id', $telegramuser->id)->first();
+
                     if ($wallet) {
                         if ($wallet->current_balance < 100) {
                             Telegram::sendMessage([
@@ -419,6 +425,7 @@ class telegramController extends Controller
 
                     // Fetch data based on the selected network
                     $networkData = Dataprice::where('network', $networkName)->get();
+                    $wallet = Wallet::where('user_id', $telegramuser->id)->first();
 
                     // Check if data was found for the selected network
                     if ($networkData->isNotEmpty()) {
@@ -697,6 +704,7 @@ class telegramController extends Controller
 
                     // Fetch data based on the selected network
                     $networkData = Dataprice::where('network', $networkName)->get();
+                    $wallet = Wallet::where('user_id', $telegramuser->id)->first();
 
                     // Check if data was found for the selected network
                     if ($networkData->isNotEmpty()) {
@@ -938,7 +946,7 @@ class telegramController extends Controller
                             $provider = $data->provider;
                             $region = $data->region;
 
-                            $text .= ($key + 1) . '. ' . '*' . $provider . '*' . ' - ' . '_' . $region . '_' . "\n";
+                            $text .= ($key + 1) . '. ' .  $provider . ' - ' . $region . "\n";
                         }
 
                         Telegram::sendMessage([
@@ -1035,6 +1043,9 @@ class telegramController extends Controller
                         ]);
                     }
                 } elseif ($text == '4' && $telegramapi && $telegramapi->initial_greeting === 'hello' && $telegramapi->response === null) {
+
+                    $wallet = Wallet::where('user_id', $telegramuser->id)->first();
+
                     Telegram::sendMessage([
                         'chat_id' => $chatId,
                         'text' => view('template.telegram.account', [
@@ -1110,6 +1121,7 @@ class telegramController extends Controller
                         $network = $telegramapi->network;
                         $price = $telegramapi->amount;
                         $transactionType = $network . ' Airtime Top Up';
+                        $wallet = Wallet::where('user_id', $telegramuser->id)->first();
 
                         // Determine the recipient number based on the response choice
                         if ($telegramapi->responseChoice == 'self') {
@@ -1151,6 +1163,11 @@ class telegramController extends Controller
                                     'reference' => $airtimedata['details']['trans_id'],
                                     'customer' => $recipientNumber,
                                     'paid_at' => now(),
+                                ]);
+
+                                // Update third wallet balance
+                                ThirdWallet::query()->update([
+                                    'mobilenig' => $airtimedata['details']['wallet_balance'],
                                 ]);
 
                                 $mailData = [
@@ -1268,6 +1285,7 @@ class telegramController extends Controller
                         $requestType = $networkData->requestType;
                         $network = $telegramapi->network;
                         $transactionType = $networkData->datasize . ' ' . $network . ' Data Top Up';
+                        $wallet = Wallet::where('user_id', $telegramuser->id)->first();
 
 
                         if ($telegramuser->role == 007) {
@@ -1310,6 +1328,11 @@ class telegramController extends Controller
                                     'reference' => $data['details']['trans_id'],
                                     'customer' => $recipientNumber,
                                     'paid_at' => now(),
+                                ]);
+
+                                // Update third wallet balance
+                                ThirdWallet::query()->update([
+                                    'mobilenig' => $data['details']['wallet_balance'],
                                 ]);
 
                                 if ($telegramapi->responseChoice == 'third' && $telegramuser->role == 007) {
@@ -1443,6 +1466,7 @@ class telegramController extends Controller
                         $electricity = Electricity::where('service_id', $telegramapi->service_id)->first();
                         $price = $telegramapi->amount;
                         $transactionType = $electricity->provider . ' Electricity Top Up';
+                        $wallet = Wallet::where('user_id', $telegramuser->id)->first();
 
                         if ($wallet->current_balance < $price) {
 
@@ -1472,6 +1496,11 @@ class telegramController extends Controller
                                     'reference' => $electric['content']['transactions']['transactionId'],
                                     'customer' => $telegramapi->thirdnumber,
                                     'paid_at' => now(),
+                                ]);
+
+                                $vtpass = getBalance();
+                                ThirdWallet::query()->update([
+                                    'vtpass' => $vtpass['contents']['balance'],
                                 ]);
 
                                 $mailData = [

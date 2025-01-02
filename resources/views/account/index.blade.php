@@ -316,14 +316,20 @@
                                             <h6 class="text-muted">Users Wallet Balance</h6>
                                             <hr>
                                             <div class="row">
-                                                <div class="col-6">
-                                                    <h6 class="text-warning fw-bold">0</h6>
+                                                <div class="col-12">
+                                                    <h6 class="text-secondary fw-bold">
+                                                        @currency($thirdwallets->sum('mobilenig'))
+                                                    </h6>
                                                     <small class="text-muted">Mobile</small>
                                                 </div>
-                                                <div class="col-6">
-                                                    <h6 class="text-secondary fw-bold">0</h6>
+                                                <hr>
+                                                <div class="col-12">
+                                                    <h6 class="text-secondary fw-bold">
+                                                        @currency($thirdwallets->sum('vtpass'))
+                                                    </h6>
                                                     <small class="text-muted">VTPass</small>
                                                 </div>
+                                                
                                             </div>
                                         </div>
                                     </div>

@@ -106,21 +106,32 @@
         <!-- Header End -->
 
         <!-- Main Content -->
+        <!-- Main Content -->
         <section class="d-flex flex-column min-vh-100 bg-white" style="padding-top: 70px;">
             <div class="container my-auto text-center">
+                @if(!Auth::user()->wallet())
+                <!-- Replace this with your actual wallet check logic -->
+                <p class="text-danger text-16 lh-1"><i class="fas fa-exclamation-circle"></i></p>
+                <h2 class="text-8">No Wallet Found</h2>
+                <p class="lead">You don't have a wallet yet. Please create one from your dashboard to access our
+                    services.</p>
+                <p class="mt-4 mb-0"><a href="{{ route('account') }}" class="btn btn-primary">Go to Dashboard</a></p>
+                @else
                 <p class="text-danger text-16 lh-1"><i class="fas fa-exclamation-circle"></i></p>
                 <h2 class="text-8">Service Temporarily Unavailable</h2>
                 <p class="lead">Our service is currently down, and we are working to resolve the issue as quickly as
                     possible. Please try again later.</p>
                 <p>If you need immediate assistance, you can contact our support team at <a
                         href="mailto:support@tellar.ng" class="text-primary">support@tellar.ng</a>.</p>
-                <p class="mt-4 mb-0"><a href="{{URL('/')}}" class="btn btn-primary">Back Home</a></p>
+                <p class="mt-4 mb-0"><a href="{{ URL('/') }}" class="btn btn-primary">Back Home</a></p>
+                @endif
             </div>
 
             <div class="container-fluid shadow bg-white py-2">
                 <p class="text-center text-muted mb-0">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
             </div>
         </section>
+
     </div>
 
     <!-- Back to Top -->

@@ -129,3 +129,19 @@ if (!function_exists('payelect')) {
         return $response->json();
     }
 }
+
+// VtPass Balance
+if (!function_exists('getBalance')) {
+    function getBalance()
+    {
+        $url = env('VT_PASS_URL') . '/api/balance';
+
+        $response = Http::withHeaders([
+            'Content-Type' => 'application/json',
+            'api-key' => env('VT_PASS_API_KEY'),
+            'public-key' => env('VT_PASS_PUBLIC_KEY'),
+        ])->get($url);
+
+        return $response->json();
+    }
+}
