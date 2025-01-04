@@ -168,8 +168,8 @@ class transactController extends Controller
                 if ($data['message'] == 'success' && $status) {
                     Transaction::create($datadb);
 
-                    ThirdWallet::createOrUpdate([
-                        'mobilenig' => $data['details']['wallet_balance'] ?? 0,
+                    ThirdWallet::query()->update([
+                        'mobilenig' => $data['details']['wallet_balance'],
                     ]);
 
                     Mail::to($dataEmail)->send(new Mailer($mailData, 'template.data', $provider . ' Data Top Up Successful'));
