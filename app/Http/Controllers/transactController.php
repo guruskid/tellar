@@ -272,10 +272,12 @@ class transactController extends Controller
                 ];
                 Transaction::create($airtimedb);
 
-                // Update third wallet balance
-                ThirdWallet::query()->update([
-                    'mobilenig' => $airtimedata['details']['wallet_balance'],
-                ]);
+                // Update third-party wallet balance
+                if (isset($airtimedata['details']['wallet_balance'])) {
+                    ThirdWallet::query()->update([
+                        'mobilenig' => $airtimedata['details']['wallet_balance'],
+                    ]);
+                }
 
                 // Set session flag
                 session()->put('airtime_top_up_processed', true);
