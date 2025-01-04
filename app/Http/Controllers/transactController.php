@@ -179,8 +179,12 @@ class transactController extends Controller
                     'number' => $dataNumber,
                 ];
 
-                if ($data['message'] === 'success' && $data['details']['status'] === 'Processing') {
+                if ($data['message'] === 'success' && $data['details']['status'] === 'Approved') {
                     Mail::to($dataEmail)->send(new Mailer($mailData, 'template.data', $provider . ' Data Top Up Successful'));
+                    session()->forget('data_top_up_processed');
+                    return view('settle.data-payment-success', compact('data', 'dataAmount', 'transcriptId', 'provider'));
+                } else if ($data['message'] === 'success' && $data['details']['status'] === 'Processing') {
+                    Mail::to($dataEmail)->send(new Mailer($mailData, 'template.data', $provider . ' Data Top Up Processing'));
                     session()->forget('data_top_up_processed');
                     return view('settle.data-payment-process', compact('data', 'dataAmount', 'transcriptId', 'provider'));
                 } else {
@@ -292,8 +296,12 @@ class transactController extends Controller
                     'number' => $number,
                 ];
 
-                if ($airtimedata['message'] == 'success' && $airtimedata['details']['status'] == 'Processing') {
+                if ($airtimedata['message'] == 'success' && $airtimedata['details']['status'] == 'Approved') {
                     Mail::to($email)->send(new Mailer($mailData, 'template.airtime', $provider . ' Airtime Top Up Successful'));
+                    session()->forget('airtime_top_up_processed');
+                    return view('settle.airtime-payment-success', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
+                } else if ($airtimedata['message'] == 'success' && $airtimedata['details']['status'] == 'Processing') {
+                    Mail::to($email)->send(new Mailer($mailData, 'template.airtime', $provider . ' Airtime Top Up Processing'));
                     session()->forget('airtime_top_up_processed');
                     return view('settle.airtime-payment-process', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 } else {
