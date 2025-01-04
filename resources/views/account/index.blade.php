@@ -302,7 +302,7 @@
                                                     <small class="text-muted">Pending</small>
                                                 </div>
                                                 <div class="col-6">
-                                                    <h6 class="text-secondary fw-bold">{{$alltransactions->whereIn('status', ['Cancelled', 'failure'])->count()}}</h6>
+                                                    <h6 class="text-danger fw-bold">{{$alltransactions->whereIn('status', ['Cancelled', 'failure'])->count()}}</h6>
                                                     <small class="text-muted">Cancel / Fail</small>
                                                 </div>
                                             </div>

@@ -205,65 +205,48 @@ class transactController extends Controller
     public function processData($dataNumber, $dataNetwork, $dataAmount, $dataEmail)
     {
         try {
-            // Fetch Dataprice record
-            $decryptedNetwork = Crypt::decrypt($dataNetwork);
-            $dataprice = Dataprice::where('productCode', $decryptedNetwork)->first();
 
-            // Define $provider with a default value
+            // Decrypt and fetch Dataprice record
+            $decryptedNetwork = Crypt::decrypt($dataNetwork);
+
+            $dataprice = Dataprice::where('productCode', $decryptedNetwork)->first();
+            if (!$dataprice) {
+                return view('settle.servicesdown');
+            }
+
             $provider = $dataprice->network ?? 'Unknown';
             $datasize = $dataprice->datasize ?? 'Unknown';
 
-            // Check if user is authenticated
             if (Auth::check()) {
                 $user = Auth::user();
 
                 // Check if wallet exists and has sufficient balance
                 $wallet = optional($user->wallet);
-
                 if (!$wallet) {
-                    return view('settle.servicesdown'); // Custom view for missing wallet
+                    return view('settle.servicesdown');
                 }
 
-                // Check if wallet has sufficient balance
                 if ($wallet->current_balance < $dataAmount) {
-                    return view('settle.insufficient'); // Insufficient funds
+                    return view('settle.insufficient');
                 }
 
-                // Deduct the amount from the user's wallet
-                $wallet->decrement('current_balance', $dataAmount);
-
-                // Check for duplicate transaction
                 if (session()->has('data_top_up_processed')) {
-                    // Refund and prevent duplicate transaction
-                    $wallet->increment('current_balance', $dataAmount);
-                    session()->forget('data_top_up_processed');
                     return redirect()->route('home');
                 }
 
-                // Verify Dataprice record exists
-                if (!$dataprice) {
-                    $wallet->increment('current_balance', $dataAmount); // Refund
-                    return view('settle.servicesdown'); // Custom error view
-                }
-
-                // Extract required details for transaction
                 $service_id = $dataprice->service_id;
                 $requestType = $dataprice->requestType;
                 $originalAmount = $dataprice->originalPrice ?? $dataAmount;
                 $transcriptId = Str::random(10);
 
-                // Call the dataArtime method
                 $data = $this->dataArtime("beneficiary", $dataNumber, $decryptedNetwork, $originalAmount, $service_id, $requestType);
-                Log::info($data);
 
-                // Validate API response
                 if (!isset($data['details']) || !isset($data['details']['status'])) {
-                    // Handle invalid API response
-                    $wallet->increment('current_balance', $dataAmount); // Refund
-                    return view('settle.servicesdown'); // Custom API error view
+                    return view('settle.servicesdown');
                 }
 
-                // Create transaction record
+                $wallet->decrement('current_balance', $dataAmount);
+
                 $datadb = [
                     'user_id' => $user->id,
                     'order_id' => $transcriptId,
@@ -276,17 +259,14 @@ class transactController extends Controller
                     'customer' => $data['details']['details']['beneficiary'] ?? $dataNumber,
                     'paid_at' => now(),
                 ];
-
                 Transaction::create($datadb);
 
                 ThirdWallet::query()->update([
                     'mobilenig' => $data['details']['wallet_balance'],
                 ]);
 
-                // Set session flag
                 session()->put('data_top_up_processed', true);
 
-                // Prepare email data
                 $mailData = [
                     'transact' => $datadb['order_id'],
                     'network' => $dataprice->network,
@@ -296,18 +276,16 @@ class transactController extends Controller
                     'number' => $dataNumber,
                 ];
 
-                // Determine outcome based on response
                 if ($data['message'] == 'success' && $data['details']['status'] === 'Processing') {
                     Mail::to($dataEmail)->send(new Mailer($mailData, 'template.data', $provider . ' Data Top Up Successful'));
                     session()->forget('data_top_up_processed');
                     return view('settle.data-payment-process', compact('data', 'dataAmount', 'transcriptId', 'provider'));
                 } else {
-                    $wallet->increment('current_balance', $dataAmount); // Refund on unknown error
+                    $wallet->increment('current_balance', $dataAmount);
                     session()->forget('data_top_up_processed');
                     return view('settle.data-payment-fail', compact('data', 'dataAmount', 'transcriptId', 'provider'));
                 }
             } else {
-                // Handle unauthenticated user
                 $metadata = [
                     'number' => $dataNumber,
                     'network' => $decryptedNetwork,
@@ -318,12 +296,10 @@ class transactController extends Controller
                 return $this->redirectToPayment($dataAmount, $dataEmail, $metadata);
             }
         } catch (\Exception $e) {
-            // Log::error('Data processing error: ' . $e->getMessage());
+            Log::error('Data processing error: ' . $e->getMessage());
             return view('settle.servicesdown');
         }
     }
-
-
 
     // processing airtime
     // public function processAirtime($number, $network, $amount, $email)
@@ -445,26 +421,13 @@ class transactController extends Controller
                     return view('settle.insufficient'); // Insufficient funds
                 }
 
-                // Calculate deduction based on user role
-                $deductionRate = $user->role == 007 ? 0.985 : 0.995;
-                $deductionAmount = $amount * $deductionRate;
-
-                // Deduct from user's wallet
-                $wallet->decrement('current_balance', $deductionAmount);
-
                 // Check for duplicate transaction
                 if (session()->has('airtime_top_up_processed')) {
-                    // Refund the deducted amount
-                    $wallet->increment('current_balance', $deductionAmount);
-
-                    // Clear session and redirect
-                    session()->forget('airtime_top_up_processed');
                     return redirect()->route('home');
                 }
 
                 // Verify Airtimeprice record exists
                 if (!$airtime) {
-                    $wallet->increment('current_balance', $deductionAmount); // Refund
                     return view('settle.servicesdown'); // Custom error view
                 }
 
@@ -477,14 +440,15 @@ class transactController extends Controller
                 $airtimedata = $this->dataArtime("phoneNumber", $number, $network, $amount, $service_id, $service_type);
                 Log::info($airtimedata);
 
+                // Validate API response
                 if (!isset($airtimedata['details']) || !isset($airtimedata['details']['status'])) {
-                    // Handle invalid API response
-                    $wallet->increment('current_balance', $deductionAmount); // Refund
                     return view('settle.servicesdown'); // Custom API error view
                 }
 
-                // Calculate amount to store
-                $amountToStore = $deductionAmount;
+                // Deduct from user's wallet after all validations and successful API response
+                $deductionRate = $user->role == 007 ? 0.985 : 0.995;
+                $deductionAmount = $amount * $deductionRate;
+                $wallet->decrement('current_balance', $deductionAmount);
 
                 // Create transaction record
                 $airtimedb = [
@@ -492,7 +456,7 @@ class transactController extends Controller
                     'order_id' => $transcriptId,
                     'email' => $email,
                     'status' => $airtimedata['details']['status'],
-                    'amount' => $amountToStore,
+                    'amount' => $deductionAmount,
                     'channel' => 'web',
                     'type' => $provider . ' Airtime Top Up',
                     'reference' => $airtimedata['details']['trans_id'] ?? '',
@@ -539,7 +503,7 @@ class transactController extends Controller
                 return $this->redirectToPayment($amount, $email, $metadata);
             }
         } catch (\Exception $e) {
-            // Log::error('Airtime processing error: ' . $e->getMessage());
+            Log::error('Airtime processing error: ' . $e->getMessage());
             return view('settle.servicesdown');
         }
     }
@@ -547,17 +511,15 @@ class transactController extends Controller
     public function processElectricity($electricselect, $meternumber, $electricamount, $meterMobileNumber, $electricemail, $meterid)
     {
         try {
-
             $electricity = Electricity::where('provider', $electricselect)->first();
 
-            $provider = ($electricity) ? $electricity->service_id : 'None';
+            $provider = $electricity ? $electricity->service_id : 'None';
 
             if (Auth::check()) {
                 $user = Auth::user();
 
                 // Ensure user's wallet exists
                 $wallet = optional($user->wallet);
-
                 if (!$wallet) {
                     return view('settle.servicesdown'); // Custom view for missing wallet
                 }
@@ -567,22 +529,13 @@ class transactController extends Controller
                     return view('settle.insufficient'); // Insufficient funds
                 }
 
-                // Deduct the amount from the user's wallet
-                $wallet->decrement('current_balance', $electricamount);
-
                 // Check for duplicate transaction
                 if (session()->has('electricity_top_up_processed')) {
-                    // Refund the deducted amount
-                    $wallet->increment('current_balance', $electricamount);
-
-                    // Clear session and redirect
-                    session()->forget('electricity_top_up_processed');
                     return redirect()->route('home');
                 }
 
-                // Verify Airtimeprice record exists
+                // Verify electricity record exists
                 if (!$electricity) {
-                    $wallet->increment('current_balance', $electricamount); // Refund
                     return view('settle.servicesdown'); // Custom error view
                 }
 
@@ -591,22 +544,30 @@ class transactController extends Controller
 
                 $electric = payelect($service_id, $meternumber, $electricamount, $meterMobileNumber);
 
-                if (!isset($electric['code']) && $electric['code'] == "000" && is_array($electric['content']) && isset($electric['content']['transactions'])) {
-                    // Handle invalid API response
-                    $wallet->increment('current_balance', $electricamount); // Refund
+                // Validate API response
+                if (!is_array($electric) || !isset($electric['code'], $electric['content'])) {
                     return view('settle.servicesdown'); // Custom API error view
                 }
 
+                $transactionData = $electric['content']['transactions'] ?? null;
+                if (!isset($electric['code'], $transactionData['status'], $transactionData['transactionId'])) {
+                    return view('settle.servicesdown'); // Custom API error view
+                }
+
+                // Deduct the amount from the user's wallet after validations and successful API response
+                $wallet->decrement('current_balance', $electricamount);
+
+                // Prepare transaction data for database
                 $eletricdb = [
                     'user_id' => $user->id,
                     'order_id' => $transcriptId,
                     'email' => $electricemail,
-                    'status' => $electric['content']['transactions']['status'],
+                    'status' => $transactionData['status'],
                     'amount' => $electricamount,
                     'channel' => 'web',
                     'type' => $electricselect . ' Electricity Top Up',
-                    'reference' => $electric['content']['transactions']['transactionId'],
-                    'customer' => isset($electric['customerNumber']) ? $electric['customerNumber'] : $electric['content']['transactions']['unique_element'],
+                    'reference' => $transactionData['transactionId'],
+                    'customer' => $electric['customerNumber'] ?? $transactionData['unique_element'],
                     'paid_at' => now(),
                 ];
 
@@ -614,7 +575,7 @@ class transactController extends Controller
 
                 $vtpass = getBalance();
                 ThirdWallet::query()->update([
-                    'vtpass' => $vtpass['contents']['balance'],
+                    'vtpass' => $vtpass['contents']['balance'] ?? 0,
                 ]);
 
                 // Set session flag
@@ -623,26 +584,27 @@ class transactController extends Controller
                 $mailData = [
                     'transact' => $eletricdb['order_id'],
                     'provider' => $eletricdb['type'],
-                    'token' => $electric['token'],
+                    'token' => $electric['token'] ?? 'N/A',
                     'amount' => $electricamount,
-                    'date' => $electric['transaction_date']['date'],
+                    'date' => $transactionData['transaction_date']['date'] ?? now(),
                 ];
 
-                if ($electric['code'] == '000' && $electric['content']['transactions']['status'] == 'delivered') {
+                if ($electric['code'] == '000' && $transactionData['status'] == 'delivered') {
                     session()->forget('electricity_top_up_processed');
                     Mail::to($electricemail)->send(new Mailer($mailData, 'template.electricity', $electricselect . ' Electricity Top Up Successful'));
                     return view('settle.electricity-payment-success', compact('mailData', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
-                } elseif ($electric['code'] == '099' && $electric['content']['transactions']['status'] == 'pending') {
+                } elseif ($electric['code'] == '099' && $transactionData['status'] == 'pending') {
                     session()->forget('electricity_top_up_processed');
                     Mail::to($electricemail)->send(new Mailer($mailData, 'template.electricity', $electricselect . ' Electricity Top Up Processing'));
                     return view('settle.electricity-payment-process', compact('mailData', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
                 } else {
-                    $wallet->increment('current_balance', $electricamount);
+                    $wallet->increment('current_balance', $electricamount); // Refund
                     session()->forget('electricity_top_up_processed');
                     Mail::to($electricemail)->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
                     return view('settle.electricity-payment-fail', compact('mailData', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
                 }
             } else {
+                // Handle unauthenticated user
                 $metadata = [
                     'meternumber' => $meternumber,
                     'provider' => $provider,
@@ -651,16 +613,15 @@ class transactController extends Controller
                     'channel' => 'electricity',
                     'meter_email' => $electricemail,
                     'mobile' => $meterMobileNumber,
-                    'meterid' => base64_decode($meterid)
+                    'meterid' => base64_decode($meterid),
                 ];
                 return $this->redirectToPayment($electricamount, $electricemail, $metadata);
             }
         } catch (\Exception $e) {
-            // Log::error('Electricity processing error: ' . $e->getMessage());
+            Log::error('Electricity processing error: ' . $e->getMessage());
             return view('settle.servicesdown');
         }
     }
-
 
     // public function processElectricity($electricselect, $meternumber, $electricamount, $meterMobileNumber, $electricemail, $meterid)
     // {
