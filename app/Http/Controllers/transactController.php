@@ -132,6 +132,7 @@ class transactController extends Controller
 
                 // Call the dataArtime method
                 $data = dataArtime("beneficiary", $dataNumber, Crypt::decrypt($dataNetwork), $originalAmount, $service_id, $requestType);
+                Log::info($data);
 
                 // Validate API response
                 if (!isset($data['details']) || !isset($data['details']['status'])) {
@@ -246,6 +247,7 @@ class transactController extends Controller
 
                 // Process airtime top-up
                 $airtimedata = dataArtime("phoneNumber", $number, $network, $amount, $service_id, $service_type);
+                Log::info($airtimedata);
 
                 // Validate API response
                 if (!isset($airtimedata['details']) || !isset($airtimedata['details']['status'])) {
