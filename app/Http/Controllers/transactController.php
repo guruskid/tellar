@@ -90,295 +90,100 @@ class transactController extends Controller
         return redirect()->back();
     }
 
-    public function processData($dataNumber, $dataNetwork, $dataAmount, $dataEmail)
-    {
-        // Fetch Dataprice record
-        $dataprice = Dataprice::where('productCode', Crypt::decrypt($dataNetwork))->first();
-
-        // Define $provider with a default value
-        $provider = ($dataprice) ? $dataprice->network : 'None';
-        $datasize = $dataprice->datasize;
-
-        // Check if user is authenticated
-        if (Auth::check()) {
-            // Check if user's wallet has sufficient balance
-            if (Auth::user()->wallet->current_balance >= $dataAmount) {
-                // Deduct the amount from the user's wallet
-                Auth::user()->wallet->decrement('current_balance', $dataAmount);
-
-                // Check if the transaction has already been processed
-                if (session()->has('data_top_up_processed')) {
-                    // Increment the wallet balance by the same amount
-                    Auth::user()->wallet->increment('current_balance', $dataAmount);
-                    // Transaction has already been processed, redirect to home page
-                    session()->forget('data_top_up_processed');
-                    return redirect()->route('home');
-                }
-
-                // Extract required information from Dataprice record
-                $service_id = $dataprice->service_id;
-                $requestType = $dataprice->requestType;
-                $originalAmount = $dataprice->originalPrice;
-                $transcriptId = Str::random(10);
-
-                // Call the dataArtime method
-                $data = dataArtime("beneficiary", $dataNumber, Crypt::decrypt($dataNetwork), $originalAmount, $service_id, $requestType);
-                Log::info($data);
-                // dd($data);
-                // Check if 'status' key exists within 'details' array
-                if (isset($data['details']['status'])) {
-                    $status = $data['details']['status'];
-                } else {
-                    // 'status' key is missing, handle this case
-                    $status = 'unknown';
-                    // Log or handle the missing 'status' key
-                }
-
-
-
-                // Create transaction record
-                $datadb = [
-                    'user_id' => Auth::user()->id, // Replace with the actual user ID
-                    'order_id' => $transcriptId,
-                    'email' => $dataEmail,
-                    'status' => $status,
-                    'amount' => $dataAmount,
-                    'channel' => 'web',
-                    'type' => $datasize . ' ' . $provider . ' Data Top Up',
-                    'reference' => isset($data['details']['trans_id']) ? $data['details']['trans_id'] : null,
-                    'customer' => isset($data['details']['details']['beneficiary']) ? $data['details']['details']['beneficiary'] : null,
-                    'paid_at' => now(),
-                ];
-
-
-                // Set session flag to indicate successful processing
-                session()->put('data_top_up_processed', true);
-
-                // Send email notification
-                $mailData = [
-                    'transact' => $datadb['order_id'],
-                    'network' => $dataprice->network,
-                    'amount' => $dataAmount,
-                    'datasize' => $datasize,
-                    'validity' => $dataprice->validity,
-                    'number' => $dataNumber,
-                ];
-
-                // Determine the appropriate view based on dataArtime response
-                if ($data['message'] == 'success' && $status) {
-                    Transaction::create($datadb);
-
-                    ThirdWallet::query()->update([
-                        'mobilenig' => $data['details']['wallet_balance'],
-                    ]);
-
-                    Mail::to($dataEmail)->send(new Mailer($mailData, 'template.data', $provider . ' Data Top Up Successful'));
-                    session()->forget('data_top_up_processed');
-                    return view('settle.data-payment-process', compact('data', 'dataAmount', 'transcriptId', 'provider'));
-                } elseif ($data['message'] == 'failure') {
-                    Auth::user()->wallet->increment('current_balance', $dataAmount);
-                    session()->forget('data_top_up_processed');
-                    return back();
-                } else {
-                    Transaction::create($datadb);
-                    Auth::user()->wallet->increment('current_balance', $dataAmount);
-                    session()->forget('data_top_up_processed');
-                    return view('settle.data-payment-fail', compact('data', 'dataAmount', 'transcriptId', 'provider'));
-                }
-            } else {
-                // User's wallet balance is insufficient
-                return view('settle.insufficient');
-            }
-        } else {
-            // User is not authenticated, redirect to payment page
-            $metadata = [
-                'number' => $dataNumber,
-                'network' => Crypt::decrypt($dataNetwork),
-                'order_id' => Str::random(10),
-                'subject' => $datasize . ' ' . $provider . ' ' . "Data Top Up",
-                'channel' => 'data',
-            ];
-            return $this->redirectToPayment($dataAmount, $dataEmail, $metadata);
-        }
-    }
-
     // public function processData($dataNumber, $dataNetwork, $dataAmount, $dataEmail)
     // {
-    //     try {
+    //     // Fetch Dataprice record
+    //     $dataprice = Dataprice::where('productCode', Crypt::decrypt($dataNetwork))->first();
 
-    //         // Decrypt and fetch Dataprice record
-    //         $decryptedNetwork = Crypt::decrypt($dataNetwork);
+    //     // Define $provider with a default value
+    //     $provider = ($dataprice) ? $dataprice->network : 'None';
+    //     $datasize = $dataprice->datasize;
 
-    //         $dataprice = Dataprice::where('productCode', $decryptedNetwork)->first();
-    //         if (!$dataprice) {
-    //             return view('settle.servicesdown');
-    //         }
+    //     // Check if user is authenticated
+    //     if (Auth::check()) {
+    //         // Check if user's wallet has sufficient balance
+    //         if (Auth::user()->wallet->current_balance >= $dataAmount) {
+    //             // Deduct the amount from the user's wallet
+    //             Auth::user()->wallet->decrement('current_balance', $dataAmount);
 
-    //         $provider = $dataprice->network ?? 'Unknown';
-    //         $datasize = $dataprice->datasize ?? 'Unknown';
-
-    //         if (Auth::check()) {
-    //             $user = Auth::user();
-
-    //             // Check if wallet exists and has sufficient balance
-    //             $wallet = optional($user->wallet);
-    //             if (!$wallet) {
-    //                 return view('settle.servicesdown');
-    //             }
-
-    //             if ($wallet->current_balance < $dataAmount) {
-    //                 return view('settle.insufficient');
-    //             }
-
+    //             // Check if the transaction has already been processed
     //             if (session()->has('data_top_up_processed')) {
+    //                 // Increment the wallet balance by the same amount
+    //                 Auth::user()->wallet->increment('current_balance', $dataAmount);
+    //                 // Transaction has already been processed, redirect to home page
+    //                 session()->forget('data_top_up_processed');
     //                 return redirect()->route('home');
     //             }
 
+    //             // Extract required information from Dataprice record
     //             $service_id = $dataprice->service_id;
     //             $requestType = $dataprice->requestType;
-    //             $originalAmount = $dataprice->originalPrice ?? $dataAmount;
+    //             $originalAmount = $dataprice->originalPrice;
     //             $transcriptId = Str::random(10);
 
-    //             $data = $this->dataArtime("beneficiary", $dataNumber, $decryptedNetwork, $originalAmount, $service_id, $requestType);
-
-    //             if (!isset($data['details']) || !isset($data['details']['status'])) {
-    //                 return view('settle.servicesdown');
+    //             // Call the dataArtime method
+    //             $data = dataArtime("beneficiary", $dataNumber, Crypt::decrypt($dataNetwork), $originalAmount, $service_id, $requestType);
+    //             Log::info($data);
+    //             // dd($data);
+    //             // Check if 'status' key exists within 'details' array
+    //             if (isset($data['details']['status'])) {
+    //                 $status = $data['details']['status'];
+    //             } else {
+    //                 // 'status' key is missing, handle this case
+    //                 $status = 'unknown';
+    //                 // Log or handle the missing 'status' key
     //             }
 
-    //             $wallet->decrement('current_balance', $dataAmount);
 
+
+    //             // Create transaction record
     //             $datadb = [
-    //                 'user_id' => $user->id,
+    //                 'user_id' => Auth::user()->id, // Replace with the actual user ID
     //                 'order_id' => $transcriptId,
     //                 'email' => $dataEmail,
-    //                 'status' => $data['details']['status'],
+    //                 'status' => $status,
     //                 'amount' => $dataAmount,
     //                 'channel' => 'web',
     //                 'type' => $datasize . ' ' . $provider . ' Data Top Up',
-    //                 'reference' => $data['details']['trans_id'],
-    //                 'customer' => $data['details']['details']['beneficiary'] ?? $dataNumber,
+    //                 'reference' => isset($data['details']['trans_id']) ? $data['details']['trans_id'] : null,
+    //                 'customer' => isset($data['details']['details']['beneficiary']) ? $data['details']['details']['beneficiary'] : null,
     //                 'paid_at' => now(),
     //             ];
-    //             Transaction::create($datadb);
 
-    //             ThirdWallet::query()->update([
-    //                 'mobilenig' => $data['details']['wallet_balance'],
-    //             ]);
 
+    //             // Set session flag to indicate successful processing
     //             session()->put('data_top_up_processed', true);
 
+    //             // Send email notification
     //             $mailData = [
     //                 'transact' => $datadb['order_id'],
     //                 'network' => $dataprice->network,
     //                 'amount' => $dataAmount,
     //                 'datasize' => $datasize,
-    //                 'validity' => $dataprice->validity ?? 'Unknown',
+    //                 'validity' => $dataprice->validity,
     //                 'number' => $dataNumber,
     //             ];
 
-    //             if ($data['message'] == 'success' && $data['details']['status'] === 'Processing') {
+    //             // Determine the appropriate view based on dataArtime response
+    //             if ($data['message'] == 'success' && $status) {
+    //                 Transaction::create($datadb);
+
+    //                 ThirdWallet::query()->update([
+    //                     'mobilenig' => $data['details']['wallet_balance'],
+    //                 ]);
+
     //                 Mail::to($dataEmail)->send(new Mailer($mailData, 'template.data', $provider . ' Data Top Up Successful'));
     //                 session()->forget('data_top_up_processed');
     //                 return view('settle.data-payment-process', compact('data', 'dataAmount', 'transcriptId', 'provider'));
+    //             } elseif ($data['message'] == 'failure') {
+    //                 Auth::user()->wallet->increment('current_balance', $dataAmount);
+    //                 session()->forget('data_top_up_processed');
+    //                 return back();
     //             } else {
-    //                 $wallet->increment('current_balance', $dataAmount);
+    //                 Transaction::create($datadb);
+    //                 Auth::user()->wallet->increment('current_balance', $dataAmount);
     //                 session()->forget('data_top_up_processed');
     //                 return view('settle.data-payment-fail', compact('data', 'dataAmount', 'transcriptId', 'provider'));
-    //             }
-    //         } else {
-    //             $metadata = [
-    //                 'number' => $dataNumber,
-    //                 'network' => $decryptedNetwork,
-    //                 'order_id' => Str::random(10),
-    //                 'subject' => $datasize . ' ' . $provider . ' Data Top Up',
-    //                 'channel' => 'data',
-    //             ];
-    //             return $this->redirectToPayment($dataAmount, $dataEmail, $metadata);
-    //         }
-    //     } catch (\Exception $e) {
-    //         Log::error('Data processing error: ' . $e->getMessage());
-    //         return view('settle.servicesdown');
-    //     }
-    // }
-
-    // processing airtime
-    // public function processAirtime($number, $network, $amount, $email)
-    // {
-    //     $airtime = Airtimeprice::where('service_id', $network)->first();
-
-    //     // Define $provider with a default value
-    //     $provider = ($airtime) ? $airtime->network : 'None';
-
-    //     // Check if user is authenticated
-    //     if (Auth::check()) {
-    //         // Check if user's wallet exists and has sufficient balance
-    //         if (optional(Auth::user()->wallet)->current_balance >= $amount) {
-    //             // Deduct the amount from the user's wallet
-    //             if (Auth::user()->role == 007) {
-    //                 Auth::user()->wallet->decrement('current_balance', $amount * 0.985);
-    //             } else {
-    //                 Auth::user()->wallet->decrement('current_balance', $amount * 0.995);
-    //             }
-
-    //             // Check if the transaction has already been processed
-    //             if (session()->has('airtime_top_up_processed')) {
-    //                 // Increment the wallet balance by the same amount
-    //                 Auth::user()->wallet->increment('current_balance', $amount);
-    //                 // Transaction has already been processed, redirect to home page
-    //                 session()->forget('airtime_top_up_processed');
-    //                 return redirect()->route('home');
-    //             }
-
-    //             // Extract required information from Dataprice record
-    //             $service_id = $airtime->service_id;
-    //             $service_type = $airtime->service_type;
-    //             $transcriptId = Str::random(10);
-
-    //             // Call the dataArtime method
-    //             $airtimedata = dataArtime("phoneNumber", $number, $network, $amount, $service_id, $service_type);
-    //             Log::info($airtimedata);
-
-    //             // Calculate the amount based on the user's role
-    //             $amountToStore = Auth::user()->role == 007 ? $amount * 0.985 : $amount * 0.995;
-
-    //             // Create transaction record
-    //             $airtimedb = [
-    //                 'user_id' => Auth::id(),
-    //                 'order_id' => $transcriptId,
-    //                 'email' => $email,
-    //                 'status' => $airtimedata['details']['status'],
-    //                 'amount' => $amountToStore,
-    //                 'channel' => 'web',
-    //                 'type' => $provider . ' Airtime Top Up',
-    //                 'reference' => $airtimedata['details']['trans_id'],
-    //                 'customer' => $airtimedata['details']['details']['phoneNumber'],
-    //                 'paid_at' => now(),
-    //             ];
-    //             Transaction::create($airtimedb);
-
-    //             ThirdWallet::createOrUpdate([
-    //                 'mobilenig' => $airtimedata['details']['wallet_balance'],
-    //             ]);
-
-    //             // Set session flag to indicate successful processing
-    //             session()->put('airtime_top_up_processed', true);
-
-    //             // Send email notification
-    //             $mailData = [
-    //                 'transact' => $airtimedb['order_id'],
-    //                 'network' => $airtime->network,
-    //                 'amount' => $amount,
-    //                 'number' => $number,
-    //             ];
-
-    //             if ($airtimedata['message'] == 'success' && $airtimedata['details']['status']) {
-    //                 Mail::to($email)->send(new Mailer($mailData, 'template.airtime', $provider . ' Airtime Top Up Successful'));
-    //                 session()->forget('airtime_top_up_processed');
-    //                 return view('settle.airtime-payment-process', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
-    //             } else {
-    //                 Auth::user()->wallet->increment('current_balance', $amount);
-    //                 session()->forget('airtime_top_up_processed');
-    //                 return view('settle.airtime-payment-fail', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
     //             }
     //         } else {
     //             // User's wallet balance is insufficient
@@ -387,15 +192,138 @@ class transactController extends Controller
     //     } else {
     //         // User is not authenticated, redirect to payment page
     //         $metadata = [
-    //             'number' => $number,
-    //             'network' => $network,
+    //             'number' => $dataNumber,
+    //             'network' => Crypt::decrypt($dataNetwork),
     //             'order_id' => Str::random(10),
-    //             'subject' => $provider . ' ' . "Airtime Top Up",
-    //             'channel' => 'airtime',
+    //             'subject' => $datasize . ' ' . $provider . ' ' . "Data Top Up",
+    //             'channel' => 'data',
     //         ];
-    //         return $this->redirectToPayment($amount, $email, $metadata);
+    //         return $this->redirectToPayment($dataAmount, $dataEmail, $metadata);
     //     }
     // }
+
+    public function processData($dataNumber, $dataNetwork, $dataAmount, $dataEmail)
+    {
+        try {
+            // Decrypt the network and fetch Dataprice record
+            // $decryptedNetwork = Crypt::decrypt($dataNetwork);
+            // $dataprice = Dataprice::where('productCode', $decryptedNetwork)->first();
+            $dataprice = Dataprice::where('productCode', Crypt::decrypt($dataNetwork))->first();
+
+            if (!$dataprice) {
+                return view('settle.servicesdown');
+            }
+
+            // $provider = $dataprice->network ?? 'Unknown';
+            // $datasize = $dataprice->datasize ?? 'Unknown';
+            $provider = ($dataprice) ? $dataprice->network : 'None';
+            $datasize = $dataprice->datasize;
+
+            if (Auth::check()) {
+                $user = Auth::user();
+                $wallet = $user->wallet;
+
+                // Check if the user has a wallet and sufficient balance
+                if (!$wallet) {
+                    Log::error('Wallet not found for user ID: ' . $user->id);
+                    return view('settle.servicesdown');
+                }
+
+                if ($wallet->current_balance < $dataAmount) {
+                    Log::warning('Insufficient balance for user ID: ' . $user->id);
+                    return view('settle.insufficient');
+                }
+
+                // Prevent duplicate processing
+                if (session()->has('data_top_up_processed')) {
+                    return redirect()->route('home');
+                }
+
+                $service_id = $dataprice->service_id;
+                $requestType = $dataprice->requestType;
+                $originalAmount = $dataprice->originalPrice;
+                $transcriptId = Str::random(10);
+
+                // Call the dataArtime method
+                $data = dataArtime("beneficiary", $dataNumber, Crypt::decrypt($dataNetwork), $originalAmount, $service_id, $requestType);
+                Log::info('DataArtime Response:', $data);
+
+                // Validate API response
+                if (!isset($data['details']) || !isset($data['details']['status'])) {
+                    Log::error('Invalid response structure from dataArtime:', $data);
+                    return view('settle.servicesdown');
+                }
+
+                // Deduct wallet balance
+                $wallet->decrement('current_balance', $dataAmount);
+
+                // Prepare transaction data
+                $datadb = [
+                    'user_id' => $user->id,
+                    'order_id' => $transcriptId,
+                    'email' => $dataEmail,
+                    'status' => $data['details']['status'],
+                    'amount' => $dataAmount,
+                    'channel' => 'web',
+                    'type' => $datasize . ' ' . $provider . ' Data Top Up',
+                    'reference' => $data['details']['trans_id'],
+                    'customer' => $data['details']['details']['beneficiary'] ?? $dataNumber,
+                    'paid_at' => now(),
+                ];
+
+                Transaction::create($datadb);
+
+                // Update third-party wallet balance
+                if (isset($data['details']['wallet_balance'])) {
+                    ThirdWallet::query()->update([
+                        'mobilenig' => $data['details']['wallet_balance'],
+                    ]);
+                }
+
+                // Mark session as processed
+                session()->put('data_top_up_processed', true);
+
+                // Prepare email data
+                $mailData = [
+                    'transact' => $datadb['order_id'],
+                    'network' => $dataprice->network,
+                    'amount' => $dataAmount,
+                    'datasize' => $datasize,
+                    'validity' => $dataprice->validity ?? 'Unknown',
+                    'number' => $dataNumber,
+                ];
+
+                if ($data['message'] === 'success' && $data['details']['status'] === 'Processing') {
+                    Mail::to($dataEmail)->send(new Mailer($mailData, 'template.data', $provider . ' Data Top Up Successful'));
+                    session()->forget('data_top_up_processed');
+                    return view('settle.data-payment-process', compact('data', 'dataAmount', 'transcriptId', 'provider'));
+                } else {
+                    $wallet->increment('current_balance', $dataAmount);
+                    session()->forget('data_top_up_processed');
+                    return view('settle.data-payment-fail', compact('data', 'dataAmount', 'transcriptId', 'provider'));
+                }
+            } else {
+                // Handle unauthenticated users
+                $metadata = [
+                    'number' => $dataNumber,
+                    'network' => Crypt::decrypt($dataNetwork),
+                    'order_id' => Str::random(10),
+                    'subject' => $datasize . ' ' . $provider . ' Data Top Up',
+                    'channel' => 'data',
+                ];
+                return $this->redirectToPayment($dataAmount, $dataEmail, $metadata);
+            }
+        } catch (\Exception $e) {
+            Log::error('Error processing data top-up: ' . $e->getMessage(), [
+                'dataNumber' => $dataNumber,
+                'dataNetwork' => Crypt::decrypt($dataNetwork),
+                'dataAmount' => $dataAmount,
+                'dataEmail' => $dataEmail,
+            ]);
+            return view('settle.servicesdown');
+        }
+    }
+
 
     public function processAirtime($number, $network, $amount, $email)
     {
@@ -437,7 +365,7 @@ class transactController extends Controller
                 $transcriptId = Str::random(10);
 
                 // Process airtime top-up
-                $airtimedata = $this->dataArtime("phoneNumber", $number, $network, $amount, $service_id, $service_type);
+                $airtimedata = dataArtime("phoneNumber", $number, $network, $amount, $service_id, $service_type);
                 Log::info($airtimedata);
 
                 // Validate API response
