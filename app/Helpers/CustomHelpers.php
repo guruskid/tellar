@@ -25,7 +25,7 @@ if (!function_exists('dataArtime')) {
         $response = Http::withHeaders([
             'Authorization' => $authorization,
             'Content-Type' => $content_type
-        ])->post($url, $data);
+        ])->withoutVerifying()->post($url, $data);
 
         return $response->json();
     }
