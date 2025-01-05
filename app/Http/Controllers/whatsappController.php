@@ -63,6 +63,7 @@ class whatsappController extends Controller
 
                 if ($wallet) {
                     if ($wallet->current_balance < 100) {
+                        $walletBalance = $wallet->current_balance;
                         $whatsAppService->whatsApp($number, view('template.whatsapp.lowbalance', compact('walletBalance'))->render());
 
                         // End user session
@@ -214,6 +215,7 @@ class whatsappController extends Controller
 
                 if ($wallet) {
                     if ($wallet->current_balance < 100) {
+                        $walletBalance = $wallet->current_balance;
                         $whatsAppService->whatsApp($number, view('template.whatsapp.lowbalance', compact('walletBalance'))->render());
 
                         // End user session
@@ -1184,6 +1186,7 @@ class whatsappController extends Controller
 
 
                     if ($wallet->current_balance < $price) {
+                        $walletBalance = $wallet->current_balance;
                         $whatsAppService->whatsApp($number, view('template.whatsapp.insufficient', compact('walletBalance'))->render());
 
                         // End user session

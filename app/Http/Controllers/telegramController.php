@@ -182,6 +182,7 @@ class telegramController extends Controller
                 } elseif ($text == '1' && $telegramapi && $telegramapi->initial_greeting === 'hello' && $telegramapi->response === null) {
 
                     $wallet = Wallet::where('user_id', $telegramuser->id)->first();
+                    $walletBalance = $wallet->current_balance;
 
                     if ($wallet) {
                         if ($wallet->current_balance < 100) {
@@ -374,6 +375,9 @@ class telegramController extends Controller
 
                     if ($wallet) {
                         if ($wallet->current_balance < 100) {
+
+                            $walletBalance = $wallet->current_balance;
+
                             Telegram::sendMessage([
                                 'chat_id' => $chatId,
                                 'text' => view('template.telegram.lowbalance', compact('walletBalance'))->render(),
@@ -1135,6 +1139,9 @@ class telegramController extends Controller
                         }
 
                         if ($wallet->current_balance < $price) {
+
+                            $walletBalance = $wallet->current_balance;
+
                             Telegram::sendMessage([
                                 'chat_id' => $chatId,
                                 'text' => view('template.telegram.insufficient', compact('walletBalance'))->render(),
@@ -1303,6 +1310,7 @@ class telegramController extends Controller
 
                         // Check wallet balance
                         if ($wallet->current_balance < $price) {
+                            $walletBalance = $wallet->current_balance;
                             // End user session
                             TelegramApi::where('telegram_username', $username)->delete();
 
@@ -1469,6 +1477,7 @@ class telegramController extends Controller
                         $wallet = Wallet::where('user_id', $telegramuser->id)->first();
 
                         if ($wallet->current_balance < $price) {
+                            $walletBalance = $wallet->current_balance;
 
                             Telegram::sendMessage([
                                 'chat_id' => $chatId,
