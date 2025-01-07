@@ -37,16 +37,16 @@ Route::get('/support', function () {
 
 
 
-Route::get('/test', function () {
-    // return view('template.otp');
-    $mailData = [
-        "name" => "Bright Robert",
-    ];
+// Route::get('/test', function () {
+//     // return view('template.otp');
+//     $mailData = [
+//         "name" => "Bright Robert",
+//     ];
 
-    // Mail::to("configureall@gmail.com")->send(new Otp($mailData));
-    // Mail::to("configureall@gmail.com")->send(new Otp($mailData));
-    Mail::to('configureall@gmail.com')->send(new Mailer($mailData, 'template.otp', 'SEND OTP'));
-});
+//     // Mail::to("configureall@gmail.com")->send(new Otp($mailData));
+//     // Mail::to("configureall@gmail.com")->send(new Otp($mailData));
+//     Mail::to('configureall@gmail.com')->send(new Mailer($mailData, 'template.otp', 'SEND OTP'));
+// });
 
 Auth::routes([
     'login' => false,
@@ -133,6 +133,8 @@ Route::get('electricity-payment-success', [App\Http\Controllers\transactControll
 Route::get('/electvent', [App\Http\Controllers\electricityController::class, 'electvent']);
 
 Route::get('/datacheck', [App\Http\Controllers\transactController::class, 'dataApi']);
+Route::get('/newusers', [App\Http\Controllers\transactController::class, 'newUsers']);
+Route::get('/ban', [App\Http\Controllers\transactController::class, 'balance']);
 
 // account route and view
 Route::middleware('auth')->group(function () {
