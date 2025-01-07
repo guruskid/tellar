@@ -8,6 +8,8 @@ class ThirdWallet extends Model
 {
     protected $fillable = [
         'mobilenig',
+        'mobile_date',
         'vtpass',
+        'vtpass_date',
     ];
 }

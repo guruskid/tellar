@@ -15,14 +15,18 @@ return new class extends Migration
         Schema::create('third_wallets', function (Blueprint $table) {
             $table->id();
             $table->string('mobilenig');
+            $table->string('mobile_date');
             $table->string('vtpass');
+            $table->string('vtpass_date');
             $table->timestamps();
         });
 
         // Insert a default row with '0' for mobilenig and vtpass
         DB::table('third_wallets')->insert([
             'mobilenig' => '0',
+            'mobile_date' => now(),
             'vtpass' => '0',
+            'vtpass_date' => now(),
             'created_at' => now(),
             'updated_at' => now(),
         ]);
