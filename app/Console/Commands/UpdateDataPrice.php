@@ -44,7 +44,7 @@ class UpdateDataPrice extends Command
             $response = Http::withHeaders([
                 'Authorization' => $authorization,
                 'Content-Type' => $content_type
-            ])->post($url, $requestData);
+            ])->withoutVerifying()->post($url, $requestData);
 
             // Handle the response for each item
             $check = $response->json();

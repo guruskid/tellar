@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Transaction;
 use App\Models\Wallet;
 use App\Models\ThirdWallet;
+use App\Models\Dataprice;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\Auth;
 
@@ -51,7 +52,16 @@ class accountController extends Controller
             $thirdwallets = ThirdWallet::all();
 
             // Transactions Count
-            $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up', 'PHED Electricity Top Up'];
+            $dataprice = Dataprice::pluck('datasize')->toArray();
+            $type = array_merge(
+                ['Data Top Up', 'Airtime Top Up', 'PHED Electricity Top Up'],
+                array_map(fn($size) => "$size MTN Data Top Up", $dataprice),
+                array_map(fn($size) => "$size GLO Data Top Up", $dataprice),
+                array_map(fn($size) => "$size Airtel Data Top Up", $dataprice),
+                array_map(fn($size) => "$size 9 Mobile Data Top Up", $dataprice),
+                ['MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up']
+            );
+            // $type = ['Data Top Up', 'MTN Data Top Up', 'GLO Data Top Up', 'Airtel Data Top Up', '9 Mobile Data Top Up', 'Airtime Top Up', 'MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up', 'PHED Electricity Top Up'];
 
             // Retrieve Transactions associated with the user
             if (filter_var($user->email, FILTER_VALIDATE_EMAIL)) {

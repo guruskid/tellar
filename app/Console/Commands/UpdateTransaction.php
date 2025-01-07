@@ -81,7 +81,7 @@ class UpdateTransaction extends Command
                 $response = Http::withHeaders([
                     'Authorization' => $authorization,
                     'Content-Type' => $content_type
-                ])->get($url, $data);
+                ])->withoutVerifying()->get($url, $data);
 
                 $check = $response->json();
 
