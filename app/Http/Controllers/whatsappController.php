@@ -14,6 +14,7 @@ use App\Models\Electricity;
 use App\Models\ThirdWallet;
 use App\Models\Wallet;
 use App\Models\Account;
+use Carbon\Carbon;
 use App\Services\WhatsAppService;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
@@ -927,6 +928,7 @@ class whatsappController extends Controller
 
                             ThirdWallet::query()->update([
                                 'mobilenig' => $airtimedata['details']['wallet_balance'],
+                                'mobile_date' => Carbon::now(),
                             ]);
 
                             $mailData = [
@@ -1074,6 +1076,7 @@ class whatsappController extends Controller
 
                             ThirdWallet::query()->update([
                                 'mobilenig' => $data['details']['wallet_balance'],
+                                'mobile_date' => Carbon::now(),
                             ]);
 
                             if ($whatsappapi->responseChoice == 'third' && $whatsappuser->role == 007) {
@@ -1214,6 +1217,7 @@ class whatsappController extends Controller
                             $vtpass = getBalance();
                             ThirdWallet::query()->update([
                                 'vtpass' => $vtpass['contents']['balance'],
+                                'vtpass_date' => Carbon::now(),
                             ]);
 
                             $mailData = [

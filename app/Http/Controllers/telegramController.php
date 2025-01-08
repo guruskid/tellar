@@ -18,6 +18,7 @@ use App\Models\Dataprice;
 use App\Models\Airtimeprice;
 use App\Models\Electricity;
 use App\Models\ThirdWallet;
+use Carbon\Carbon;
 use App\Mail\Mailer;
 use Illuminate\Support\Facades\Mail;
 use App\Services\WhatsAppService;
@@ -1175,6 +1176,7 @@ class telegramController extends Controller
                                 // Update third wallet balance
                                 ThirdWallet::query()->update([
                                     'mobilenig' => $airtimedata['details']['wallet_balance'],
+                                    'mobile_date' => Carbon::now(),
                                 ]);
 
                                 $mailData = [
@@ -1341,6 +1343,7 @@ class telegramController extends Controller
                                 // Update third wallet balance
                                 ThirdWallet::query()->update([
                                     'mobilenig' => $data['details']['wallet_balance'],
+                                    'mobile_date' => Carbon::now(),
                                 ]);
 
                                 if ($telegramapi->responseChoice == 'third' && $telegramuser->role == 007) {
@@ -1510,6 +1513,7 @@ class telegramController extends Controller
                                 $vtpass = getBalance();
                                 ThirdWallet::query()->update([
                                     'vtpass' => $vtpass['contents']['balance'],
+                                    'vtpass_date' => Carbon::now(),
                                 ]);
 
                                 $mailData = [
