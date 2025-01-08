@@ -145,3 +145,23 @@ if (!function_exists('getBalance')) {
         return $response->json();
     }
 }
+
+if (!function_exists('refundUser')) {
+    function refundUser($trans)
+    {
+        $url = "https://api.paystack.co/refund"; // Paystack refund URL
+        $authorization = "Bearer " . env('PAYSTACK_SECRET_KEY');
+        $contentType = "application/json";
+
+        $data = [
+            'transaction' => $trans // Replace with dynamic transaction ID if needed
+        ];
+
+        // Make the POST request using Laravel's Http client
+        $response = Http::withHeaders([
+            'Authorization' => $authorization,
+            'Content-Type' => $contentType,
+        ])->post($url, $data);
+        return $response->json();
+    }
+}

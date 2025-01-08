@@ -561,7 +561,14 @@ class transactController extends Controller
                                     Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Processing'));
                                     return view('settle.payment-pending', compact('transactionDetails'));
                                 } else {
+                                    // Send a failure notification email
                                     Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                    // Refund the user and notify them
+                                    refundUser($transactionDetails['reference']);
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+
+                                    // Show payment failure view
                                     return view('settle.payment-failure', compact('transactionDetails'));
                                 }
                             }
@@ -607,7 +614,14 @@ class transactController extends Controller
                                     Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Processing'));
                                     return view('settle.payment-pending', compact('transactionDetails'));
                                 } else {
+                                    // Send a failure notification email
                                     Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                    // Refund the user and notify them
+                                    refundUser($transactionDetails['reference']);
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+
+                                    // Show payment failure view
                                     return view('settle.payment-failure', compact('transactionDetails'));
                                 }
                             }
@@ -660,7 +674,14 @@ class transactController extends Controller
                                         return view('settle.payment-failure', compact('transactionDetails'));
                                     }
                                 } else {
+                                    // Send a failure notification email
                                     Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                    // Refund the user and notify them
+                                    refundUser($transactionDetails['reference']);
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+
+                                    // Show payment failure view
                                     return view('settle.payment-failure', compact('transactionDetails'));
                                 }
                             }
@@ -916,7 +937,14 @@ class transactController extends Controller
                                         return view('settle.payment-pending', compact('transactionDetails'));
                                     }
                                 } else {
+                                    // Send a failure notification email
                                     Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                    // Refund the user and notify them
+                                    refundUser($transactionDetails['reference']);
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+
+                                    // Show payment failure view
                                     return view('settle.payment-failure', compact('transactionDetails'));
                                 }
                             }
@@ -962,7 +990,14 @@ class transactController extends Controller
                                         return view('settle.payment-pending', compact('transactionDetails'));
                                     }
                                 } else {
+                                    // Send a failure notification email
                                     Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                    // Refund the user and notify them
+                                    refundUser($transactionDetails['reference']);
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+
+                                    // Show payment failure view
                                     return view('settle.payment-failure', compact('transactionDetails'));
                                 }
                             }
@@ -1012,11 +1047,25 @@ class transactController extends Controller
                                         Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
                                         return view('settle.payment-pending', compact('transactionDetails'));
                                     } else {
+                                        // Send a failure notification email
                                         Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                        // Refund the user and notify them
+                                        refundUser($transactionDetails['reference']);
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+
+                                        // Show payment failure view
                                         return view('settle.payment-failure', compact('transactionDetails'));
                                     }
                                 } else {
+                                    // Send a failure notification email
                                     Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                    // Refund the user and notify them
+                                    refundUser($transactionDetails['reference']);
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+
+                                    // Show payment failure view
                                     return view('settle.payment-failure', compact('transactionDetails'));
                                 }
                             }
@@ -1102,7 +1151,14 @@ class transactController extends Controller
                                     return view('settle.payment-pending', compact('transactionDetails'));
                                 }
                             } else {
+                                // Send a failure notification email
                                 Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                // Refund the user and notify them
+                                refundUser($transactionDetails['reference']);
+                                Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+
+                                // Show payment failure view
                                 return view('settle.payment-failure', compact('transactionDetails'));
                             }
                         } elseif ($transactionDetails['channel'] === 'airtime') {
@@ -1144,7 +1200,14 @@ class transactController extends Controller
                                     return view('settle.payment-pending', compact('transactionDetails'));
                                 }
                             } else {
+                                // Send a failure notification email
                                 Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                // Refund the user and notify them
+                                refundUser($transactionDetails['reference']);
+                                Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+
+                                // Show payment failure view
                                 return view('settle.payment-failure', compact('transactionDetails'));
                             }
                         } elseif ($transactionDetails['channel'] === 'electricity') {
@@ -1193,11 +1256,25 @@ class transactController extends Controller
                                         Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
                                         return view('settle.payment-pending', compact('transactionDetails'));
                                     } else {
+                                        // Send a failure notification email
                                         Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                        // Refund the user and notify them
+                                        refundUser($transactionDetails['reference']);
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+
+                                        // Show payment failure view
                                         return view('settle.payment-failure', compact('transactionDetails'));
                                     }
                                 } else {
+                                    // Send a failure notification email
                                     Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                    // Refund the user and notify them
+                                    refundUser($transactionDetails['reference']);
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+
+                                    // Show payment failure view
                                     return view('settle.payment-failure', compact('transactionDetails'));
                                 }
                             }
@@ -1447,4 +1524,40 @@ class transactController extends Controller
 
         return $number;
     }
+
+    // public function refund()
+    // {
+    //     $url = env('PAYSTACK_PAYMENT_URL') . "/transaction/verify/";
+    //     $authorization = "Bearer " . env('PAYSTACK_SECRET_KEY');
+    //     $contentType = "application/json";
+
+    //     $reference = 'ir7kqs17za'; // Replace with dynamic reference if needed
+
+    //     $response = Http::withHeaders([
+    //         'Authorization' => $authorization,
+    //         'Content-Type' => $contentType,
+    //     ])->get($url . $reference);
+
+    //     Log::info('Payment verification response: ' . json_encode($response->json()));
+    // }
+
+    // public function money()
+    // {
+    //     $url = "https://api.paystack.co/refund"; // Paystack refund URL
+    //     $authorization = "Bearer " . env('PAYSTACK_SECRET_KEY');
+    //     $contentType = "application/json";
+
+    //     $data = [
+    //         'transaction' => 'ir7kqs17za' // Replace with dynamic transaction ID if needed
+    //     ];
+
+    //     // Make the POST request using Laravel's Http client
+    //     $response = Http::withHeaders([
+    //         'Authorization' => $authorization,
+    //         'Content-Type' => $contentType,
+    //     ])->post($url, $data);
+
+    //     // Log the response
+    //     Log::info('Refund response: ' . json_encode($response->json()));
+    // }
 }
