@@ -535,8 +535,6 @@ class transactController extends Controller
                                 $originalAmount = $dataprice->originalPrice;
 
                                 $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
-                                // $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
-                                Log::info('Data Top Up: ' . json_encode($data));
 
                                 if ($data['message'] == 'success' && $data['details']['status']) {
                                     $transactionData['status'] = 'Approved';
@@ -583,7 +581,6 @@ class transactController extends Controller
                                 $service_type = $airtime->service_type;
 
                                 $airtimedata = dataArtime("phoneNumber", $transactionDetails['number'], $transactionDetails['network'], $transactionData['amount'], $service_id, $service_type);
-                                Log::info('Airtime Top Up: ' . json_encode($airtimedata));
 
                                 if ($airtimedata['message'] == 'success' && $airtimedata['details']['status']) {
                                     $transactionData['status'] = 'Approved';
@@ -627,7 +624,6 @@ class transactController extends Controller
                                 $transcriptId = Str::random(10);
 
                                 $electricitydata = payelect($transactionDetails['provider'], $transactionDetails['meternumber'], $transactionData['amount'], $transactionDetails['mobile']);
-                                Log::info('Electricity Top Up: ' . json_encode($electricitydata));
 
                                 if (isset($electricitydata['code']) && $electricitydata['code'] == '000' && is_array($electricitydata['content']) && isset($electricitydata['content']['transactions']['status'])) {
                                     if ($electricitydata['code'] == '000' && $electricitydata['content']['transactions']['status']) {
