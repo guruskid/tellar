@@ -453,7 +453,7 @@ class transactController extends Controller
 
             // Fetch payment data from Paystack
             $transactionDatas = $paystack->getPaymentData($trxref);
-            Log::info('Paystack response: ' . json_encode($transactionDatas));
+            // Log::info('Paystack response: ' . json_encode($transactionDatas));
 
             // Check if payment is successful
             if (isset($transactionDatas['data']['status']) && $transactionDatas['data']['status'] === 'success') {
