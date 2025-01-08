@@ -320,14 +320,14 @@
                                                     <h6 class="text-secondary fw-bold">
                                                         @currency($thirdwallets->sum('mobilenig'))
                                                     </h6>
-                                                    <small class="text-muted">Mobile</small>
+                                                    <small class="text-muted">Mobile Balance as of {{ \Carbon\Carbon::parse($thirdwallets->first()->mobile_date)->diffForHumans()}}</small>
                                                 </div>
                                                 <hr>
                                                 <div class="col-12">
                                                     <h6 class="text-secondary fw-bold">
                                                         @currency($thirdwallets->sum('vtpass'))
                                                     </h6>
-                                                    <small class="text-muted">VTPass</small>
+                                                    <small class="text-muted">VTPass Balance as of {{\Carbon\Carbon::parse($thirdwallets->first()->vtpass_date)->diffForHumans()}}</small>
                                                 </div>
                                                 
                                             </div>
