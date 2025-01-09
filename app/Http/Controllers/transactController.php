@@ -1454,10 +1454,14 @@ class transactController extends Controller
     {
         $whatsAppService = app(WhatsAppService::class);
 
-        // Retrieve relevant user data (phone number, first name, last name)
         $users = User::select('number', 'fname', 'lname', 'whatsappNumber')->get();
 
         foreach ($users as $user) {
+            // Skip if whatsappNumber is empty
+            if (empty($user->whatsappNumber)) {
+                continue;
+            }
+
             // Validate and format the phone number
             if (substr($user->number, 0, 1) === "0" && strlen($user->number) === 11) {
                 // Replace the "0" with "234" to get the international format
@@ -1475,11 +1479,12 @@ class transactController extends Controller
 
             // Send the WhatsApp message
             $numbers = [$internationalNumber, $user->whatsappNumber];
-            $whatsAppService->whatsApp($numbers, view('template.whatsapp.newyear', compact('mailData'))->render());
+            $whatsAppService->whatsApp($numbers, view('template.whatsapp.back', compact('mailData'))->render());
 
             // Add a delay to avoid spamming
-            sleep(15);
+            sleep(65);
         }
+
 
         // After all users have been processed, redirect back
         return redirect()->back()->with('success', 'Messages sent successfully.');
