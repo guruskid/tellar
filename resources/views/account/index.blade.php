@@ -132,9 +132,9 @@
                                             aria-hidden="true"></i></span>DashBoard</a></li>
                             @if (Auth::user()->role == 2)
                             <li class="nav-item"><a class="nav-link" href="{{URL('account/profile')}}"><span
-                                class="me-2"><i class="fas fa-user"></i></span>All Users</a></li>
+                                        class="me-2"><i class="fas fa-user"></i></span>All Users</a></li>
                             <li class="nav-item"><a class="nav-link" href="{{URL('account/profile')}}"><span
-                                class="me-2"><i class="fas fa-user"></i></span>All Transaction</a></li>
+                                        class="me-2"><i class="fas fa-user"></i></span>All Transaction</a></li>
                             @endif
                             <li class="nav-item"><a class="nav-link" href="{{URL('account/profile')}}"><span
                                         class="me-2"><i class="fas fa-user"></i></span>Personal Information</a></li>
@@ -172,17 +172,24 @@
                         <div class="bg-white shadow-md rounded p-4">
                             <!-- Orders History
           ============================================= -->
-          <div class="row">
-              <div class="col-6">
+                            <div class="row">
+                                <div class="col-6">
                                     <h6>Dashboard</h6>
-                                    <h4 class="mb-4">Welcome, {{ucfirst(Auth::user()->fName).' '.ucfirst(Auth::user()->lName)}}!</h4>
+                                    <h4 class="mb-4">Welcome,
+                                        {{ucfirst(Auth::user()->fName).' '.ucfirst(Auth::user()->lName)}}!</h4>
                                 </div>
                                 <div class="col-6">
                                     <h6>Your Referral Link</h6>
                                     <div class="d-flex">
-                                        <input id="referral_link_input" type="text" class="form-control form-control-solid me-3 flex-grow-1" readonly  name="search" value="{{env('APP_URL').'/auth/signup/'.Auth::user()->referral}}"/>
-                    
-                                        <button id="referral_link_copy_btn" class="btn btn-primary fw-bolder flex-shrink-0" data-clipboard-target="#referral_link_input" ><i class="fas fa-clipboard"></i></button>
+                                        <input id="referral_link_input" type="text"
+                                            class="form-control form-control-solid me-3 flex-grow-1" readonly
+                                            name="search"
+                                            value="{{env('APP_URL').'/auth/signup/'.Auth::user()->referral}}" />
+
+                                        <button id="referral_link_copy_btn"
+                                            class="btn btn-primary fw-bolder flex-shrink-0"
+                                            data-clipboard-target="#referral_link_input"><i
+                                                class="fas fa-clipboard"></i></button>
                                     </div>
                                 </div>
                             </div>
@@ -266,6 +273,7 @@
                                     </div>
                                 </div>
                             </div>
+                            @if (Auth::check() && Auth::user()->role == 2)
                             <hr class="mx-n4">
                             <div class="row g-4">
                                 <!-- User Summary -->
@@ -277,18 +285,20 @@
                                             <hr>
                                             <div class="row">
                                                 <div class="col-6">
-                                                    <h6 class="text-success fw-bold">{{$allusers->where('status', 'active')->count()}}</h6>
+                                                    <h6 class="text-success fw-bold">
+                                                        {{$allusers->where('status', 'active')->count()}}</h6>
                                                     <small class="text-muted">Active</small>
                                                 </div>
                                                 <div class="col-6">
-                                                    <h6 class="text-danger fw-bold">{{$allusers->where('status', 'inactive')->count()}}</h6>
+                                                    <h6 class="text-danger fw-bold">
+                                                        {{$allusers->where('status', 'inactive')->count()}}</h6>
                                                     <small class="text-muted">Inactive</small>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            
+
                                 <!-- Placeholder for other cards -->
                                 <div class="col-12 col-md-6 col-lg-3">
                                     <div class="card shadow-sm border-0">
@@ -298,11 +308,15 @@
                                             <hr>
                                             <div class="row">
                                                 <div class="col-6">
-                                                    <h6 class="text-warning fw-bold">{{$alltransactions->where('status', 'Processing')->count()}}</h6>
+                                                    <h6 class="text-warning fw-bold">
+                                                        {{$alltransactions->where('status', 'Processing')->count()}}
+                                                    </h6>
                                                     <small class="text-muted">Pending</small>
                                                 </div>
                                                 <div class="col-6">
-                                                    <h6 class="text-danger fw-bold">{{$alltransactions->whereIn('status', ['Cancelled', 'failure'])->count()}}</h6>
+                                                    <h6 class="text-danger fw-bold">
+                                                        {{$alltransactions->whereIn('status', ['Cancelled', 'failure'])->count()}}
+                                                    </h6>
                                                     <small class="text-muted">Cancel / Fail</small>
                                                 </div>
                                             </div>
@@ -312,7 +326,8 @@
                                 <div class="col-12 col-md-6 col-lg-3">
                                     <div class="card shadow-sm border-0">
                                         <div class="card-body text-center">
-                                            <h5 class="text-primary fw-bold">@currency($allwallets->sum('current_balance'))</h5>
+                                            <h5 class="text-primary fw-bold">
+                                                @currency($allwallets->sum('current_balance'))</h5>
                                             <h6 class="text-muted">Users Wallet Balance</h6>
                                             <hr>
                                             <div class="row">
@@ -320,16 +335,18 @@
                                                     <h6 class="text-secondary fw-bold">
                                                         @currency($thirdwallets->sum('mobilenig'))
                                                     </h6>
-                                                    <small class="text-muted">Mobile Balance as of {{ \Carbon\Carbon::parse($thirdwallets->first()->mobile_date)->diffForHumans()}}</small>
+                                                    <small class="text-muted">Mobile Balance as of
+                                                        {{ \Carbon\Carbon::parse($thirdwallets->first()->mobile_date)->diffForHumans()}}</small>
                                                 </div>
                                                 <hr>
                                                 <div class="col-12">
                                                     <h6 class="text-secondary fw-bold">
                                                         @currency($thirdwallets->sum('vtpass'))
                                                     </h6>
-                                                    <small class="text-muted">VTPass Balance as of {{\Carbon\Carbon::parse($thirdwallets->first()->vtpass_date)->diffForHumans()}}</small>
+                                                    <small class="text-muted">VTPass Balance as of
+                                                        {{\Carbon\Carbon::parse($thirdwallets->first()->vtpass_date)->diffForHumans()}}</small>
                                                 </div>
-                                                
+
                                             </div>
                                         </div>
                                     </div>
@@ -343,9 +360,10 @@
                                     </div>
                                 </div>
                             </div>
-                            
+                            @endif
+
                             <hr class="mx-n4">
-                            @if (Auth::user()->role == 2)
+                            @if (Auth::check() && Auth::user()->role == 2)
                             <a href="{{route('mas')}}" class="btn btn-secondary btn-sm">Xmas</a>
                             <div class="table-responsive">
                                 <table class="table table-hover">
@@ -373,16 +391,17 @@
                                             </td>
                                             <td class="text-warning">{{$transaction->status}}</td>
                                             {{-- <td><button type="button" class="btn btn-secondary btn-sm">Refund</button></td> --}}
-                                            <td><a href="{{route('refund', [$transaction->reference])}}" class="btn btn-secondary btn-sm">Refund</a></td>
+                                            <td><a href="{{route('refund', [$transaction->reference])}}"
+                                                    class="btn btn-secondary btn-sm">Refund</a></td>
                                         </tr>
-                    
+
                                     </tbody>
                                     @endforeach
                                     @else
                                     <td colspan="6" class="text-muted text-5 text-center">No Transactions found!</td>
                                     @endif
                                 </table>
-                            </div> 
+                            </div>
                             @else
                             <div class="table-responsive">
                                 <table class="table table-hover">
@@ -400,7 +419,8 @@
                                     <tbody>
                                         <tr>
                                             <th scope="row">{{$index+1}}</th>
-                                            @if ($transaction->status == 'success' || $transaction->status == 'Approved')
+                                            @if ($transaction->status == 'success' || $transaction->status ==
+                                            'Approved')
                                             <td class="text-success">{{$transaction->order_id}}</td>
                                             <td class="text-success">{{$transaction->type}}</td>
                                             <td class="align-middle text-success">@currency($transaction->amount)</td>
@@ -430,7 +450,7 @@
                                     <td colspan="6" class="text-muted text-5 text-center">No Transactions found!</td>
                                     @endif
                                 </table>
-                            </div>    
+                            </div>
                             @endif
                             <!-- Orders History end -->
                         </div>
