@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use App\Models\Dataprice;
+use App\Models\ThirdWallet;
 use App\Services\WhatsAppService;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use App\Mail\Mailer;
@@ -89,6 +90,11 @@ class UpdateTransaction extends Command
 
                 if (isset($check['details']['status'])) {
                     $transaction->update(['status' => $check['details']['status']]);
+
+                    ThirdWallet::query()->update([
+                        'mobilenig' => $check['details']['wallet_balance'],
+                        'mobile_date' => Carbon::now(),
+                    ]);
 
                     if ($check['message'] == 'failure' && $check['details']['status'] == 'Cancelled') {
                         $this->handleFailedTransaction($transaction, $user, $whatsAppService);
