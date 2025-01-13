@@ -926,10 +926,13 @@ class whatsappController extends Controller
                                 'paid_at' => now(),
                             ]);
 
-                            ThirdWallet::query()->update([
-                                'mobilenig' => $airtimedata['details']['wallet_balance'],
-                                'mobile_date' => Carbon::now(),
-                            ]);
+                            // Update third-party wallet balance
+                            if (isset($airtimedata['details']['wallet_balance'])) {
+                                ThirdWallet::query()->update([
+                                    'mobilenig' => $airtimedata['details']['wallet_balance'],
+                                    'mobile_date' => Carbon::now(),
+                                ]);
+                            }
 
                             $mailData = [
                                 'transact' => $transcriptId,
@@ -1074,10 +1077,13 @@ class whatsappController extends Controller
                                 'paid_at' => now(),
                             ]);
 
-                            ThirdWallet::query()->update([
-                                'mobilenig' => $data['details']['wallet_balance'],
-                                'mobile_date' => Carbon::now(),
-                            ]);
+                            // Update third-party wallet balance
+                            if (isset($data['details']['wallet_balance'])) {
+                                ThirdWallet::query()->update([
+                                    'mobilenig' => $data['details']['wallet_balance'],
+                                    'mobile_date' => Carbon::now(),
+                                ]);
+                            }
 
                             if ($whatsappapi->responseChoice == 'third' && $whatsappuser->role == 007) {
                                 $mailData = [

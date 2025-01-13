@@ -1173,11 +1173,13 @@ class telegramController extends Controller
                                     'paid_at' => now(),
                                 ]);
 
-                                // Update third wallet balance
-                                ThirdWallet::query()->update([
-                                    'mobilenig' => $airtimedata['details']['wallet_balance'],
-                                    'mobile_date' => Carbon::now(),
-                                ]);
+                                // Update third-party wallet balance
+                                if (isset($airtimedata['details']['wallet_balance'])) {
+                                    ThirdWallet::query()->update([
+                                        'mobilenig' => $airtimedata['details']['wallet_balance'],
+                                        'mobile_date' => Carbon::now(),
+                                    ]);
+                                }
 
                                 $mailData = [
                                     'transact' => $transcriptId,
@@ -1340,11 +1342,13 @@ class telegramController extends Controller
                                     'paid_at' => now(),
                                 ]);
 
-                                // Update third wallet balance
-                                ThirdWallet::query()->update([
-                                    'mobilenig' => $data['details']['wallet_balance'],
-                                    'mobile_date' => Carbon::now(),
-                                ]);
+                                // Update third-party wallet balance
+                                if (isset($data['details']['wallet_balance'])) {
+                                    ThirdWallet::query()->update([
+                                        'mobilenig' => $data['details']['wallet_balance'],
+                                        'mobile_date' => Carbon::now(),
+                                    ]);
+                                }
 
                                 if ($telegramapi->responseChoice == 'third' && $telegramuser->role == 007) {
                                     $mailData = [
