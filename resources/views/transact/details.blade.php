@@ -71,6 +71,7 @@
                             <div id="header-nav" class="collapse navbar-collapse">
                                 <ul class="navbar-nav">
                                     <li><a href="{{URL('/')}}">Home</a></li>
+                                    <li><a href="{{URL('/datadial')}}">DataDial</a></li>
                                     <li class="active"><a href="{{URL('/status')}}">Status</a></li>
                                     <li><a href="{{URL('/support')}}">Support</a></li>
                                 </ul>

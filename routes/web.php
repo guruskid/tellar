@@ -60,6 +60,9 @@ Auth::routes([
 
 // Home page
 Route::get('/', [App\Http\Controllers\Index::class, 'index'])->name('home');
+Route::get('/datadial', function () {
+    return view('datadial');
+});
 Route::get('/price', [App\Http\Controllers\Index::class, 'getPrice']);
 
 // Sign In Routes...
@@ -101,6 +104,7 @@ Route::get('/status/details', [App\Http\Controllers\transactController::class, '
 Route::get('/payment/check/', [App\Http\Controllers\transactController::class, 'handleGatewayCallback']);
 Route::post('/payment/webhook', [App\Http\Controllers\transactController::class, 'webHandle']);
 Route::post('/chat/whatsapp', [App\Http\Controllers\whatsappController::class, 'whatsAppHandle']);
+Route::any('/call/webhook', [App\Http\Controllers\transactController::class, 'callHandle']);
 Route::post('/chat/telegram', [App\Http\Controllers\telegramController::class, 'webhook']);
 Route::get('/set-webhook', [App\Http\Controllers\telegramController::class, 'setWebhook']);
 // Route::get('/webchat', [App\Http\Controllers\transactController::class, 'whatsApp']);
@@ -134,7 +138,8 @@ Route::get('/electvent', [App\Http\Controllers\electricityController::class, 'el
 
 Route::get('/datacheck', [App\Http\Controllers\transactController::class, 'dataApi']);
 Route::get('/newusers', [App\Http\Controllers\transactController::class, 'newUsers']);
-Route::get('/ban', [App\Http\Controllers\transactController::class, 'balance']);
+Route::get('/ban', [App\Http\Controllers\transactController::class, 'refund']);
+Route::get('/money', [App\Http\Controllers\transactController::class, 'money']);
 
 // account route and view
 Route::middleware('auth')->group(function () {

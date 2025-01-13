@@ -17,5 +17,6 @@ class VerifyCsrfToken extends Middleware
         'chat/whatsapp',
         'chat/telegram',
         'handle-transaction',
+        'call/webhook',
     ];
 }
