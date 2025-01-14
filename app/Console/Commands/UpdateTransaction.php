@@ -66,7 +66,7 @@ class UpdateTransaction extends Command
 
         $transactions = Transaction::select('id', 'status', 'reference', 'user_id', 'amount', 'failed_count')
             ->whereIn('type', $type)
-            ->where('status', 'Approved')
+            ->where('status', 'Processing')
             ->get();
 
         $token = env('MOBILENIG_API_KEY');
