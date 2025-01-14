@@ -66,7 +66,7 @@ class UpdateTransaction extends Command
 
         $transactions = Transaction::select('id', 'status', 'reference', 'user_id', 'amount', 'failed_count')
             ->whereIn('type', $type)
-            ->where('status', 'Processing')
+            ->where('status', 'Approved')
             ->get();
 
         $token = env('MOBILENIG_API_KEY');
@@ -90,11 +90,6 @@ class UpdateTransaction extends Command
 
                 if (isset($check['details']['status'])) {
                     $transaction->update(['status' => $check['details']['status']]);
-
-                    ThirdWallet::query()->update([
-                        'mobilenig' => $check['details']['wallet_balance'],
-                        'mobile_date' => Carbon::now(),
-                    ]);
 
                     if ($check['message'] == 'failure' && $check['details']['status'] == 'Cancelled') {
                         $this->handleFailedTransaction($transaction, $user, $whatsAppService);
