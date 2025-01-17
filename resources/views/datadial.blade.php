@@ -129,14 +129,14 @@
               <div class="col-md-6">
                   <p class="text-dark" style="text-align: justify">Out of data? No problem! With DataDial, simply call
                       our dedicated number: <strong><a href="tel:+2347080629884"
-                              class="text-primary">07080629884</a></strong>, and 100MB will be automatically allocated
+                              class="text-primary">07080629884</a></strong>, and 500MB will be automatically allocated
                       to your phone, deducted directly from your Tellar wallet.</p>
               </div>
               <!-- Right Column: Image -->
               <div class="col-md-6">
                   <p class="text-dark" style="text-align: justify">Prefer a different data size? You can customize your
                       default allocation in advance to suit your needs. DataDial is fast, reliable, and ensures you're
-                      always online, no matter where you are. Even if your wallet balance isn't enough for 100MB,
+                      always online, no matter where you are. Even if your wallet balance isn't enough for 1GB,
                       DataDial will automatically allocate data equivalent to your balance, provided your balance is
                       above 100 Naira.</p>
               </div>
@@ -150,7 +150,7 @@
                   <div class="p-3 border rounded bg-white text-dark">
                       <i class="far fa-check-circle text-primary fa-2x mb-2"></i>
                       <h4>Automatic Allocation</h4>
-                      <p>Get 100MB instantly, or set a custom data size to match your preferences.</p>
+                      <p>Get 500MB instantly, or set a custom data size to match your preferences.</p>
                   </div>
               </div>
               <div class="col-md-4 text-center">

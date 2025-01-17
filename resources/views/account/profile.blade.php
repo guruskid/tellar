@@ -142,14 +142,12 @@
                             <li class="nav-item"> <a class="nav-link active" id="profile-info-tab" data-bs-toggle="tab"
                                     href="#profile-info" role="tab" aria-controls="profile-info"
                                     aria-selected="true">Profile</a> </li>
-                            {{-- <li class="nav-item"> <a class="nav-link" id="card-info-tab" data-bs-toggle="tab"
-                                    href="#card-info" role="tab" aria-controls="card-info" aria-selected="true">Card
-                                    Info</a> </li> --}}
+                            <li class="nav-item"> <a class="nav-link" id="datadial-tab" data-bs-toggle="tab"
+                                    href="#datadial" role="tab" aria-controls="datadial"
+                                    aria-selected="false">DataDial</a> </li>
                             <li class="nav-item"> <a class="nav-link" id="changepass-tab" data-bs-toggle="tab"
                                     href="#changepass" role="tab" aria-controls="changepass"
                                     aria-selected="false">Change Password</a> </li>
-                            <li class="nav-item"> <a class="nav-link" id="noti-tab" data-bs-toggle="tab" href="#noti"
-                                    role="tab" aria-controls="noti" aria-selected="false">Notifications</a> </li>
                         </ul>
                         <div class="tab-content my-3" id="myTabContent">
                             <div class="tab-pane fade show active" id="profile-info" role="tabpanel"
@@ -197,224 +195,132 @@
                                     <!-- Personal Information end -->
                                 </div>
                             </div>
-                            <div class="tab-pane fade" id="card-info" role="tabpanel" aria-labelledby="changepass-tab">
+                            <div class="tab-pane fade" id="datadial" role="tabpanel" aria-labelledby="changepass-tab">
                                 <div class="bg-white shadow-md rounded p-4">
-
-                                    <!-- Credit or Debit Cards
-                                  ============================================= -->
-                                    <h4 class="mb-4">Credit or Debit Cards</h4>
+                                    <h4 class="mb-4">DataDial Top-up</h4>
                                     <hr class="mx-n4 mb-4">
-                                    <div class="row g-4">
-                                        <div class="col-12 col-md-6 col-lg-4">
-                                            <div class="account-card account-card-primary text-white rounded p-3">
-                                                <p class="text-4">XXXX-XXXX-XXXX-4151</p>
-                                                <p class="d-flex align-items-center"> <span
-                                                        class="account-card-expire text-uppercase d-inline-block opacity-6 me-2">Valid<br>
-                                                        thru<br>
-                                                    </span> <span class="text-4 opacity-9">07/24</span> <span
-                                                        class="bg-white text-0 text-body fw-500 rounded-pill d-inline-block px-2 lh-base opacity-8 ms-auto">Primary</span>
-                                                </p>
-                                                <p class="d-flex align-items-center m-0"> <span
-                                                        class="text-uppercase fw-500">Johne Cary</span> <img
-                                                        class="ms-auto" src="images/payment/visa.png" alt="visa"
-                                                        title=""> </p>
-                                                <div class="account-card-overlay rounded"> <a href="#"
-                                                        data-bs-target="#edit-card-details" data-bs-toggle="modal"
-                                                        class="text-light btn-link mx-2"><span class="me-1"><i
-                                                                class="fas fa-edit"></i></span>Edit</a> <a href="#"
-                                                        class="text-light btn-link mx-2"><span class="me-1"><i
-                                                                class="fas fa-minus-circle"></i></span>Remove</a> </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-12 col-md-6 col-lg-4">
-                                            <div class="account-card text-white rounded p-3">
-                                                <p class="text-4">XXXX-XXXX-XXXX-6296</p>
-                                                <p class="d-flex align-items-center"> <span
-                                                        class="account-card-expire text-uppercase d-inline-block opacity-6 me-2">Valid<br>
-                                                        thru<br>
-                                                    </span> <span class="text-4 opacity-9">07/23</span> </p>
-                                                <p class="d-flex align-items-center m-0"> <span
-                                                        class="text-uppercase fw-500">Johne Cary</span> <img
-                                                        class="ms-auto" src="images/payment/mastercard.png"
-                                                        alt="mastercard" title=""> </p>
-                                                <div class="account-card-overlay rounded"> <a href="#"
-                                                        data-bs-target="#edit-card-details" data-bs-toggle="modal"
-                                                        class="text-light btn-link mx-2"><span class="me-1"><i
-                                                                class="fas fa-edit"></i></span>Edit</a> <a href="#"
-                                                        class="text-light btn-link mx-2"><span class="me-1"><i
-                                                                class="fas fa-minus-circle"></i></span>Remove</a> </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-12 col-md-6 col-lg-4">
-                                            <div class="account-card text-white rounded p-3">
-                                                <p class="text-4">XXXX-XXXX-XXXX-6296</p>
-                                                <p class="d-flex align-items-center"> <span
-                                                        class="account-card-expire text-uppercase d-inline-block opacity-6 me-2">Valid<br>
-                                                        thru<br>
-                                                    </span> <span class="text-4 opacity-9">07/23</span> </p>
-                                                <p class="d-flex align-items-center m-0"> <span
-                                                        class="text-uppercase fw-500">Johne Cary</span> <img
-                                                        class="ms-auto" src="images/payment/mastercard.png"
-                                                        alt="mastercard" title=""> </p>
-                                                <div class="account-card-overlay rounded"> <a href="#"
-                                                        data-bs-target="#edit-card-details" data-bs-toggle="modal"
-                                                        class="text-light btn-link mx-2"><span class="me-1"><i
-                                                                class="fas fa-edit"></i></span>Edit</a> <a href="#"
-                                                        class="text-light btn-link mx-2"><span class="me-1"><i
-                                                                class="fas fa-minus-circle"></i></span>Remove</a> </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-12 col-md-6 col-lg-4"> <a href=""
-                                                data-bs-target="#add-new-card-details" data-bs-toggle="modal"
-                                                class="account-card-new d-flex align-items-center rounded h-100 p-3 mb-4 mb-lg-0">
-                                                <p class="w-100 text-center lh-base py-3 my-4"> <span class="text-3"><i
-                                                            class="fas fa-plus-circle"></i></span> <span
-                                                        class="d-block text-body text-3">Add New
-                                                        Card</span> </p>
-                                            </a> </div>
+                                    
+                                    <!-- Table for Displaying Entries -->
+                                    <div class="table-responsive mt-4">
+                                        <table class="table table-bordered table-striped">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Call Number</th>
+                                                    <th>Data Top-Up Number</th>
+                                                    <th>Network Provider</th>
+                                                    <th>Data Plan</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            @if(isset($dataDial))
+    {{ dd($dataDial) }}
+@endif
+                                            {{-- @if(isset($dataDial) && $dataDial->count() > 0)
+                                            @foreach($dataDial as $index => $dataDials)
+                                                <tbody>
+                                                    <tr>
+                                                        <td>{{ $index + 1 }}</td>
+                                                        <td>{{ $dataDials->callNumber }}</td>
+                                                        <td>{{ $dataDials->dataNumber }}</td>
+                                                        <td>{{ $dataDials->networkProvider }}</td>
+                                                        <td>{{ $dataDials->dataPlan }}</td>
+                                                        <td>
+                                                            <button class="btn btn-danger btn-sm" onclick="deleteEntry({{ $dataDials->id }})">Delete</button>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            @endforeach
+                                            @else
+                                                <tr>
+                                                    <td colspan="6" class="text-muted text-5 text-center">No Transactions found!</td>
+                                                </tr>
+                                            @endif --}}
+                                            <tbody id="dataDialEntries">
+                                                <tr>
+                                                    <td>1</td>
+                                                    <td>08123456789</td>
+                                                    <td>08098765432</td>
+                                                    <td>MTN</td>
+                                                    <td>1GB - ₦1,000</td>
+                                                    <td>
+                                                        <button class="btn btn-danger btn-sm" onclick="deleteEntry(1)">Delete</button>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
                                     </div>
-                                    <!-- Edit Card Details Modal
-                                  ================================== -->
-                                    <div id="edit-card-details" class="modal fade" role="dialog" aria-hidden="true">
-                                        <div class="modal-dialog modal-dialog-centered" role="document">
+                                    
+                                    <!-- Add New Entry Button -->
+                                    <div class="text-center">
+                                        <button id="addEntryButton" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addDataDialModal">
+                                            <i class="fas fa-plus-circle"></i> New DataDial Number
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- Modal for Adding a New DataDial Entry -->
+                                    <div id="addDataDialModal" class="modal fade" tabindex="-1" aria-labelledby="addDataDialModalLabel" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
                                             <div class="modal-content">
                                                 <div class="modal-header">
-                                                    <h5 class="modal-title fw-400">Update Card</h5>
-                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                        aria-label="Close"></button>
+                                                    <h5 class="modal-title" id="addDataDialModalLabel">Add New DataDial Entry</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                 </div>
-                                                <div class="modal-body p-4">
-                                                    <form id="updateCard" method="post">
-                                                        <div class="row g-3">
-                                                            <div class="col-12">
-                                                                <label class="form-label" for="edircardNumber">Card
-                                                                    Number</label>
-                                                                <div class="input-group"> <span
-                                                                        class="input-group-text"><img class="ms-auto"
-                                                                            src="images/payment/visa.png" alt="visa"
-                                                                            title=""></span>
-                                                                    <input type="text" class="form-control"
-                                                                        data-bv-field="edircardNumber"
-                                                                        id="edircardNumber" disabled
-                                                                        value="XXXXXXXXXXXX4151"
-                                                                        placeholder="Card Number">
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-lg-6">
-                                                                <label class="form-label" for="editexpiryDate">Expiry
-                                                                    Date</label>
-                                                                <input id="editexpiryDate" type="text"
-                                                                    class="form-control" data-bv-field="editexpiryDate"
-                                                                    required value="07/24" placeholder="MM/YY">
-                                                            </div>
-                                                            <div class="col-lg-6">
-                                                                <label class="form-label" for="editcvvNumber">CVV <span
-                                                                        class="text-info ms-1" data-bs-toggle="tooltip"
-                                                                        title="For Visa/Mastercard, the three-digit CVV number is printed on the signature panel on the back of the card immediately after the card's account number. For American Express, the four-digit CVV number is printed on the front of the card above the card account number."><i
-                                                                            class="fas fa-question-circle"></i></span></label>
-                                                                <input id="editcvvNumber" type="password"
-                                                                    class="form-control" data-bv-field="editcvvNumber"
-                                                                    required value="321" placeholder="CVV (3 digits)">
-                                                            </div>
-                                                            <div class="col-12">
-                                                                <label class="form-label" for="editcardHolderName">Card
-                                                                    Holder Name</label>
-                                                                <input type="text" class="form-control"
-                                                                    data-bv-field="editcardHolderName"
-                                                                    id="editcardHolderName" required
-                                                                    value="Smith Rhodes" placeholder="Card Holder Name">
-                                                            </div>
-                                                            <div class="col-12 d-grid mt-4">
-                                                                <button class="btn btn-primary" type="submit">Update
-                                                                    Card</button>
-                                                            </div>
+                                                <div class="modal-body">
+                                                    <form id="newDataDialForm">
+                                                        <!-- Call Number Field -->
+                                                        <div class="mb-3">
+                                                            <label for="modalCallNumber" class="form-label">Call Number</label>
+                                                            <input 
+                                                                type="tel" 
+                                                                class="form-control" 
+                                                                id="modalCallNumber" 
+                                                                placeholder="Enter the number to call (optional)">
+                                                        </div>
+                                                        
+                                                        <!-- Data Top-Up Number Field -->
+                                                        <div class="mb-3">
+                                                            <label for="modalDataTopNumber" class="form-label">Data Top-Up Number</label>
+                                                            <input 
+                                                                type="tel" 
+                                                                class="form-control" 
+                                                                id="modalDataTopNumber" 
+                                                                placeholder="Enter the number for data top-up (required)" 
+                                                                required>
+                                                        </div>
+                                                        
+                                                        <!-- Network Provider Field -->
+                                                        <div class="mb-3">
+                                                            <label for="modalNetworkProvider" class="form-label">Network Provider</label>
+                                                            <select id="modalNetworkProvider" class="form-select" required>
+                                                                <option value="">Select your network</option>
+                                                                <option value="MTN">MTN</option>
+                                                                <option value="Airtel">Airtel</option>
+                                                                <option value="Glo">Glo</option>
+                                                                <option value="9mobile">9mobile</option>
+                                                            </select>
+                                                        </div>
+                                                        
+                                                        <!-- Data Plan Field -->
+                                                        <div class="mb-3">
+                                                            <label for="modalDataPlan" class="form-label">Data Plan</label>
+                                                            <select id="modalDataPlan" class="form-select" required>
+                                                                <option value="">Select a data plan</option>
+                                                                <option value="100MB">100MB - ₦100</option>
+                                                                <option value="500MB">500MB - ₦500</option>
+                                                                <option value="1GB">1GB - ₦1,000</option>
+                                                                <option value="2GB">2GB - ₦2,000</option>
+                                                            </select>
                                                         </div>
                                                     </form>
                                                 </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- Add New Card Details Modal
-                                ================================== -->
-                                    <div id="add-new-card-details" class="modal fade" role="dialog" aria-hidden="true">
-                                        <div class="modal-dialog modal-dialog-centered" role="document">
-                                            <div class="modal-content">
-                                                <div class="modal-header">
-                                                    <h5 class="modal-title fw-400">Add a Card</h5>
-                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                        aria-label="Close"></button>
-                                                </div>
-                                                <div class="modal-body p-4">
-                                                    <form id="addCard" method="post">
-                                                        <div class="btn-group d-flex mb-3" role="group">
-                                                            <input type="radio" class="btn-check" name="options"
-                                                                id="option1" autocomplete="off" checked>
-                                                            <label
-                                                                class="btn btn-outline-secondary btn-sm shadow-none w-100"
-                                                                for="option1">Debit</label>
-                                                            <input type="radio" class="btn-check" name="options"
-                                                                id="option2" autocomplete="off">
-                                                            <label
-                                                                class="btn btn-outline-secondary btn-sm shadow-none w-100"
-                                                                for="option2">Credit</label>
-                                                        </div>
-                                                        <div class="row g-3">
-                                                            <div class="col-12">
-                                                                <div>
-                                                                    <label for="cardType" class="form-label">Card
-                                                                        Type</label>
-                                                                    <select id="cardType" class="form-select"
-                                                                        required="">
-                                                                        <option value="">Card Type</option>
-                                                                        <option>Visa</option>
-                                                                        <option>MasterCard</option>
-                                                                        <option>American Express</option>
-                                                                        <option>Discover</option>
-                                                                    </select>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-12">
-                                                                <label for="cardNumber" class="form-label">Card
-                                                                    Number</label>
-                                                                <input type="text" class="form-control"
-                                                                    data-bv-field="cardnumber" id="cardNumber" required
-                                                                    value="" placeholder="Card Number">
-                                                            </div>
-                                                            <div class="col-lg-6">
-                                                                <label for="expiryDate" class="form-label">Expiry
-                                                                    Date</label>
-                                                                <input id="expiryDate" type="text" class="form-control"
-                                                                    data-bv-field="expiryDate" required value=""
-                                                                    placeholder="MM/YY">
-                                                            </div>
-                                                            <div class="col-lg-6">
-                                                                <label for="cvvNumber" class="form-label">CVV <span
-                                                                        class="text-info ms-1" data-bs-toggle="tooltip"
-                                                                        title="For Visa/Mastercard, the three-digit CVV number is printed on the signature panel on the back of the card immediately after the card's account number. For American Express, the four-digit CVV number is printed on the front of the card above the card account number."><i
-                                                                            class="fas fa-question-circle"></i></span></label>
-                                                                <input id="cvvNumber" type="password"
-                                                                    class="form-control" data-bv-field="cvvnumber"
-                                                                    required value="" placeholder="CVV (3 digits)">
-                                                            </div>
-                                                            <div class="col-12">
-                                                                <label for="cardHolderName" class="form-label">Card
-                                                                    Holder Name</label>
-                                                                <input type="text" class="form-control"
-                                                                    data-bv-field="cardholdername" id="cardHolderName"
-                                                                    required value="" placeholder="Card Holder Name">
-                                                            </div>
-                                                            <div class="col-12 d-grid mt-4">
-                                                                <button class="btn btn-primary" type="submit">Add
-                                                                    Card</button>
-                                                            </div>
-                                                        </div>
-                                                    </form>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="button" id="saveDataDialButton" class="btn btn-primary btn-sm">Save DataDial Entry</button>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <!-- Credit or Debit Cards End -->
-
                                 </div>
                             </div>
                             <div class="tab-pane fade" id="changepass" role="tabpanel" aria-labelledby="changepass-tab">
@@ -468,88 +374,6 @@
                                     <!-- Change Password end -->
                                 </div>
                             </div>
-                            <div class="tab-pane fade" id="noti" role="tabpanel" aria-labelledby="noti-tab">
-                                <div class="bg-white shadow-md rounded p-4">
-                                    <!-- Notifications
-                  ============================================= -->
-                                    <h4 class="mb-1">Notifications</h4>
-                                    <p class="lead text-3 text-muted">Select subscriptions to be delivered to your
-                                        register Email Id.</p>
-                                    <hr class="mx-n4 mb-4">
-                                    <form id="notifications" method="post">
-                                        <div class="form-check form-switch form-check-inline text-4">
-                                            <input id="announcements" name="notifications" class="form-check-input"
-                                                checked type="checkbox">
-                                            <label class="form-check-label text-dark"
-                                                for="announcements">Announcements</label>
-                                            <p class="text-2 text-muted lh-base mt-2 mb-0">Be the first to know about
-                                                new features and other
-                                                news.</p>
-                                        </div>
-                                        <hr class="mx-n4">
-                                        <div class="form-check form-switch form-check-inline text-4">
-                                            <input id="sendPayment" name="notifications" class="form-check-input"
-                                                checked type="checkbox">
-                                            <label class="form-check-label text-dark" for="sendPayment">Mobile
-                                                Recharge</label>
-                                            <p class="text-2 text-muted lh-base mt-2 mb-0">Send an email when I send a
-                                                topup.</p>
-                                        </div>
-                                        <hr class="mx-n4">
-                                        <div class="form-check form-switch form-check-inline text-4">
-                                            <input id="receiveApayment" name="notifications" class="form-check-input"
-                                                type="checkbox">
-                                            <label class="form-check-label text-dark" for="receiveApayment">Bill
-                                                Payment</label>
-                                            <p class="text-2 text-muted lh-base mt-2 mb-0">Send me an email when our
-                                                bill payment
-                                                successfully.</p>
-                                        </div>
-                                        <hr class="mx-n4">
-                                        <div class="form-check form-switch form-check-inline text-4">
-                                            <input id="requestPayment" name="notifications" class="form-check-input"
-                                                checked type="checkbox">
-                                            <label class="form-check-label text-dark"
-                                                for="requestPayment">Booking</label>
-                                            <p class="text-2 text-muted lh-base mt-2 mb-0">Send me an email when your
-                                                booking confirmed.</p>
-                                        </div>
-                                        <hr class="mx-n4">
-                                        <div class="form-check form-switch form-check-inline text-4">
-                                            <input id="problemWithPayment" name="notifications" class="form-check-input"
-                                                type="checkbox">
-                                            <label class="form-check-label text-dark" for="problemWithPayment">Have a
-                                                problem with a
-                                                payment</label>
-                                            <p class="text-2 text-muted lh-base mt-2 mb-0">Send me an email when have a
-                                                problem with a
-                                                payment.</p>
-                                        </div>
-                                        <hr class="mx-n4">
-                                        <div class="form-check form-switch form-check-inline text-4">
-                                            <input id="specialOffers" name="notifications" class="form-check-input"
-                                                type="checkbox">
-                                            <label class="form-check-label text-dark" for="specialOffers">Special
-                                                Offers</label>
-                                            <p class="text-2 text-muted lh-base mt-2 mb-0">Receive last-minute offers
-                                                from us.</p>
-                                        </div>
-                                        <hr class="mx-n4">
-                                        <div class="form-check form-switch form-check-inline text-4">
-                                            <input id="reviewSurveys" name="notifications" class="form-check-input"
-                                                type="checkbox">
-                                            <label class="form-check-label text-dark" for="reviewSurveys">Review
-                                                Surveys</label>
-                                            <p class="text-2 text-muted lh-base mt-2 mb-0">Share your payment experience
-                                                to better inform
-                                                users.</p>
-                                        </div>
-                                        <hr class="mx-n4">
-                                        <button class="btn btn-primary mt-1" type="submit">Save Changes</button>
-                                    </form>
-                                    <!-- Notifications end -->
-                                </div>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -582,20 +406,73 @@
     <script src="{{URL('vendor/owl.carousel/owl.carousel.min.js')}}"></script>
     <script src="{{URL('vendor/daterangepicker/moment.min.js')}}"></script>
     <script src="{{URL('vendor/daterangepicker/daterangepicker.js')}}"></script>
+
     <script>
-        $(function () {
-            'use strict';
-            // Birth Date
-            $('#birthDate').daterangepicker({
-                singleDatePicker: true,
-                autoApply: true,
-                showDropdowns: true,
-                autoUpdateInput: false,
-                maxDate: moment().add(0, 'days'),
-            }, function (chosen_date) {
-                $('#birthDate').val(chosen_date.format('MM-DD-YYYY'));
-            });
+        const entries = []; // Store entries here
+
+    function addDataDialEntry(callNumber, topUpNumber, network, dataPlan) {
+        const id = entries.length + 1; // Increment ID for each new entry
+        const newEntry = {
+            id,
+            callNumber,
+            topUpNumber,
+            network,
+            dataPlan
+        };
+        entries.push(newEntry);
+        renderTable();
+    }
+
+    function renderTable() {
+        const tableBody = document.getElementById("dataDialEntries");
+        tableBody.innerHTML = ""; // Clear current table entries
+
+        entries.forEach((entry, index) => {
+            const row = `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${entry.callNumber || "N/A"}</td>
+                    <td>${entry.topUpNumber}</td>
+                    <td>${entry.network}</td>
+                    <td>${entry.dataPlan}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" onclick="deleteEntry(${entry.id})">Delete</button>
+                    </td>
+                </tr>
+            `;
+            tableBody.innerHTML += row;
         });
+    }
+
+    function deleteEntry(id) {
+        const index = entries.findIndex(entry => entry.id === id);
+        if (index > -1) {
+            entries.splice(index, 1); // Remove the entry from the array
+            renderTable(); // Re-render the table
+        }
+    }
+
+    // Handle Save Button Click
+    document.getElementById("saveDataDialButton").addEventListener("click", function () {
+        const callNumber = document.getElementById("modalCallNumber").value || null;
+        const topUpNumber = document.getElementById("modalDataTopNumber").value;
+        const network = document.getElementById("modalNetworkProvider").value;
+        const dataPlan = document.getElementById("modalDataPlan").value;
+
+        // Validation for required fields
+        if (!topUpNumber || !network || !dataPlan) {
+            alert("Please fill all required fields.");
+            return;
+        }
+
+        addDataDialEntry(callNumber, topUpNumber, network, dataPlan);
+        // Close the modal after saving
+        const modal = bootstrap.Modal.getInstance(document.getElementById("addDataDialModal"));
+        modal.hide();
+
+        // Clear the form
+        document.getElementById("newDataDialForm").reset();
+    }); 
     </script>
     <script src="{{URL('js/theme.js')}}"></script>
 </body>
