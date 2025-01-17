@@ -1061,7 +1061,6 @@ class whatsappController extends Controller
                     } else {
                         // $data = dataArtime("beneficiary", $recipientNumber, $whatsappapi->productCode, $originalAmount, $service_id, $requestType);
                         $data = getdata($service_id, $whatsappapi->productCode, $recipientNumber);
-                        Log::info('Raw data response: ' . var_export($data, true));
                         $wallet->decrement('current_balance', $price);
                         $transcriptId = Str::random(10);
 
