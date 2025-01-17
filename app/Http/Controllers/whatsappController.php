@@ -1062,6 +1062,7 @@ class whatsappController extends Controller
                         $wallet->decrement('current_balance', $price);
                         // $data = dataArtime("beneficiary", $recipientNumber, $whatsappapi->productCode, $originalAmount, $service_id, $requestType);
                         $data = getdata($service_id, $whatsappapi->productCode['network'], $recipientNumber);
+                        Log::info('Data checking' . json_encode($data));
                         $transcriptId = Str::random(10);
 
                         if (isset($data['statuscode']) && $data['statuscode'] == '100') {
