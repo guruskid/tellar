@@ -1326,7 +1326,7 @@ class telegramController extends Controller
                         } else {
                             $wallet->decrement('current_balance', $price);
                             // $data = dataArtime("beneficiary", $recipientNumber, $telegramapi->productCode, $originalAmount, $service_id, $requestType);
-                            $data = getdata($service_id, $telegramapi->productCode['network'], $recipientNumber);
+                            $data = getdata($service_id, $telegramapi->productCode, $recipientNumber);
                             $transcriptId = Str::random(10);
 
                             if (isset($data['statuscode']) && $data['statuscode'] == '100') {
