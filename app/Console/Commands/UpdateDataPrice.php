@@ -116,12 +116,12 @@ class UpdateDataPrice extends Command
 
                                 // Calculate and update the new price
                                 $newPrice = $price;
-                                $newPrice += floor($newPrice * 0.070);
+                                $newPrice += floor($newPrice * 0.055);
                                 $dataItem->update(['price' => $newPrice]);
 
                                 // Calculate and update the new agent price
                                 $newAgentPrice = $price;
-                                $newAgentPrice += floor($newAgentPrice * 0.065);
+                                $newAgentPrice += floor($newAgentPrice * 0.050);
                                 $dataItem->update(['agentPrice' => $newAgentPrice]);
                             }
                         }

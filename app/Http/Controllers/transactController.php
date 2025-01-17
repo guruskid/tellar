@@ -1651,9 +1651,9 @@ class transactController extends Controller
 
     public function cal()
     {
-        $newPrice = '263';
+        $newPrice = '268';
         // $newPrice += floor($newPrice * 0.070);
-        $newPrice += floor($newPrice * 0.065);
+        $newPrice += floor($newPrice * 0.055);
 
         dd($newPrice);
     }
