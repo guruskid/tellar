@@ -1059,10 +1059,11 @@ class whatsappController extends Controller
                         // End user session
                         WhatsappApi::where('whatsappNumber', $number)->delete();
                     } else {
-                        $wallet->decrement('current_balance', $price);
                         // $data = dataArtime("beneficiary", $recipientNumber, $whatsappapi->productCode, $originalAmount, $service_id, $requestType);
-                        $data = getdata($service_id, $whatsappapi->productCode['network'], $recipientNumber);
-                        Log::info('Data checking' . json_encode($data));
+                        // $data = getdata($service_id, $whatsappapi->productCode['network'], $recipientNumber);
+                        $data = json_decode(getdata($service_id, $whatsappapi->productCode['network'], $recipientNumber), true);
+                        Log::info('Data checking' . $data);
+                        $wallet->decrement('current_balance', $price);
                         $transcriptId = Str::random(10);
 
                         if (isset($data['statuscode']) && $data['statuscode'] == '100') {
