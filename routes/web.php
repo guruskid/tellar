@@ -105,6 +105,7 @@ Route::get('/payment/check/', [App\Http\Controllers\transactController::class, '
 Route::post('/payment/webhook', [App\Http\Controllers\transactController::class, 'webHandle']);
 Route::post('/chat/whatsapp', [App\Http\Controllers\whatsappController::class, 'whatsAppHandle']);
 Route::any('/call/webhook', [App\Http\Controllers\transactController::class, 'callHandle']);
+Route::any('/club/webhook', [App\Http\Controllers\transactController::class, 'clubHandle']);
 Route::post('/chat/telegram', [App\Http\Controllers\telegramController::class, 'webhook']);
 Route::get('/set-webhook', [App\Http\Controllers\telegramController::class, 'setWebhook']);
 // Route::get('/webchat', [App\Http\Controllers\transactController::class, 'whatsApp']);
@@ -140,6 +141,9 @@ Route::get('/datacheck', [App\Http\Controllers\transactController::class, 'dataA
 Route::get('/newusers', [App\Http\Controllers\transactController::class, 'newUsers']);
 Route::get('/ban', [App\Http\Controllers\transactController::class, 'refund']);
 Route::get('/money', [App\Http\Controllers\transactController::class, 'money']);
+Route::any('/dataget', [App\Http\Controllers\transactController::class, 'getdata']);
+Route::any('/datalist', [App\Http\Controllers\transactController::class, 'getDataPlans']);
+Route::any('/cal', [App\Http\Controllers\transactController::class, 'cal']);
 
 // account route and view
 Route::middleware('auth')->group(function () {
