@@ -8,6 +8,7 @@ use App\Models\Transaction;
 use App\Models\Wallet;
 use App\Models\ThirdWallet;
 use App\Models\Dataprice;
+use App\Models\DataDial;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\Auth;
 
@@ -51,6 +52,10 @@ class accountController extends Controller
             // Third Party Wallets
             $thirdwallets = ThirdWallet::all();
 
+            // DataDial
+            $dataDial = $user->dataDial;
+            // $dataDial = DataDial::all();
+
             // Transactions Count
             $dataprice = Dataprice::pluck('datasize')->toArray();
             $type = array_merge(
@@ -76,14 +81,17 @@ class accountController extends Controller
             }
 
             if ($user->role == 1) {
-                return view('account.index', compact('walletData', 'transactions', 'transactionsCount'));
+                $dataDial = DataDial::where('user_id', $user->id)->orderBy('created_at', 'desc')->get();
+                return view('account.index', compact('walletData', 'transactions', 'transactionsCount', 'dataDial'));
             } elseif ($user->role == 2) {
+                $dataDial = DataDial::where('user_id', $user->id)->orderBy('created_at', 'desc')->get();
                 $alltransact = Transaction::where('status', 'Processing')->orderby('created_at', 'desc')->get();
                 // $alltransact = Transaction::where('status', 'Approved')->orderby('created_at', 'desc')->get();
-                return view('account.index', compact('walletData', 'transactions', 'transactionsCount', 'alltransact', 'allusers', 'alltransactions', 'allwallets', 'thirdwallets'));
+                return view('account.index', compact('walletData', 'transactions', 'transactionsCount', 'alltransact', 'allusers', 'alltransactions', 'allwallets', 'thirdwallets', 'dataDial'));
                 // return view('account.index', compact('walletData', 'transactions', 'transactionsCount'));
             } elseif ($user->role == 7) {
-                return view('account.index', compact('walletData', 'transactions', 'transactionsCount'));
+                $dataDial = DataDial::where('user_id', $user->id)->orderBy('created_at', 'desc')->get();
+                return view('account.index', compact('walletData', 'transactions', 'transactionsCount', 'dataDial'));
             } else {
                 Auth::logout();
                 return redirect()->route('signin')->with('error', 'Unauthorized access.');

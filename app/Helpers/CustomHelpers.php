@@ -3,6 +3,7 @@
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 
 if (!function_exists('dataArtime')) {
     function dataArtime($dataField, $dataValue, $dataNetwork, $originalAmount, $service_id, $requestType)
@@ -162,6 +163,43 @@ if (!function_exists('refundUser')) {
             'Authorization' => $authorization,
             'Content-Type' => $contentType,
         ])->post($url, $data);
+        return $response->json();
+    }
+}
+
+if (!function_exists('getDataPlans')) {
+    function getDataPlans()
+    {
+        $url = env('CLUBKONNECT_URL') . '/APIDatabundlePlansV2.asp';
+
+        $response = Http::withHeaders([
+            'Content-Type' => 'application/json',
+        ])->get($url, [
+            'UserID' => env('CLUBKONNECT_USER_ID'), // Replace with your actual UserID or ensure it's in the .env file
+        ]);
+
+        return $response->json();
+    }
+}
+if (!function_exists('getdata')) {
+    function getdata($datanetwork, $dataplan, $datanumber)
+    {
+        $url = env('CLUBKONNECT_URL') . '/APIDatabundleV1.asp';
+        $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdHis');
+        // $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdH') . '_tellar_' . Str::random(5);
+
+        $response = Http::withHeaders([
+            'Content-Type' => 'application/json',
+        ])->get($url, [
+            'UserID' => env('CLUBKONNECT_USER_ID'), // Replace with your actual UserID or ensure it's in the .env file
+            'APIKey' => env('CLUBKONNECT_API_KEY'), // Replace with your actual APIKey or ensure it's in the .env file
+            'MobileNetwork' => $datanetwork,
+            'DataPlan' => $dataplan,
+            'MobileNumber' => $datanumber,
+            'RequestID' => $transcriptId,
+            'CallBackURL' => env('APP_URL') . '/club/webhook',
+        ]);
+
         return $response->json();
     }
 }

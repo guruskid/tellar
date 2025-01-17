@@ -21,7 +21,7 @@ use Telegram\Bot\Laravel\Facades\Telegram;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 use Carbon\Carbon;
-use PhpOffice\PhpSpreadsheet\IOFactory;
+use App\Http\Controllers\AfricasTalkingController;
 
 class transactController extends Controller
 {
@@ -131,12 +131,14 @@ class transactController extends Controller
                 $transcriptId = Str::random(10);
 
                 // Call the dataArtime method
-                $data = dataArtime("beneficiary", $dataNumber, Crypt::decrypt($dataNetwork), $originalAmount, $service_id, $requestType);
+                // dd('Network ' . $service_id . ' Network' . Crypt::decrypt($dataNetwork) . ' Numbeer' . $dataNumber);
+                // $data = dataArtime("beneficiary", $dataNumber, Crypt::decrypt($dataNetwork), $originalAmount, $service_id, $requestType);
+                $data = getdata($service_id, Crypt::decrypt($dataNetwork), $dataNumber);
                 // Log::info($data);
 
                 // Validate API response
-                if (!isset($data['details']) || !isset($data['details']['status'])) {
-                    Log::error('Invalid response structure from dataArtime:', $data);
+                if (empty($data) || !isset($data['statuscode'])) {
+                    Log::error('Invalid response structure from Data:', $data ?? []);
                     return view('settle.servicesdown');
                 }
 
@@ -148,21 +150,21 @@ class transactController extends Controller
                     'user_id' => $user->id,
                     'order_id' => $transcriptId,
                     'email' => $dataEmail,
-                    'status' => $data['details']['status'],
+                    'status' => 'Processing',
                     'amount' => $dataAmount,
                     'channel' => 'web',
                     'type' => $datasize . ' ' . $provider . ' Data Top Up',
-                    'reference' => $data['details']['trans_id'],
-                    'customer' => $data['details']['details']['beneficiary'] ?? $dataNumber,
+                    'tracking' => $data['orderid'],
+                    'customer' => $data['mobilenumber'] ?? $dataNumber,
                     'paid_at' => now(),
                 ];
 
                 Transaction::create($datadb);
 
                 // Update third-party wallet balance
-                if (isset($data['details']['wallet_balance'])) {
+                if (isset($data['walletbalance'])) {
                     ThirdWallet::query()->update([
-                        'mobilenig' => $data['details']['wallet_balance'],
+                        'mobilenig' => $data['walletbalance'],
                         'mobile_date' => Carbon::now(),
                     ]);
                 }
@@ -180,17 +182,20 @@ class transactController extends Controller
                     'number' => $dataNumber,
                 ];
 
-                if ($data['message'] === 'success' && $data['details']['status'] === 'Approved') {
+                if ($data['statuscode'] == '100') {
                     Mail::to($dataEmail)->send(new Mailer($mailData, 'template.data', $provider . ' Data Top Up Successful'));
                     session()->forget('data_top_up_processed');
                     return view('settle.data-payment-success', compact('data', 'dataAmount', 'transcriptId', 'provider'));
-                } else if ($data['message'] === 'success' && $data['details']['status'] === 'Processing') {
-                    Mail::to($dataEmail)->send(new Mailer($mailData, 'template.data', $provider . ' Data Top Up Processing'));
-                    session()->forget('data_top_up_processed');
-                    return view('settle.data-payment-process', compact('data', 'dataAmount', 'transcriptId', 'provider'));
-                } else {
+                }
+                // else if ($data['message'] === 'success' && $data['details']['status'] === 'Processing') {
+                //     Mail::to($dataEmail)->send(new Mailer($mailData, 'template.data', $provider . ' Data Top Up Processing'));
+                //     session()->forget('data_top_up_processed');
+                //     return view('settle.data-payment-process', compact('data', 'dataAmount', 'transcriptId', 'provider'));
+                // } 
+                else {
                     $wallet->increment('current_balance', $dataAmount);
                     session()->forget('data_top_up_processed');
+                    Log::info('API response:', $data);
                     return view('settle.data-payment-fail', compact('data', 'dataAmount', 'transcriptId', 'provider'));
                 }
             } else {
@@ -534,33 +539,40 @@ class transactController extends Controller
                                 $requestType = $dataprice->requestType;
                                 $originalAmount = $dataprice->originalPrice;
 
-                                $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
+                                // $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
+                                $data = getdata($service_id, $transactionDetails['network'], $transactionDetails['number']);
 
-                                if ($data['message'] == 'success' && $data['details']['status']) {
-                                    $transactionData['status'] = 'Approved';
-                                } elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                                if ($data['statuscode'] == '100') {
                                     $transactionData['status'] = 'Processing';
-                                } else {
+                                }
+                                // elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                                //     $transactionData['status'] = 'Processing';
+                                // } 
+                                else {
                                     $transactionData['status'] = 'failure';
                                 }
+
+                                $transactionData['tracking'] = $data['orderid'];
 
                                 Transaction::create($transactionData);
 
                                 // Update third-party wallet balance
-                                if (isset($data['details']['wallet_balance'])) {
+                                if (isset($data['walletbalance'])) {
                                     ThirdWallet::query()->update([
-                                        'mobilenig' => $data['details']['wallet_balance'],
+                                        'mobilenig' => $data['walletbalance'],
                                         'mobile_date' => Carbon::now(),
                                     ]);
                                 }
 
-                                if ($transactionData['status'] == 'Approved') {
+                                if ($transactionData['status'] == 'Processing') {
                                     Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
                                     return view('settle.payment-success', compact('transactionDetails'));
-                                } elseif ($transactionData['status'] == 'Processing') {
-                                    Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Processing'));
-                                    return view('settle.payment-pending', compact('transactionDetails'));
-                                } else {
+                                }
+                                // elseif ($transactionData['status'] == 'Processing') {
+                                //     Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Processing'));
+                                //     return view('settle.payment-pending', compact('transactionDetails'));
+                                // } 
+                                else {
                                     // Send a failure notification email
                                     Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
 
@@ -911,25 +923,39 @@ class transactController extends Controller
                                 $requestType = $dataprice->requestType;
                                 $originalAmount = $dataprice->originalPrice;
 
-                                $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
+                                // $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
+                                $data = getdata($service_id, $transactionDetails['network'], $transactionDetails['number']);
 
-                                if ($data['message'] == 'success' && $data['details']['status']) {
-                                    $transactionData['status'] = 'Approved';
-                                } elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                                // if ($data['message'] == 'success' && $data['details']['status']) {
+                                //     $transactionData['status'] = 'Approved';
+                                // } elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                                //     $transactionData['status'] = 'Processing';
+                                // } else {
+                                //     $transactionData['status'] = 'failure';
+                                // }
+                                if ($data['statuscode'] == '100') {
                                     $transactionData['status'] = 'Processing';
-                                } else {
+                                }
+                                // elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                                //     $transactionData['status'] = 'Processing';
+                                // } 
+                                else {
                                     $transactionData['status'] = 'failure';
                                 }
+
+                                $transactionData['tracking'] = $data['orderid'];
 
                                 Transaction::create($transactionData);
 
                                 // Update third wallet balance
-                                ThirdWallet::query()->update([
-                                    'mobilenig' => $data['details']['wallet_balance'],
-                                    'mobilenig_date' => Carbon::now(),
-                                ]);
+                                if (isset($data['walletbalance'])) {
+                                    ThirdWallet::query()->update([
+                                        'mobilenig' => $data['walletbalance'],
+                                        'mobile_date' => Carbon::now(),
+                                    ]);
+                                }
 
-                                if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
+                                if ($transactionData['status'] == 'Processing') {
                                     Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
                                     if ($transactionData['status'] == 'Approved') {
                                         return view('settle.payment-success', compact('transactionDetails'));
@@ -1125,25 +1151,41 @@ class transactController extends Controller
                             $requestType = $dataprice->requestType;
                             $originalAmount = $dataprice->originalPrice;
 
-                            $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
+                            // $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
+                            $data = getdata($service_id, $transactionDetails['network'], $transactionDetails['number']);
 
-                            if ($data['message'] == 'success' && $data['details']['status']) {
-                                $transactionData['status'] = 'Approved';
-                            } elseif ($data['message'] == 'success' && !$data['details']['status']) {
+
+                            // if ($data['message'] == 'success' && $data['details']['status']) {
+                            //     $transactionData['status'] = 'Approved';
+                            // } elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                            //     $transactionData['status'] = 'Processing';
+                            // } else {
+                            //     $transactionData['status'] = 'failure';
+                            // }
+
+                            if ($data['statuscode'] == '100') {
                                 $transactionData['status'] = 'Processing';
-                            } else {
+                            }
+                            // elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                            //     $transactionData['status'] = 'Processing';
+                            // } 
+                            else {
                                 $transactionData['status'] = 'failure';
                             }
+
+                            $transactionData['tracking'] = $data['orderid'];
 
                             Transaction::create($transactionData);
 
                             // Update third wallet balance
-                            ThirdWallet::query()->update([
-                                'mobilenig' => $data['details']['wallet_balance'],
-                                'mobilenig_date' => Carbon::now(),
-                            ]);
+                            if (isset($data['walletbalance'])) {
+                                ThirdWallet::query()->update([
+                                    'mobilenig' => $data['walletbalance'],
+                                    'mobile_date' => Carbon::now(),
+                                ]);
+                            }
 
-                            if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
+                            if ($transactionData['status'] == 'Processing') {
                                 Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
                                 if ($transactionData['status'] == 'Approved') {
                                     return view('settle.payment-success', compact('transactionDetails'));
@@ -1490,46 +1532,6 @@ class transactController extends Controller
         return redirect()->back()->with('success', 'Messages sent successfully.');
     }
 
-    public function newUsers()
-    {
-        $whatsAppService = app(WhatsAppService::class);
-
-        // Load the Excel file
-        $filePath = storage_path('app/public/Camp-3.xlsx'); // Adjust the path as needed
-        $spreadsheet = IOFactory::load($filePath);
-        $sheet = $spreadsheet->getActiveSheet();
-        $rows = $sheet->toArray();
-
-        foreach ($rows as $row) {
-            $number = $row[0]; // Assuming the numbers are in the first column
-
-            // Validate and format the phone number
-            $number = $this->validatePhoneNumber($number); // Implement this function as needed
-            if (!$number) {
-                continue; // Skip invalid numbers
-            }
-
-            // Send the WhatsApp message
-            // Log::info($number);
-            $whatsAppService->whatsApp($number, view('template.whatsapp.promo')->render());
-
-            // Add a delay to avoid spamming
-            sleep(20);
-        }
-    }
-
-    // Helper function to validate and format phone numbers
-    private function validatePhoneNumber($number)
-    {
-        // Add validation logic, e.g., check if the number is valid and in the correct format
-        $number = preg_replace('/\D/', '', $number); // Remove non-numeric characters
-        if (strlen($number) < 10 || strlen($number) > 15) {
-            return false; // Invalid number
-        }
-
-        return $number;
-    }
-
     // public function refund()
     // {
     //     $url = env('PAYSTACK_PAYMENT_URL') . "/transaction/verify/";
@@ -1565,4 +1567,92 @@ class transactController extends Controller
     //     // Log the response
     //     Log::info('Refund response: ' . json_encode($response->json()));
     // }
+
+    public function callHandle(Request $request)
+    {
+        $sessionId = $request->input('sessionId');
+        $callerNumber = $request->input('callerNumber');
+        $callDestination = $request->input('destinationNumber');
+        $callStartTime = $request->input('callStartTime');
+        $isActive = $request->input('isActive');
+
+        if ($isActive === "1") {
+            // Active call: Respond with a voice message
+
+            $response = '<?xml version="1.0" encoding="UTF-8"?><Response><Say>Hello! Thank you for calling Tellar. This is a test response from our system.</Say></Response>';
+
+            return response($response, 200)
+                ->header('Content-Type', 'application/xml');
+        } else {
+            // Call has ended
+            Log::info("Call from $callerNumber to $callDestination ended at $callStartTime");
+        }
+
+        return response()->json(['status' => 'success']);
+    }
+    public function clubHandle(Request $request)
+    {
+        $statuscode = $request->input('statuscode');
+        $orderid = $request->input('orderid');
+        $requestid = $request->input('requestid');
+        $orderstatus = $request->input('orderstatus');
+        $transaction = Transaction::where('tracking', $orderid['orderid'])->first();
+        if ($statuscode == '522' && $transaction) {
+            $transaction->update([
+                'status' => 'Approved',
+                'reference' => $requestid,
+            ]);
+        } else {
+            Log::info('Data hook response: ' . json_encode($request->all()));
+        }
+
+        return response()->json(['status' => 'success']);
+    }
+
+
+    // public function getdata()
+    // {
+    //     $network = '02';
+    //     $plan = '500';
+    //     $number = '09056205334';
+    //     $data = getdata($network, $plan, $number);
+
+    //     if (!empty($data) && isset($data['statuscode']) && $data['statuscode'] == '100') {
+    //         $orderid = $data['orderid'];
+    //         $status    = $data['status'];
+    //         $mobilenumber = $data['mobilenumber'];
+    //         // Log the successful API response
+    //         $datadb = [
+    //             'user_id' => $user->id,
+    //             'order_id' => $transcriptId,
+    //             'email' => $dataEmail,
+    //             'status' => 'Processing',
+    //             'amount' => $dataAmount,
+    //             'channel' => 'web',
+    //             'type' => $datasize . ' ' . $provider . ' Data Top Up',
+    //             'reference' => $orderid,
+    //             'customer' => $mobilenumber,
+    //             'paid_at' => now(),
+    //         ];
+    //         Log::info('API response:', $data);
+    //     } else {
+    //         // Log the error for debugging
+    //         Log::error('Failed to fetch data. Response:', $data);
+    //     }
+    // }
+    public function getDataPlans()
+    {
+        $data = getDataPlans();
+
+        dd($data);
+    }
+
+    public function cal()
+    {
+        $newPrice = '263';
+        // $newPrice += floor($newPrice * 0.070);
+        $newPrice += floor($newPrice * 0.065);
+
+        dd($newPrice);
+    }
 }

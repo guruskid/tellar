@@ -26,59 +26,112 @@ class UpdateDataPrice extends Command
     /**
      * Execute the console command.
      */
+    // public function handle()
+    // {
+    //     $data = Dataprice::select('id', 'productCode', 'requestType', 'originalPrice', 'service_id', 'price', 'agentPrice')->get();
+
+    //     $token = env('MOBILENIG_API_PUBLIC_KEY');
+    //     $url = env('MOBILENIG_API_KEY_URL') . '/packages';
+    //     $authorization = "Bearer " . $token;
+    //     $content_type = "application/json";
+
+    //     foreach ($data as $item) {
+    //         $requestData = [
+    //             "service_id" => $item->service_id,
+    //             "requestType" => $item->requestType,
+    //         ];
+
+    //         $response = Http::withHeaders([
+    //             'Authorization' => $authorization,
+    //             'Content-Type' => $content_type
+    //         ])->withoutVerifying()->post($url, $requestData);
+
+    //         // Handle the response for each item
+    //         $check = $response->json();
+    //         // Log::info($check);
+
+    //         // Check if the response is successful
+    //         if ($check['message'] == 'success') {
+    //             foreach ($check['details'] as $detail) {
+    //                 // Find the corresponding item in $data
+    //                 $dataItem = $data->where('productCode', $detail['productCode'])->first();
+
+    //                 // Check if the price has changed
+    //                 if ($dataItem && $dataItem->originalPrice != $detail['price']) {
+    //                     // Update the price in the database
+
+    //                     // Update original price
+    //                     $dataItem->update(['originalPrice' => $detail['price']]);
+
+    //                     // Calculate and update the new price
+    //                     $newPrice = $detail['price'];
+    //                     $newPrice += floor($newPrice * 0.035);
+    //                     $dataItem->update(['price' => $newPrice]);
+
+    //                     // Calculate and update the new agent price
+    //                     $newAgentPrice = $detail['price'];
+    //                     $newAgentPrice += floor($newAgentPrice * 0.029);
+    //                     $dataItem->update(['agentPrice' => $newAgentPrice]);
+
+
+    //                     // Log the update
+    //                     // Log::info("Data price for " . $detail['productCode'] . " has been updated to " . $detail['price']);
+    //                 }
+    //             }
+    //         }
+    //     }
+    // }
+
     public function handle()
     {
-        $data = Dataprice::select('id', 'productCode', 'requestType', 'originalPrice', 'service_id', 'price', 'agentPrice')->get();
+        // Fetch all data from the database
+        $data = Dataprice::select('id', 'service_id', 'productCode', 'originalPrice', 'price', 'agentPrice')->get();
 
-        $token = env('MOBILENIG_API_PUBLIC_KEY');
-        $url = env('MOBILENIG_API_KEY_URL') . '/packages';
-        $authorization = "Bearer " . $token;
-        $content_type = "application/json";
+        // Simulate the external data response
+        $response = getDataPlans(); // Replace this with your actual API call
 
-        foreach ($data as $item) {
-            $requestData = [
-                "service_id" => $item->service_id,
-                "requestType" => $item->requestType,
-            ];
+        // Check if the response contains the required data
+        if (isset($response['MOBILE_NETWORK']) && is_array($response['MOBILE_NETWORK'])) {
+            foreach ($response['MOBILE_NETWORK'] as $networkId => $networkData) {
+                foreach ($networkData as $details) {
+                    $id = $details['ID']; // Mobile Network ID
+                    $products = $details['PRODUCT'];
 
-            $response = Http::withHeaders([
-                'Authorization' => $authorization,
-                'Content-Type' => $content_type
-            ])->withoutVerifying()->post($url, $requestData);
+                    foreach ($products as $product) {
+                        $productCode = $product['PRODUCT_ID'];
+                        $price = $product['PRODUCT_AMOUNT'];
 
-            // Handle the response for each item
-            $check = $response->json();
-            // Log::info($check);
+                        if ($productCode && $price) {
+                            // Find the corresponding item in the database using service_id and productCode
+                            $dataItem = $data->where('service_id', $id)
+                                ->where('productCode', $productCode)
+                                ->first();
 
-            // Check if the response is successful
-            if ($check['message'] == 'success') {
-                foreach ($check['details'] as $detail) {
-                    // Find the corresponding item in $data
-                    $dataItem = $data->where('productCode', $detail['productCode'])->first();
+                            // Check if the price has changed
+                            if ($dataItem && $dataItem->originalPrice != $price) {
+                                // Update the price in the database
 
-                    // Check if the price has changed
-                    if ($dataItem && $dataItem->originalPrice != $detail['price']) {
-                        // Update the price in the database
+                                // Update original price
+                                $dataItem->update(['originalPrice' => $price]);
 
-                        // Update original price
-                        $dataItem->update(['originalPrice' => $detail['price']]);
+                                // Calculate and update the new price
+                                $newPrice = $price;
+                                $newPrice += floor($newPrice * 0.070);
+                                $dataItem->update(['price' => $newPrice]);
 
-                        // Calculate and update the new price
-                        $newPrice = $detail['price'];
-                        $newPrice += floor($newPrice * 0.035);
-                        $dataItem->update(['price' => $newPrice]);
-
-                        // Calculate and update the new agent price
-                        $newAgentPrice = $detail['price'];
-                        $newAgentPrice += floor($newAgentPrice * 0.029);
-                        $dataItem->update(['agentPrice' => $newAgentPrice]);
-
-
-                        // Log the update
-                        // Log::info("Data price for " . $detail['productCode'] . " has been updated to " . $detail['price']);
+                                // Calculate and update the new agent price
+                                $newAgentPrice = $price;
+                                $newAgentPrice += floor($newAgentPrice * 0.065);
+                                $dataItem->update(['agentPrice' => $newAgentPrice]);
+                            }
+                        }
                     }
                 }
             }
+        } else {
+            // Handle invalid response structure
+            Log::error('Invalid response structure', ['response' => $response]);
+            // return ['error' => 'Invalid response structure'];
         }
     }
 }

@@ -18,6 +18,7 @@ class Transaction extends Model
         'channel',
         'type',
         'reference',
+        'tracking',
         'customer',
         'paid_at',
         'failed_count',

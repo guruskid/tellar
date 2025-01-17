@@ -1325,27 +1325,28 @@ class telegramController extends Controller
                             ]);
                         } else {
                             $wallet->decrement('current_balance', $price);
-                            $data = dataArtime("beneficiary", $recipientNumber, $telegramapi->productCode, $originalAmount, $service_id, $requestType);
+                            // $data = dataArtime("beneficiary", $recipientNumber, $telegramapi->productCode, $originalAmount, $service_id, $requestType);
+                            $data = getdata($service_id, $telegramapi->productCode['network'], $recipientNumber);
                             $transcriptId = Str::random(10);
 
-                            if (isset($data['message']) && $data['message'] == 'success' && isset($data['details']['status']) && $data['details']['status']) {
+                            if (isset($data['statuscode']) && $data['statuscode'] == '100') {
                                 Transaction::create([
                                     'order_id' => $transcriptId,
                                     'user_id' => $telegramuser->id,
                                     'email' => $telegramuser->email,
-                                    'status' => $data['details']['status'] ?? null,
+                                    'status' => 'Processing',
                                     'amount' => $price,
                                     'channel' => 'telegram',
                                     'type' => $transactionType,
-                                    'reference' => $data['details']['trans_id'],
+                                    'tracking' => $data['orderid'],
                                     'customer' => $recipientNumber,
                                     'paid_at' => now(),
                                 ]);
 
                                 // Update third-party wallet balance
-                                if (isset($data['details']['wallet_balance'])) {
+                                if (isset($data['walletbalance'])) {
                                     ThirdWallet::query()->update([
-                                        'mobilenig' => $data['details']['wallet_balance'],
+                                        'mobilenig' => $data['walletbalance'],
                                         'mobile_date' => Carbon::now(),
                                     ]);
                                 }
@@ -1404,7 +1405,7 @@ class telegramController extends Controller
                                 //     ]);
                                 //     $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.datatopup', compact('mailData'))->render());
                                 // }
-                            } elseif (isset($data['message']) && $data['message'] == 'failure' && isset($data['details']['status']) && $data['details']['status']) {
+                            } elseif (empty($data) || !isset($data['statuscode'])) {
                                 // Wallet balance added on a failure
                                 $wallet->increment('current_balance', $price);
 
@@ -1413,11 +1414,11 @@ class telegramController extends Controller
                                     'order_id' => $transcriptId,
                                     'user_id' => $telegramuser->id,
                                     'email' => $telegramuser->email,
-                                    'status' => $data['details']['status'],
+                                    'status' => 'Cancelled',
                                     'amount' => $price,
                                     'channel' => 'telegram',
                                     'type' => $transactionType,
-                                    'reference' => $data['details']['trans_id'],
+                                    // 'reference' => $data['details']['trans_id'],
                                     'customer' => $recipientNumber,
                                     'paid_at' => now(),
                                 ]);
