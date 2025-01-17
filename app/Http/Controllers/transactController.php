@@ -185,7 +185,7 @@ class transactController extends Controller
                 if ($data['statuscode'] == '100') {
                     Mail::to($dataEmail)->send(new Mailer($mailData, 'template.data', $provider . ' Data Top Up Successful'));
                     session()->forget('data_top_up_processed');
-                    return view('settle.data-payment-success', compact('data', 'dataAmount', 'transcriptId', 'provider'));
+                    return view('settle.data-payment-success', compact('data', 'dataAmount', 'transcriptId', 'provider', 'mailData'));
                 }
                 // else if ($data['message'] === 'success' && $data['details']['status'] === 'Processing') {
                 //     Mail::to($dataEmail)->send(new Mailer($mailData, 'template.data', $provider . ' Data Top Up Processing'));
@@ -1593,10 +1593,13 @@ class transactController extends Controller
     public function clubHandle(Request $request)
     {
         $statuscode = $request->input('statuscode');
-        $orderid = $request->input('orderid');
+        $orderid = $request->input('orderid');  // This is a string, not an array
         $requestid = $request->input('requestid');
         $orderstatus = $request->input('orderstatus');
-        $transaction = Transaction::where('tracking', $orderid['orderid'])->first();
+
+        // Use $orderid directly as it is a string
+        $transaction = Transaction::where('tracking', $orderid)->first();
+
         if ($statuscode == '522' && $transaction) {
             $transaction->update([
                 'status' => 'Approved',
@@ -1608,7 +1611,6 @@ class transactController extends Controller
 
         return response()->json(['status' => 'success']);
     }
-
 
     // public function getdata()
     // {
