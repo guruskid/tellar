@@ -200,6 +200,21 @@ if (!function_exists('getdata')) {
             'CallBackURL' => env('APP_URL') . '/club/webhook',
         ]);
 
+        // Log the response for debugging
+        Log::info('Data Plans Response:', [
+            'status' => $response->status(),
+            'body' => $response->body(),
+        ]);
+
+
         return $response->json();
+
+        // // Handle failed request
+        // return [
+        //     'error' => true,
+        //     'status' => $response->status(),
+        //     'message' => 'Request failed',
+        //     'details' => $response->body(),
+        // ];
     }
 }
