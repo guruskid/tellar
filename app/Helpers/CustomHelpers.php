@@ -201,10 +201,10 @@ if (!function_exists('getdata')) {
         ]);
 
         // Log the response for debugging
-        Log::info('Data Plans Response:', [
-            'status' => $response->status(),
-            'body' => $response->body(),
-        ]);
+        // Log::info('Data Plans Response:', [
+        //     'status' => $response->status(),
+        //     'body' => $response->body(),
+        // ]);
 
 
         return $response->json();
