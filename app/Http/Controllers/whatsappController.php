@@ -1060,7 +1060,7 @@ class whatsappController extends Controller
                         WhatsappApi::where('whatsappNumber', $number)->delete();
                     } else {
                         // $data = dataArtime("beneficiary", $recipientNumber, $whatsappapi->productCode, $originalAmount, $service_id, $requestType);
-                        $data = getdata($service_id, $whatsappapi->productCode, $recipientNumber);
+                        $data = getdata($whatsappapi->service_id, $whatsappapi->productCode, $recipientNumber);
                         $wallet->decrement('current_balance', $price);
                         $transcriptId = Str::random(10);
 
