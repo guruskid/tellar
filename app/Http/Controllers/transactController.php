@@ -1590,58 +1590,116 @@ class transactController extends Controller
 
         return response()->json(['status' => 'success']);
     }
+    // public function clubHandle(Request $request)
+    // {
+    //     $statuscode = $request->input('statuscode');
+    //     $orderid = $request->input('orderid');  // This is a string, not an array
+    //     $requestid = $request->input('requestid');
+    //     $orderstatus = $request->input('orderstatus');
+
+    //     // Use $orderid directly as it is a string
+    //     $transaction = Transaction::where('tracking', $orderid)->first();
+
+    //     if ($statuscode == '522' && $orderstatus == 'ORDER_COMPLETED' && $transaction) {
+    //         $transaction->update([
+    //             'status' => 'Approved',
+    //             'reference' => $requestid,
+    //         ]);
+    //     } else if ($statuscode == '522' && $orderstatus == 'ORDER_ONHOLD' && $transaction) {
+    //         $transaction->update([
+    //             'status' => 'Cancelled',
+    //             'reference' => $requestid,
+    //         ]);
+    //     } else {
+    //         Log::info('Data hook response: ' . json_encode($request->all()));
+    //     }
+
+    //     return response()->json(['status' => 'success']);
+    // }
     public function clubHandle(Request $request)
     {
-        $statuscode = $request->input('statuscode');
-        $orderid = $request->input('orderid');  // This is a string, not an array
-        $requestid = $request->input('requestid');
-        $orderstatus = $request->input('orderstatus');
+        // Validate input data
+        $validated = $request->validate([
+            'statuscode' => 'required|string',
+            'orderid' => 'required|string',
+            'requestid' => 'required|string',
+            'orderstatus' => 'required|string',
+        ]);
 
-        // Use $orderid directly as it is a string
-        $transaction = Transaction::where('tracking', $orderid)->first();
+        // Extract data from the request
+        $statusCode = $validated['statuscode'];
+        $orderId = $validated['orderid'];
+        $requestId = $validated['requestid'];
+        $orderStatus = $validated['orderstatus'];
 
-        if ($statuscode == '522' && $transaction) {
-            $transaction->update([
-                'status' => 'Approved',
-                'reference' => $requestid,
-            ]);
+        // Find the transaction based on the order ID
+        $transaction = Transaction::where('tracking', $orderId)->first();
+
+        if (!$transaction) {
+            Log::warning("Transaction not found for order ID: {$orderId}");
+            return response()->json(['status' => 'error', 'message' => 'Transaction not found'], 404);
+        }
+
+        // Define constants for status codes and order statuses
+        $STATUS_COMPLETED = 'ORDER_COMPLETED';
+        $STATUS_ONHOLD = 'ORDER_ONHOLD';
+        $SUCCESS_CODE = '522';
+
+        // Handle order status using if-else statements
+        if ($statusCode === $SUCCESS_CODE) {
+            if ($orderStatus === $STATUS_COMPLETED) {
+                $transaction->update([
+                    'status' => 'Approved',
+                    'reference' => $requestId,
+                ]);
+            } elseif ($orderStatus === $STATUS_ONHOLD) {
+                $transaction->update([
+                    'status' => 'Cancelled',
+                    'reference' => $requestId,
+                ]);
+            } else {
+                Log::info("Unhandled order status: {$orderStatus} for order ID: {$orderId}");
+            }
         } else {
-            Log::info('Data hook response: ' . json_encode($request->all()));
+            Log::info("Unexpected status code: {$statusCode} for order ID: {$orderId}");
         }
 
         return response()->json(['status' => 'success']);
     }
 
-    // public function getdata()
-    // {
-    //     $network = '02';
-    //     $plan = '500';
-    //     $number = '09056205334';
-    //     $data = getdata($network, $plan, $number);
 
-    //     if (!empty($data) && isset($data['statuscode']) && $data['statuscode'] == '100') {
-    //         $orderid = $data['orderid'];
-    //         $status    = $data['status'];
-    //         $mobilenumber = $data['mobilenumber'];
-    //         // Log the successful API response
-    //         $datadb = [
-    //             'user_id' => $user->id,
-    //             'order_id' => $transcriptId,
-    //             'email' => $dataEmail,
-    //             'status' => 'Processing',
-    //             'amount' => $dataAmount,
-    //             'channel' => 'web',
-    //             'type' => $datasize . ' ' . $provider . ' Data Top Up',
-    //             'reference' => $orderid,
-    //             'customer' => $mobilenumber,
-    //             'paid_at' => now(),
-    //         ];
-    //         Log::info('API response:', $data);
-    //     } else {
-    //         // Log the error for debugging
-    //         Log::error('Failed to fetch data. Response:', $data);
-    //     }
-    // }
+    public function getdata()
+    {
+        // $network = '01';
+        // $plan = '1000';
+        // $number = '08161718348';
+        // $data = getdata($network, $plan, $number);
+
+        // dd($data);
+
+        // if (!empty($data) && isset($data['statuscode']) && $data['statuscode'] == '100') {
+        //     $orderid = $data['orderid'];
+        //     $status    = $data['status'];
+        //     $mobilenumber = $data['mobilenumber'];
+        //     // Log the successful API response
+        //     $datadb = [
+        //         'user_id' => $user->id,
+        //         'order_id' => $transcriptId,
+        //         'email' => $dataEmail,
+        //         'status' => 'Processing',
+        //         'amount' => $dataAmount,
+        //         'channel' => 'web',
+        //         'type' => $datasize . ' ' . $provider . ' Data Top Up',
+        //         'reference' => $orderid,
+        //         'customer' => $mobilenumber,
+        //         'paid_at' => now(),
+        //     ];
+        //     Log::info('API response:', $data);
+        // } else {
+        //     // Log the error for debugging
+        //     Log::error('Failed to fetch data. Response:', $data);
+        // }
+    }
     public function getDataPlans()
     {
         $data = getDataPlans();
