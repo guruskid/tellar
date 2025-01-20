@@ -376,7 +376,7 @@
                                             <th>Amount</th>
                                             <th>Date & Time</th>
                                             <th>Status</th>
-                                            <th>Action</th>
+                                            {{-- <th>Action</th> --}}
                                         </tr>
                                     </thead>
                                     @if ($alltransact->count() > 0)
@@ -392,8 +392,8 @@
                                             </td>
                                             <td class="text-warning">{{$transaction->status}}</td>
                                             {{-- <td><button type="button" class="btn btn-secondary btn-sm">Refund</button></td> --}}
-                                            <td><a href="{{route('refund', [$transaction->reference])}}"
-                                                    class="btn btn-secondary btn-sm">Refund</a></td>
+                                            {{-- <td><a href="{{route('refund', [$transaction->reference])}}"
+                                                    class="btn btn-secondary btn-sm">Refund</a></td> --}}
                                         </tr>
 
                                     </tbody>
