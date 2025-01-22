@@ -64,7 +64,7 @@ class transactController extends Controller
             $dataAmount = $request->input('dataamount');
             $dataEmail = $request->input('dataemail');
 
-            $dataNetworkName = DataPrice::where('productCode', Crypt::decrypt(urldecode($dataNetwork)))->value('network');
+            $dataNetworkName = DataPrice::where('service_id', $dataService)->value('network');
 
             if ($dataNetwork == null || $dataNumber == null || $dataAmount == null || $dataEmail == null) {
                 return redirect()->back();

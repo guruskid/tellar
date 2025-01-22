@@ -282,7 +282,7 @@
                                             </div>
                                             <div class="col-3 border-end"><img class="img-fluid brand-image"
                                                     src="{{URL('images/brands/operator/glo.png')}}" alt="Glo"
-                                                    data-option="Glo" />
+                                                    data-option="GLO" />
                                             </div>
                                             <div class="col-3"><img class="img-fluid brand-image"
                                                     src="{{URL('images/brands/operator/airtel.png')}}" width="45"
