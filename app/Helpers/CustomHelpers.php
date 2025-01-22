@@ -218,3 +218,20 @@ if (!function_exists('getdata')) {
         // ];
     }
 }
+
+if (!function_exists('getDataStatus')) {
+    function getDataStatus()
+    {
+        $url = env('CLUBKONNECT_URL') . '/APIQueryV1.asp';
+
+        $response = Http::withHeaders([
+            'Content-Type' => 'application/json',
+        ])->get($url, [
+            'UserID' => env('CLUBKONNECT_USER_ID'), // Replace with your actual UserID or ensure it's in the .env file
+            'APIKey' => env('CLUBKONNECT_API_KEY'), // Replace with your actual UserID or ensure it's in the .env file
+            'OrderID' => '6664202354', // Replace with your actual UserID or ensure it's in the .env file
+        ]);
+
+        return $response->json();
+    }
+}

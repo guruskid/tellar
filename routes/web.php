@@ -128,7 +128,7 @@ Route::get('airtime-payment-success', [App\Http\Controllers\transactController::
 
 // data route and view
 Route::get('data', [App\Http\Controllers\transactController::class, 'showOrder'])->name('data')->defaults('type', 'data');
-Route::any('data-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\transactController::class, 'processData'])->name('data-pay');
+Route::any('data-pay/{number}/{network}/{amount}/{email}/{id}', [App\Http\Controllers\transactController::class, 'processData'])->name('data-pay');
 Route::get('data-payment-success', [App\Http\Controllers\transactController::class, 'showDataPaymentSuccess']);
 
 // Electricity route and view
@@ -144,6 +144,7 @@ Route::get('/money', [App\Http\Controllers\transactController::class, 'money']);
 Route::any('/dataget', [App\Http\Controllers\transactController::class, 'getdata']);
 Route::any('/datalist', [App\Http\Controllers\transactController::class, 'getDataPlans']);
 Route::any('/cal', [App\Http\Controllers\transactController::class, 'cal']);
+// Route::any('/datast', [App\Http\Controllers\transactController::class, 'datastatus']);
 
 // account route and view
 Route::middleware('auth')->group(function () {
@@ -171,4 +172,6 @@ Route::middleware('auth')->group(function () {
     Route::any('refund/{reference}', [App\Http\Controllers\transactController::class, 'refundTransaction'])->name('refund');
 
     Route::any('account/xmas', [App\Http\Controllers\transactController::class, 'xmas'])->name('mas');
+    Route::post('account/datadial', [App\Http\Controllers\transactController::class, 'dataDial']);
+    Route::delete('/account/datadial/{id}', [App\Http\Controllers\transactController::class, 'dataDialDelete']);
 });

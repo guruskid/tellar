@@ -8,6 +8,7 @@
     <link href="{{URL('/images/favicon.png')}}" rel="icon" />
     <title>Profile - Recharge & Bill Payment</title>
     <meta name="description" content="Tellar - Recharge & Bill Payment">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Web Fonts
 ============================================= -->
@@ -210,33 +211,28 @@
                                                     <th>Data Top-Up Number</th>
                                                     <th>Network Provider</th>
                                                     <th>Data Plan</th>
+                                                    <th>Date</th>
                                                     <th>Action</th>
                                                 </tr>
                                             </thead>
-                                            @if(isset($dataDial))
-    {{ dd($dataDial) }}
-@endif
-                                            {{-- @if(isset($dataDial) && $dataDial->count() > 0)
+                                            @if($dataDial->count() > 0)
                                             @foreach($dataDial as $index => $dataDials)
                                                 <tbody>
                                                     <tr>
                                                         <td>{{ $index + 1 }}</td>
-                                                        <td>{{ $dataDials->callNumber }}</td>
-                                                        <td>{{ $dataDials->dataNumber }}</td>
-                                                        <td>{{ $dataDials->networkProvider }}</td>
-                                                        <td>{{ $dataDials->dataPlan }}</td>
+                                                        <td>{{ $dataDials->call_number }}</td>
+                                                        <td>{{ $dataDials->data_number }}</td>
+                                                        <td>{{ $dataDials->network }}</td>
+                                                        <td>{{ $dataDials->data_plan }}</td>
+                                                        <td>{{ $dataDials->created_at }}</td>
                                                         <td>
                                                             <button class="btn btn-danger btn-sm" onclick="deleteEntry({{ $dataDials->id }})">Delete</button>
                                                         </td>
                                                     </tr>
                                                 </tbody>
                                             @endforeach
-                                            @else
-                                                <tr>
-                                                    <td colspan="6" class="text-muted text-5 text-center">No Transactions found!</td>
-                                                </tr>
-                                            @endif --}}
-                                            <tbody id="dataDialEntries">
+                                            @endif
+                                            {{-- <tbody id="dataDialEntries">
                                                 <tr>
                                                     <td>1</td>
                                                     <td>08123456789</td>
@@ -247,7 +243,7 @@
                                                         <button class="btn btn-danger btn-sm" onclick="deleteEntry(1)">Delete</button>
                                                     </td>
                                                 </tr>
-                                            </tbody>
+                                            </tbody> --}}
                                         </table>
                                     </div>
                                     
@@ -408,71 +404,105 @@
     <script src="{{URL('vendor/daterangepicker/daterangepicker.js')}}"></script>
 
     <script>
-        const entries = []; // Store entries here
+        // Save button event listener
+        document.getElementById("saveDataDialButton").addEventListener("click", function () {
+            const callNumber = document.getElementById("modalCallNumber").value || null;
+            const topUpNumber = document.getElementById("modalDataTopNumber").value;
+            const network = document.getElementById("modalNetworkProvider").value;
+            const dataPlan = document.getElementById("modalDataPlan").value;
+    
+            // Validation
+            if (!topUpNumber || !network || !dataPlan) {
+                alert("Please fill all required fields.");
+                return;
+            }
+    
+            // Send data to Laravel API
+            fetch('/account/datadial', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                },
+                body: JSON.stringify({
+                    call_number: callNumber,
+                    top_up_number: topUpNumber,
+                    network: network,
+                    data_plan: dataPlan,
+                }),
+            })
+            .then(response => {
+            if (!response.ok) {
+                return response.json().then(data => {
+                    throw new Error(data.error || 'An unexpected error occurred.');
+                });
+            }
+            return response.json();
+        })
+        .then(data => {
+            alert(data.message);
 
-    function addDataDialEntry(callNumber, topUpNumber, network, dataPlan) {
-        const id = entries.length + 1; // Increment ID for each new entry
-        const newEntry = {
-            id,
-            callNumber,
-            topUpNumber,
-            network,
-            dataPlan
-        };
-        entries.push(newEntry);
-        renderTable();
-    }
-
-    function renderTable() {
-        const tableBody = document.getElementById("dataDialEntries");
-        tableBody.innerHTML = ""; // Clear current table entries
-
-        entries.forEach((entry, index) => {
-            const row = `
-                <tr>
-                    <td>${index + 1}</td>
-                    <td>${entry.callNumber || "N/A"}</td>
-                    <td>${entry.topUpNumber}</td>
-                    <td>${entry.network}</td>
-                    <td>${entry.dataPlan}</td>
-                    <td>
-                        <button class="btn btn-danger btn-sm" onclick="deleteEntry(${entry.id})">Delete</button>
-                    </td>
-                </tr>
-            `;
-            tableBody.innerHTML += row;
+            // Redirect to the DataDial tab
+            window.location.href = '/account/profile#datadial';
+            location.reload();
+        })
+        .catch(error => {
+            // Display error message
+            alert(error.message);
         });
-    }
-
-    function deleteEntry(id) {
-        const index = entries.findIndex(entry => entry.id === id);
-        if (index > -1) {
-            entries.splice(index, 1); // Remove the entry from the array
-            renderTable(); // Re-render the table
+        });
+    
+        // Activate tab on page load
+        document.addEventListener("DOMContentLoaded", function () {
+            const hash = window.location.hash;
+    
+            if (hash) {
+                const tabTrigger = document.querySelector(`a[href="${hash}"]`);
+                if (tabTrigger) {
+                    const bootstrapTab = new bootstrap.Tab(tabTrigger);
+                    bootstrapTab.show();
+                }
+            }
+    
+            // Attach event listeners for delete buttons
+            attachDeleteEventListeners();
+        });
+    
+        // Function to attach delete button event listeners
+        function attachDeleteEventListeners() {
+            document.querySelectorAll(".delete-btn").forEach(button => {
+                button.addEventListener("click", function () {
+                    const id = this.getAttribute("data-id");
+                    deleteEntry(id);
+                });
+            });
         }
-    }
+    
+        // Function to handle delete requests
+        function deleteEntry(id) {
+            if (!confirm("Are you sure you want to delete this entry?")) {
+                return;
+            }
+    
+            fetch(`/account/datadial/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                },
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        alert(data.message);
 
-    // Handle Save Button Click
-    document.getElementById("saveDataDialButton").addEventListener("click", function () {
-        const callNumber = document.getElementById("modalCallNumber").value || null;
-        const topUpNumber = document.getElementById("modalDataTopNumber").value;
-        const network = document.getElementById("modalNetworkProvider").value;
-        const dataPlan = document.getElementById("modalDataPlan").value;
 
-        // Validation for required fields
-        if (!topUpNumber || !network || !dataPlan) {
-            alert("Please fill all required fields.");
-            return;
+                        window.location.href = '/account/profile#datadial';
+                        location.reload();
+                    }
+                })
+                .catch(error => console.error('Error:', error));
         }
-
-        addDataDialEntry(callNumber, topUpNumber, network, dataPlan);
-        // Close the modal after saving
-        const modal = bootstrap.Modal.getInstance(document.getElementById("addDataDialModal"));
-        modal.hide();
-
-        // Clear the form
-        document.getElementById("newDataDialForm").reset();
-    }); 
     </script>
     <script src="{{URL('js/theme.js')}}"></script>
 </body>

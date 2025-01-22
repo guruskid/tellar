@@ -171,7 +171,7 @@
                 </div>
               </div> --}}
                                 <div class="d-grid mt-4"><a
-                                        href="{{route('data-pay', [ $dataNumber, $dataNetwork, $dataAmount, $dataEmail])}}"
+                                        href="{{route('data-pay', [ $dataNumber, $dataNetwork, $dataAmount, $dataEmail, $dataService])}}"
                                         class="btn btn-primary">Make Payment</a></div>
                             </div>
                         </div>

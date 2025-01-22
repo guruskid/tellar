@@ -52,10 +52,6 @@ class accountController extends Controller
             // Third Party Wallets
             $thirdwallets = ThirdWallet::all();
 
-            // DataDial
-            $dataDial = $user->dataDial;
-            // $dataDial = DataDial::all();
-
             // Transactions Count
             $dataprice = Dataprice::pluck('datasize')->toArray();
             $type = array_merge(
@@ -104,7 +100,14 @@ class accountController extends Controller
 
     public function accountProfile()
     {
-        return view('account.profile');
+        if (Auth::check()) {
+            // DataDial
+            $dataDial = DataDial::where('user_id', Auth::user()->id)->orderBy('created_at', 'desc')->get();
+
+            return view('account.profile', compact('dataDial'));
+        } else {
+            return redirect()->route('signin')->with('error', 'Please log in to access your account.');
+        }
     }
 
     public function accountFavorite()

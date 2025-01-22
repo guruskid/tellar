@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 use Carbon\Carbon;
 use App\Http\Controllers\AfricasTalkingController;
+use App\Models\DataDial;
 
 class transactController extends Controller
 {
@@ -59,6 +60,7 @@ class transactController extends Controller
         } elseif ($type == 'data') {
             $dataNumber = $request->input('datanumeber');
             $dataNetwork = urlencode(Crypt::encrypt($request->input('datanetwork')));
+            $dataService = $request->input('dataservice');
             $dataAmount = $request->input('dataamount');
             $dataEmail = $request->input('dataemail');
 
@@ -68,7 +70,7 @@ class transactController extends Controller
                 return redirect()->back();
             }
 
-            return view('settle.data-order', compact('dataNetwork', 'dataNumber', 'dataAmount', 'dataEmail', 'dataNetworkName'));
+            return view('settle.data-order', compact('dataNetwork', 'dataNumber', 'dataService', 'dataAmount', 'dataEmail', 'dataNetworkName'));
         } elseif ($type == 'electricity') {
             $meternumber = $request->input('meterNumber');
             $electricamount = $request->input('electricamount');
@@ -90,7 +92,7 @@ class transactController extends Controller
         return redirect()->back();
     }
 
-    public function processData($dataNumber, $dataNetwork, $dataAmount, $dataEmail)
+    public function processData($dataNumber, $dataNetwork, $dataAmount, $dataEmail, $dataService)
     {
         try {
             // Decrypt the network and fetch Dataprice record
@@ -104,8 +106,9 @@ class transactController extends Controller
 
             // $provider = $dataprice->network ?? 'Unknown';
             // $datasize = $dataprice->datasize ?? 'Unknown';
-            $provider = ($dataprice) ? $dataprice->network : 'None';
-            $datasize = $dataprice->datasize;
+            $prov = Dataprice::where('service_id', $dataService)->first();
+            $provider = $prov->network;
+            $datasize = $prov->datasize;
 
             if (Auth::check()) {
                 $user = Auth::user();
@@ -131,9 +134,9 @@ class transactController extends Controller
                 $transcriptId = Str::random(10);
 
                 // Call the dataArtime method
-                // dd('Network ' . $service_id . ' Network' . Crypt::decrypt($dataNetwork) . ' Numbeer' . $dataNumber);
+                // dd('Network ' . $dataService . ' Network' . Crypt::decrypt($dataNetwork) . ' Numbeer' . $dataNumber);
                 // $data = dataArtime("beneficiary", $dataNumber, Crypt::decrypt($dataNetwork), $originalAmount, $service_id, $requestType);
-                $data = getdata($service_id, Crypt::decrypt($dataNetwork), $dataNumber);
+                $data = getdata($dataService, Crypt::decrypt($dataNetwork), $dataNumber);
                 // Log::info($data);
 
                 // Validate API response
@@ -175,10 +178,10 @@ class transactController extends Controller
                 // Prepare email data
                 $mailData = [
                     'transact' => $datadb['order_id'],
-                    'network' => $dataprice->network,
+                    'network' => $provider,
                     'amount' => $dataAmount,
                     'datasize' => $datasize,
-                    'validity' => $dataprice->validity ?? 'Unknown',
+                    'validity' => $prov->validity ?? 'Unknown',
                     'number' => $dataNumber,
                 ];
 
@@ -204,6 +207,7 @@ class transactController extends Controller
                     'number' => $dataNumber,
                     'network' => Crypt::decrypt($dataNetwork),
                     'order_id' => Str::random(10),
+                    'service_id' => $dataService,
                     'subject' => $datasize . ' ' . $provider . ' Data Top Up',
                     'channel' => 'data',
                 ];
@@ -469,6 +473,7 @@ class transactController extends Controller
                     'amount' => $transactionDatas['data']['amount'] / 100 ?? null,
                     'status' => $transactionDatas['data']['status'] ?? null,
                     'network' => $transactionDatas['data']['metadata']['network'] ?? null,
+                    'service' => $transactionDatas['data']['metadata']['service_id'] ?? null,
                     'email' => $transactionDatas['data']['customer']['email'] ?? null,
                     'number' => $transactionDatas['data']['metadata']['number'] ?? null,
                     'reference' => $transactionDatas['data']['reference'] ?? null,
@@ -523,7 +528,7 @@ class transactController extends Controller
                             return view('settle.payment-success', compact('transactionDetails'));
                         } elseif ($metadataChannel == 'data') {
                             // Data purchase
-                            $dataprice = Dataprice::where('productCode', $transactionDetails['network'])->first();
+                            $dataprice = Dataprice::where('service_id', $transactionDetails['service'])->first();
 
                             if ($dataprice) {
                                 $mailData = [
@@ -540,7 +545,7 @@ class transactController extends Controller
                                 $originalAmount = $dataprice->originalPrice;
 
                                 // $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
-                                $data = getdata($service_id, $transactionDetails['network'], $transactionDetails['number']);
+                                $data = getdata($transactionDetails['service'], $transactionDetails['network'], $transactionDetails['number']);
 
                                 if ($data['statuscode'] == '100') {
                                     $transactionData['status'] = 'Processing';
@@ -823,6 +828,7 @@ class transactController extends Controller
                     'pay_channel' => $payload->channel ?? null,
                     'channel' => $payload->metadata->channel ?? null,
                     'network' => $payload->metadata->network ?? null,
+                    'service' => $payload->metadata->service_id ?? null,
                     'number' => $payload->metadata->number ?? null,
                     'meternumber' => $payload->metadata->meternumber ?? null,
                     'provider' => $payload->metadata->provider ?? null,
@@ -906,7 +912,7 @@ class transactController extends Controller
                     if (!$existingTransaction) {
                         if ($transactionDetails['channel'] === 'data') {
                             // Data channel logic
-                            $dataprice = Dataprice::where('productCode', $transactionDetails['network'])->first();
+                            $dataprice = Dataprice::where('service_id', $transactionDetails['service'])->first();
 
                             // Proceed with data logic...
                             if ($dataprice) {
@@ -924,7 +930,7 @@ class transactController extends Controller
                                 $originalAmount = $dataprice->originalPrice;
 
                                 // $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
-                                $data = getdata($service_id, $transactionDetails['network'], $transactionDetails['number']);
+                                $data = getdata($transactionDetails['service'], $transactionDetails['network'], $transactionDetails['number']);
 
                                 // if ($data['message'] == 'success' && $data['details']['status']) {
                                 //     $transactionData['status'] = 'Approved';
@@ -1136,7 +1142,7 @@ class transactController extends Controller
 
                     if (!$existingTransaction) {
                         if ($transactionDetails['channel'] === 'data') {
-                            $dataprice = Dataprice::where('productCode', $transactionDetails['network'])->first();
+                            $dataprice = Dataprice::where('service_id', $transactionDetails['service'])->first();
 
                             $mailData = [
                                 'transact' => $transactionDetails['order_id'],
@@ -1152,7 +1158,7 @@ class transactController extends Controller
                             $originalAmount = $dataprice->originalPrice;
 
                             // $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
-                            $data = getdata($service_id, $transactionDetails['network'], $transactionDetails['number']);
+                            $data = getdata($transactionDetails['service'], $transactionDetails['network'], $transactionDetails['number']);
 
 
                             // if ($data['message'] == 'success' && $data['details']['status']) {
@@ -1643,6 +1649,8 @@ class transactController extends Controller
         // Define constants for status codes and order statuses
         $STATUS_COMPLETED = 'ORDER_COMPLETED';
         $STATUS_ONHOLD = 'ORDER_ONHOLD';
+        $ORDER_REFUNDED = 'ORDER_REFUNDED';
+        $ORDER_CANCELLED = 'ORDER_CANCELLED';
         $SUCCESS_CODE = '522';
 
         // Handle order status using if-else statements
@@ -1653,6 +1661,11 @@ class transactController extends Controller
                     'reference' => $requestId,
                 ]);
             } elseif ($orderStatus === $STATUS_ONHOLD) {
+                $transaction->update([
+                    'status' => 'Cancelled',
+                    'reference' => $requestId,
+                ]);
+            } elseif ($orderStatus == $ORDER_CANCELLED) {
                 $transaction->update([
                     'status' => 'Cancelled',
                     'reference' => $requestId,
@@ -1714,5 +1727,52 @@ class transactController extends Controller
         $newPrice += floor($newPrice * 0.055);
 
         dd($newPrice);
+    }
+
+    public function datastatus()
+    {
+        dd(getDataStatus());
+    }
+
+    // public function dataDial(Request $request)
+    // {
+    //     $validated = $request->validate([
+    //         'call_number' => 'nullable|string|max:50',
+    //         'top_up_number' => 'required|string|max:50',
+    //         'network' => 'required|string|max:50',
+    //         'data_plan' => 'required|string|max:50',
+    //     ]);
+
+    //     try {
+    //         DataDial::create([
+    //             'user_id' => Auth::id(), // Add the authenticated user ID
+    //             'call_number' => $validated['call_number'],
+    //             'data_number' => $validated['top_up_number'],
+    //             'network' => $validated['network'],
+    //             'data_plan' => $validated['data_plan'],
+    //         ]);
+
+    //         return response()->json(['message' => 'Data Dial entry saved successfully!'], 201);
+    //     } catch (\Illuminate\Database\QueryException $e) {
+    //         f ($e->getCode() == 23000) { 
+    //             // SQLSTATE code for integrity constraint violation
+    //             return response()->json(['error' => 'This entry already exists.'], 409);
+    //         }
+
+    //         return response()->json(['error' => 'An error occurred. Please try again.'], 500);
+    //     }
+    // }
+
+    public function dataDialDelete($id)
+    {
+        $entry = DataDial::find($id);
+
+        if (!$entry) {
+            return response()->json(['message' => 'Entry not found'], 404);
+        }
+
+        $entry->delete();
+
+        return response()->json(['message' => 'Entry deleted successfully'], 200);
     }
 }

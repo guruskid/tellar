@@ -288,85 +288,29 @@
                                                     src="{{URL('images/brands/operator/airtel.png')}}" width="45"
                                                     alt="Airtel" data-option="Airtel" /></div>
                                         </div>
-                                        <div class="mb-3" id="9MobileData" style="display: none;">
-                                            <select class="form-select datanetwork-select" name="datanetwork">
-                                                <option value="" selected disabled>9 Mobile Data Plan</option>
-                                                @foreach($dataprice as $dataprices)
-                                                @if($dataprices->network == '9 Mobile')
-                                                <option value="{{ $dataprices->productCode }}">
-                                                    {{ $dataprices->network }} {{ $dataprices->datasize }} - 
-                                                    {{ $dataprices->validity }} (&#x20A6; 
-                                                    @if(Auth::check() && Auth::user()->role == 007)
-                                                        {{ $dataprices->agentPrice }}
-                                                    @else
-                                                        {{ $dataprices->price }}
-                                                    @endif
-                                                    )
-                                                </option>
-                                                @endif
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <div class="mb-3" id="MTNData" style="display: none;">
-                                            <select class="form-select datanetwork-select" name="datanetwork">
-                                                <option value="" selected disabled>MTN Data Plan</option>
-                                                @foreach($dataprice as $dataprices)
-                                                    @if($dataprices->network == 'MTN')
-                                                        <option value="{{ $dataprices->productCode }}">
-                                                            {{ $dataprices->network }} {{ $dataprices->datasize }} - 
-                                                            {{ $dataprices->validity }} (&#x20A6; 
-                                                            @if(Auth::check() && Auth::user()->role == 007)
-                                                                {{ $dataprices->agentPrice }}
-                                                            @else
-                                                                {{ $dataprices->price }}
-                                                            @endif
-                                                            )
-                                                        </option>
-                                                    @endif
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        
-                                        <input class="form-control" id="dataAmount" name="dataamount" type="hidden"
-                                            value="">
-                                        <div class="mb-3" id="GLOData" style="display: none;">
-                                            <select class="form-select datanetwork-select" name="datanetwork">
-                                                <option value="" selected disabled>GLO Data Plan</option>
-                                                @foreach($dataprice as $dataprices)
-                                                @if($dataprices->network == 'GLO')
-                                                <option value="{{ $dataprices->productCode }}">
-                                                    {{ $dataprices->network }} {{ $dataprices->datasize }} - 
-                                                    {{ $dataprices->validity }} (&#x20A6; 
-                                                    @if(Auth::check() && Auth::user()->role == 007)
-                                                        {{ $dataprices->agentPrice }}
-                                                    @else
-                                                        {{ $dataprices->price }}
-                                                    @endif
-                                                    )
-                                                </option>
-                                                @endif
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <div class="mb-3" id="AirtelData" style="display: none;">
-                                            <select class="form-select datanetwork-select" name="datanetwork">
-                                                <option value="" selected disabled>Airtel Data Plan</option>
-                                                @foreach($dataprice as $dataprices)
-                                                @if($dataprices->network == 'Airtel')
-                                                <option value="{{ $dataprices->productCode }}">
-                                                    {{ $dataprices->network }} {{ $dataprices->datasize }} - 
-                                                    {{ $dataprices->validity }} (&#x20A6; 
-                                                    @if(Auth::check() && Auth::user()->role == 007)
-                                                        {{ $dataprices->agentPrice }}
-                                                    @else
-                                                        {{ $dataprices->price }}
-                                                    @endif
-                                                    )
-                                                </option>
-                                                @endif
-                                                @endforeach
-                                            </select>
-                                        </div>
+                                        @foreach (['9 Mobile', 'MTN', 'GLO', 'Airtel'] as $network)
+                                            <div class="mb-3" id="{{ str_replace(' ', '', $network) }}Data" style="display: none;">
+                                                <select class="form-select datanetwork-select" data-network="{{ $network }}" name='datanetwork'>
+                                                    <option value="" selected disabled>{{ $network }} Data Plan</option>
+                                                    @foreach($dataprice as $dataprices)
+                                                        @if($dataprices->network == $network)
+                                                            <option value="{{ $dataprices->productCode }}" data-service-id="{{ $dataprices->service_id }}">
+                                                                {{ $dataprices->network }} {{ $dataprices->datasize }} - 
+                                                                {{ $dataprices->validity }} (&#x20A6; 
+                                                                @if(Auth::check() && Auth::user()->role == 007)
+                                                                    {{ $dataprices->agentPrice }}
+                                                                @else
+                                                                    {{ $dataprices->price }}
+                                                                @endif
+                                                                )
+                                                            </option>
+                                                        @endif
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                        @endforeach
+                                        <input type="hidden" name="dataservice" id="serviceId" value="">
+                                        <input class="form-control" id="dataAmount" name="dataamount" type="hidden"value="">
                                         <span class="small" id="dataErroram"></span>
                                         <div class="input-group mb-3" id="dataEmailField">
                                             <span class="input-group-text">@</span>
@@ -878,6 +822,9 @@
             const meterMobileNumber = $('#meterMobileNumber').hide();
             const meternumErrornum = $('#meternumErrornum').hide();
 
+            const $networkImages = $('.brand-image');
+            const $serviceIdInput = $('#serviceId');
+
 
             electric.on('change', function () {
                 const selectedelectric = $(this).val();
@@ -1176,6 +1123,26 @@
                         console.error('Error fetching price:', error);
                     }
                 });
+            });
+
+            $networkImages.on('click', function () {
+                const selectedNetwork = $(this).data('option');
+
+                // Hide all data plan sections
+                $('[id$="Data"]').hide();
+
+                // Show the selected network's data plan section
+                const networkSectionId = `#${selectedNetwork.replace(/\s/g, '')}Data`;
+                $(networkSectionId).show();
+
+                // Reset the hidden input value when switching networks
+                $serviceIdInput.val('');
+            });
+
+            // Event listener for data plan selection
+            $('.datanetwork-select').on('change', function () {
+                const serviceId = $(this).find(':selected').data('service-id');
+                $serviceIdInput.val(serviceId);
             });
 
         });
