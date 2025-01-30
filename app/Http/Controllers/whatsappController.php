@@ -772,6 +772,7 @@ class whatsappController extends Controller
                     $electricVent = getelect($message, $whatsappapi->service_id);
                     if ($electricVent['code'] == '000') {
                         $customerName = $electricVent['content']['Customer_Name'];
+                        Log::info('Elect Respond' . json_encode($electricVent));
 
                         WhatsappApi::updateOrCreate(
                             ['whatsappNumber' => $number],
