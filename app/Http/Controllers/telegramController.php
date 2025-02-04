@@ -750,9 +750,9 @@ class telegramController extends Controller
                             'text' => view('template.telegram.thirdselectnetwork', compact('text', 'network', 'walletBalance'))->render(),
                         ]);
                     }
-                } elseif (in_array($text, ['37', '38', '39', '40', '41', '42', '43', '44', '45', '46']) && $telegramapi && $telegramapi->choice && $telegramapi->telegram_username === $username && $telegramapi->type === 'data' && $telegramapi->responseChoice === 'third') {
+                } elseif (in_array($text, ['37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47']) && $telegramapi && $telegramapi->choice && $telegramapi->telegram_username === $username && $telegramapi->type === 'data' && $telegramapi->responseChoice === 'third') {
                     if ($telegramapi->network === 'MTN') {
-                        if ($text >= 37 && $text <= 41) {
+                        if ($text >= 37 && $text <= 42) {
                             // Calculate the index of the network data array
                             $option = $text - 37; // Adjust the index to start from 0
 
@@ -798,7 +798,7 @@ class telegramController extends Controller
                             return;
                         }
                     } elseif ($telegramapi->network === 'Airtel') {
-                        if ($text >= 37 && $text <= 42) {
+                        if ($text >= 37 && $text <= 43) {
                             // Calculate the index of the network data array
                             $option = $text - 37; // Adjust the index to start from 0
 
@@ -844,7 +844,7 @@ class telegramController extends Controller
                             return;
                         }
                     } elseif ($telegramapi->network === 'GLO') {
-                        if ($text >= 37 && $text <= 41) {
+                        if ($text >= 37 && $text <= 42) {
                             // Calculate the index of the network data array
                             $option = $text - 37; // Adjust the index to start from 0
 
@@ -890,7 +890,7 @@ class telegramController extends Controller
                             return;
                         }
                     } elseif ($telegramapi->network === '9 Mobile') { // Corrected network name
-                        if ($text >= 37 && $text <= 45) {
+                        if ($text >= 37 && $text <= 46) {
                             // Calculate the index of the network data array
                             $option = $text - 37; // Adjust the index to start from 0
 
@@ -1063,7 +1063,7 @@ class telegramController extends Controller
                         ['telegram_username' => $username],
                         ['type' => 'wallet', 'response' => $text]
                     );
-                } elseif ($text === '46' && $telegramapi && $telegramapi->type === 'wallet' && $telegramapi->response === '4') {
+                } elseif ($text === '48' && $telegramapi && $telegramapi->type === 'wallet' && $telegramapi->response === '4') {
                     $account = Account::where('user_id', $telegramuser->id)->first();
                     if ($account) {
                         Telegram::sendMessage([
@@ -1087,7 +1087,7 @@ class telegramController extends Controller
                         ]);
                         TelegramApi::where('telegram_username', $username)->delete();
                     }
-                } elseif ($text == '47' && $telegramapi && $telegramapi->initial_greeting === 'hello') {
+                } elseif ($text == '49' && $telegramapi && $telegramapi->initial_greeting === 'hello') {
                     TelegramApi::updateOrCreate(
                         ['telegram_username' => $username],
                         ['type' => 'transaction', 'response' => $text]
