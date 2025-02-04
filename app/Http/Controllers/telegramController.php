@@ -1290,7 +1290,7 @@ class telegramController extends Controller
                             }
                         }
                     } elseif ($telegramapi->type == 'data') {
-                        $networkData = Dataprice::where('productCode', $telegramapi->productCode)->first();
+                        $networkData = Dataprice::where('service_id', $telegramapi->service_id)->first();
                         $originalAmount = $networkData->originalPrice;
                         $service_id = $networkData->service_id;
                         $requestType = $networkData->requestType;
