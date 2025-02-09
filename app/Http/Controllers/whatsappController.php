@@ -305,7 +305,8 @@ class whatsappController extends Controller
                         $selectedData = Dataprice::where('network', 'MTN')->skip($option)->firstOrFail();
 
                         // Extract the necessary information
-                        $product = $selectedData->productCode;
+                        $product = $selectedData->service_id;
+                        // $product = $selectedData->productCode;
                         if ($whatsappuser->role = 007) {
                             $prices = $selectedData->agentPrice;
                         } else {
@@ -348,7 +349,8 @@ class whatsappController extends Controller
                         $selectedData = Dataprice::where('network', 'Airtel')->skip($option)->firstOrFail();
 
                         // Extract the necessary information
-                        $product = $selectedData->productCode;
+                        // $product = $selectedData->productCode;
+                        $product = $selectedData->service_id;
                         if ($whatsappuser->role = 007) {
                             $prices = $selectedData->agentPrice;
                         } else {
@@ -391,7 +393,8 @@ class whatsappController extends Controller
                         $selectedData = Dataprice::where('network', 'GLO')->skip($option)->firstOrFail();
 
                         // Extract the necessary information
-                        $product = $selectedData->productCode;
+                        // $product = $selectedData->productCode;
+                        $product = $selectedData->service_id;
                         if ($whatsappuser->role = 007) {
                             $prices = $selectedData->agentPrice;
                         } else {
@@ -434,7 +437,8 @@ class whatsappController extends Controller
                         $selectedData = Dataprice::where('network', '9 Mobile')->skip($option)->firstOrFail();
 
                         // Extract the necessary information
-                        $product = $selectedData->productCode;
+                        $product = $selectedData->service_id;
+                        // $product = $selectedData->productCode;
                         if ($whatsappuser->role = 007) {
                             $prices = $selectedData->agentPrice;
                         } else {
@@ -557,7 +561,8 @@ class whatsappController extends Controller
                         $selectedData = Dataprice::where('network', 'MTN')->skip($option)->firstOrFail();
 
                         // Extract the necessary information
-                        $product = $selectedData->productCode;
+                        // $product = $selectedData->productCode;
+                        $product = $selectedData->service_id;
                         if ($whatsappuser->role = 007) {
                             $prices = $selectedData->agentPrice;
                         } else {
@@ -600,7 +605,8 @@ class whatsappController extends Controller
                         $selectedData = Dataprice::where('network', 'Airtel')->skip($option)->firstOrFail();
 
                         // Extract the necessary information
-                        $product = $selectedData->productCode;
+                        // $product = $selectedData->productCode;
+                        $product = $selectedData->service_id;
                         if ($whatsappuser->role = 007) {
                             $prices = $selectedData->agentPrice;
                         } else {
@@ -643,7 +649,8 @@ class whatsappController extends Controller
                         $selectedData = Dataprice::where('network', 'GLO')->skip($option)->firstOrFail();
 
                         // Extract the necessary information
-                        $product = $selectedData->productCode;
+                        // $product = $selectedData->productCode;
+                        $product = $selectedData->service_id;
                         if ($whatsappuser->role = 007) {
                             $prices = $selectedData->agentPrice;
                         } else {
@@ -686,7 +693,8 @@ class whatsappController extends Controller
                         $selectedData = Dataprice::where('network', '9 Mobile')->skip($option)->firstOrFail();
 
                         // Extract the necessary information
-                        $product = $selectedData->productCode;
+                        // $product = $selectedData->productCode;
+                        $product = $selectedData->service_id;
                         if ($whatsappuser->role = 007) {
                             $prices = $selectedData->agentPrice;
                         } else {
@@ -1093,7 +1101,7 @@ class whatsappController extends Controller
                                     'datasize' => $networkData->datasize,
                                     'validity' => $networkData->validity,
                                     'number' => $recipientNumber,
-                                    'amount' => $networkData->price,
+                                    'amount' => $price,
                                 ];
                             } else {
                                 $mailData = [
