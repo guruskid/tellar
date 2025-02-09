@@ -1028,7 +1028,8 @@ class whatsappController extends Controller
                         }
                     }
                 } elseif ($whatsappapi->type == 'data') {
-                    $networkData = Dataprice::where('service_id', $whatsappapi->service_id)->first();
+                    // $networkData = Dataprice::where('service_id', $whatsappapi->service_id)->first();
+                    $networkData = Dataprice::where('service_id', $whatsappapi->service_id)->where('productCode', $whatsappapi->productCode)->first();
                     $originalAmount = $networkData->originalPrice;
                     $service_id = $networkData->service_id;
                     $requestType = $networkData->requestType;
