@@ -481,8 +481,7 @@ class telegramController extends Controller
                             $selectedData = Dataprice::where('network', 'MTN')->skip($option)->firstOrFail();
 
                             // Extract the necessary information
-                            $product = $selectedData->service_id;
-                            // $product = $selectedData->productCode;
+                            $product = $selectedData->productCode;
                             if ($telegramuser->role = 007) {
                                 $prices = $selectedData->agentPrice;
                             } else {
@@ -530,8 +529,7 @@ class telegramController extends Controller
                             $selectedData = Dataprice::where('network', 'Airtel')->skip($option)->firstOrFail();
 
                             // Extract the necessary information
-                            // $product = $selectedData->productCode;
-                            $product = $selectedData->service_id;
+                            $product = $selectedData->productCode;
                             if ($telegramuser->role = 007) {
                                 $prices = $selectedData->agentPrice;
                             } else {
@@ -579,8 +577,7 @@ class telegramController extends Controller
                             $selectedData = Dataprice::where('network', 'GLO')->skip($option)->firstOrFail();
 
                             // Extract the necessary information
-                            // $product = $selectedData->productCode;
-                            $product = $selectedData->service_id;
+                            $product = $selectedData->productCode;
                             if ($telegramuser->role = 007) {
                                 $prices = $selectedData->agentPrice;
                             } else {
@@ -627,8 +624,7 @@ class telegramController extends Controller
                             $selectedData = Dataprice::where('network', '9 Mobile')->skip($option)->firstOrFail();
 
                             // Extract the necessary information
-                            // $product = $selectedData->productCode;
-                            $product = $selectedData->service_id;
+                            $product = $selectedData->productCode;
                             if ($telegramuser->role = 007) {
                                 $prices = $selectedData->agentPrice;
                             } else {
@@ -764,8 +760,7 @@ class telegramController extends Controller
                             $selectedData = Dataprice::where('network', 'MTN')->skip($option)->firstOrFail();
 
                             // Extract the necessary information
-                            // $product = $selectedData->productCode;
-                            $product = $selectedData->service_id;
+                            $product = $selectedData->productCode;
                             if ($telegramuser->role = 007) {
                                 $prices = $selectedData->agentPrice;
                             } else {
@@ -811,8 +806,7 @@ class telegramController extends Controller
                             $selectedData = Dataprice::where('network', 'Airtel')->skip($option)->firstOrFail();
 
                             // Extract the necessary information
-                            // $product = $selectedData->productCode;
-                            $product = $selectedData->service_id;
+                            $product = $selectedData->productCode;
                             if ($telegramuser->role = 007) {
                                 $prices = $selectedData->agentPrice;
                             } else {
@@ -858,8 +852,7 @@ class telegramController extends Controller
                             $selectedData = Dataprice::where('network', 'GLO')->skip($option)->firstOrFail();
 
                             // Extract the necessary information
-                            // $product = $selectedData->productCode;
-                            $product = $selectedData->service_id;
+                            $product = $selectedData->productCode;
                             if ($telegramuser->role = 007) {
                                 $prices = $selectedData->agentPrice;
                             } else {
@@ -905,8 +898,7 @@ class telegramController extends Controller
                             $selectedData = Dataprice::where('network', '9 Mobile')->skip($option)->firstOrFail();
 
                             // Extract the necessary information
-                            // $product = $selectedData->productCode;
-                            $product = $selectedData->service_id;
+                            $product = $selectedData->productCode;
                             if ($telegramuser->role = 007) {
                                 $prices = $selectedData->agentPrice;
                             } else {
