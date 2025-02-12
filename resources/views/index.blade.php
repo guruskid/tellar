@@ -111,6 +111,8 @@
                                 @else
                                 <li class="align-items-center h-auto ms-sm-2"><a class="btn btn-sm btn-primary"
                                         href="{{Route('account')}}">Dashboard</a></li>
+                                <li class="align-items-center h-auto ms-sm-2"><a class="text-danger" href="{{URL('auth/signout')}}" title="Sign Out"><span
+                                            class="me-2"><i class="fas fa-sign-out"></i></span></a></li>
                                 @endguest
                             </ul>
                         </nav>

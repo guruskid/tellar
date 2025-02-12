@@ -207,7 +207,7 @@
                                             <thead class="table-light">
                                                 <tr>
                                                     <th>#</th>
-                                                    <th>Call Number</th>
+                                                    <th>Caller Number</th>
                                                     <th>Data Top-Up Number</th>
                                                     <th>Network Provider</th>
                                                     <th>Data Plan</th>
@@ -224,7 +224,7 @@
                                                         <td>{{ $dataDials->data_number }}</td>
                                                         <td>{{ $dataDials->network }}</td>
                                                         <td>{{ $dataDials->data_plan }}</td>
-                                                        <td>{{ $dataDials->created_at }}</td>
+                                                        <td>{{ \Carbon\Carbon::parse($dataDials->created_at)->diffForHumans() }}</td>
                                                         <td>
                                                             <button class="btn btn-danger btn-sm" onclick="deleteEntry({{ $dataDials->id }})">Delete</button>
                                                         </td>
@@ -232,18 +232,6 @@
                                                 </tbody>
                                             @endforeach
                                             @endif
-                                            {{-- <tbody id="dataDialEntries">
-                                                <tr>
-                                                    <td>1</td>
-                                                    <td>08123456789</td>
-                                                    <td>08098765432</td>
-                                                    <td>MTN</td>
-                                                    <td>1GB - ₦1,000</td>
-                                                    <td>
-                                                        <button class="btn btn-danger btn-sm" onclick="deleteEntry(1)">Delete</button>
-                                                    </td>
-                                                </tr>
-                                            </tbody> --}}
                                         </table>
                                     </div>
                                     
@@ -266,12 +254,12 @@
                                                     <form id="newDataDialForm">
                                                         <!-- Call Number Field -->
                                                         <div class="mb-3">
-                                                            <label for="modalCallNumber" class="form-label">Call Number</label>
+                                                            <label for="modalCallNumber" class="form-label">Caller Number</label>
                                                             <input 
                                                                 type="tel" 
                                                                 class="form-control" 
                                                                 id="modalCallNumber" 
-                                                                placeholder="Enter the number to call (optional)">
+                                                                placeholder="Enter the number calling from (required)">
                                                         </div>
                                                         
                                                         <!-- Data Top-Up Number Field -->
@@ -290,24 +278,36 @@
                                                             <label for="modalNetworkProvider" class="form-label">Network Provider</label>
                                                             <select id="modalNetworkProvider" class="form-select" required>
                                                                 <option value="">Select your network</option>
-                                                                <option value="MTN">MTN</option>
-                                                                <option value="Airtel">Airtel</option>
-                                                                <option value="Glo">Glo</option>
-                                                                <option value="9mobile">9mobile</option>
+                                                                @foreach (['MTN', 'Airtel', 'GLO', '9 Mobile'] as $network)
+                                                                    <option value="{{ str_replace(' ', '', $network) }}">{{ $network }}</option>
+                                                                @endforeach
                                                             </select>
                                                         </div>
                                                         
                                                         <!-- Data Plan Field -->
-                                                        <div class="mb-3">
-                                                            <label for="modalDataPlan" class="form-label">Data Plan</label>
-                                                            <select id="modalDataPlan" class="form-select" required>
-                                                                <option value="">Select a data plan</option>
-                                                                <option value="100MB">100MB - ₦100</option>
-                                                                <option value="500MB">500MB - ₦500</option>
-                                                                <option value="1GB">1GB - ₦1,000</option>
-                                                                <option value="2GB">2GB - ₦2,000</option>
+                                                        @foreach (['MTN', 'Airtel', 'GLO', '9 Mobile'] as $network)
+                                                        <div class="mb-3 data-plan-container" id="{{ str_replace(' ', '', $network) }}Data" style="display: none;">
+                                                            <label for="modalDataPlan" class="form-label">{{ $network }} Data Plan</label>
+                                                            <select id="modalDataPlan" class="form-select datanetwork-select" data-network="{{ $network }}" name="datanetwork">
+                                                                <option value="" selected disabled>Select a {{ $network }} Data Plan</option>
+                                                                @foreach($dataprice as $dataprices)
+                                                                    @if($dataprices->network == $network)
+                                                                        <option value="{{ $dataprices->datasize }}" data-service-id="{{ $dataprices->service_id }}" data-service-code="{{ $dataprices->productCode }}">
+                                                                            {{ $dataprices->datasize }} - {{ $dataprices->validity }} (&#x20A6;
+                                                                            @if(Auth::check() && Auth::user()->role == 007)
+                                                                                {{ $dataprices->agentPrice }}
+                                                                            @else
+                                                                                {{ $dataprices->price }}
+                                                                            @endif
+                                                                            )
+                                                                        </option>
+                                                                    @endif
+                                                                @endforeach
                                                             </select>
                                                         </div>
+                                                        @endforeach
+                                                        <input type="hidden" name="dataservice" id="serviceId" value="">
+                                                        <input type="hidden" name="dataproductcode" id="serviceCode" value="">
                                                     </form>
                                                 </div>
                                                 <div class="modal-footer">
@@ -404,105 +404,129 @@
     <script src="{{URL('vendor/daterangepicker/daterangepicker.js')}}"></script>
 
     <script>
-        // Save button event listener
-        document.getElementById("saveDataDialButton").addEventListener("click", function () {
-            const callNumber = document.getElementById("modalCallNumber").value || null;
-            const topUpNumber = document.getElementById("modalDataTopNumber").value;
-            const network = document.getElementById("modalNetworkProvider").value;
-            const dataPlan = document.getElementById("modalDataPlan").value;
-    
-            // Validation
-            if (!topUpNumber || !network || !dataPlan) {
-                alert("Please fill all required fields.");
-                return;
-            }
-    
-            // Send data to Laravel API
-            fetch('/account/datadial', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                },
-                body: JSON.stringify({
-                    call_number: callNumber,
-                    top_up_number: topUpNumber,
-                    network: network,
-                    data_plan: dataPlan,
-                }),
-            })
-            .then(response => {
-            if (!response.ok) {
-                return response.json().then(data => {
-                    throw new Error(data.error || 'An unexpected error occurred.');
-                });
-            }
-            return response.json();
-        })
-        .then(data => {
+        $(document).ready(function () {
+
+$("#saveDataDialButton").click(function () {
+    const callNumber = $("#modalCallNumber").val();
+    const topUpNumber = $("#modalDataTopNumber").val();
+    const network = $("#modalNetworkProvider").val();
+
+    // Get the selected data plan
+    const selectedOption = $(".data-plan-container:visible select option:selected");
+    const dataPlan = selectedOption.val();
+    const serviceId = selectedOption.data("service-id") || "";
+    const serviceCode = selectedOption.data("service-code") || "";  // Force string
+
+    $("#serviceId").val(serviceId);
+    $("#serviceCode").val(serviceCode);
+
+    // Validation
+    if (!callNumber || !topUpNumber || !network || !dataPlan) {
+        alert("Please fill all required fields.");
+        return;
+    }
+
+    // Send data to Laravel API
+    $.ajax({
+        url: "/account/datadial",
+        type: "POST",
+        contentType: "application/json",
+        headers: {
+            "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content"),
+        },
+        data: JSON.stringify({
+            call_number: callNumber,
+            top_up_number: topUpNumber,
+            network: network,
+            data_plan: dataPlan,
+            dataservice: serviceId,
+            dataproductcode: serviceCode,
+        }),
+        success: function (data) {
             alert(data.message);
 
-            // Redirect to the DataDial tab
-            window.location.href = '/account/profile#datadial';
+            // Clear form fields
+            $("#newDataDialForm")[0].reset();
+
+            $(".data-plan-container").hide();
+
+            window.location.href = "/account/profile#datadial";
             location.reload();
-        })
-        .catch(error => {
-            // Display error message
-            alert(error.message);
+        },
+        error: function (xhr) {
+            console.error("Error Response:", xhr);
+            alert("Error: " + (xhr.responseJSON?.error || xhr.statusText));
+        }
+    });
+});
+
+
+    // Activate tab on page load
+    const hash = window.location.hash;
+    if (hash) {
+        const tabTrigger = $(`a[href="${hash}"]`);
+        if (tabTrigger.length) {
+            new bootstrap.Tab(tabTrigger[0]).show();
+        }
+    }
+
+    // Attach event listeners for delete buttons
+    function attachDeleteEventListeners() {
+        $(".delete-btn").click(function () {
+            const id = $(this).data("id");
+            window.deleteEntry(id); // Call the global function
         });
-        });
-    
-        // Activate tab on page load
-        document.addEventListener("DOMContentLoaded", function () {
-            const hash = window.location.hash;
-    
-            if (hash) {
-                const tabTrigger = document.querySelector(`a[href="${hash}"]`);
-                if (tabTrigger) {
-                    const bootstrapTab = new bootstrap.Tab(tabTrigger);
-                    bootstrapTab.show();
+    }
+
+    attachDeleteEventListeners(); // Run it on page load
+
+    // Define deleteEntry as a global function
+    window.deleteEntry = function (id) {
+        if (!confirm("Are you sure you want to delete this entry?")) {
+            return;
+        }
+
+        $.ajax({
+            url: `/account/datadial/${id}`,
+            type: "DELETE",
+            contentType: "application/json",
+            headers: {
+                "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content"),
+            },
+            success: function (data) {
+                if (data.message) {
+                    alert(data.message);
+                    window.location.href = "/account/profile#datadial";
+                    location.reload();
                 }
+            },
+            error: function (xhr) {
+                console.error("Error:", xhr);
             }
-    
-            // Attach event listeners for delete buttons
-            attachDeleteEventListeners();
         });
-    
-        // Function to attach delete button event listeners
-        function attachDeleteEventListeners() {
-            document.querySelectorAll(".delete-btn").forEach(button => {
-                button.addEventListener("click", function () {
-                    const id = this.getAttribute("data-id");
-                    deleteEntry(id);
-                });
-            });
-        }
-    
-        // Function to handle delete requests
-        function deleteEntry(id) {
-            if (!confirm("Are you sure you want to delete this entry?")) {
-                return;
-            }
-    
-            fetch(`/account/datadial/${id}`, {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                },
-            })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.message) {
-                        alert(data.message);
+    };
 
+    // Event listener for network selection
+    $("#modalNetworkProvider").change(function () {
+        const selectedNetwork = $(this).val();
 
-                        window.location.href = '/account/profile#datadial';
-                        location.reload();
-                    }
-                })
-                .catch(error => console.error('Error:', error));
+        // Hide all data plan containers
+        $(".data-plan-container").hide();
+
+        // Show the selected network's data plan container
+        if (selectedNetwork) {
+            $("#" + selectedNetwork + "Data").show();
         }
+    });
+
+    // Handle selecting a data plan
+    $(".datanetwork-select").change(function () {
+        const selectedOption = $(this).find(":selected");
+        $("#serviceId").val(selectedOption.data("service-id"));
+        $("#serviceCode").val(selectedOption.data("service-code"));
+    });
+});
+
     </script>
     <script src="{{URL('js/theme.js')}}"></script>
 </body>

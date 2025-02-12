@@ -144,7 +144,8 @@ Route::get('/money', [App\Http\Controllers\transactController::class, 'money']);
 Route::any('/dataget', [App\Http\Controllers\transactController::class, 'getdata']);
 Route::any('/datalist', [App\Http\Controllers\transactController::class, 'getDataPlans']);
 Route::any('/cal', [App\Http\Controllers\transactController::class, 'cal']);
-// Route::any('/datast', [App\Http\Controllers\transactController::class, 'datastatus']);
+Route::any('/datast', [App\Http\Controllers\transactController::class, 'datastatus']);
+Route::any('/see', [App\Http\Controllers\transactController::class, 'elect']);
 
 // account route and view
 Route::middleware('auth')->group(function () {

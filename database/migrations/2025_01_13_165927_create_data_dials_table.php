@@ -14,10 +14,12 @@ return new class extends Migration
         Schema::create('data_dials', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('user_id');
-            $table->string('call_number')->unique()->nullable();
+            $table->string('call_number')->unique();
             $table->string('data_number');
             $table->string('network');
             $table->string('data_plan');
+            $table->string('dataservice');
+            $table->string('dataproductcode');
             $table->timestamps();
         });
     }

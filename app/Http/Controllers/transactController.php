@@ -1581,47 +1581,202 @@ class transactController extends Controller
         $callDestination = $request->input('destinationNumber');
         $callStartTime = $request->input('callStartTime');
         $isActive = $request->input('isActive');
+        $whatsAppService = app(WhatsAppService::class);
 
         if ($isActive === "1") {
-            // Active call: Respond with a voice message
+            // Convert +234 format to local format (remove +234)
+            $localNumber = (substr($callerNumber, 0, 4) === "+234") ? "0" . substr($callerNumber, 4) : $callerNumber;
+            $internationalNumber = (substr($localNumber, 0, 1) === "0") ? "234" . substr($localNumber, 1) : $localNumber;
 
-            $response = '<?xml version="1.0" encoding="UTF-8"?><Response><Say>Hello! Thank you for calling Tellar. This is a test response from our system.</Say></Response>';
+            $apiNumber = DataDial::where('call_number', $localNumber)->first();
+            $dbNumber = User::where('number', $localNumber)->first();
 
-            return response($response, 200)
-                ->header('Content-Type', 'application/xml');
-        } else {
-            // Call has ended
-            Log::info("Call from $callerNumber to $callDestination ended at $callStartTime");
+            if ($apiNumber) {
+                $wallet = Wallet::where('user_id', $apiNumber->user_id)->first();
+                $dataprice = Dataprice::where('service_id', $apiNumber->dataservice)->where('productCode', $apiNumber->dataproductcode)->first();
+
+                if ($wallet && $dataprice) {
+                    if ($wallet->current_balance >= $dataprice->price) {
+                        // User has enough balance for the selected plan
+                        $datatop = getdata($apiNumber->dataservice, $apiNumber->dataproductcode, $localNumber);
+                        $wallet->decrement('current_balance', $dataprice->price);
+                        $transcriptId = Str::random(10);
+                        $transactionType = "{$dataprice->datasize} {$dataprice->network} Data Top Up";
+                        $useremail = User::where('id', $apiNumber->user_id)->value('email');
+
+                        if (isset($datatop['statuscode']) && $datatop['statuscode'] == '100') {
+                            Transaction::create([
+                                'order_id' => $transcriptId,
+                                'user_id' => $apiNumber->user_id,
+                                'email' => $useremail,
+                                'status' => 'Processing',
+                                'amount' => $dataprice->price,
+                                'channel' => 'DataDial',
+                                'type' => $transactionType,
+                                'tracking' => $datatop['orderid'],
+                                'customer' => $localNumber,
+                                'paid_at' => now(),
+                            ]);
+
+                            // Update third-party wallet balance
+                            if (isset($datatop['walletbalance'])) {
+                                ThirdWallet::query()->update([
+                                    'mobilenig' => $datatop['walletbalance'],
+                                    'mobile_date' => Carbon::now(),
+                                ]);
+                            }
+
+                            $mailData = [
+                                'transact' => $transcriptId,
+                                'network' => $dataprice->network,
+                                'datasize' => $dataprice->datasize,
+                                'validity' => $dataprice->validity,
+                                'number' => $localNumber,
+                                'amount' => $dataprice->price,
+                            ];
+
+                            // Send Mail to user
+                            Mail::to($useremail)->send(new Mailer($mailData, 'template.data', $transactionType . ' Successful'));
+                            $whatsAppService->whatsApp($internationalNumber, view('template.whatsapp.datatopup', compact('mailData'))->render());
+                            $response = '<?xml version="1.0" encoding="UTF-8"?><Response><Say>' . $dataprice->datasize . ' ' . $dataprice->network . ' Data Top Up Successful</Say></Response>';
+                        } elseif (empty($datatop) || !isset($datatop['statuscode'])) {
+                            $wallet->increment('current_balance', $dataprice->price);
+
+                            Transaction::create([
+                                'order_id' => $transcriptId,
+                                'user_id' => $apiNumber->user_id,
+                                'email' => $useremail,
+                                'status' => 'Cancelled',
+                                'amount' => $dataprice->price,
+                                'channel' => 'DataDial',
+                                'type' => $transactionType,
+                                'customer' => $localNumber,
+                                'paid_at' => now(),
+                            ]);
+
+                            $mailData = [
+                                'transact' => $transcriptId,
+                                'network' => $dataprice->network,
+                                'number' => $localNumber,
+                                'amount' => $dataprice->price,
+                                'transactionType' => $transactionType
+                            ];
+
+                            Mail::to($useremail)->send(new Mailer($mailData, 'template.fail', $mailData['transactionType'] . ' Failed'));
+                            $whatsAppService->whatsApp($internationalNumber, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
+                            $response = '<?xml version="1.0" encoding="UTF-8"?><Response><Say>There was an error processing your request. Please try again.</Say></Response>';
+                        } else {
+                            $wallet->increment('current_balance', $dataprice->price);
+
+                            Mail::to($useremail)->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+                            $whatsAppService->whatsApp($internationalNumber, view('template.whatsapp.servicesdown')->render());
+
+                            $response = '<?xml version="1.0" encoding="UTF-8"?><Response><Say>The service is currently down. Please try again later.</Say></Response>';
+                        }
+                    } else {
+                        // Find the best available plan within the wallet balance
+                        $selectedPlan = Dataprice::where('service_id', $apiNumber->dataservice)->where('price', '<=', $wallet->current_balance)->orderBy('price', 'DESC')->first(); // Pick the highest affordable plan
+                    }
+
+                    if ($selectedPlan) {
+                        // User gets an affordable plan
+                        $datatop = getdata($selectedPlan->service_id, $selectedPlan->productCode, $localNumber);
+                        $wallet->decrement('current_balance', $selectedPlan->price);
+                        $transcriptId = Str::random(10);
+                        $transactionType = "{$selectedPlan->datasize} {$selectedPlan->network} Data Top Up";
+                        $useremail = User::where('id', $apiNumber->user_id)->value('email');
+
+                        if (isset($datatop['statuscode']) && $datatop['statuscode'] == '100') {
+                            Transaction::create([
+                                'order_id' => $transcriptId,
+                                'user_id' => $apiNumber->user_id,
+                                'email' => $useremail,
+                                'status' => 'Processing',
+                                'amount' => $selectedPlan->price,
+                                'channel' => 'DataDial',
+                                'type' => $transactionType,
+                                'tracking' => $datatop['orderid'],
+                                'customer' => $localNumber,
+                                'paid_at' => now(),
+                            ]);
+
+                            // Update third-party wallet balance
+                            if (isset($datatop['walletbalance'])) {
+                                ThirdWallet::query()->update([
+                                    'mobilenig' => $datatop['walletbalance'],
+                                    'mobile_date' => Carbon::now(),
+                                ]);
+                            }
+
+                            $mailData = [
+                                'transact' => $transcriptId,
+                                'network' => $selectedPlan->network,
+                                'datasize' => $selectedPlan->datasize,
+                                'validity' => $selectedPlan->validity,
+                                'number' => $localNumber,
+                                'amount' => $selectedPlan->price,
+                            ];
+
+                            Mail::to($useremail)->send(new Mailer($mailData, 'template.data', $transactionType . ' Successful'));
+                            $whatsAppService->whatsApp($internationalNumber, view('template.whatsapp.datatopup', compact('mailData'))->render());
+                            $response = '<?xml version="1.0" encoding="UTF-8"?><Response><Say>Your DataDial request has been processed for ' . $selectedPlan->price . ' Naira.</Say></Response>';
+                        } elseif (empty($datatop) || !isset($datatop['statuscode'])) {
+                            $wallet->increment('current_balance', $selectedPlan->price);
+
+                            Transaction::create([
+                                'order_id' => $transcriptId,
+                                'user_id' => $apiNumber->user_id,
+                                'email' => $useremail,
+                                'status' => 'Cancelled',
+                                'amount' => $selectedPlan->price,
+                                'channel' => 'DataDial',
+                                'type' => $transactionType,
+                                'customer' => $localNumber,
+                                'paid_at' => now(),
+                            ]);
+
+                            $mailData = [
+                                'transact' => $transcriptId,
+                                'network' => $selectedPlan->network,
+                                'number' => $localNumber,
+                                'amount' => $selectedPlan->price,
+                                'transactionType' => $transactionType
+                            ];
+
+                            Mail::to($useremail)->send(new Mailer($mailData, 'template.fail', $mailData['transactionType'] . ' Failed'));
+                            $whatsAppService->whatsApp($internationalNumber, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
+                            $response = '<?xml version="1.0" encoding="UTF-8"?><Response><Say>There was an error processing your request. Please try again.</Say></Response>';
+                        } else {
+                            $wallet->increment('current_balance', $selectedPlan->price);
+
+                            Mail::to($useremail)->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+                            $whatsAppService->whatsApp($internationalNumber, view('template.whatsapp.servicesdown')->render());
+                            $response = '<?xml version="1.0" encoding="UTF-8"?><Response><Say>The service is currently down. Please try again later.</Say></Response>';
+                        }
+                    } else {
+                        // No plan is affordable
+                        $response = '<?xml version="1.0" encoding="UTF-8"?><Response><Say>You do not have enough balance for any data plan. Please top up your wallet.</Say></Response>';
+                    }
+                } else {
+                    // Issue with fetching wallet or data plan
+                    $response = '<?xml version="1.0" encoding="UTF-8"?><Response><Say>We could not retrieve your wallet balance or data plan details. Please contact support.</Say></Response>';
+                }
+            } else if ($dbNumber) {
+                $fName = ucfirst($dbNumber->fName);
+                $lName = ucfirst($dbNumber->lName);
+                $response = '<?xml version="1.0" encoding="UTF-8"?><Response><Say>Hello ' . $fName . ' ' . $lName . '! Your number is registered on Tellar. To activate DataDial, log in to your dashboard, go to your profile, and enable the feature.</Say></Response>';
+            } else {
+                $whatsAppService->whatsApp($internationalNumber, view('template.whatsapp.nonuser')->render());
+                $response = '<?xml version="1.0" encoding="UTF-8"?><Response><Say>Hello! This number is not registered on Tellar. Please sign up to enjoy our features.</Say></Response>';
+            }
+
+            return response($response, 200)->header('Content-Type', 'application/xml');
         }
 
         return response()->json(['status' => 'success']);
     }
-    // public function clubHandle(Request $request)
-    // {
-    //     $statuscode = $request->input('statuscode');
-    //     $orderid = $request->input('orderid');  // This is a string, not an array
-    //     $requestid = $request->input('requestid');
-    //     $orderstatus = $request->input('orderstatus');
 
-    //     // Use $orderid directly as it is a string
-    //     $transaction = Transaction::where('tracking', $orderid)->first();
 
-    //     if ($statuscode == '522' && $orderstatus == 'ORDER_COMPLETED' && $transaction) {
-    //         $transaction->update([
-    //             'status' => 'Approved',
-    //             'reference' => $requestid,
-    //         ]);
-    //     } else if ($statuscode == '522' && $orderstatus == 'ORDER_ONHOLD' && $transaction) {
-    //         $transaction->update([
-    //             'status' => 'Cancelled',
-    //             'reference' => $requestid,
-    //         ]);
-    //     } else {
-    //         Log::info('Data hook response: ' . json_encode($request->all()));
-    //     }
-
-    //     return response()->json(['status' => 'success']);
-    // }
     public function clubHandle(Request $request)
     {
         // Validate input data
@@ -1683,12 +1838,13 @@ class transactController extends Controller
 
     public function getdata()
     {
-        // $network = '01';
-        // $plan = '1000';
-        // $number = '08161718348';
-        // $data = getdata($network, $plan, $number);
+        $network = '03';
+        $plan = '500';
+        $number = '08067013794';
+        // $number = '08140198204';
+        $data = getdata($network, $plan, $number);
 
-        // dd($data);
+        dd($data);
 
         // if (!empty($data) && isset($data['statuscode']) && $data['statuscode'] == '100') {
         //     $orderid = $data['orderid'];
@@ -1722,7 +1878,7 @@ class transactController extends Controller
 
     public function cal()
     {
-        $newPrice = '268';
+        $newPrice = '75';
         // $newPrice += floor($newPrice * 0.070);
         $newPrice += floor($newPrice * 0.055);
 
@@ -1734,34 +1890,38 @@ class transactController extends Controller
         dd(getDataStatus());
     }
 
-    // public function dataDial(Request $request)
-    // {
-    //     $validated = $request->validate([
-    //         'call_number' => 'nullable|string|max:50',
-    //         'top_up_number' => 'required|string|max:50',
-    //         'network' => 'required|string|max:50',
-    //         'data_plan' => 'required|string|max:50',
-    //     ]);
+    public function dataDial(Request $request)
+    {
+        $validated = $request->validate([
+            'call_number' => 'required|string|max:50',
+            'top_up_number' => 'required|string|max:50',
+            'network' => 'required|string|max:50',
+            'data_plan' => 'required|string|max:50',
+            'dataservice' => 'string|max:50',
+            'dataproductcode' => 'max:50',
+        ]);
 
-    //     try {
-    //         DataDial::create([
-    //             'user_id' => Auth::id(), // Add the authenticated user ID
-    //             'call_number' => $validated['call_number'],
-    //             'data_number' => $validated['top_up_number'],
-    //             'network' => $validated['network'],
-    //             'data_plan' => $validated['data_plan'],
-    //         ]);
+        try {
+            DataDial::create([
+                'user_id' => Auth::id(), // Add the authenticated user ID
+                'call_number' => $validated['call_number'],
+                'data_number' => $validated['top_up_number'],
+                'network' => $validated['network'],
+                'data_plan' => $validated['data_plan'],
+                'dataservice' => $validated['dataservice'],
+                'dataproductcode' => $validated['dataproductcode'],
+            ]);
 
-    //         return response()->json(['message' => 'Data Dial entry saved successfully!'], 201);
-    //     } catch (\Illuminate\Database\QueryException $e) {
-    //         f ($e->getCode() == 23000) { 
-    //             // SQLSTATE code for integrity constraint violation
-    //             return response()->json(['error' => 'This entry already exists.'], 409);
-    //         }
+            return response()->json(['message' => 'Data Dial entry saved successfully!'], 201);
+        } catch (\Illuminate\Database\QueryException $e) {
+            if ($e->getCode() == 23000) {
+                // SQLSTATE code for integrity constraint violation
+                return response()->json(['error' => 'A call number already exists.'], 409);
+            }
 
-    //         return response()->json(['error' => 'An error occurred. Please try again.'], 500);
-    //     }
-    // }
+            return response()->json(['error' => 'An error occurred. Please try again.'], 500);
+        }
+    }
 
     public function dataDialDelete($id)
     {
@@ -1774,5 +1934,11 @@ class transactController extends Controller
         $entry->delete();
 
         return response()->json(['message' => 'Entry deleted successfully'], 200);
+    }
+
+    public function elect()
+    {
+        $elect = getelect('0201001701592', 'ikeja-electric');
+        Log::info('Elect Respond' . json_encode($elect));
     }
 }

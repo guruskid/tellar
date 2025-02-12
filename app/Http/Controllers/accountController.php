@@ -11,6 +11,7 @@ use App\Models\Dataprice;
 use App\Models\DataDial;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -104,7 +105,11 @@ class accountController extends Controller
             // DataDial
             $dataDial = DataDial::where('user_id', Auth::user()->id)->orderBy('created_at', 'desc')->get();
 
-            return view('account.profile', compact('dataDial'));
+            $dataprice = Cache::remember('dataprice', 60, function () {
+                return Dataprice::all();
+            });
+
+            return view('account.profile', compact('dataDial', 'dataprice'));
         } else {
             return redirect()->route('signin')->with('error', 'Please log in to access your account.');
         }

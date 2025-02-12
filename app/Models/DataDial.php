@@ -12,5 +12,7 @@ class DataDial extends Model
         'data_number',
         'network',
         'data_plan',
+        'dataservice',
+        'dataproductcode',
     ];
 }
