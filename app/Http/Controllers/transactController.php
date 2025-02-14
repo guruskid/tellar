@@ -528,7 +528,7 @@ class transactController extends Controller
                             return view('settle.payment-success', compact('transactionDetails'));
                         } elseif ($metadataChannel == 'data') {
                             // Data purchase
-                            $dataprice = Dataprice::where('service_id', $transactionDetails['service'])->first();
+                            $dataprice = Dataprice::where('service_id', $transactionDetails['service'])->where('productCode', $transactionDetails['network'])->first();
 
                             if ($dataprice) {
                                 $mailData = [
@@ -912,7 +912,7 @@ class transactController extends Controller
                     if (!$existingTransaction) {
                         if ($transactionDetails['channel'] === 'data') {
                             // Data channel logic
-                            $dataprice = Dataprice::where('service_id', $transactionDetails['service'])->first();
+                            $dataprice = Dataprice::where('service_id', $transactionDetails['service'])->where('productCode', $transactionDetails['network'])->first();
 
                             // Proceed with data logic...
                             if ($dataprice) {
@@ -1142,7 +1142,7 @@ class transactController extends Controller
 
                     if (!$existingTransaction) {
                         if ($transactionDetails['channel'] === 'data') {
-                            $dataprice = Dataprice::where('service_id', $transactionDetails['service'])->first();
+                            $dataprice = Dataprice::where('service_id', $transactionDetails['service'])->where('productCode', $transactionDetails['network'])->first();
 
                             $mailData = [
                                 'transact' => $transactionDetails['order_id'],
