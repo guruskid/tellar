@@ -98,7 +98,7 @@ class transactController extends Controller
             // Decrypt the network and fetch Dataprice record
             // $decryptedNetwork = Crypt::decrypt($dataNetwork);
             // $dataprice = Dataprice::where('productCode', $decryptedNetwork)->first();
-            $dataprice = Dataprice::where('productCode', Crypt::decrypt($dataNetwork))->first();
+            $dataprice = Dataprice::where('service_id', $dataService)->where('productCode', Crypt::decrypt($dataNetwork))->first();
 
             if (!$dataprice) {
                 return view('settle.servicesdown');
@@ -106,9 +106,9 @@ class transactController extends Controller
 
             // $provider = $dataprice->network ?? 'Unknown';
             // $datasize = $dataprice->datasize ?? 'Unknown';
-            $prov = Dataprice::where('service_id', $dataService)->first();
-            $provider = $prov->network;
-            $datasize = $prov->datasize;
+            // $prov = Dataprice::where('service_id', $dataService)->first();
+            $provider = $dataprice->network;
+            $datasize = $dataprice->datasize;
 
             if (Auth::check()) {
                 $user = Auth::user();
