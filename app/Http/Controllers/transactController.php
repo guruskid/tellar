@@ -64,13 +64,16 @@ class transactController extends Controller
             $dataAmount = $request->input('dataamount');
             $dataEmail = $request->input('dataemail');
 
-            $dataNetworkName = DataPrice::where('service_id', $dataService)->value('network');
+            // $dataNetworkName = DataPrice::where('service_id', $dataService)->value('network');
+            $Dataquery = DataPrice::where('service_id', $dataService)->where('productCode', Crypt::decrypt($dataNetwork))->first();
+            $dataNetworkName = $Dataquery->network;
+            $dataSize = $Dataquery->datasize . ' ' . $Dataquery->validity;
 
             if ($dataNetwork == null || $dataNumber == null || $dataAmount == null || $dataEmail == null) {
                 return redirect()->back();
             }
 
-            return view('settle.data-order', compact('dataNetwork', 'dataNumber', 'dataService', 'dataAmount', 'dataEmail', 'dataNetworkName'));
+            return view('settle.data-order', compact('dataNetwork', 'dataNumber', 'dataService', 'dataAmount', 'dataEmail', 'dataNetworkName', 'dataSize'));
         } elseif ($type == 'electricity') {
             $meternumber = $request->input('meterNumber');
             $electricamount = $request->input('electricamount');
@@ -922,7 +925,7 @@ class transactController extends Controller
                                     'amount' => $transactionData['amount'],
                                     'datasize' => $dataprice->datasize,
                                     'validity' => $dataprice->validity,
-                                    'number' => $transactionData['customer'],
+                                    'number' => $transactionData['number'],
                                 ];
 
                                 $service_id = $dataprice->service_id;

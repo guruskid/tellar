@@ -139,8 +139,8 @@
                 <p class="col-sm text-sm-end fw-500">Mobile top-up</p>
               </div> --}}
                                 <div class="row">
-                                    <p class="col-sm text-muted mb-0 mb-sm-3">Validity:</p>
-                                    <p class="col-sm text-sm-end fw-500">30 Days</p>
+                                    <p class="col-sm text-muted mb-0 mb-sm-3">Plan:</p>
+                                    <p class="col-sm text-sm-end fw-500">{{$dataSize}}</p>
                                 </div>
                                 <div class="row">
                                     <p class="col-sm text-muted mb-0 mb-sm-3">Amount:</p>
