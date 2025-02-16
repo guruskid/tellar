@@ -67,7 +67,11 @@ class transactController extends Controller
             $dataNetworkName = DataPrice::where('service_id', $dataService)->value('network');
             $Dataquery = DataPrice::where('service_id', $dataService)->where('productCode', Crypt::decrypt($dataNetwork))->first();
             // $dataNetworkName = $Dataquery->network;
-            $dataSize = $Dataquery->datasize . ' ' . $Dataquery->validity;
+            if ($Dataquery) {
+                $dataSize = $Dataquery->datasize . ' ' . $Dataquery->validity;
+            } else {
+                $dataSize = "30 Days Validity"; // Default value or error handling
+            }
 
             if ($dataNetwork == null || $dataNumber == null || $dataAmount == null || $dataEmail == null) {
                 return redirect()->back();
