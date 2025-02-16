@@ -64,9 +64,9 @@ class transactController extends Controller
             $dataAmount = $request->input('dataamount');
             $dataEmail = $request->input('dataemail');
 
-            // $dataNetworkName = DataPrice::where('service_id', $dataService)->value('network');
+            $dataNetworkName = DataPrice::where('service_id', $dataService)->value('network');
             $Dataquery = DataPrice::where('service_id', $dataService)->where('productCode', Crypt::decrypt($dataNetwork))->first();
-            $dataNetworkName = $Dataquery->network;
+            // $dataNetworkName = $Dataquery->network;
             $dataSize = $Dataquery->datasize . ' ' . $Dataquery->validity;
 
             if ($dataNetwork == null || $dataNumber == null || $dataAmount == null || $dataEmail == null) {
@@ -925,7 +925,7 @@ class transactController extends Controller
                                     'amount' => $transactionData['amount'],
                                     'datasize' => $dataprice->datasize,
                                     'validity' => $dataprice->validity,
-                                    'number' => $transactionData['number'],
+                                    'number' => $transactionDetails['number'],
                                 ];
 
                                 $service_id = $dataprice->service_id;
@@ -1841,9 +1841,9 @@ class transactController extends Controller
 
     public function getdata()
     {
-        $network = '03';
-        $plan = '500';
-        $number = '08067013794';
+        $network = '01';
+        $plan = '2000';
+        $number = '';
         // $number = '08140198204';
         $data = getdata($network, $plan, $number);
 
