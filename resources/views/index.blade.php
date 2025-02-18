@@ -30,6 +30,18 @@
         .brand-image {
             transition: opacity 0.3s ease-in-out;
         }
+
+        .supported-services-carousel .item img {
+        max-width: 100px; /* Moderate size */
+        max-height: 100px;
+        margin: auto;
+        object-fit: contain;
+        transition: transform 0.3s ease-in-out;
+    }
+
+    .supported-services-carousel .item:hover img {
+        transform: scale(1.1); /* Smooth hover effect */
+    }
     </style>
 
 </head>
@@ -667,30 +679,24 @@
     ============================================= -->
             <div class="section">
                 <div class="container">
-                    <div class="owl-carousel owl-theme" data-autoplay="true" data-loop="true" data-margin="50"
+                    <h3 class="text-center mb-4">Our Supported Services</h3>
+                    <div class="owl-carousel owl-theme supported-services-carousel" data-autoplay="true" data-loop="true" data-margin="20"
                         data-items-xs="2" data-items-sm="3" data-items-md="4" data-items-lg="6">
-                        <div class="item"><a href="#"><img class="img-fluid"
-                                    src="{{URL('images/brands/operator/mtn.png')}}" alt="MTN" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid"
-                                    src="{{URL('images/brands/operator/9mobile.png')}}" alt="9 Mobile" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid"
-                                    src="{{URL('images/brands/operator/airtel1.png')}}" alt="Airtel" /></a></div>
-                        <div class="item"><a href="#"><img class="img-fluid"
-                                    src="{{URL('images/brands/operator/glo.png')}}" alt="Glo" /></a></div>
-                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/dstv.png')}}" alt="DSTV" /></a></div> --}}
-                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/gotv.png')}}" alt="GOTV" /></a></div> --}}
-                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/Startimes.png')}}" alt="Startimes" /></a></div> --}}
-                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/JED.png')}}" alt="JED" /></a></div> --}}
-                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/KAEDCO.png')}}" alt="KAEDCO" /></a></div> --}}
-                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/KEDCO.png')}}" alt="KEDCO" /></a></div> --}}
+                        
+                        <!-- Mobile Networks -->
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/mtn.png')}}" alt="MTN" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/9mobile.png')}}" alt="9Mobile" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/airtel1.png')}}" alt="Airtel" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/glo.png')}}" alt="Glo" /></a></div>
+            
+                        <!-- Electricity Providers -->
                         <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/PHED.png')}}" alt="PHED" /></a></div>
-                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/IKEDC.png')}}" alt="IKEDC" /></a></div> --}}
-                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/AEDC.png')}}" alt="AEDC" /></a></div> --}}
-                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/EEDC.png')}}" alt="EEDC" /></a></div> --}}
-                        {{-- <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/IBEDC.png')}}" alt="IBEDC" /></a></div> --}}
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/AEDC.png')}}" alt="AEDC" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/KEDCO.png')}}" alt="KEDCO" /></a></div>
+                        <div class="item"><a href="#"><img class="img-fluid" src="{{URL('images/brands/operator/EEDC.png')}}" alt="EEDC" /></a></div>
                     </div>
                 </div>
-            </div>
+            </div>  
             <!-- Partners end -->
 
         </div>
@@ -704,30 +710,29 @@
                     <div class="row g-4">
                         <div class="col-sm-6 col-md-4">
                             <div class="featured-box border bg-white rounded style-3">
-                                <div class="featured-box-icon h-100 border-end"> <i class="fas fa-lock"></i> </div>
-                                <h4 class="mt-3">Secure Payments</h4>
-                                <p class="text-muted">Moving your card details to a much more secured place.</p>
+                                <div class="featured-box-icon h-100 border-end"> <i class="fas fa-shield-alt"></i> </div>
+                                <h4 class="mt-3">Secure Transactions</h4>
+                                <p class="text-muted">Your payments and wallet funds are protected with top-tier security.</p>
                             </div>
                         </div>
                         <div class="col-sm-6 col-md-4">
                             <div class="featured-box border bg-white rounded style-3">
-                                <div class="featured-box-icon h-100 border-end"> <i class="fas fa-thumbs-up"></i> </div>
-                                <h4 class="mt-3">Trust pay</h4>
-                                <p class="text-muted">100% Payment Protection. Easy Return Policy.</p>
+                                <div class="featured-box-icon h-100 border-end"> <i class="fas fa-bolt"></i> </div>
+                                <h4 class="mt-3">Instant Top-ups</h4>
+                                <p class="text-muted">Airtime, data, and electricity payments processed in seconds.</p>
                             </div>
                         </div>
                         <div class="col-sm-6 col-md-4">
                             <div class="featured-box border bg-white rounded style-3">
-                                <div class="featured-box-icon h-100 border-end"> <i class="far fa-life-ring"></i> </div>
-                                <h4 class="mt-3">24X7 Support</h4>
-                                <p class="text-muted">We're here to help. Have a query and need help ? <a
-                                        href="{{URL('/support')}}">Click
-                                        here</a></p>
+                                <div class="featured-box-icon h-100 border-end"> <i class="fas fa-headset"></i> </div>
+                                <h4 class="mt-3">24/7 Support</h4>
+                                <p class="text-muted">Need help? Our team is always available. <a href="{{URL('/support')}}">Contact us</a>.</p>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
+            
             <div class="container">
                 <div class="footer-copyright">
                     <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
