@@ -63,6 +63,9 @@ Route::get('/', [App\Http\Controllers\Index::class, 'index'])->name('home');
 Route::get('/datadial', function () {
     return view('datadial');
 });
+Route::get('/datapin', function () {
+    return view('datapin');
+});
 Route::get('/price', [App\Http\Controllers\Index::class, 'getPrice']);
 
 // Sign In Routes...
@@ -128,7 +131,7 @@ Route::get('airtime-payment-success', [App\Http\Controllers\transactController::
 
 // data route and view
 Route::get('data', [App\Http\Controllers\transactController::class, 'showOrder'])->name('data')->defaults('type', 'data');
-Route::any('data-pay/{number}/{network}/{amount}/{email}/{id}', [App\Http\Controllers\transactController::class, 'processData'])->name('data-pay');
+Route::any('data-pay/{number}/{network}/{amount}/{email}/{services}', [App\Http\Controllers\transactController::class, 'processData'])->name('data-pay');
 Route::get('data-payment-success', [App\Http\Controllers\transactController::class, 'showDataPaymentSuccess']);
 
 // Electricity route and view
