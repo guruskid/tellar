@@ -297,7 +297,7 @@ class whatsappController extends Controller
                 }
             } elseif (in_array($message, ['23', '24', '25', '26', '27', '28', '29', '30', '31', '32']) && $whatsappapi && $whatsappapi->choice && $whatsappapi->whatsappNumber === $number && $whatsappapi->type === 'data' && $whatsappapi->responseChoice === 'self') {
                 if ($whatsappapi->network === 'MTN') {
-                    if ($message >= 23 && $message <= 27) {
+                    if ($message >= 23 && $message <= 28) {
                         // Calculate the index of the network data array
                         $option = $message - 23; // Adjust the index to start from 0
 
@@ -340,7 +340,7 @@ class whatsappController extends Controller
                         return;
                     }
                 } elseif ($whatsappapi->network === 'Airtel') {
-                    if ($message >= 23 && $message <= 28) {
+                    if ($message >= 23 && $message <= 29) {
                         // Calculate the index of the network data array
                         $option = $message - 23; // Adjust the index to start from 0
 
@@ -383,7 +383,7 @@ class whatsappController extends Controller
                         return;
                     }
                 } elseif ($whatsappapi->network === 'GLO') {
-                    if ($message >= 23 && $message <= 27) {
+                    if ($message >= 23 && $message <= 28) {
                         // Calculate the index of the network data array
                         $option = $message - 23; // Adjust the index to start from 0
 
@@ -426,7 +426,7 @@ class whatsappController extends Controller
                         return;
                     }
                 } elseif ($whatsappapi->network === '9 Mobile') { // Corrected network name
-                    if ($message >= 23 && $message <= 31) {
+                    if ($message >= 23 && $message <= 32) {
                         // Calculate the index of the network data array
                         $option = $message - 23; // Adjust the index to start from 0
 
