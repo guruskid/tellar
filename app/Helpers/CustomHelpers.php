@@ -172,13 +172,28 @@ if (!function_exists('getDataPlans')) {
     {
         $url = env('CLUBKONNECT_URL') . '/APIDatabundlePlansV2.asp';
 
-        $response = Http::withHeaders([
-            'Content-Type' => 'application/json',
-        ])->get($url, [
-            'UserID' => env('CLUBKONNECT_USER_ID'), // Replace with your actual UserID or ensure it's in the .env file
-        ]);
+        try {
+            $response = Http::withHeaders([
+                'Content-Type' => 'application/json',
+            ])->timeout(30)->get($url, [
+                'UserID' => env('CLUBKONNECT_USER_ID'),
+            ]);
 
-        return $response->json();
+            // Check if response is valid JSON
+            $data = $response->json();
+
+            if (!$data) {
+                throw new \Exception('Invalid JSON response received');
+            }
+
+            return $data;
+        } catch (\Illuminate\Http\Client\RequestException $e) {
+            return ['error' => 'HTTP request failed: ' . $e->getMessage()];
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            return ['error' => 'Connection error: ' . $e->getMessage()];
+        } catch (\Exception $e) {
+            return ['error' => 'Unexpected error: ' . $e->getMessage()];
+        }
     }
 }
 if (!function_exists('getdata')) {
@@ -186,52 +201,64 @@ if (!function_exists('getdata')) {
     {
         $url = env('CLUBKONNECT_URL') . '/APIDatabundleV1.asp';
         $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdHis');
-        // $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdH') . '_tellar_' . Str::random(5);
 
-        $response = Http::withHeaders([
-            'Content-Type' => 'application/json',
-        ])->get($url, [
-            'UserID' => env('CLUBKONNECT_USER_ID'), // Replace with your actual UserID or ensure it's in the .env file
-            'APIKey' => env('CLUBKONNECT_API_KEY'), // Replace with your actual APIKey or ensure it's in the .env file
-            'MobileNetwork' => $datanetwork,
-            'DataPlan' => $dataplan,
-            'MobileNumber' => $datanumber,
-            'RequestID' => $transcriptId,
-            'CallBackURL' => env('APP_URL') . '/club/webhook',
-        ]);
+        try {
+            $response = Http::withHeaders([
+                'Content-Type' => 'application/json',
+            ])->timeout(30)->get($url, [
+                'UserID' => env('CLUBKONNECT_USER_ID'),
+                'APIKey' => env('CLUBKONNECT_API_KEY'),
+                'MobileNetwork' => $datanetwork,
+                'DataPlan' => $dataplan,
+                'MobileNumber' => $datanumber,
+                'RequestID' => $transcriptId,
+                'CallBackURL' => env('APP_URL') . '/club/webhook',
+            ]);
 
-        // Log the response for debugging
-        // Log::info('Data Plans Response:', [
-        //     'status' => $response->status(),
-        //     'body' => $response->body(),
-        // ]);
+            // Check if response is valid JSON
+            $data = $response->json();
 
+            if (!$data) {
+                throw new \Exception('Invalid JSON response received');
+            }
 
-        return $response->json();
-
-        // // Handle failed request
-        // return [
-        //     'error' => true,
-        //     'status' => $response->status(),
-        //     'message' => 'Request failed',
-        //     'details' => $response->body(),
-        // ];
+            return $data;
+        } catch (\Illuminate\Http\Client\RequestException $e) {
+            return ['error' => 'HTTP request failed: ' . $e->getMessage()];
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            return ['error' => 'Connection error: ' . $e->getMessage()];
+        } catch (\Exception $e) {
+            return ['error' => 'Unexpected error: ' . $e->getMessage()];
+        }
     }
 }
 
 if (!function_exists('getDataStatus')) {
+
     function getDataStatus()
     {
         $url = env('CLUBKONNECT_URL') . '/APIQueryV1.asp';
 
-        $response = Http::withHeaders([
-            'Content-Type' => 'application/json',
-        ])->get($url, [
-            'UserID' => env('CLUBKONNECT_USER_ID'), // Replace with your actual UserID or ensure it's in the .env file
-            'APIKey' => env('CLUBKONNECT_API_KEY'), // Replace with your actual UserID or ensure it's in the .env file
-            'OrderID' => '6666959968', // Replace with your actual UserID or ensure it's in the .env file
-        ]);
+        try {
+            $response = Http::withHeaders([
+                'Content-Type' => 'application/json',
+            ])->timeout(30) // Set a timeout limit (30 seconds)
+                ->get($url, [
+                    'UserID' => env('CLUBKONNECT_USER_ID'),
+                    'APIKey' => env('CLUBKONNECT_API_KEY'),
+                    'OrderID' => '20250221223619',
+                ]);
 
-        return $response->json();
+            // If response is successful, return JSON
+            if ($response->successful()) {
+                return $response->json();
+            } else {
+                return ['error' => 'API request failed with status ' . $response->status()];
+            }
+        } catch (\Illuminate\Http\Client\RequestException $e) {
+            return ['error' => 'cURL error: ' . $e->getMessage()];
+        } catch (\Exception $e) {
+            return ['error' => 'Unexpected error: ' . $e->getMessage()];
+        }
     }
 }
