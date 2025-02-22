@@ -1466,6 +1466,17 @@ class telegramController extends Controller
                                 //     ]);
                                 //     $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
                                 // }
+                            } elseif (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
+                                // Wallet Increase
+                                $wallet->increment('current_balance', $price);
+                                // End user session
+                                TelegramApi::where('telegram_username', $username)->delete();
+
+                                Telegram::sendMessage([
+                                    'chat_id' => $chatId,
+                                    'text' => view('template.telegram.servicesdown')->render(),
+                                ]);
+                                $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.servicesdown')->render());
                             } else {
                                 // Wallet Increase
                                 $wallet->increment('current_balance', $price);
