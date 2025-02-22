@@ -590,12 +590,10 @@ class transactController extends Controller
                                             $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                             Transaction::create($transactionData);
                                             Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
-
-                                            return view('settle.servicesdown');
                                         }
 
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
-                                        return view('settle.payment-failure', compact('transactionDetails'));
+                                        return view('settle.servicesdown');
                                     }
 
                                     Log::error("Data transaction failed: ", $data);
@@ -637,13 +635,12 @@ class transactController extends Controller
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
                                         Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
-                                        return view('settle.servicesdown');
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
 
                                     // Show payment failure view
-                                    return view('settle.payment-failure', compact('transactionDetails'));
+                                    return view('settle.servicesdown');
                                 }
                             }
                         } elseif ($metadataChannel == 'airtime') {
@@ -698,13 +695,12 @@ class transactController extends Controller
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
                                         Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
-                                        return view('settle.servicesdown');
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
 
                                     // Show payment failure view
-                                    return view('settle.payment-failure', compact('transactionDetails'));
+                                    return view('settle.servicesdown');
                                 }
                             }
                         } elseif ($metadataChannel == 'electricity') {
@@ -766,13 +762,12 @@ class transactController extends Controller
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
                                         Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
-                                        return view('settle.servicesdown');
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
 
                                     // Show payment failure view
-                                    return view('settle.payment-failure', compact('transactionDetails'));
+                                    return view('settle.servicesdown');
                                 }
                             }
                         }
@@ -1046,12 +1041,10 @@ class transactController extends Controller
                                             $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                             Transaction::create($transactionData);
                                             Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
-
-                                            return view('settle.servicesdown');
                                         }
 
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
-                                        return view('settle.payment-failure', compact('transactionDetails'));
+                                        return view('settle.servicesdown');
                                     }
 
                                     Log::error("Data transaction failed: ", $data);
@@ -1095,13 +1088,12 @@ class transactController extends Controller
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
                                         Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
-                                        return view('settle.servicesdown');
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
 
                                     // Show payment failure view
-                                    return view('settle.payment-failure', compact('transactionDetails'));
+                                    return view('settle.servicesdown');
                                 }
                             }
                         } elseif ($transactionDetails['channel'] === 'airtime') {
@@ -1156,13 +1148,12 @@ class transactController extends Controller
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
                                         Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
-                                        return view('settle.servicesdown');
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
 
                                     // Show payment failure view
-                                    return view('settle.payment-failure', compact('transactionDetails'));
+                                    return view('settle.servicesdown');
                                 }
                             }
                         } elseif ($transactionDetails['channel'] === 'electricity') {
@@ -1220,13 +1211,12 @@ class transactController extends Controller
                                             $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                             Transaction::create($transactionData);
                                             Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
-                                            return view('settle.servicesdown');
                                         } else {
                                             Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                         }
 
                                         // Show payment failure view
-                                        return view('settle.payment-failure', compact('transactionDetails'));
+                                        return view('settle.servicesdown');
                                     }
                                 } else {
                                     // Send a failure notification email
@@ -1239,13 +1229,12 @@ class transactController extends Controller
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
                                         Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
-                                        return view('settle.servicesdown');
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
 
                                     // Show payment failure view
-                                    return view('settle.payment-failure', compact('transactionDetails'));
+                                    return view('settle.servicesdown');
                                 }
                             }
                         } elseif ($transactionDetails['channel'] === 'wallet' && $user) {
@@ -1350,12 +1339,10 @@ class transactController extends Controller
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
                                         Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
-
-                                        return view('settle.servicesdown');
                                     }
 
                                     Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
-                                    return view('settle.payment-failure', compact('transactionDetails'));
+                                    return view('settle.servicesdown');
                                 }
 
                                 Log::error("Data transaction failed: ", $data);
@@ -1396,13 +1383,12 @@ class transactController extends Controller
                                     $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                     Transaction::create($transactionData);
                                     Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
-                                    return view('settle.servicesdown');
                                 } else {
                                     Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                 }
 
                                 // Show payment failure view
-                                return view('settle.payment-failure', compact('transactionDetails'));
+                                return view('settle.servicesdown');
                             }
                         } elseif ($transactionDetails['channel'] === 'airtime') {
                             $airtime = Airtimeprice::where('service_id', $transactionDetails['network'])->first();
@@ -1453,13 +1439,12 @@ class transactController extends Controller
                                     $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                     Transaction::create($transactionData);
                                     Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
-                                    return view('settle.servicesdown');
                                 } else {
                                     Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                 }
 
                                 // Show payment failure view
-                                return view('settle.payment-failure', compact('transactionDetails'));
+                                return view('settle.servicesdown');
                             }
                         } elseif ($transactionDetails['channel'] === 'electricity') {
                             $electricity = Electricity::where('service_id', $transactionDetails['provider'])->first();
@@ -1517,13 +1502,12 @@ class transactController extends Controller
                                             $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                             Transaction::create($transactionData);
                                             Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
-                                            return view('settle.servicesdown');
                                         } else {
                                             Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                         }
 
                                         // Show payment failure view
-                                        return view('settle.payment-failure', compact('transactionDetails'));
+                                        return view('settle.servicesdown');
                                     }
                                 } else {
                                     // Send a failure notification email
@@ -1536,13 +1520,12 @@ class transactController extends Controller
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
                                         Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
-                                        return view('settle.servicesdown');
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
 
                                     // Show payment failure view
-                                    return view('settle.payment-failure', compact('transactionDetails'));
+                                    return view('settle.servicesdown');
                                 }
                             }
                         } elseif ($transactionDetails['channel'] === 'wallet' && $user) {
@@ -2059,7 +2042,7 @@ class transactController extends Controller
     {
         $network = '01';
         $plan = '10000';
-        $number = '08061330126';
+        $number = '08145889161';
         // $number = '08140198204';
         $data = getdata($network, $plan, $number);
 
@@ -2106,7 +2089,13 @@ class transactController extends Controller
 
     public function datastatus()
     {
-        dd(getDataStatus());
+        // dd(getDataStatus());
+        $data = getDataStatus();
+        if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
+            dd('To the sky');
+        } else {
+            dd($data);
+        }
     }
 
     public function dataDial(Request $request)
