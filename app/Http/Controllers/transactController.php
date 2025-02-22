@@ -556,22 +556,57 @@ class transactController extends Controller
                                 // $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
                                 $data = getdata($transactionDetails['service'], $transactionDetails['network'], $transactionDetails['number']);
 
-                                if (!$data || !isset($data['statuscode'])) {
-                                    Log::error("Data transaction failed: ", $data);
-                                    $transactionData['status'] = 'failure';
-                                } elseif ($data['statuscode'] == '100') {
-                                    $transactionData['status'] = 'Processing';
-                                    $transactionData['tracking'] = $data['orderid'];
-                                } else {
-                                    $transactionData['status'] = 'failure';
-                                    $transactionData['tracking'] = $data['orderid'];
-                                }
+                                // if (!$data || !isset($data['statuscode'])) {
+                                //     Log::error("Data transaction failed: ", $data);
+                                //     $transactionData['status'] = 'failure';
+                                // } elseif ($data['statuscode'] == '100') {
+                                //     $transactionData['status'] = 'Processing';
+                                //     $transactionData['tracking'] = $data['orderid'];
+                                // } else {
+                                //     $transactionData['status'] = 'failure';
+                                //     $transactionData['tracking'] = $data['orderid'];
+                                // }
                                 // elseif ($data['message'] == 'success' && !$data['details']['status']) {
                                 //     $transactionData['status'] = 'Processing';
                                 // } 
                                 // else {
                                 //     $transactionData['status'] = 'failure';
                                 // }
+
+                                if (!$data || !isset($data['statuscode'])) {
+                                    if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
+                                        Log::error("Transaction failed due to timeout: ", $data);
+
+                                        // Mark transaction as failed due to timeout
+                                        $transactionData['status'] = 'failure';
+
+                                        // Send failure notification
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Service Down'));
+
+                                        // Refund user
+                                        $refund = refundUser($transactionDetails['reference']);
+                                        if ($refund) {
+                                            $transactionData['status'] = 'Refunded';
+                                            $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                            Transaction::create($transactionData);
+                                            Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+
+                                            return view('settle.servicesdown');
+                                        }
+
+                                        Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                        return view('settle.payment-failure', compact('transactionDetails'));
+                                    }
+
+                                    Log::error("Data transaction failed: ", $data);
+                                    $transactionData['status'] = 'failure';
+                                } elseif ($data['statuscode'] == '100') {
+                                    $transactionData['status'] = 'Processing';
+                                    $transactionData['tracking'] = $data['orderid'] ?? null;
+                                } else {
+                                    $transactionData['status'] = 'failure';
+                                    $transactionData['tracking'] = $data['orderid'] ?? null;
+                                }
 
                                 Transaction::create($transactionData);
 
@@ -977,16 +1012,16 @@ class transactController extends Controller
                                 // } else {
                                 //     $transactionData['status'] = 'failure';
                                 // }
-                                if (!$data || !isset($data['statuscode'])) {
-                                    Log::error("Data transaction failed: ", $data);
-                                    $transactionData['status'] = 'failure';
-                                } elseif ($data['statuscode'] == '100') {
-                                    $transactionData['status'] = 'Processing';
-                                    $transactionData['tracking'] = $data['orderid'];
-                                } else {
-                                    $transactionData['status'] = 'failure';
-                                    $transactionData['tracking'] = $data['orderid'];
-                                }
+                                // if (!$data || !isset($data['statuscode'])) {
+                                //     Log::error("Data transaction failed: ", $data);
+                                //     $transactionData['status'] = 'failure';
+                                // } elseif ($data['statuscode'] == '100') {
+                                //     $transactionData['status'] = 'Processing';
+                                //     $transactionData['tracking'] = $data['orderid'];
+                                // } else {
+                                //     $transactionData['status'] = 'failure';
+                                //     $transactionData['tracking'] = $data['orderid'];
+                                // }
                                 // elseif ($data['message'] == 'success' && !$data['details']['status']) {
                                 //     $transactionData['status'] = 'Processing';
                                 // } 
@@ -994,7 +1029,45 @@ class transactController extends Controller
                                 //     $transactionData['status'] = 'failure';
                                 // }
 
+                                if (!$data || !isset($data['statuscode'])) {
+                                    if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
+                                        Log::error("Transaction failed due to timeout: ", $data);
+
+                                        // Mark transaction as failed due to timeout
+                                        $transactionData['status'] = 'failure';
+
+                                        // Send failure notification
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Service Down'));
+
+                                        // Refund user
+                                        $refund = refundUser($transactionDetails['reference']);
+                                        if ($refund) {
+                                            $transactionData['status'] = 'Refunded';
+                                            $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                            Transaction::create($transactionData);
+                                            Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+
+                                            return view('settle.servicesdown');
+                                        }
+
+                                        Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                        return view('settle.payment-failure', compact('transactionDetails'));
+                                    }
+
+                                    Log::error("Data transaction failed: ", $data);
+                                    $transactionData['status'] = 'failure';
+                                } elseif ($data['statuscode'] == '100') {
+                                    $transactionData['status'] = 'Processing';
+                                    $transactionData['tracking'] = $data['orderid'] ?? null;
+                                } else {
+                                    $transactionData['status'] = 'failure';
+                                    $transactionData['tracking'] = $data['orderid'] ?? null;
+                                }
+
                                 Transaction::create($transactionData);
+
+
+                                // Transaction::create($transactionData);
 
                                 // Update third wallet balance
                                 if (isset($data['walletbalance'])) {
@@ -1243,22 +1316,57 @@ class transactController extends Controller
                             //     $transactionData['status'] = 'failure';
                             // }
 
-                            if (!$data || !isset($data['statuscode'])) {
-                                Log::error("Data transaction failed: ", $data);
-                                $transactionData['status'] = 'failure';
-                            } elseif ($data['statuscode'] == '100') {
-                                $transactionData['status'] = 'Processing';
-                                $transactionData['tracking'] = $data['orderid'];
-                            } else {
-                                $transactionData['status'] = 'failure';
-                                $transactionData['tracking'] = $data['orderid'];
-                            }
+                            // if (!$data || !isset($data['statuscode'])) {
+                            //     Log::error("Data transaction failed: ", $data);
+                            //     $transactionData['status'] = 'failure';
+                            // } elseif ($data['statuscode'] == '100') {
+                            //     $transactionData['status'] = 'Processing';
+                            //     $transactionData['tracking'] = $data['orderid'];
+                            // } else {
+                            //     $transactionData['status'] = 'failure';
+                            //     $transactionData['tracking'] = $data['orderid'];
+                            // }
                             // elseif ($data['message'] == 'success' && !$data['details']['status']) {
                             //     $transactionData['status'] = 'Processing';
                             // } 
                             // else {
                             //     $transactionData['status'] = 'failure';
                             // }
+
+                            if (!$data || !isset($data['statuscode'])) {
+                                if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
+                                    Log::error("Transaction failed due to timeout: ", $data);
+
+                                    // Mark transaction as failed due to timeout
+                                    $transactionData['status'] = 'failure';
+
+                                    // Send failure notification
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Service Down'));
+
+                                    // Refund user
+                                    $refund = refundUser($transactionDetails['reference']);
+                                    if ($refund) {
+                                        $transactionData['status'] = 'Refunded';
+                                        $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                        Transaction::create($transactionData);
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+
+                                        return view('settle.servicesdown');
+                                    }
+
+                                    Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                    return view('settle.payment-failure', compact('transactionDetails'));
+                                }
+
+                                Log::error("Data transaction failed: ", $data);
+                                $transactionData['status'] = 'failure';
+                            } elseif ($data['statuscode'] == '100') {
+                                $transactionData['status'] = 'Processing';
+                                $transactionData['tracking'] = $data['orderid'] ?? null;
+                            } else {
+                                $transactionData['status'] = 'failure';
+                                $transactionData['tracking'] = $data['orderid'] ?? null;
+                            }
 
                             Transaction::create($transactionData);
 
