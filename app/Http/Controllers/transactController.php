@@ -602,6 +602,7 @@ class transactController extends Controller
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
                                         Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+                                        return view('settle.servicesdown');
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
@@ -662,6 +663,7 @@ class transactController extends Controller
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
                                         Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
+                                        return view('settle.servicesdown');
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
@@ -723,8 +725,16 @@ class transactController extends Controller
                                     Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
 
                                     // Refund the user and notify them
-                                    refundUser($transactionDetails['reference']);
-                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+                                    $refund = refundUser($transactionDetails['reference']);
+                                    if ($refund) {
+                                        $transactionData['status'] = 'Refunded';
+                                        $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                        Transaction::create($transactionData);
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
+                                        return view('settle.servicesdown');
+                                    } else {
+                                        Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                    }
 
                                     // Show payment failure view
                                     return view('settle.payment-failure', compact('transactionDetails'));
@@ -1012,6 +1022,7 @@ class transactController extends Controller
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
                                         Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+                                        return view('settle.servicesdown');
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
@@ -1072,6 +1083,7 @@ class transactController extends Controller
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
                                         Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
+                                        return view('settle.servicesdown');
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
@@ -1135,6 +1147,7 @@ class transactController extends Controller
                                             $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                             Transaction::create($transactionData);
                                             Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
+                                            return view('settle.servicesdown');
                                         } else {
                                             Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                         }
@@ -1147,8 +1160,16 @@ class transactController extends Controller
                                     Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
 
                                     // Refund the user and notify them
-                                    refundUser($transactionDetails['reference']);
-                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+                                    $refund = refundUser($transactionDetails['reference']);
+                                    if ($refund) {
+                                        $transactionData['status'] = 'Refunded';
+                                        $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                        Transaction::create($transactionData);
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
+                                        return view('settle.servicesdown');
+                                    } else {
+                                        Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                    }
 
                                     // Show payment failure view
                                     return view('settle.payment-failure', compact('transactionDetails'));
@@ -1267,6 +1288,7 @@ class transactController extends Controller
                                     $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                     Transaction::create($transactionData);
                                     Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+                                    return view('settle.servicesdown');
                                 } else {
                                     Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                 }
@@ -1323,6 +1345,7 @@ class transactController extends Controller
                                     $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                     Transaction::create($transactionData);
                                     Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
+                                    return view('settle.servicesdown');
                                 } else {
                                     Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                 }
@@ -1380,8 +1403,16 @@ class transactController extends Controller
                                         Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
 
                                         // Refund the user and notify them
-                                        refundUser($transactionDetails['reference']);
-                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+                                        $refund = refundUser($transactionDetails['reference']);
+                                        if ($refund) {
+                                            $transactionData['status'] = 'Refunded';
+                                            $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                            Transaction::create($transactionData);
+                                            Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
+                                            return view('settle.servicesdown');
+                                        } else {
+                                            Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                        }
 
                                         // Show payment failure view
                                         return view('settle.payment-failure', compact('transactionDetails'));
@@ -1396,7 +1427,8 @@ class transactController extends Controller
                                         $transactionData['status'] = 'Refunded';
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
-                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
+                                        return view('settle.servicesdown');
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
