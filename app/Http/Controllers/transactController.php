@@ -30,8 +30,11 @@ class transactController extends Controller
     {
         $paystack = new Paystack();
 
+        $totalAmount = $dataAmount * 1.01;
+
         $transactionData = [
-            'amount' => $dataAmount . '00',
+            // 'amount' => $dataAmount . '00',
+            'amount' => intval($totalAmount * 100),
             'email' => $dataEmail,
             'metadata' => json_encode($metadata),
         ];
@@ -2044,8 +2047,8 @@ class transactController extends Controller
     public function getdata()
     {
         $network = '01';
-        $plan = '10000';
-        $number = '08145889161';
+        $plan = '5000';
+        $number = '08142975057';
         // $number = '08140198204';
         $data = getdata($network, $plan, $number);
 
