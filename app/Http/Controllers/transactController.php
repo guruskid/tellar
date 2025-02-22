@@ -188,7 +188,7 @@ class transactController extends Controller
                     'network' => $provider,
                     'amount' => $dataAmount,
                     'datasize' => $datasize,
-                    'validity' => $prov->validity ?? 'Unknown',
+                    'validity' => $dataprice->validity ?? 'Unknown',
                     'number' => $dataNumber,
                 ];
 
@@ -1846,8 +1846,8 @@ class transactController extends Controller
     public function getdata()
     {
         $network = '01';
-        $plan = '2000';
-        $number = '';
+        $plan = '10000';
+        $number = '08061330126';
         // $number = '08140198204';
         $data = getdata($network, $plan, $number);
 
