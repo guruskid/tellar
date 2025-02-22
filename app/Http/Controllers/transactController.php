@@ -556,17 +556,22 @@ class transactController extends Controller
                                 // $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
                                 $data = getdata($transactionDetails['service'], $transactionDetails['network'], $transactionDetails['number']);
 
-                                if ($data['statuscode'] == '100') {
+                                if (!$data || !isset($data['statuscode'])) {
+                                    Log::error("Data transaction failed: ", $data);
+                                    $transactionData['status'] = 'failure';
+                                } elseif ($data['statuscode'] == '100') {
                                     $transactionData['status'] = 'Processing';
+                                    $transactionData['tracking'] = $data['orderid'];
+                                } else {
+                                    $transactionData['status'] = 'failure';
+                                    $transactionData['tracking'] = $data['orderid'];
                                 }
                                 // elseif ($data['message'] == 'success' && !$data['details']['status']) {
                                 //     $transactionData['status'] = 'Processing';
                                 // } 
-                                else {
-                                    $transactionData['status'] = 'failure';
-                                }
-
-                                $transactionData['tracking'] = $data['orderid'];
+                                // else {
+                                //     $transactionData['status'] = 'failure';
+                                // }
 
                                 Transaction::create($transactionData);
 
@@ -967,8 +972,10 @@ class transactController extends Controller
                                     $transactionData['status'] = 'failure';
                                 } elseif ($data['statuscode'] == '100') {
                                     $transactionData['status'] = 'Processing';
+                                    $transactionData['tracking'] = $data['orderid'];
                                 } else {
                                     $transactionData['status'] = 'failure';
+                                    $transactionData['tracking'] = $data['orderid'];
                                 }
                                 // elseif ($data['message'] == 'success' && !$data['details']['status']) {
                                 //     $transactionData['status'] = 'Processing';
@@ -976,8 +983,6 @@ class transactController extends Controller
                                 // else {
                                 //     $transactionData['status'] = 'failure';
                                 // }
-
-                                $transactionData['tracking'] = $data['orderid'];
 
                                 Transaction::create($transactionData);
 
@@ -1222,8 +1227,10 @@ class transactController extends Controller
                                 $transactionData['status'] = 'failure';
                             } elseif ($data['statuscode'] == '100') {
                                 $transactionData['status'] = 'Processing';
+                                $transactionData['tracking'] = $data['orderid'];
                             } else {
                                 $transactionData['status'] = 'failure';
+                                $transactionData['tracking'] = $data['orderid'];
                             }
                             // elseif ($data['message'] == 'success' && !$data['details']['status']) {
                             //     $transactionData['status'] = 'Processing';
@@ -1231,8 +1238,6 @@ class transactController extends Controller
                             // else {
                             //     $transactionData['status'] = 'failure';
                             // }
-
-                            $transactionData['tracking'] = $data['orderid'];
 
                             Transaction::create($transactionData);
 
