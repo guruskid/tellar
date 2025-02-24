@@ -333,10 +333,7 @@ class transactController extends Controller
                     return view('settle.airtime-payment-process', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 } else {
                     // Refund and handle failure
-                    // $wallet->increment('current_balance', $deductionAmount);
-                    if ($wallet->current_balance < ($wallet->current_balance + $deductionAmount)) {
-                        $wallet->increment('current_balance', $deductionAmount);
-                    }
+                    $wallet->increment('current_balance', $deductionAmount);
                     session()->forget('airtime_top_up_processed');
                     return view('settle.airtime-payment-fail', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 }
