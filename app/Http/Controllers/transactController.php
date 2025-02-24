@@ -333,7 +333,10 @@ class transactController extends Controller
                     return view('settle.airtime-payment-process', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 } else {
                     // Refund and handle failure
-                    $wallet->increment('current_balance', $deductionAmount);
+                    // $wallet->increment('current_balance', $deductionAmount);
+                    if ($wallet->current_balance < ($wallet->current_balance + $deductionAmount)) {
+                        $wallet->increment('current_balance', $deductionAmount);
+                    }
                     session()->forget('airtime_top_up_processed');
                     return view('settle.airtime-payment-fail', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 }
@@ -2047,8 +2050,8 @@ class transactController extends Controller
     public function getdata()
     {
         $network = '01';
-        $plan = '5000';
-        $number = '08142975057';
+        $plan = '3000';
+        $number = '08061330126';
         // $number = '08140198204';
         $data = getdata($network, $plan, $number);
 
@@ -2086,7 +2089,7 @@ class transactController extends Controller
 
     public function cal()
     {
-        $newPrice = '75';
+        $newPrice = '34125';
         // $newPrice += floor($newPrice * 0.070);
         $newPrice += floor($newPrice * 0.055);
 
