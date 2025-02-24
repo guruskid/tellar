@@ -29,7 +29,7 @@ class Index extends Controller
     {
         // Cache the results for 60 minutes to reduce database load
         $dataprice = Cache::remember('dataprice', 60, function () {
-            return Dataprice::all();
+            return Dataprice::all()->sortBy('price');
         });
 
         $airtimeprice = Cache::remember('airtimeprice', 60, function () {
