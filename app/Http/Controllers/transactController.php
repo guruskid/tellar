@@ -284,15 +284,15 @@ class transactController extends Controller
                 }
 
                 // Fetch initial balance before deduction
-                $initialBalance = $wallet->current_balance;
+                // $initialBalance = $wallet->current_balance;
 
                 // Deduct from user's wallet after all validations and successful API response
-                $deductionAmount = $user->role == 007 ? $amount * 0.985 : $amount * 0.995;
+                // $deductionAmount = $user->role == 007 ? $amount * 0.985 : $amount * 0.995;
                 // $deductionAmount = $amount * $deductionRate;
 
                 // Deduct wallet balance only if API request was successful
                 if ($airtimedata['message'] === 'success') {
-                    $wallet->decrement('current_balance', $deductionAmount);
+                    $wallet->decrement('current_balance', $amount);
                 }
 
                 // Create transaction record
@@ -301,7 +301,7 @@ class transactController extends Controller
                     'order_id' => $transcriptId,
                     'email' => $email,
                     'status' => $airtimedata['details']['status'],
-                    'amount' => $deductionAmount,
+                    'amount' => $amount,
                     'channel' => 'web',
                     'type' => $provider . ' Airtime Top Up',
                     'reference' => $airtimedata['details']['trans_id'],
@@ -336,11 +336,8 @@ class transactController extends Controller
                     return view('settle.airtime-payment-process', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 } else {
                     // Refund and handle failure
-                    // $wallet->increment('current_balance', $deductionAmount);
-                    // Refund only if deduction occurred
-                    if ($wallet->current_balance < $initialBalance) {
-                        $wallet->increment('current_balance', $deductionAmount);
-                    }
+                    Log::info('Airtime payment failed: ' . json_encode($airtimedata));
+                    $wallet->increment('current_balance', $amount);
                     session()->forget('airtime_top_up_processed');
                     return view('settle.airtime-payment-fail', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 }
