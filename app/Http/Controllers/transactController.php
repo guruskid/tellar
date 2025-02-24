@@ -76,7 +76,7 @@ class transactController extends Controller
                 $dataSize = "30 Days Validity"; // Default value or error handling
             }
 
-            if ($dataNetwork == null || $dataNumber == null || $dataAmount == null || $dataEmail == null) {
+            if ($dataNetwork == null || $dataNumber == null || $dataAmount == null || $dataEmail == null || $dataService == null) {
                 return redirect()->back();
             }
 
@@ -284,8 +284,8 @@ class transactController extends Controller
                 }
 
                 // Deduct from user's wallet after all validations and successful API response
-                $deductionRate = ($user->role === 007) ? 0.985 : 0.995;
-                $deductionAmount = $amount * $deductionRate;
+                $deductionAmount = $user->role == 007 ? $amount * 0.985 : $amount * 0.995;
+                // $deductionAmount = $amount * $deductionRate;
 
                 // Deduct wallet balance only if API request was successful
                 if ($airtimedata['message'] === 'success') {
