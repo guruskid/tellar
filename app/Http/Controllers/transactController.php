@@ -283,6 +283,9 @@ class transactController extends Controller
                     return view('settle.servicesdown'); // Custom API error view
                 }
 
+                // Fetch initial balance before deduction
+                $initialBalance = $wallet->current_balance;
+
                 // Deduct from user's wallet after all validations and successful API response
                 $deductionAmount = $user->role == 007 ? $amount * 0.985 : $amount * 0.995;
                 // $deductionAmount = $amount * $deductionRate;
@@ -333,7 +336,11 @@ class transactController extends Controller
                     return view('settle.airtime-payment-process', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 } else {
                     // Refund and handle failure
-                    $wallet->increment('current_balance', $deductionAmount);
+                    // $wallet->increment('current_balance', $deductionAmount);
+                    // Refund only if deduction occurred
+                    if ($wallet->current_balance < $initialBalance) {
+                        $wallet->increment('current_balance', $deductionAmount);
+                    }
                     session()->forget('airtime_top_up_processed');
                     return view('settle.airtime-payment-fail', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 }
