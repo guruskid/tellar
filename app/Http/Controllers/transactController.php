@@ -235,10 +235,6 @@ class transactController extends Controller
     public function processAirtime($number, $network, $amount, $email)
     {
         try {
-            // Check for duplicate transaction
-            if (session()->has('airtime_top_up_processed')) {
-                return redirect()->route('home');
-            }
 
             // Fetch Airtime details
             $airtime = Airtimeprice::where('service_id', $network)->first();
@@ -265,14 +261,15 @@ class transactController extends Controller
                     return view('settle.insufficient'); // Insufficient funds
                 }
 
-                // Set session flag
-                session()->put('airtime_top_up_processed', true);
-
-
                 // Extract details for transaction
                 $service_id = $airtime->service_id;
                 $service_type = $airtime->service_type;
                 $transcriptId = Str::random(10);
+
+                // Check for duplicate transaction
+                if (session()->has('airtime_top_up_processed')) {
+                    return redirect()->route('home');
+                }
 
                 // Process airtime top-up
                 $airtimedata = dataArtime("phoneNumber", $number, $network, $amount, $service_id, $service_type);
@@ -287,12 +284,12 @@ class transactController extends Controller
                 // $initialBalance = $wallet->current_balance;
 
                 // Deduct from user's wallet after all validations and successful API response
-                // $deductionAmount = $user->role == 007 ? $amount * 0.985 : $amount * 0.995;
+                $deductionAmount = $user->role == 007 ? $amount * 0.985 : $amount * 0.995;
                 // $deductionAmount = $amount * $deductionRate;
 
                 // Deduct wallet balance only if API request was successful
                 if ($airtimedata['message'] === 'success') {
-                    $wallet->decrement('current_balance', $amount);
+                    $wallet->decrement('current_balance', $deductionAmount);
                 }
 
                 // Create transaction record
@@ -309,6 +306,9 @@ class transactController extends Controller
                     'paid_at' => now(),
                 ];
                 Transaction::create($airtimedb);
+
+                // Set session flag
+                session()->put('airtime_top_up_processed', true);
 
                 // Update third-party wallet balance
                 if (isset($airtimedata['details']['wallet_balance'])) {
@@ -336,8 +336,7 @@ class transactController extends Controller
                     return view('settle.airtime-payment-process', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 } else {
                     // Refund and handle failure
-                    Log::info('Airtime payment failed: ' . json_encode($airtimedata));
-                    $wallet->increment('current_balance', $amount);
+                    $wallet->increment('current_balance', $deductionAmount);
                     session()->forget('airtime_top_up_processed');
                     return view('settle.airtime-payment-fail', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 }
