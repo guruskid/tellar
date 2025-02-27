@@ -90,7 +90,7 @@ class transactController extends Controller
 
             $electricdb = Electricity::where('service_id', $request->input('electricselect'))->first();
 
-            if ($electricdb === null || $meternumber === null || $electricamount === null || $electricemail === null) {
+            if ($electricdb === null || $meternumber === null || $electricamount === null || $electricemail === null || $meterid === null || $meterMobileNumber === null) {
                 return redirect()->back();
             }
 
@@ -2049,9 +2049,9 @@ class transactController extends Controller
 
     public function getdata()
     {
-        $network = '01';
-        $plan = '3000';
-        $number = '08061330126';
+        $network = '04';
+        $plan = '2499.92';
+        $number = '09070277445';
         // $number = '08140198204';
         $data = getdata($network, $plan, $number);
 
@@ -2089,7 +2089,7 @@ class transactController extends Controller
 
     public function cal()
     {
-        $newPrice = '34125';
+        $newPrice = '9679.91';
         // $newPrice += floor($newPrice * 0.070);
         $newPrice += floor($newPrice * 0.055);
 
@@ -2157,5 +2157,88 @@ class transactController extends Controller
     {
         $elect = getelect('0201001701592', 'ikeja-electric');
         Log::info('Elect Respond' . json_encode($elect));
+    }
+
+    public function bank()
+    {
+        $checkoutUrl = gtBank();
+        if ($checkoutUrl) {
+            return redirect($checkoutUrl);
+        }
+    }
+
+    public function gtBankHandle(Request $request)
+    {
+        // if (!$reference) {
+        //     return response()->json(['error' => 'Transaction reference missing'], 400);
+        // }
+
+        // // Verify the transaction
+        // $verificationUrl = env('SQUAD_API_URL') . "/transaction/verify/" . $reference;
+
+        // $verificationResponse = Http::withToken(env('SQUAD_SECRET_KEY'))
+        //     ->get($verificationUrl);
+
+        // $verificationData = $verificationResponse->json();
+
+        // // Log response for debugging
+        // Log::info('Squad Callback Verification Response:', $verificationData);
+
+        // // Validate Squad Webhook Signature
+        // $squadSignature = $request->header('x-squad-encrypted-body');
+        // $requestBody = $request->getContent();
+
+        // // Compute the expected signature
+        // $computedSignature = strtoupper(hash_hmac('sha512', $requestBody, env('SQUAD_SECRET_KEY')));
+
+        // if ($squadSignature !== $computedSignature) {
+        //     Log::warning('Squad Webhook signature verification failed');
+        //     return response()->json(['error' => 'Invalid signature'], 403);
+        // }
+
+        // Log::info('Squad Webhook signature verified successfully');
+
+        // return response()->json($verificationData);
+
+        // Extract the reference from the request query
+        $reference = $request->query('reference');
+
+        // Debugging: Check if reference is properly retrieved
+        if (!$reference) {
+            Log::warning('Transaction reference missing in request.');
+            return response()->json(['error' => 'Transaction reference missing'], 400);
+        }
+
+        // Verify the transaction with Squad API
+        $verificationUrl = env('SQUAD_API_URL') . "/transaction/verify/" . $reference;
+        $verificationResponse = Http::withToken(env('SQUAD_SECRET_KEY'))
+            ->get($verificationUrl);
+
+        $verificationData = $verificationResponse->json();
+
+        // Log verification response
+        Log::info('Squad Transaction Verification Response:', $verificationData);
+
+        // ✅ Extract Squad Signature from headers
+        $squadSignature = $request->header('x-squad-encrypted-body');
+        $requestBody = $request->getContent();
+
+        // ✅ Compute the expected signature
+        $computedSignature = strtoupper(hash_hmac('sha512', $requestBody, env('SQUAD_SECRET_KEY')));
+
+        // ✅ Log for debugging
+        Log::info('Received Squad Signature:', [$squadSignature]);
+        Log::info('Computed Squad Signature:', [$computedSignature]);
+        Log::info('Raw Payload:', [$requestBody]);
+
+        // ✅ Verify the signature
+        if (strtoupper($squadSignature) !== strtoupper($computedSignature)) {
+            Log::error('Squad Webhook signature verification failed.');
+            return response()->json(['error' => 'Invalid signature'], 403);
+        }
+
+        Log::info('Squad Webhook signature verified successfully.');
+
+        return response()->json($verificationData);
     }
 }
