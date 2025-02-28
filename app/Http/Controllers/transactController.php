@@ -864,7 +864,7 @@ class transactController extends Controller
             'channel' => 'wallet',
         ];
         // return $this->redirectToPayment($amount, $email, $metadata);
-        return (gtBank($amount, $email, $metadata));
+        return redirect(gtBank($amount, $email, $metadata));
     }
     public function webHandle(Request $request)
     {
