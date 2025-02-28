@@ -246,7 +246,7 @@ if (!function_exists('getDataStatus')) {
                 ->get($url, [
                     'UserID' => env('CLUBKONNECT_USER_ID'),
                     'APIKey' => env('CLUBKONNECT_API_KEY'),
-                    'OrderID' => '20250221223619',
+                    'OrderID' => '6671970353',
                 ]);
 
             // If response is successful, return JSON
@@ -259,6 +259,67 @@ if (!function_exists('getDataStatus')) {
             return ['error' => 'cURL error: ' . $e->getMessage()];
         } catch (\Exception $e) {
             return ['error' => 'Unexpected error: ' . $e->getMessage()];
+        }
+    }
+}
+
+if (!function_exists('gtBank')) {
+    function gtBank($amount, $email, $metadata)
+    {
+        $transcriptId = Str::random(10);
+        $apiUrl = env('SQUAD_API_URL') . "/transaction/initiate";
+        $totalAmount = $amount * 1.01;
+
+        $apiData = [
+            'email' => $email,
+            'amount' => intval($totalAmount * 100),
+            'currency' => 'NGN',
+            'initiate_type' => 'inline',
+            'transaction_ref' => $transcriptId,
+            'payment_channels' => ['card', 'bank', 'ussd', 'transfer'],
+            'metadata' => [
+                'extra' => $metadata
+            ],
+            'pass_charge' => false,
+        ];
+
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . env('SQUAD_SECRET_KEY'),
+            'Content-Type' => 'application/json',
+        ])->post($apiUrl, $apiData);
+
+        if ($response->successful()) {
+            $responseData = $response->json();
+            return $responseData['data']['checkout_url'] ?? null;
+        } else {
+            Log::error('API request failed: ' . $response->body());
+            return null;
+        }
+    }
+}
+if (!function_exists('gtBankRefund')) {
+    function gtBankRefund($gateref, $ref)
+    {
+        $apiUrl = env('SQUAD_API_URL') . "/transaction/refund";
+
+        $apiData = [
+            'gateway_transaction_ref' => $gateref,
+            'transaction_ref' => $ref,
+            'refund_type' => 'Full',
+            'reason_for_refund' => 'Service Down',
+            // 'refund_amount' => $amount,
+        ];
+
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . env('SQUAD_SECRET_KEY'),
+            'Content-Type' => 'application/json',
+        ])->post($apiUrl, $apiData);
+
+        if ($response->successful()) {
+            return $response->json();
+        } else {
+            Log::error('API request failed: ' . $response->body());
+            return null;
         }
     }
 }

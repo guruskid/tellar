@@ -19,5 +19,6 @@ class VerifyCsrfToken extends Middleware
         'handle-transaction',
         'call/webhook',
         'club/webhook',
+        'payment/squad',
     ];
 }
