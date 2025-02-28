@@ -223,8 +223,8 @@ class transactController extends Controller
                     'subject' => $datasize . ' ' . $provider . ' Data Top Up',
                     'channel' => 'data',
                 ];
-                // return $this->redirectToPayment($dataAmount, $dataEmail, $metadata);
-                return  redirect(gtBank($dataAmount, $dataEmail, $metadata));
+                return $this->redirectToPayment($dataAmount, $dataEmail, $metadata);
+                // return  redirect(gtBank($dataAmount, $dataEmail, $metadata));
             }
         } catch (\Exception $e) {
             Log::error('Error processing data top-up: ' . $e->getMessage());
@@ -350,8 +350,8 @@ class transactController extends Controller
                     'subject' => $provider . ' Airtime Top Up',
                     'channel' => 'airtime',
                 ];
-                // return $this->redirectToPayment($amount, $email, $metadata);
-                return redirect(gtBank($amount, $email, $metadata));
+                return $this->redirectToPayment($amount, $email, $metadata);
+                // return redirect(gtBank($amount, $email, $metadata));
             }
         } catch (\Exception $e) {
             Log::error('Airtime processing error: ' . $e->getMessage());
@@ -463,8 +463,8 @@ class transactController extends Controller
                     'mobile' => $meterMobileNumber,
                     'meterid' => base64_decode($meterid),
                 ];
-                // return $this->redirectToPayment($electricamount, $electricemail, $metadata);
-                return redirect(gtBank($electricamount, $electricemail, $metadata));
+                return $this->redirectToPayment($electricamount, $electricemail, $metadata);
+                // return redirect(gtBank($electricamount, $electricemail, $metadata));
             }
         } catch (\Exception $e) {
             Log::error('Electricity processing error: ' . $e->getMessage());
@@ -863,8 +863,8 @@ class transactController extends Controller
             'subject' => "Wallet Top Up",
             'channel' => 'wallet',
         ];
-        // return $this->redirectToPayment($amount, $email, $metadata);
-        return redirect(gtBank($amount, $email, $metadata));
+        return $this->redirectToPayment($amount, $email, $metadata);
+        // return redirect(gtBank($amount, $email, $metadata));
     }
     public function webHandle(Request $request)
     {
@@ -2178,9 +2178,6 @@ class transactController extends Controller
             $verificationUrl = env('SQUAD_API_URL') . "/transaction/verify/" . $reference;
             $verificationResponse = Http::withToken(env('SQUAD_SECRET_KEY'))->get($verificationUrl);
             $transactionDatas = $verificationResponse->json();
-
-            // Log response for debugging
-            Log::info('Squad Transaction Verification Response:', $transactionDatas);
 
             if (isset($transactionDatas['status']) && strtolower($transactionDatas['message']) === 'success') {
                 $metadata = $transactionDatas['data']['extra'] ?? [];
