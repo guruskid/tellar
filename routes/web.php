@@ -106,6 +106,8 @@ Route::get('/status/details', [App\Http\Controllers\transactController::class, '
 // payment and callback
 Route::get('/payment/check/', [App\Http\Controllers\transactController::class, 'handleGatewayCallback']);
 Route::post('/payment/webhook', [App\Http\Controllers\transactController::class, 'webHandle']);
+// Route::any('/payment/squad/{reference}', [App\Http\Controllers\transactController::class, 'gtBankHandle']);
+Route::any('/payment/squad/', [App\Http\Controllers\transactController::class, 'gtBankHandle']);
 Route::post('/chat/whatsapp', [App\Http\Controllers\whatsappController::class, 'whatsAppHandle']);
 Route::any('/call/webhook', [App\Http\Controllers\transactController::class, 'callHandle']);
 Route::any('/club/webhook', [App\Http\Controllers\transactController::class, 'clubHandle']);
@@ -149,11 +151,13 @@ Route::any('/datalist', [App\Http\Controllers\transactController::class, 'getDat
 Route::any('/cal', [App\Http\Controllers\transactController::class, 'cal']);
 Route::any('/datast', [App\Http\Controllers\transactController::class, 'datastatus']);
 Route::any('/see', [App\Http\Controllers\transactController::class, 'elect']);
+Route::any('/bank', [App\Http\Controllers\transactController::class, 'bank']);
 
 // account route and view
 Route::middleware('auth')->group(function () {
     Route::get('account', [App\Http\Controllers\accountController::class, 'account'])->name('account');
     Route::get('account/profile', [App\Http\Controllers\accountController::class, 'accountProfile']);
+    Route::get('account/datapin', [App\Http\Controllers\accountController::class, 'accountDatapin']);
     Route::get('account/favorites', [App\Http\Controllers\accountController::class, 'accountFavorite']);
     Route::get('account/history', [App\Http\Controllers\accountController::class, 'accountHistory']);
 
