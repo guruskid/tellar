@@ -223,8 +223,8 @@ class transactController extends Controller
                     'subject' => $datasize . ' ' . $provider . ' Data Top Up',
                     'channel' => 'data',
                 ];
-                // return $this->redirectToPayment($dataAmount, $dataEmail, $metadata);
-                return  redirect(gtBank($dataAmount, $dataEmail, $metadata));
+                return $this->redirectToPayment($dataAmount, $dataEmail, $metadata);
+                // return  redirect(gtBank($dataAmount, $dataEmail, $metadata));
             }
         } catch (\Exception $e) {
             Log::error('Error processing data top-up: ' . $e->getMessage());
