@@ -246,7 +246,7 @@ if (!function_exists('getDataStatus')) {
                 ->get($url, [
                     'UserID' => env('CLUBKONNECT_USER_ID'),
                     'APIKey' => env('CLUBKONNECT_API_KEY'),
-                    'OrderID' => '6671970353',
+                    'OrderID' => '6672142813',
                 ]);
 
             // If response is successful, return JSON
@@ -268,11 +268,11 @@ if (!function_exists('gtBank')) {
     {
         $transcriptId = Str::random(10);
         $apiUrl = env('SQUAD_API_URL') . "/transaction/initiate";
-        $totalAmount = $amount * 1.01;
+        // $totalAmount = $amount * 1.01;
 
         $apiData = [
             'email' => $email,
-            'amount' => intval($totalAmount * 100),
+            'amount' => intval($amount * 100),
             'currency' => 'NGN',
             'initiate_type' => 'inline',
             'transaction_ref' => $transcriptId,
@@ -280,7 +280,7 @@ if (!function_exists('gtBank')) {
             'metadata' => [
                 'extra' => $metadata
             ],
-            'pass_charge' => false,
+            'pass_charge' => true,
         ];
 
         $response = Http::withHeaders([

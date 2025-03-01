@@ -223,8 +223,8 @@ class transactController extends Controller
                     'subject' => $datasize . ' ' . $provider . ' Data Top Up',
                     'channel' => 'data',
                 ];
-                return $this->redirectToPayment($dataAmount, $dataEmail, $metadata);
-                // return  redirect(gtBank($dataAmount, $dataEmail, $metadata));
+                // return $this->redirectToPayment($dataAmount, $dataEmail, $metadata);
+                return  redirect(gtBank($dataAmount, $dataEmail, $metadata));
             }
         } catch (\Exception $e) {
             Log::error('Error processing data top-up: ' . $e->getMessage());
@@ -350,8 +350,8 @@ class transactController extends Controller
                     'subject' => $provider . ' Airtime Top Up',
                     'channel' => 'airtime',
                 ];
-                return $this->redirectToPayment($amount, $email, $metadata);
-                // return redirect(gtBank($amount, $email, $metadata));
+                // return $this->redirectToPayment($amount, $email, $metadata);
+                return redirect(gtBank($amount, $email, $metadata));
             }
         } catch (\Exception $e) {
             Log::error('Airtime processing error: ' . $e->getMessage());
@@ -463,8 +463,8 @@ class transactController extends Controller
                     'mobile' => $meterMobileNumber,
                     'meterid' => base64_decode($meterid),
                 ];
-                return $this->redirectToPayment($electricamount, $electricemail, $metadata);
-                // return redirect(gtBank($electricamount, $electricemail, $metadata));
+                // return $this->redirectToPayment($electricamount, $electricemail, $metadata);
+                return redirect(gtBank($electricamount, $electricemail, $metadata));
             }
         } catch (\Exception $e) {
             Log::error('Electricity processing error: ' . $e->getMessage());
@@ -771,7 +771,7 @@ class transactController extends Controller
                                         $transactionData['status'] = 'Refunded';
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
-                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
@@ -863,8 +863,8 @@ class transactController extends Controller
             'subject' => "Wallet Top Up",
             'channel' => 'wallet',
         ];
-        return $this->redirectToPayment($amount, $email, $metadata);
-        // return redirect(gtBank($amount, $email, $metadata));
+        // return $this->redirectToPayment($amount, $email, $metadata);
+        return redirect(gtBank($amount, $email, $metadata));
     }
     public function webHandle(Request $request)
     {
@@ -1240,7 +1240,7 @@ class transactController extends Controller
                                         $transactionData['status'] = 'Refunded';
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
-                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
@@ -1532,7 +1532,7 @@ class transactController extends Controller
                                         $transactionData['status'] = 'Refunded';
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
-                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
@@ -2055,7 +2055,7 @@ class transactController extends Controller
     {
         $network = '01';
         $plan = '1500.02';
-        $number = '07031062477';
+        $number = '08166363125';
         // $number = '08140198204';
         $data = getdata($network, $plan, $number);
 
@@ -2179,28 +2179,30 @@ class transactController extends Controller
             $verificationResponse = Http::withToken(env('SQUAD_SECRET_KEY'))->get($verificationUrl);
             $transactionDatas = $verificationResponse->json();
 
+            // Log response for debugging
+            // Log::info('Squad Transaction Verification Response:', $transactionDatas);
+
             if (isset($transactionDatas['status']) && strtolower($transactionDatas['message']) === 'success') {
-                $metadata = $transactionDatas['data']['extra'] ?? [];
 
                 $transactionDetails = [
-                    'order_id' => $metadata['order_id'] ?? null,
-                    'subject' => $metadata['subject'] ?? null,
+                    'order_id' => $transactionDatas['data']['meta']['extra']['order_id'] ?? null,
+                    'subject' => $transactionDatas['data']['meta']['extra']['subject'] ?? null,
                     'transaction_date' => $transactionDatas['data']['created_at'] ?? null,
                     'amount' => $transactionDatas['data']['merchant_amount'] / 100 ?? null,
-                    'status' => $transactionDatas['data']['message'] ?? null,
-                    'network' => $metadata['network'] ?? null,
-                    'service' => $metadata['service_id'] ?? null,
+                    'status' => $transactionDatas['message'] ?? null,
+                    'network' => $transactionDatas['data']['meta']['extra']['network'] ?? null,
+                    'service' => $transactionDatas['data']['meta']['extra']['service_id'] ?? null,
                     'email' => $transactionDatas['data']['email'] ?? null,
-                    'number' => $metadata['number'] ?? null,
+                    'number' => $transactionDatas['data']['meta']['extra']['number'] ?? null,
                     'reference' => $transactionDatas['data']['transaction_ref'] ?? null,
                     'customer_code' => $transactionDatas['data']['gateway_transaction_ref'] ?? null,
                     'pay_channel' => $transactionDatas['data']['transaction_type'] ?? null,
-                    'channel' => $metadata['channel'] ?? null,
-                    'meternumber' => $metadata['meternumber'] ?? null,
-                    'provider' => $metadata['provider'] ?? null,
-                    'mobile' => $metadata['mobile'] ?? null,
-                    'meterid' => $metadata['meterid'] ?? null,
-                    'meter_email' => $metadata['meter_email'] ?? null,
+                    'channel' => $transactionDatas['data']['meta']['extra']['channel'] ?? null,
+                    'meternumber' => $transactionDatas['data']['meta']['extra']['meternumber'] ?? null,
+                    'provider' => $transactionDatas['data']['meta']['extra']['provider'] ?? null,
+                    'mobile' => $transactionDatas['data']['meta']['extra']['mobile'] ?? null,
+                    'meterid' => $transactionDatas['data']['meta']['extra']['meterid'] ?? null,
+                    'meter_email' => $transactionDatas['data']['meta']['extra']['meter_email'] ?? null,
                 ];
 
                 $order_id = $transactionDetails['order_id'];
@@ -2466,7 +2468,7 @@ class transactController extends Controller
                                     $transactionData['status'] = 'Refunded';
                                     $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                     Transaction::create($transactionData);
-                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
                                 } else {
                                     Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                 }
