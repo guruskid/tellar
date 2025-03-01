@@ -298,16 +298,16 @@ if (!function_exists('gtBank')) {
     }
 }
 if (!function_exists('gtBankRefund')) {
-    function gtBankRefund($gateref, $ref)
+    function gtBankRefund($gateref, $ref, $amount)
     {
         $apiUrl = env('SQUAD_API_URL') . "/transaction/refund";
 
         $apiData = [
             'gateway_transaction_ref' => $gateref,
             'transaction_ref' => $ref,
-            'refund_type' => 'Full',
+            'refund_type' => 'Partial',
             'reason_for_refund' => 'Service Down',
-            // 'refund_amount' => $amount,
+            'refund_amount' => $amount,
         ];
 
         $response = Http::withHeaders([

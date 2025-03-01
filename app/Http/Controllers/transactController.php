@@ -2287,7 +2287,7 @@ class transactController extends Controller
                                 Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
 
                                 // Refund the user and notify them
-                                $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference']);
+                                $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDatas['data']['transaction_amount']);
                                 if ($refund) {
                                     $transactionData['status'] = 'Refunded';
                                     $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
@@ -2350,7 +2350,7 @@ class transactController extends Controller
                                     Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Service Down'));
 
                                     // Refund user
-                                    $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference']);
+                                    $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDatas['data']['transaction_amount']);
                                     if ($refund) {
                                         $transactionData['status'] = 'Refunded';
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
@@ -2396,7 +2396,7 @@ class transactController extends Controller
                                 Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
 
                                 // Refund the user and notify them
-                                $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference']);
+                                $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDatas['data']['transaction_amount']);
                                 if ($refund) {
                                     $transactionData['status'] = 'Refunded';
                                     $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
@@ -2463,7 +2463,7 @@ class transactController extends Controller
                                 Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
 
                                 // Refund the user and notify them
-                                $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference']);
+                                $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDatas['data']['transaction_amount']);
                                 if ($refund) {
                                     $transactionData['status'] = 'Refunded';
                                     $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
