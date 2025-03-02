@@ -16,9 +16,9 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // $schedule->command('inspire')->hourly();
-        $schedule->command('app:update-data-price')->daily();
+        $schedule->command('app:update-data-price')->everyThirtyMinutes();
         $schedule->command('app:delete-inactive-users')->everyMinute();
-        // $schedule->command('app:update-transaction')->everyMinute();
+        $schedule->command('app:update-transaction')->everyMinute();
         $schedule->command('app:calculate-cashback')->everyTwoMinutes();
         $schedule->command('app:pay-back')->monthly();
         $schedule->command('app:referral-reward')->everyThirtyMinutes();

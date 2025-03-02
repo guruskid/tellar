@@ -54,15 +54,17 @@ class UpdateTransaction extends Command
         //     'PHED Electricity Top Up'
         // ];
 
-        $dataprice = Dataprice::pluck('datasize')->toArray();
-        $type = array_merge(
-            ['Data Top Up', 'Airtime Top Up', 'PHED Electricity Top Up'],
-            array_map(fn($size) => "$size MTN Data Top Up", $dataprice),
-            array_map(fn($size) => "$size GLO Data Top Up", $dataprice),
-            array_map(fn($size) => "$size Airtel Data Top Up", $dataprice),
-            array_map(fn($size) => "$size 9 Mobile Data Top Up", $dataprice),
-            ['MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up']
-        );
+        // $dataprice = Dataprice::pluck('datasize')->toArray();
+        // $type = array_merge(
+        //     ['Data Top Up', 'Airtime Top Up', 'PHED Electricity Top Up'],
+        //     array_map(fn($size) => "$size MTN Data Top Up", $dataprice),
+        //     array_map(fn($size) => "$size GLO Data Top Up", $dataprice),
+        //     array_map(fn($size) => "$size Airtel Data Top Up", $dataprice),
+        //     array_map(fn($size) => "$size 9 Mobile Data Top Up", $dataprice),
+        //     ['MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up']
+        // );
+
+        $type = ['MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up'];
 
         $transactions = Transaction::select('id', 'status', 'reference', 'user_id', 'amount', 'failed_count')
             ->whereIn('type', $type)
