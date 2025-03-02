@@ -352,7 +352,7 @@
                                                         @currency($thirdwallets->sum('mobilenig'))
                                                     </h6>
                                                     <small class="text-muted d-block">
-                                                        Updated {{ \Carbon\Carbon::parse($thirdwallets->first()->mobile_date)->diffForHumans() }}
+                                                        Updated {{ \Carbon\Carbon::parse($thirdwallets->first()->data_date)->diffForHumans() }}
                                                     </small>
                                                 </div>
                                                 <hr class="my-1">
@@ -362,7 +362,7 @@
                                                         @currency($thirdwallets->sum('vtpass'))
                                                     </h6>
                                                     <small class="text-muted d-block">
-                                                        Updated {{ \Carbon\Carbon::parse($thirdwallets->first()->vtpass_date)->diffForHumans() }}
+                                                        Updated {{ \Carbon\Carbon::parse($thirdwallets->first()->electricity_date)->diffForHumans() }}
                                                     </small>
                                                 </div>
                                             </div>
