@@ -349,7 +349,7 @@
                                                 <div>
                                                     <small class="text-muted d-block">📱 Data Balance</small>
                                                     <h6 class="text-secondary fw-bold mb-0">
-                                                        @currency($thirdwallets->sum('mobilenig'))
+                                                        @currency($thirdwallets->sum('data'))
                                                     </h6>
                                                     <small class="text-muted d-block">
                                                         Updated {{ \Carbon\Carbon::parse($thirdwallets->first()->data_date)->diffForHumans() }}
@@ -359,7 +359,7 @@
                                                 <div>
                                                     <small class="text-muted d-block">🔌 Electricity Balance</small>
                                                     <h6 class="text-secondary fw-bold mb-0">
-                                                        @currency($thirdwallets->sum('vtpass'))
+                                                        @currency($thirdwallets->sum('electricity'))
                                                     </h6>
                                                     <small class="text-muted d-block">
                                                         Updated {{ \Carbon\Carbon::parse($thirdwallets->first()->electricity_date)->diffForHumans() }}
