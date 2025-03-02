@@ -182,8 +182,8 @@ class transactController extends Controller
                 // Update third-party wallet balance
                 if (isset($data['walletbalance'])) {
                     ThirdWallet::query()->update([
-                        'mobilenig' => $data['walletbalance'],
-                        'mobile_date' => Carbon::now(),
+                        'data' => $data['walletbalance'],
+                        'data_date' => Carbon::now(),
                     ]);
                 }
 
@@ -274,7 +274,7 @@ class transactController extends Controller
 
                 // Process airtime top-up
                 $airtimedata = dataArtime("phoneNumber", $number, $network, $amount, $service_id, $service_type);
-                // Log::info($airtimedata);
+                Log::info($airtimedata);
 
                 // Validate API response
                 if (!isset($airtimedata['details']) || !isset($airtimedata['details']['status'])) {
@@ -314,8 +314,8 @@ class transactController extends Controller
                 // Update third-party wallet balance
                 if (isset($airtimedata['details']['wallet_balance'])) {
                     ThirdWallet::query()->update([
-                        'mobilenig' => $airtimedata['details']['wallet_balance'],
-                        'mobile_date' => Carbon::now(),
+                        'airtime' => $airtimedata['details']['wallet_balance'],
+                        'airtime_date' => Carbon::now(),
                     ]);
                 }
 
@@ -425,8 +425,8 @@ class transactController extends Controller
 
                 $vtpass = getBalance();
                 ThirdWallet::query()->update([
-                    'vtpass' => $vtpass['contents']['balance'],
-                    'vtpass_date' => Carbon::now(),
+                    'electricity' => $vtpass['contents']['balance'],
+                    'electricity_date' => Carbon::now(),
                 ]);
 
                 $mailData = [
@@ -621,8 +621,8 @@ class transactController extends Controller
                                 // Update third-party wallet balance
                                 if (isset($data['walletbalance'])) {
                                     ThirdWallet::query()->update([
-                                        'mobilenig' => $data['walletbalance'],
-                                        'mobile_date' => Carbon::now(),
+                                        'data' => $data['walletbalance'],
+                                        'data_date' => Carbon::now(),
                                     ]);
                                 }
 
@@ -683,8 +683,8 @@ class transactController extends Controller
                                 // Update third-party wallet balance
                                 if (isset($airtimedata['details']['wallet_balance'])) {
                                     ThirdWallet::query()->update([
-                                        'mobilenig' => $airtimedata['details']['wallet_balance'],
-                                        'mobile_date' => Carbon::now(),
+                                        'airtime' => $airtimedata['details']['wallet_balance'],
+                                        'airtime_date' => Carbon::now(),
                                     ]);
                                 }
 
@@ -740,8 +740,8 @@ class transactController extends Controller
 
                                     $vtpass = getBalance();
                                     ThirdWallet::query()->update([
-                                        'vtpass' => $vtpass['contents']['balance'],
-                                        'vtpass_date' => Carbon::now(),
+                                        'electricity' => $vtpass['contents']['balance'],
+                                        'electricity_date' => Carbon::now(),
                                     ]);
 
                                     $mailData = [
@@ -1077,8 +1077,8 @@ class transactController extends Controller
                                 // Update third wallet balance
                                 if (isset($data['walletbalance'])) {
                                     ThirdWallet::query()->update([
-                                        'mobilenig' => $data['walletbalance'],
-                                        'mobile_date' => Carbon::now(),
+                                        'data' => $data['walletbalance'],
+                                        'data_date' => Carbon::now(),
                                     ]);
                                 }
 
@@ -1138,8 +1138,8 @@ class transactController extends Controller
 
                                 // Update third wallet balance
                                 ThirdWallet::query()->update([
-                                    'mobilenig' => $airtimedata['details']['wallet_balance'],
-                                    'mobilenig_date' => Carbon::now(),
+                                    'airtime' => $airtimedata['details']['wallet_balance'],
+                                    'airtime_date' => Carbon::now(),
                                 ]);
 
                                 if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
@@ -1196,8 +1196,8 @@ class transactController extends Controller
 
                                     $vtpass = getBalance();
                                     ThirdWallet::query()->update([
-                                        'vtpass' => $vtpass['contents']['balance'],
-                                        'vtpass_date' => Carbon::now(),
+                                        'electricity' => $vtpass['contents']['balance'],
+                                        'electricity_date' => Carbon::now(),
                                     ]);
 
                                     $mailData = [
@@ -1373,8 +1373,8 @@ class transactController extends Controller
                             // Update third wallet balance
                             if (isset($data['walletbalance'])) {
                                 ThirdWallet::query()->update([
-                                    'mobilenig' => $data['walletbalance'],
-                                    'mobile_date' => Carbon::now(),
+                                    'data' => $data['walletbalance'],
+                                    'data_date' => Carbon::now(),
                                 ]);
                             }
 
@@ -1430,8 +1430,8 @@ class transactController extends Controller
 
                             // Update third wallet balance
                             ThirdWallet::query()->update([
-                                'mobilenig' => $airtimedata['details']['wallet_balance'],
-                                'mobilenig_date' => Carbon::now(),
+                                'airtime' => $airtimedata['details']['wallet_balance'],
+                                'airtime_date' => Carbon::now(),
                             ]);
 
                             if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
@@ -1487,8 +1487,8 @@ class transactController extends Controller
 
                                     $vtpass = getBalance();
                                     ThirdWallet::query()->update([
-                                        'vtpass' => $vtpass['contents']['balance'],
-                                        'vtpass_date' => Carbon::now(),
+                                        'electricity' => $vtpass['contents']['balance'],
+                                        'electricity_date' => Carbon::now(),
                                     ]);
 
                                     $mailData = [
@@ -1836,8 +1836,8 @@ class transactController extends Controller
                             // Update third-party wallet balance
                             if (isset($datatop['walletbalance'])) {
                                 ThirdWallet::query()->update([
-                                    'mobilenig' => $datatop['walletbalance'],
-                                    'mobile_date' => Carbon::now(),
+                                    'data' => $datatop['walletbalance'],
+                                    'data_date' => Carbon::now(),
                                 ]);
                             }
 
@@ -1918,8 +1918,8 @@ class transactController extends Controller
                             // Update third-party wallet balance
                             if (isset($datatop['walletbalance'])) {
                                 ThirdWallet::query()->update([
-                                    'mobilenig' => $datatop['walletbalance'],
-                                    'mobile_date' => Carbon::now(),
+                                    'data' => $datatop['walletbalance'],
+                                    'data_date' => Carbon::now(),
                                 ]);
                             }
 
@@ -2055,7 +2055,7 @@ class transactController extends Controller
     {
         $network = '01';
         $plan = '1500.02';
-        $number = '08166363125';
+        $number = '08105385178';
         // $number = '08140198204';
         $data = getdata($network, $plan, $number);
 
@@ -2271,8 +2271,8 @@ class transactController extends Controller
                             // Update third-party wallet balance
                             if (isset($airtimedata['details']['wallet_balance'])) {
                                 ThirdWallet::query()->update([
-                                    'mobilenig' => $airtimedata['details']['wallet_balance'],
-                                    'mobile_date' => Carbon::now(),
+                                    'airtime' => $airtimedata['details']['wallet_balance'],
+                                    'airtime_date' => Carbon::now(),
                                 ]);
                             }
 
@@ -2378,8 +2378,8 @@ class transactController extends Controller
                             // Update third-party wallet balance
                             if (isset($data['walletbalance'])) {
                                 ThirdWallet::query()->update([
-                                    'mobilenig' => $data['walletbalance'],
-                                    'mobile_date' => Carbon::now(),
+                                    'data' => $data['walletbalance'],
+                                    'data_date' => Carbon::now(),
                                 ]);
                             }
 
@@ -2437,8 +2437,8 @@ class transactController extends Controller
 
                                 $vtpass = getBalance();
                                 ThirdWallet::query()->update([
-                                    'vtpass' => $vtpass['contents']['balance'],
-                                    'vtpass_date' => Carbon::now(),
+                                    'electricity' => $vtpass['contents']['balance'],
+                                    'electricity_date' => Carbon::now(),
                                 ]);
 
                                 $mailData = [

@@ -1176,8 +1176,8 @@ class telegramController extends Controller
                                 // Update third-party wallet balance
                                 if (isset($airtimedata['details']['wallet_balance'])) {
                                     ThirdWallet::query()->update([
-                                        'mobilenig' => $airtimedata['details']['wallet_balance'],
-                                        'mobile_date' => Carbon::now(),
+                                        'airtime' => $airtimedata['details']['wallet_balance'],
+                                        'airtime_date' => Carbon::now(),
                                     ]);
                                 }
 
@@ -1347,8 +1347,8 @@ class telegramController extends Controller
                                 // Update third-party wallet balance
                                 if (isset($data['walletbalance'])) {
                                     ThirdWallet::query()->update([
-                                        'mobilenig' => $data['walletbalance'],
-                                        'mobile_date' => Carbon::now(),
+                                        'data' => $data['walletbalance'],
+                                        'data_date' => Carbon::now(),
                                     ]);
                                 }
 
@@ -1529,8 +1529,8 @@ class telegramController extends Controller
 
                                 $vtpass = getBalance();
                                 ThirdWallet::query()->update([
-                                    'vtpass' => $vtpass['contents']['balance'],
-                                    'vtpass_date' => Carbon::now(),
+                                    'electricity' => $vtpass['contents']['balance'],
+                                    'electricity_date' => Carbon::now(),
                                 ]);
 
                                 $mailData = [

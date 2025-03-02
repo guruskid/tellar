@@ -326,40 +326,80 @@
                                 </div>
                                 <div class="col-12 col-md-6 col-lg-3">
                                     <div class="card shadow-sm border-0">
-                                        <div class="card-body text-center">
-                                            <h5 class="text-primary fw-bold">
-                                                @currency($allwallets->sum('current_balance'))</h5>
-                                            <h6 class="text-muted">Users Wallet Balance</h6>
-                                            <hr>
-                                            <div class="row">
-                                                <div class="col-12">
-                                                    <h6 class="text-secondary fw-bold">
+                                        <div class="card-body text-center p-2">
+                                            <small class="text-muted d-block">Users Wallet Balance</small>
+                                            <h5 class="text-primary fw-bold mb-1">
+                                                @currency($allwallets->sum('current_balance'))
+                                            </h5>
+                                            <small class="text-muted d-block">
+                                                Updated {{ \Carbon\Carbon::parse($allwallets->first()->updated_at)->diffForHumans() }}
+                                            </small>
+                                            <div class="mt-2">
+                                                <hr class="my-1">
+                                                <div>
+                                                    <small class="text-muted d-block">☎️ Airtime Balance</small>
+                                                    <h6 class="text-secondary fw-bold mb-0">
+                                                        @currency($thirdwallets->sum('airtime'))
+                                                    </h6>
+                                                    <small class="text-muted d-block">
+                                                        Updated {{ \Carbon\Carbon::parse($thirdwallets->first()->airtime_date)->diffForHumans() }}
+                                                    </small>
+                                                </div>
+                                                <hr class="my-1">
+                                                <div>
+                                                    <small class="text-muted d-block">📱 Data Balance</small>
+                                                    <h6 class="text-secondary fw-bold mb-0">
                                                         @currency($thirdwallets->sum('mobilenig'))
                                                     </h6>
-                                                    <small class="text-muted">Mobile Balance as of
-                                                        {{ \Carbon\Carbon::parse($thirdwallets->first()->mobile_date)->diffForHumans()}}</small>
+                                                    <small class="text-muted d-block">
+                                                        Updated {{ \Carbon\Carbon::parse($thirdwallets->first()->mobile_date)->diffForHumans() }}
+                                                    </small>
                                                 </div>
-                                                <hr>
-                                                <div class="col-12">
-                                                    <h6 class="text-secondary fw-bold">
+                                                <hr class="my-1">
+                                                <div>
+                                                    <small class="text-muted d-block">🔌 Electricity Balance</small>
+                                                    <h6 class="text-secondary fw-bold mb-0">
                                                         @currency($thirdwallets->sum('vtpass'))
                                                     </h6>
-                                                    <small class="text-muted">VTPass Balance as of
-                                                        {{\Carbon\Carbon::parse($thirdwallets->first()->vtpass_date)->diffForHumans()}}</small>
+                                                    <small class="text-muted d-block">
+                                                        Updated {{ \Carbon\Carbon::parse($thirdwallets->first()->vtpass_date)->diffForHumans() }}
+                                                    </small>
                                                 </div>
-
                                             </div>
                                         </div>
                                     </div>
                                 </div>
+                                
                                 <div class="col-12 col-md-6 col-lg-3">
                                     <div class="card shadow-sm border-0">
-                                        <div class="card-body text-center">
-                                            <h2 class="text-primary fw-bold">z;l,lxx,l,</h2>
-                                            <h6 class="text-muted">Placeholder</h6>
+                                        <div class="card-body text-center p-3">
+                                            <div class="mb-2">
+                                                <small class="text-muted d-block">📅 Last Updated:</small>
+                                                <span class="badge bg-light text-dark">
+                                                    {{ \Carbon\Carbon::parse($alltransactions->max('updated_at'))->format('M d, Y - h:i A') }}
+                                                </span>
+                                            </div>
+                                            <hr class="my-2">
+                                            
+                                            <div class="mb-3">
+                                                <small class="text-muted d-block">💰 Today's Revenue</small>
+                                                <h5 class="text-primary fw-bold mb-0">
+                                                    @currency($alltransactions->whereIn('status', ['success', 'Approved', 'delivered'])->where('created_at', '>=', today())->sum('amount'))
+                                                </h5>
+                                            </div>
+                                            <hr class="my-2">
+                                            
+                                            <div class="mb-3">
+                                                <small class="text-muted d-block">📈 Total Revenue</small>
+                                                <h5 class="text-primary fw-bold mb-0">
+                                                    @currency($alltransactions->whereIn('status', ['success', 'Approved', 'delivered'])->sum('amount'))
+                                                </h5>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
+                                
+                                
                             </div>
                             @endif
 

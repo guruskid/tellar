@@ -7,9 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 class ThirdWallet extends Model
 {
     protected $fillable = [
-        'mobilenig',
-        'mobile_date',
-        'vtpass',
-        'vtpass_date',
+        'airtime',
+        'airtime_date',
+        'data',
+        'data_date',
+        'electricity',
+        'electricity_date',
     ];
 }
