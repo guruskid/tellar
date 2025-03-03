@@ -108,6 +108,7 @@ Route::get('/payment/check/', [App\Http\Controllers\transactController::class, '
 Route::post('/payment/webhook', [App\Http\Controllers\transactController::class, 'webHandle']);
 // Route::any('/payment/squad/{reference}', [App\Http\Controllers\transactController::class, 'gtBankHandle']);
 Route::any('/payment/squad/', [App\Http\Controllers\transactController::class, 'gtBankHandle']);
+Route::any('/payment/gtbank/', [App\Http\Controllers\transactController::class, 'gtwebHandle']);
 Route::post('/chat/whatsapp', [App\Http\Controllers\whatsappController::class, 'whatsAppHandle']);
 Route::any('/call/webhook', [App\Http\Controllers\transactController::class, 'callHandle']);
 Route::any('/club/webhook', [App\Http\Controllers\transactController::class, 'clubHandle']);
