@@ -284,7 +284,8 @@
                                             <h2 class="text-primary fw-bold">{{$allusers->count()}}</h2>
                                             <h6 class="text-muted">Total Users</h6>
                                             <small class="text-muted d-block">
-                                                Updated {{ \Carbon\Carbon::parse($allusers->first()->created_at)->diffForHumans() }}
+                                                {{-- Updated {{ \Carbon\Carbon::parse($allusers->first()->created_at)->diffForHumans() }} --}}
+                                                Updated {{ \Carbon\Carbon::parse($allusers->sortByDesc('created_at')->first()->created_at ?? now())->diffForHumans() }}
                                             </small>
                                             <hr>
                                             <div class="row">
@@ -310,7 +311,8 @@
                                             <h2 class="text-primary fw-bold">{{$alltransactions->count()}}</h2>
                                             <h6 class="text-muted">Total Transactions</h6>
                                             <small class="text-muted d-block">
-                                                Updated {{ \Carbon\Carbon::parse($alltransactions->first()->created_at)->diffForHumans() }}
+                                                {{-- Updated {{ \Carbon\Carbon::parse($alltransactions->first()->created_at)->diffForHumans() }} --}}
+                                                Updated {{ \Carbon\Carbon::parse($alltransactions->sortByDesc('created_at')->first()->created_at ?? now())->diffForHumans() }}
                                             </small>
                                             <hr>
                                             <div class="row">
@@ -324,7 +326,7 @@
                                                     <h6 class="text-danger fw-bold">
                                                         {{$alltransactions->whereIn('status', ['Cancelled', 'failure'])->count()}}
                                                     </h6>
-                                                    <small class="text-muted">Cancel / Fail</small>
+                                                      <small class="text-muted">Cancel / Fail</small>
                                                 </div>
                                             </div>
                                         </div>
