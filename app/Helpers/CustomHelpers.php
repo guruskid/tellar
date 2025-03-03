@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Log;
 if (!function_exists('dataArtime')) {
     function dataArtime($dataField, $dataValue, $dataNetwork, $originalAmount, $service_id, $requestType)
     {
+        $url = env('MOBILENIG_API_KEY_URL') . 'services';
         $token = env('MOBILENIG_API_KEY');
-        $url = env('MOBILENIG_API_KEY_URL');
         $authorization = "Bearer " . $token;
         $content_type = "application/json";
         $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdHis');
@@ -27,6 +27,22 @@ if (!function_exists('dataArtime')) {
             'Authorization' => $authorization,
             'Content-Type' => $content_type
         ])->withoutVerifying()->post($url, $data);
+
+        return $response->json();
+    }
+}
+if (!function_exists('airtimeBalance')) {
+    function airtimeBalance()
+    {
+        $url = env('MOBILENIG_API_KEY_URL') . 'control/balance';
+        $token = env('MOBILENIG_API_PUBLIC_KEY');
+        $authorization = "Bearer " . $token;
+        $content_type = "application/json";
+
+        $response = Http::withHeaders([
+            'Authorization' => $authorization,
+            'Content-Type' => $content_type
+        ])->withoutVerifying()->get($url);
 
         return $response->json();
     }

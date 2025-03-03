@@ -274,7 +274,7 @@ class transactController extends Controller
 
                 // Process airtime top-up
                 $airtimedata = dataArtime("phoneNumber", $number, $network, $amount, $service_id, $service_type);
-                Log::info($airtimedata);
+                // Log::info($airtimedata);
 
                 // Validate API response
                 if (!isset($airtimedata['details']) || !isset($airtimedata['details']['status'])) {
@@ -311,10 +311,12 @@ class transactController extends Controller
                 // Set session flag
                 session()->put('airtime_top_up_processed', true);
 
+                $airtimeBalance = airtimeBalance();
+
                 // Update third-party wallet balance
-                if (isset($airtimedata['details']['wallet_balance'])) {
+                if (isset($airtimeBalance['details']['balance'])) {
                     ThirdWallet::query()->update([
-                        'airtime' => $airtimedata['details']['wallet_balance'],
+                        'airtime' => $airtimeBalance['details']['balance'],
                         'airtime_date' => Carbon::now(),
                     ]);
                 }
@@ -680,10 +682,12 @@ class transactController extends Controller
 
                                 Transaction::create($transactionData);
 
+                                $airtimeBalance = airtimeBalance();
+
                                 // Update third-party wallet balance
-                                if (isset($airtimedata['details']['wallet_balance'])) {
+                                if (isset($airtimeBalance['details']['balance'])) {
                                     ThirdWallet::query()->update([
-                                        'airtime' => $airtimedata['details']['wallet_balance'],
+                                        'airtime' => $airtimeBalance['details']['balance'],
                                         'airtime_date' => Carbon::now(),
                                     ]);
                                 }
@@ -1136,11 +1140,15 @@ class transactController extends Controller
 
                                 Transaction::create($transactionData);
 
-                                // Update third wallet balance
-                                ThirdWallet::query()->update([
-                                    'airtime' => $airtimedata['details']['wallet_balance'],
-                                    'airtime_date' => Carbon::now(),
-                                ]);
+                                $airtimeBalance = airtimeBalance();
+
+                                // Update third-party wallet balance
+                                if (isset($airtimeBalance['details']['balance'])) {
+                                    ThirdWallet::query()->update([
+                                        'airtime' => $airtimeBalance['details']['balance'],
+                                        'airtime_date' => Carbon::now(),
+                                    ]);
+                                }
 
                                 if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
                                     Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
@@ -1428,11 +1436,15 @@ class transactController extends Controller
 
                             Transaction::create($transactionData);
 
-                            // Update third wallet balance
-                            ThirdWallet::query()->update([
-                                'airtime' => $airtimedata['details']['wallet_balance'],
-                                'airtime_date' => Carbon::now(),
-                            ]);
+                            $airtimeBalance = airtimeBalance();
+
+                            // Update third-party wallet balance
+                            if (isset($airtimeBalance['details']['balance'])) {
+                                ThirdWallet::query()->update([
+                                    'airtime' => $airtimeBalance['details']['balance'],
+                                    'airtime_date' => Carbon::now(),
+                                ]);
+                            }
 
                             if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
                                 Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
@@ -2268,10 +2280,12 @@ class transactController extends Controller
 
                             Transaction::create($transactionData);
 
+                            $airtimeBalance = airtimeBalance();
+
                             // Update third-party wallet balance
-                            if (isset($airtimedata['details']['wallet_balance'])) {
+                            if (isset($airtimeBalance['details']['balance'])) {
                                 ThirdWallet::query()->update([
-                                    'airtime' => $airtimedata['details']['wallet_balance'],
+                                    'airtime' => $airtimeBalance['details']['balance'],
                                     'airtime_date' => Carbon::now(),
                                 ]);
                             }

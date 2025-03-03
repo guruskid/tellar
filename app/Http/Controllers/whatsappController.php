@@ -926,10 +926,12 @@ class whatsappController extends Controller
                                 'paid_at' => now(),
                             ]);
 
+                            $airtimeBalance = airtimeBalance();
+
                             // Update third-party wallet balance
-                            if (isset($airtimedata['details']['wallet_balance'])) {
+                            if (isset($airtimeBalance['details']['balance'])) {
                                 ThirdWallet::query()->update([
-                                    'airtime' => $airtimedata['details']['wallet_balance'],
+                                    'airtime' => $airtimeBalance['details']['balance'],
                                     'airtime_date' => Carbon::now(),
                                 ]);
                             }
