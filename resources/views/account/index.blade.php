@@ -283,6 +283,9 @@
                                         <div class="card-body text-center">
                                             <h2 class="text-primary fw-bold">{{$allusers->count()}}</h2>
                                             <h6 class="text-muted">Total Users</h6>
+                                            <small class="text-muted d-block">
+                                                Updated {{ \Carbon\Carbon::parse($allusers->first()->created_at)->diffForHumans() }}
+                                            </small>
                                             <hr>
                                             <div class="row">
                                                 <div class="col-6">
@@ -306,6 +309,9 @@
                                         <div class="card-body text-center">
                                             <h2 class="text-primary fw-bold">{{$alltransactions->count()}}</h2>
                                             <h6 class="text-muted">Total Transactions</h6>
+                                            <small class="text-muted d-block">
+                                                Updated {{ \Carbon\Carbon::parse($alltransactions->first()->created_at)->diffForHumans() }}
+                                            </small>
                                             <hr>
                                             <div class="row">
                                                 <div class="col-6">
@@ -332,7 +338,8 @@
                                                 @currency($allwallets->sum('current_balance'))
                                             </h5>
                                             <small class="text-muted d-block">
-                                                Updated {{ \Carbon\Carbon::parse($allwallets->first()->updated_at)->diffForHumans() }}
+                                                {{-- Updated {{ \Carbon\Carbon::parse($allwallets->first()->updated_at)->diffForHumans() }} --}}
+                                                Updated {{ \Carbon\Carbon::parse($allwallets->sortByDesc('updated_at')->first()->updated_at ?? now())->diffForHumans() }}
                                             </small>
                                             <div class="mt-2">
                                                 <hr class="my-1">

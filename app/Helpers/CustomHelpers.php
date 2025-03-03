@@ -246,7 +246,7 @@ if (!function_exists('getDataStatus')) {
                 ->get($url, [
                     'UserID' => env('CLUBKONNECT_USER_ID'),
                     'APIKey' => env('CLUBKONNECT_API_KEY'),
-                    'OrderID' => '6672142813',
+                    'OrderID' => '6671970353',
                 ]);
 
             // If response is successful, return JSON
@@ -314,6 +314,29 @@ if (!function_exists('gtBankRefund')) {
             'Authorization' => 'Bearer ' . env('SQUAD_SECRET_KEY'),
             'Content-Type' => 'application/json',
         ])->post($apiUrl, $apiData);
+
+        if ($response->successful()) {
+            return $response->json();
+        } else {
+            Log::error('API request failed: ' . $response->body());
+            return null;
+        }
+    }
+}
+
+if (!function_exists('gtBankTransaction')) {
+    function gtBankTransaction($gateref)
+    {
+        $apiUrl = env('SQUAD_API_URL') . "/transaction/verify";
+
+        $apiData = [
+            'transaction_ref' => $gateref,
+        ];
+
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . env('SQUAD_SECRET_KEY'),
+            'Content-Type' => 'application/json',
+        ])->get($apiUrl, $apiData);
 
         if ($response->successful()) {
             return $response->json();
