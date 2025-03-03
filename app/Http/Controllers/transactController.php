@@ -2226,7 +2226,7 @@ class transactController extends Controller
                         'status'    => $transactionDetails['status'],
                         'amount'    => $transactionDetails['amount'],
                         'channel'   => 'web',
-                        'type'      => ucfirst($transactionDetails['pay_channel']) . '/' . $transactionDetails['subject'],
+                        'type'      => 'Card/' . $transactionDetails['subject'],
                         'reference' => $transactionDetails['reference'],
                         'customer'  => $transactionDetails['customer_code'],
                         'paid_at'   => $transactionDetails['transaction_date'],
@@ -2234,136 +2234,183 @@ class transactController extends Controller
                         'number'    => $transactionDetails['number'],
                     ];
 
-                    $metadataChannel = $transactionDetails['channel'];
+                    if ($transactionDetails['pay_channel'] == 'card') {
+                        $metadataChannel = $transactionDetails['channel'];
 
-                    if ($metadataChannel == 'wallet' && Auth::check()) {
-                        // Wallet top-up
-                        $mailData = [
-                            'transact' => $order_id,
-                            'amount' => $transactionData['amount'],
-                            'fname' => Auth::user()->fName,
-                            'lname' => Auth::user()->lName,
-                        ];
-
-                        $user = Auth::user();
-                        $user->wallet->increment('current_balance', $transactionData['amount']);
-                        $transactionData['user_id'] = $user->id;
-                        Transaction::create($transactionData);
-
-                        Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.wallet', 'Wallet Top Up Successful'));
-
-                        return view('settle.payment-success', compact('transactionDetails'));
-                    } elseif ($metadataChannel == 'airtime') {
-                        // Airtime top-up
-                        $airtime = Airtimeprice::where('service_id', $transactionDetails['network'])->first();
-
-                        if ($airtime) {
+                        if ($metadataChannel == 'wallet' && Auth::check()) {
+                            // Wallet top-up
                             $mailData = [
                                 'transact' => $order_id,
-                                'network' => $airtime->network,
                                 'amount' => $transactionData['amount'],
-                                'number' => $transactionDetails['number'],
+                                'fname' => Auth::user()->fName,
+                                'lname' => Auth::user()->lName,
                             ];
 
-                            $service_id = $airtime->service_id;
-                            $service_type = $airtime->service_type;
-
-                            $airtimedata = dataArtime("phoneNumber", $transactionDetails['number'], $transactionDetails['network'], $transactionData['amount'], $service_id, $service_type);
-
-                            if ($airtimedata['message'] == 'success' && $airtimedata['details']['status']) {
-                                $transactionData['status'] = 'Approved';
-                            } elseif ($airtimedata['message'] == 'success' && !$airtimedata['details']['status']) {
-                                $transactionData['status'] = 'Processing';
-                            } else {
-                                $transactionData['status'] = 'failure';
-                            }
-
+                            $user = Auth::user();
+                            $user->wallet->increment('current_balance', $transactionData['amount']);
+                            $transactionData['user_id'] = $user->id;
                             Transaction::create($transactionData);
 
-                            $airtimeBalance = airtimeBalance();
+                            Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.wallet', 'Wallet Top Up Successful'));
 
-                            // Update third-party wallet balance
-                            if (isset($airtimeBalance['details']['balance'])) {
-                                ThirdWallet::query()->update([
-                                    'airtime' => $airtimeBalance['details']['balance'],
-                                    'airtime_date' => Carbon::now(),
-                                ]);
-                            }
+                            return view('settle.payment-success', compact('transactionDetails'));
+                        } elseif ($metadataChannel == 'airtime') {
+                            // Airtime top-up
+                            $airtime = Airtimeprice::where('service_id', $transactionDetails['network'])->first();
 
-                            if ($transactionData['status'] == 'Approved') {
-                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
-                                return view('settle.payment-success', compact('transactionDetails'));
-                            } elseif ($transactionData['status'] == 'Processing') {
-                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Processing'));
-                                return view('settle.payment-pending', compact('transactionDetails'));
-                            } else {
-                                // Send a failure notification email
-                                Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+                            if ($airtime) {
+                                $mailData = [
+                                    'transact' => $order_id,
+                                    'network' => $airtime->network,
+                                    'amount' => $transactionData['amount'],
+                                    'number' => $transactionDetails['number'],
+                                ];
 
-                                // Refund the user and notify them
-                                $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDatas['data']['transaction_amount']);
-                                if ($refund) {
-                                    $transactionData['status'] = 'Refunded';
-                                    $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
-                                    Transaction::create($transactionData);
-                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
+                                $service_id = $airtime->service_id;
+                                $service_type = $airtime->service_type;
+
+                                $airtimedata = dataArtime("phoneNumber", $transactionDetails['number'], $transactionDetails['network'], $transactionData['amount'], $service_id, $service_type);
+
+                                if ($airtimedata['message'] == 'success' && $airtimedata['details']['status']) {
+                                    $transactionData['status'] = 'Approved';
+                                } elseif ($airtimedata['message'] == 'success' && !$airtimedata['details']['status']) {
+                                    $transactionData['status'] = 'Processing';
                                 } else {
-                                    Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                    $transactionData['status'] = 'failure';
                                 }
 
-                                // Show payment failure view
-                                return view('settle.servicesdown');
+                                Transaction::create($transactionData);
+
+                                $airtimeBalance = airtimeBalance();
+
+                                // Update third-party wallet balance
+                                if (isset($airtimeBalance['details']['balance'])) {
+                                    ThirdWallet::query()->update([
+                                        'airtime' => $airtimeBalance['details']['balance'],
+                                        'airtime_date' => Carbon::now(),
+                                    ]);
+                                }
+
+                                if ($transactionData['status'] == 'Approved') {
+                                    Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
+                                    return view('settle.payment-success', compact('transactionDetails'));
+                                } elseif ($transactionData['status'] == 'Processing') {
+                                    Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Processing'));
+                                    return view('settle.payment-pending', compact('transactionDetails'));
+                                } else {
+                                    // Send a failure notification email
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                    // Refund the user and notify them
+                                    $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDatas['data']['transaction_amount']);
+                                    if ($refund) {
+                                        $transactionData['status'] = 'Refunded';
+                                        $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                        Transaction::create($transactionData);
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
+                                    } else {
+                                        Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                    }
+
+                                    // Show payment failure view
+                                    return view('settle.servicesdown');
+                                }
                             }
-                        }
-                    } elseif ($metadataChannel == 'data') {
-                        // Data purchase
-                        $dataprice = Dataprice::where('service_id', $transactionDetails['service'])->where('productCode', $transactionDetails['network'])->first();
+                        } elseif ($metadataChannel == 'data') {
+                            // Data purchase
+                            $dataprice = Dataprice::where('service_id', $transactionDetails['service'])->where('productCode', $transactionDetails['network'])->first();
 
-                        if ($dataprice) {
-                            $mailData = [
-                                'transact' => $order_id,
-                                'network' => $dataprice->network,
-                                'amount' => $transactionData['amount'],
-                                'datasize' => $dataprice->datasize,
-                                'validity' => $dataprice->validity,
-                                'number' => $transactionDetails['number'],
-                            ];
+                            if ($dataprice) {
+                                $mailData = [
+                                    'transact' => $order_id,
+                                    'network' => $dataprice->network,
+                                    'amount' => $transactionData['amount'],
+                                    'datasize' => $dataprice->datasize,
+                                    'validity' => $dataprice->validity,
+                                    'number' => $transactionDetails['number'],
+                                ];
 
-                            $service_id = $dataprice->service_id;
-                            $requestType = $dataprice->requestType;
-                            $originalAmount = $dataprice->originalPrice;
+                                $service_id = $dataprice->service_id;
+                                $requestType = $dataprice->requestType;
+                                $originalAmount = $dataprice->originalPrice;
 
-                            // $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
-                            $data = getdata($transactionDetails['service'], $transactionDetails['network'], $transactionDetails['number']);
+                                // $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
+                                $data = getdata($transactionDetails['service'], $transactionDetails['network'], $transactionDetails['number']);
 
-                            // if (!$data || !isset($data['statuscode'])) {
-                            //     Log::error("Data transaction failed: ", $data);
-                            //     $transactionData['status'] = 'failure';
-                            // } elseif ($data['statuscode'] == '100') {
-                            //     $transactionData['status'] = 'Processing';
-                            //     $transactionData['tracking'] = $data['orderid'];
-                            // } else {
-                            //     $transactionData['status'] = 'failure';
-                            //     $transactionData['tracking'] = $data['orderid'];
-                            // }
-                            // elseif ($data['message'] == 'success' && !$data['details']['status']) {
-                            //     $transactionData['status'] = 'Processing';
-                            // } 
-                            // else {
-                            //     $transactionData['status'] = 'failure';
-                            // }
+                                // if (!$data || !isset($data['statuscode'])) {
+                                //     Log::error("Data transaction failed: ", $data);
+                                //     $transactionData['status'] = 'failure';
+                                // } elseif ($data['statuscode'] == '100') {
+                                //     $transactionData['status'] = 'Processing';
+                                //     $transactionData['tracking'] = $data['orderid'];
+                                // } else {
+                                //     $transactionData['status'] = 'failure';
+                                //     $transactionData['tracking'] = $data['orderid'];
+                                // }
+                                // elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                                //     $transactionData['status'] = 'Processing';
+                                // } 
+                                // else {
+                                //     $transactionData['status'] = 'failure';
+                                // }
 
-                            if (!$data || !isset($data['statuscode'])) {
-                                if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
-                                    Log::error("Transaction failed due to timeout: ", $data);
+                                if (!$data || !isset($data['statuscode'])) {
+                                    if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
+                                        Log::error("Transaction failed due to timeout: ", $data);
 
-                                    // Mark transaction as failed due to timeout
+                                        // Mark transaction as failed due to timeout
+                                        $transactionData['status'] = 'failure';
+
+                                        // Send failure notification
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Service Down'));
+
+                                        // Refund user
+                                        $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDatas['data']['transaction_amount']);
+                                        if ($refund) {
+                                            $transactionData['status'] = 'Refunded';
+                                            $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                            Transaction::create($transactionData);
+                                            Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+                                        } else {
+                                            Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                        }
+
+                                        return view('settle.servicesdown');
+                                    }
+
+                                    Log::error("Data transaction failed: ", $data);
                                     $transactionData['status'] = 'failure';
+                                } elseif ($data['statuscode'] == '100') {
+                                    $transactionData['status'] = 'Processing';
+                                    $transactionData['tracking'] = $data['orderid'] ?? null;
+                                } else {
+                                    $transactionData['status'] = 'failure';
+                                    $transactionData['tracking'] = $data['orderid'] ?? null;
+                                }
 
-                                    // Send failure notification
-                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Service Down'));
+                                Transaction::create($transactionData);
 
-                                    // Refund user
+                                // Update third-party wallet balance
+                                if (isset($data['walletbalance'])) {
+                                    ThirdWallet::query()->update([
+                                        'data' => $data['walletbalance'],
+                                        'data_date' => Carbon::now(),
+                                    ]);
+                                }
+
+                                if ($transactionData['status'] == 'Processing') {
+                                    Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
+                                    return view('settle.payment-success', compact('transactionDetails'));
+                                }
+                                // elseif ($transactionData['status'] == 'Processing') {
+                                //     Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Processing'));
+                                //     return view('settle.payment-pending', compact('transactionDetails'));
+                                // } 
+                                else {
+                                    // Send a failure notification email
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                    // Refund the user and notify them
                                     $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDatas['data']['transaction_amount']);
                                     if ($refund) {
                                         $transactionData['status'] = 'Refunded';
@@ -2374,121 +2421,76 @@ class transactController extends Controller
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
 
+                                    // Show payment failure view
                                     return view('settle.servicesdown');
                                 }
-
-                                Log::error("Data transaction failed: ", $data);
-                                $transactionData['status'] = 'failure';
-                            } elseif ($data['statuscode'] == '100') {
-                                $transactionData['status'] = 'Processing';
-                                $transactionData['tracking'] = $data['orderid'] ?? null;
-                            } else {
-                                $transactionData['status'] = 'failure';
-                                $transactionData['tracking'] = $data['orderid'] ?? null;
                             }
+                        } elseif ($metadataChannel == 'electricity') {
+                            $electricity = Electricity::where('service_id', $transactionDetails['provider'])->first();
 
-                            Transaction::create($transactionData);
-
-                            // Update third-party wallet balance
-                            if (isset($data['walletbalance'])) {
-                                ThirdWallet::query()->update([
-                                    'data' => $data['walletbalance'],
-                                    'data_date' => Carbon::now(),
-                                ]);
-                            }
-
-                            if ($transactionData['status'] == 'Processing') {
-                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
-                                return view('settle.payment-success', compact('transactionDetails'));
-                            }
-                            // elseif ($transactionData['status'] == 'Processing') {
-                            //     Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Processing'));
-                            //     return view('settle.payment-pending', compact('transactionDetails'));
-                            // } 
-                            else {
-                                // Send a failure notification email
-                                Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
-
-                                // Refund the user and notify them
-                                $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDatas['data']['transaction_amount']);
-                                if ($refund) {
-                                    $transactionData['status'] = 'Refunded';
-                                    $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
-                                    Transaction::create($transactionData);
-                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
-                                } else {
-                                    Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
-                                }
-
-                                // Show payment failure view
-                                return view('settle.servicesdown');
-                            }
-                        }
-                    } elseif ($metadataChannel == 'electricity') {
-                        $electricity = Electricity::where('service_id', $transactionDetails['provider'])->first();
-
-                        if ($electricity) {
-                            $mailData = [
-                                'transact' => $order_id,
-                                'network' => $electricity->provider,
-                                'amount' => $transactionData['amount'],
-                                'meternumber' => $transactionDetails['meternumber'],
-                            ];
-                            $transcriptId = Str::random(10);
-
-                            $electricitydata = payelect($transactionDetails['provider'], $transactionDetails['meternumber'], $transactionData['amount'], $transactionDetails['mobile']);
-
-                            if (isset($electricitydata['code']) && $electricitydata['code'] == '000' && is_array($electricitydata['content']) && isset($electricitydata['content']['transactions']['status'])) {
-                                if ($electricitydata['code'] == '000' && $electricitydata['content']['transactions']['status']) {
-                                    $transactionData['status'] = 'Approved';
-                                } elseif ($electricitydata['code'] == '099' && ['content']['transactions']['status']) {
-                                    $transactionData['status'] = 'Processing';
-                                } else {
-                                    $transactionData['status'] = 'failure';
-                                }
-
-                                Transaction::create($transactionData);
-
-                                $vtpass = getBalance();
-                                ThirdWallet::query()->update([
-                                    'electricity' => $vtpass['contents']['balance'],
-                                    'electricity_date' => Carbon::now(),
-                                ]);
-
+                            if ($electricity) {
                                 $mailData = [
                                     'transact' => $order_id,
-                                    'provider' => $electricity->provider,
-                                    'token' => $electricitydata['token'],
+                                    'network' => $electricity->provider,
                                     'amount' => $transactionData['amount'],
+                                    'meternumber' => $transactionDetails['meternumber'],
                                 ];
+                                $transcriptId = Str::random(10);
 
-                                if ($transactionData['status'] == 'Approved') {
-                                    Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Successful'));
-                                    return view('settle.payment-success', compact('transactionDetails'));
-                                } elseif ($transactionData['status'] == 'Processing') {
-                                    Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
-                                    return view('settle.payment-pending', compact('transactionDetails'));
-                                } else {
-                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
-                                    return view('settle.payment-failure', compact('transactionDetails'));
-                                }
-                            } else {
-                                // Send a failure notification email
-                                Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+                                $electricitydata = payelect($transactionDetails['provider'], $transactionDetails['meternumber'], $transactionData['amount'], $transactionDetails['mobile']);
 
-                                // Refund the user and notify them
-                                $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDatas['data']['transaction_amount']);
-                                if ($refund) {
-                                    $transactionData['status'] = 'Refunded';
-                                    $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                if (isset($electricitydata['code']) && $electricitydata['code'] == '000' && is_array($electricitydata['content']) && isset($electricitydata['content']['transactions']['status'])) {
+                                    if ($electricitydata['code'] == '000' && $electricitydata['content']['transactions']['status']) {
+                                        $transactionData['status'] = 'Approved';
+                                    } elseif ($electricitydata['code'] == '099' && ['content']['transactions']['status']) {
+                                        $transactionData['status'] = 'Processing';
+                                    } else {
+                                        $transactionData['status'] = 'failure';
+                                    }
+
                                     Transaction::create($transactionData);
-                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
-                                } else {
-                                    Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
-                                }
 
-                                // Show payment failure view
-                                return view('settle.servicesdown');
+                                    $vtpass = getBalance();
+                                    ThirdWallet::query()->update([
+                                        'electricity' => $vtpass['contents']['balance'],
+                                        'electricity_date' => Carbon::now(),
+                                    ]);
+
+                                    $mailData = [
+                                        'transact' => $order_id,
+                                        'provider' => $electricity->provider,
+                                        'token' => $electricitydata['token'],
+                                        'amount' => $transactionData['amount'],
+                                    ];
+
+                                    if ($transactionData['status'] == 'Approved') {
+                                        Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Successful'));
+                                        return view('settle.payment-success', compact('transactionDetails'));
+                                    } elseif ($transactionData['status'] == 'Processing') {
+                                        Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
+                                        return view('settle.payment-pending', compact('transactionDetails'));
+                                    } else {
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+                                        return view('settle.payment-failure', compact('transactionDetails'));
+                                    }
+                                } else {
+                                    // Send a failure notification email
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                    // Refund the user and notify them
+                                    $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDatas['data']['transaction_amount']);
+                                    if ($refund) {
+                                        $transactionData['status'] = 'Refunded';
+                                        $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                        Transaction::create($transactionData);
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
+                                    } else {
+                                        Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                    }
+
+                                    // Show payment failure view
+                                    return view('settle.servicesdown');
+                                }
                             }
                         }
                     }
@@ -2519,6 +2521,1014 @@ class transactController extends Controller
             }
         } catch (\Exception $e) {
             Log::error('Error in gtBankHandle: ' . $e->getMessage());
+            return view('settle.servicesdown');
+        }
+    }
+
+    public function gtwebHandle(Request $request)
+    {
+        try {
+
+            $whatsAppService = app(WhatsAppService::class);
+
+            $input = $request->getContent();
+
+            if ($request->header('x-squad-encrypted-body') !== strtoupper(hash_hmac('sha512', $input, env('SQUAD_SECRET_KEY')))) {
+                return response()->json(['error' => 'Invalid signature'], 403);
+            }
+
+            // Parse event (which is JSON string) as object
+            $event = json_decode($input);
+
+            // Check if the event type is 'charge.success'
+            if ($event->Event === 'charge_successful') {
+                // Perform actions specific to 'charge.success' event
+                // For example, you can retrieve information about the payment
+                $payload = $event->Body;
+
+                $transactionDetails = [
+                    'order_id' => $payload->meta->extra->order_id ?? null,
+                    'subject' => $payload->meta->extra->subject ?? null,
+                    'transaction_date' => $payload->created_at ?? null,
+                    'amount' => $payload->amount / 100 ?? null,
+                    'email' => $payload->email ?? null,
+                    'reference' => $payload->transaction_ref ?? null,
+                    'status' => $payload->transaction_status ?? null,
+                    'customer' => $payload->gateway_ref ?? null,
+                    'pay_channel' => $payload->transaction_type ?? null,
+                    'channel' => $payload->meta->extra->channel ?? null,
+                    'network' => $payload->meta->extra->network ?? null,
+                    'service' => $payload->meta->extra->service_id ?? null,
+                    'number' => $payload->meta->extra->number ?? null,
+                    'meternumber' => $payload->meta->extra->meternumber ?? null,
+                    'provider' => $payload->meta->extra->provider ?? null,
+                    'meter_email' => $payload->meta->extra->meter_email ?? null,
+                    'mobile' => $payload->meta->extra->mobile ?? null,
+                    'meterid' => $payload->meta->extra->meterid ?? null,
+                ];
+
+
+                // Find user by email
+                $user = User::where('email', $transactionDetails['email'])->first();
+
+                // Check if user exists
+                if ($user && $transactionDetails['pay_channel'] === 'virtual-account') {
+                    // Check if the transaction has already been processed
+                    $existingTransaction = Transaction::where('reference', $transactionDetails['reference'])->first();
+
+                    if (!$existingTransaction) {
+                        // Retrieve the wallet for the user
+                        $wallet = Wallet::where('user_id', $user->id)->first();
+
+                        // Add the amount to the user's wallet balance
+                        $wallet->current_balance += $transactionDetails['amount'];
+                        $wallet->save();
+
+                        // Generate a random transaction ID
+                        $transactionId = Str::random(10);
+
+                        // Insert into the transaction table
+                        Transaction::create([
+                            'order_id' => $transactionId,
+                            'email' => $transactionDetails['email'],
+                            'status' => $transactionDetails['status'],
+                            'amount' => $transactionDetails['amount'],
+                            'channel' => 'Bank Transfer',
+                            'type' => 'Bank Transfer', // You may adjust this as per your business logic
+                            'reference' => $transactionDetails['reference'],
+                            'customer' => $transactionDetails['customer'],
+                            'paid_at' => $transactionDetails['transaction_date'],
+                        ]);
+
+                        // Prepare data for email
+                        $mailData = [
+                            'fName' => $user->fName,
+                            'lName' => $user->lName,
+                            'transact' => $transactionId,
+                            'amount' => $transactionDetails['amount'],
+                        ];
+
+                        // Send notification
+                        Mail::to($user->email)->send(new Mailer($mailData, 'template.transact', 'Transfer Successfully Completed'));
+
+                        // Send WhatsApp message
+                        $whatsAppMessage = view('template.whatsapp.transfer', compact('mailData'))->render();
+                        $whatsAppService->whatsApp($user->whatsappNumber, $whatsAppMessage);
+
+                        // Send Telegram message if the user has a telegram_id
+                        if ($user && $user->telegram_id) {
+                            $telegramMessage = view('template.telegram.transfer', compact('mailData'))->render();
+                            Telegram::sendMessage([
+                                'chat_id' => $user->telegram_id,
+                                'text' => $telegramMessage,
+                            ]);
+                        }
+                    }
+                } elseif ($transactionDetails['pay_channel'] === 'transfer') {
+                    $existingTransaction = Transaction::where('reference', $transactionDetails['reference'])->first();
+
+                    $transactionData = [
+                        'order_id' => $transactionDetails['order_id'],
+                        'email' => $transactionDetails['email'],
+                        'status' => $transactionDetails['status'],
+                        'amount' => $transactionDetails['amount'],
+                        'channel' => 'Dynamic Virtual Account',
+                        'type' => 'Bank Transfer' . '/' . $transactionDetails['subject'],
+                        'reference' => $transactionDetails['reference'],
+                        'customer' => $transactionDetails['customer'],
+                        'paid_at' => $transactionDetails['transaction_date'],
+                    ];
+
+                    if (!$existingTransaction) {
+                        if ($transactionDetails['channel'] === 'data') {
+                            // Data channel logic
+                            $dataprice = Dataprice::where('service_id', $transactionDetails['service'])->where('productCode', $transactionDetails['network'])->first();
+
+                            // Proceed with data logic...
+                            if ($dataprice) {
+                                $mailData = [
+                                    'transact' => $transactionData['order_id'],
+                                    'network' => $dataprice->network,
+                                    'amount' => $transactionData['amount'],
+                                    'datasize' => $dataprice->datasize,
+                                    'validity' => $dataprice->validity,
+                                    'number' => $transactionDetails['number'],
+                                ];
+
+                                $service_id = $dataprice->service_id;
+                                $requestType = $dataprice->requestType;
+                                $originalAmount = $dataprice->originalPrice;
+
+                                // $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
+                                $data = getdata($transactionDetails['service'], $transactionDetails['network'], $transactionDetails['number']);
+
+                                // if ($data['message'] == 'success' && $data['details']['status']) {
+                                //     $transactionData['status'] = 'Approved';
+                                // } elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                                //     $transactionData['status'] = 'Processing';
+                                // } else {
+                                //     $transactionData['status'] = 'failure';
+                                // }
+                                // if (!$data || !isset($data['statuscode'])) {
+                                //     Log::error("Data transaction failed: ", $data);
+                                //     $transactionData['status'] = 'failure';
+                                // } elseif ($data['statuscode'] == '100') {
+                                //     $transactionData['status'] = 'Processing';
+                                //     $transactionData['tracking'] = $data['orderid'];
+                                // } else {
+                                //     $transactionData['status'] = 'failure';
+                                //     $transactionData['tracking'] = $data['orderid'];
+                                // }
+                                // elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                                //     $transactionData['status'] = 'Processing';
+                                // } 
+                                // else {
+                                //     $transactionData['status'] = 'failure';
+                                // }
+
+                                if (!$data || !isset($data['statuscode'])) {
+                                    if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
+                                        Log::error("Transaction failed due to timeout: ", $data);
+
+                                        // Mark transaction as failed due to timeout
+                                        $transactionData['status'] = 'failure';
+
+                                        // Send failure notification
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Service Down'));
+
+                                        // Refund the user and notify them
+                                        $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDetails['amount']);
+                                        if ($refund) {
+                                            $transactionData['status'] = 'Refunded';
+                                            $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                            Transaction::create($transactionData);
+                                            Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+                                        } else {
+                                            Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                        }
+
+                                        return view('settle.servicesdown');
+                                    }
+
+                                    Log::error("Data transaction failed: ", $data);
+                                    $transactionData['status'] = 'failure';
+                                } elseif ($data['statuscode'] == '100') {
+                                    $transactionData['status'] = 'Processing';
+                                    $transactionData['tracking'] = $data['orderid'] ?? null;
+                                } else {
+                                    $transactionData['status'] = 'failure';
+                                    $transactionData['tracking'] = $data['orderid'] ?? null;
+                                }
+
+                                Transaction::create($transactionData);
+
+
+                                // Transaction::create($transactionData);
+
+                                // Update third wallet balance
+                                if (isset($data['walletbalance'])) {
+                                    ThirdWallet::query()->update([
+                                        'data' => $data['walletbalance'],
+                                        'data_date' => Carbon::now(),
+                                    ]);
+                                }
+
+                                if ($transactionData['status'] == 'Processing') {
+                                    Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
+                                    if ($transactionData['status'] == 'Approved') {
+                                        return view('settle.payment-success', compact('transactionDetails'));
+                                    } else {
+                                        return view('settle.payment-pending', compact('transactionDetails'));
+                                    }
+                                } else {
+                                    // Send a failure notification email
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                    // Refund the user and notify them
+                                    $refund = refundUser($transactionDetails['reference']);
+                                    if ($refund) {
+                                        $transactionData['status'] = 'Refunded';
+                                        $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                        Transaction::create($transactionData);
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+                                    } else {
+                                        Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                    }
+
+                                    // Show payment failure view
+                                    return view('settle.servicesdown');
+                                }
+                            }
+                        } elseif ($transactionDetails['channel'] === 'airtime') {
+                            // Airtime channel logic
+                            $airtime = Airtimeprice::where('service_id', $transactionDetails['network'])->first();
+
+                            // Proceed with airtime logic...
+                            if ($airtime) {
+                                $mailData = [
+                                    'transact' => $transactionDetails['order_id'],
+                                    'network' => $airtime->network,
+                                    'amount' => $transactionDetails['amount'],
+                                    'number' => $transactionDetails['customer'],
+                                ];
+
+                                $service_id = $airtime->service_id;
+                                $service_type = $airtime->service_type;
+
+                                $airtimedata = dataArtime("phoneNumber", $transactionDetails['number'], $transactionDetails['network'], $transactionDetails['amount'], $service_id, $service_type);
+
+                                if ($airtimedata['message'] == 'success' && $airtimedata['details']['status']) {
+                                    $transactionData['status'] = 'Approved';
+                                } elseif ($airtimedata['message'] == 'success' && !$airtimedata['details']['status']) {
+                                    $transactionData['status'] = 'Processing';
+                                } else {
+                                    $transactionData['status'] = 'failure';
+                                }
+
+                                Transaction::create($transactionData);
+
+                                $airtimeBalance = airtimeBalance();
+
+                                // Update third-party wallet balance
+                                if (isset($airtimeBalance['details']['balance'])) {
+                                    ThirdWallet::query()->update([
+                                        'airtime' => $airtimeBalance['details']['balance'],
+                                        'airtime_date' => Carbon::now(),
+                                    ]);
+                                }
+
+                                if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
+                                    Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
+                                    if ($transactionData['status'] == 'Approved') {
+                                        return view('settle.payment-success', compact('transactionDetails'));
+                                    } else {
+                                        return view('settle.payment-pending', compact('transactionDetails'));
+                                    }
+                                } else {
+                                    // Send a failure notification email
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                    // Refund the user and notify them
+                                    $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDetails['amount']);
+                                    if ($refund) {
+                                        $transactionData['status'] = 'Refunded';
+                                        $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                        Transaction::create($transactionData);
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
+                                    } else {
+                                        Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                    }
+
+                                    // Show payment failure view
+                                    return view('settle.servicesdown');
+                                }
+                            }
+                        } elseif ($transactionDetails['channel'] === 'electricity') {
+                            $electricity = Electricity::where('service_id', $transactionDetails['provider'])->first();
+
+                            if ($electricity) {
+                                $mailData = [
+                                    'transact' => $transactionDetails['order_id'],
+                                    'network' => $electricity->provider,
+                                    'amount' => $transactionData['amount'],
+                                    'meternumber' => $transactionDetails['meternumber'],
+                                ];
+                                $transcriptId = Str::random(10);
+
+                                // $electricitydata = $electric = electricity($transactionDetails['provider'], $transactionDetails['meternumber'], $transactionData['amount'], $transactionDetails['meter_email'], $transactionDetails['mobile'], $transcriptId, $transactionDetails['meterid']);
+                                $electricitydata = payelect($transactionDetails['provider'], $transactionDetails['meternumber'], $transactionData['amount'], $transactionDetails['mobile']);
+
+                                if (isset($electricitydata['code']) && $electricitydata['code'] == '000' && is_array($electricitydata['content']) && isset($electricitydata['content']['transactions']['status'])) {
+                                    if ($electricitydata['code'] == '000' && $electricitydata['content']['transactions']['status']) {
+                                        $transactionData['status'] = 'Approved';
+                                    } elseif ($electricitydata['code'] == '099' && ['content']['transactions']['status']) {
+                                        $transactionData['status'] = 'Processing';
+                                    } else {
+                                        $transactionData['status'] = 'failure';
+                                    }
+
+                                    Transaction::create($transactionData);
+
+                                    $vtpass = getBalance();
+                                    ThirdWallet::query()->update([
+                                        'electricity' => $vtpass['contents']['balance'],
+                                        'electricity_date' => Carbon::now(),
+                                    ]);
+
+                                    $mailData = [
+                                        'transact' => $transactionDetails['order_id'],
+                                        'provider' => $electricity->provider,
+                                        'token' => $electricitydata['token'],
+                                        'amount' => $transactionData['amount'],
+                                    ];
+
+                                    if ($transactionData['status'] == 'Approved') {
+                                        Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Successful'));
+                                        return view('settle.payment-success', compact('transactionDetails'));
+                                    } elseif ($transactionData['status'] == 'Processing') {
+                                        Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
+                                        return view('settle.payment-pending', compact('transactionDetails'));
+                                    } else {
+                                        // Send a failure notification email
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                        $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDetails['amount']);
+                                        if ($refund) {
+                                            $transactionData['status'] = 'Refunded';
+                                            $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                            Transaction::create($transactionData);
+                                            Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
+                                        } else {
+                                            Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                        }
+
+                                        // Show payment failure view
+                                        return view('settle.servicesdown');
+                                    }
+                                } else {
+                                    // Send a failure notification email
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                    // Refund the user and notify them
+                                    $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDetails['amount']);
+                                    if ($refund) {
+                                        $transactionData['status'] = 'Refunded';
+                                        $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                        Transaction::create($transactionData);
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
+                                    } else {
+                                        Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                    }
+
+                                    // Show payment failure view
+                                    return view('settle.servicesdown');
+                                }
+                            }
+                        } elseif ($transactionDetails['channel'] === 'wallet' && $user) {
+                            // Wallet channel logic
+                            $mailData = [
+                                'transact' => $transactionDetails['order_id'],
+                                'amount' => $transactionDetails['amount'], // Convert amount back to naira from kobo
+                                'fname' => $user->fName,
+                                'lname' => $user->lName,
+                            ];
+
+                            // Increment user's wallet balance
+                            $wallet = Wallet::where('user_id', $user->id)->first();
+                            $wallet->increment('current_balance', $transactionDetails['amount']);
+
+                            // Create a transaction record for wallet top-up
+                            $transactionData['type'] = 'Wallet Top Up';
+                            $transactionData['user_id'] = $user->id;
+                            Transaction::create($transactionData);
+
+                            // Send email notification
+                            Mail::to($user->email)->send(new Mailer($mailData, 'template.wallet', 'Wallet Top Up Successful'));
+
+                            return view('settle.payment-success', compact('transactionDetails'));
+                        }
+                    }
+                } elseif ($transactionDetails['pay_channel'] === 'ussd') {
+                    $existingTransaction = Transaction::where('reference', $transactionDetails['reference'])->first();
+
+                    $transactionData = [
+                        'order_id' => $transactionDetails['order_id'],
+                        'email' => $transactionDetails['email'],
+                        'status' => $transactionDetails['status'],
+                        'amount' => $transactionDetails['amount'],
+                        'channel' => 'ussd',
+                        'type' => 'USSD' . '/' . $transactionDetails['subject'],
+                        'reference' => $transactionDetails['reference'],
+                        'customer' => $transactionDetails['customer'],
+                        'paid_at' => $transactionDetails['transaction_date'],
+                    ];
+
+                    if (!$existingTransaction) {
+                        if ($transactionDetails['channel'] === 'data') {
+                            $dataprice = Dataprice::where('service_id', $transactionDetails['service'])->where('productCode', $transactionDetails['network'])->first();
+
+                            $mailData = [
+                                'transact' => $transactionDetails['order_id'],
+                                'network' => $dataprice->network,
+                                'amount' => $transactionDetails['amount'],
+                                'datasize' => $dataprice->datasize,
+                                'validity' => $dataprice->validity,
+                                'number' => $transactionDetails['number'],
+                            ];
+
+                            $service_id = $dataprice->service_id;
+                            $requestType = $dataprice->requestType;
+                            $originalAmount = $dataprice->originalPrice;
+
+                            // $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
+                            $data = getdata($transactionDetails['service'], $transactionDetails['network'], $transactionDetails['number']);
+
+
+                            // if ($data['message'] == 'success' && $data['details']['status']) {
+                            //     $transactionData['status'] = 'Approved';
+                            // } elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                            //     $transactionData['status'] = 'Processing';
+                            // } else {
+                            //     $transactionData['status'] = 'failure';
+                            // }
+
+                            // if (!$data || !isset($data['statuscode'])) {
+                            //     Log::error("Data transaction failed: ", $data);
+                            //     $transactionData['status'] = 'failure';
+                            // } elseif ($data['statuscode'] == '100') {
+                            //     $transactionData['status'] = 'Processing';
+                            //     $transactionData['tracking'] = $data['orderid'];
+                            // } else {
+                            //     $transactionData['status'] = 'failure';
+                            //     $transactionData['tracking'] = $data['orderid'];
+                            // }
+                            // elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                            //     $transactionData['status'] = 'Processing';
+                            // } 
+                            // else {
+                            //     $transactionData['status'] = 'failure';
+                            // }
+
+                            if (!$data || !isset($data['statuscode'])) {
+                                if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
+                                    Log::error("Transaction failed due to timeout: ", $data);
+
+                                    // Mark transaction as failed due to timeout
+                                    $transactionData['status'] = 'failure';
+
+                                    // Send failure notification
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Service Down'));
+
+                                    // Refund user
+                                    $refund = refundUser($transactionDetails['reference']);
+                                    if ($refund) {
+                                        $transactionData['status'] = 'Refunded';
+                                        $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                        Transaction::create($transactionData);
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+                                    } else {
+                                        Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                    }
+
+                                    return view('settle.servicesdown');
+                                }
+
+                                Log::error("Data transaction failed: ", $data);
+                                $transactionData['status'] = 'failure';
+                            } elseif ($data['statuscode'] == '100') {
+                                $transactionData['status'] = 'Processing';
+                                $transactionData['tracking'] = $data['orderid'] ?? null;
+                            } else {
+                                $transactionData['status'] = 'failure';
+                                $transactionData['tracking'] = $data['orderid'] ?? null;
+                            }
+
+                            Transaction::create($transactionData);
+
+                            // Update third wallet balance
+                            if (isset($data['walletbalance'])) {
+                                ThirdWallet::query()->update([
+                                    'data' => $data['walletbalance'],
+                                    'data_date' => Carbon::now(),
+                                ]);
+                            }
+
+                            if ($transactionData['status'] == 'Processing') {
+                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
+                                if ($transactionData['status'] == 'Approved') {
+                                    return view('settle.payment-success', compact('transactionDetails'));
+                                } else {
+                                    return view('settle.payment-pending', compact('transactionDetails'));
+                                }
+                            } else {
+                                // Send a failure notification email
+                                Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                // Refund the user and notify them
+                                $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDetails['amount']);
+                                if ($refund) {
+                                    $transactionData['status'] = 'Refunded';
+                                    $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                    Transaction::create($transactionData);
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+                                } else {
+                                    Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                }
+
+                                // Show payment failure view
+                                return view('settle.servicesdown');
+                            }
+                        } elseif ($transactionDetails['channel'] === 'airtime') {
+                            $airtime = Airtimeprice::where('service_id', $transactionDetails['network'])->first();
+
+                            $mailData = [
+                                'transact' => $transactionDetails['order_id'],
+                                'network' => $airtime->network,
+                                'amount' => $transactionDetails['amount'],
+                                'number' => $transactionDetails['number'],
+                            ];
+
+                            $service_id = $airtime->service_id;
+                            $service_type = $airtime->service_type;
+
+                            $airtimedata = dataArtime("phoneNumber", $transactionDetails['number'], $transactionDetails['network'], $transactionDetails['amount'], $service_id, $service_type);
+
+                            if ($airtimedata['message'] == 'success' && $airtimedata['details']['status']) {
+                                $transactionData['status'] = 'Approved';
+                            } elseif ($airtimedata['message'] == 'success' && !$airtimedata['details']['status']) {
+                                $transactionData['status'] = 'Processing';
+                            } else {
+                                $transactionData['status'] = 'failure';
+                            }
+
+                            Transaction::create($transactionData);
+
+                            $airtimeBalance = airtimeBalance();
+
+                            // Update third-party wallet balance
+                            if (isset($airtimeBalance['details']['balance'])) {
+                                ThirdWallet::query()->update([
+                                    'airtime' => $airtimeBalance['details']['balance'],
+                                    'airtime_date' => Carbon::now(),
+                                ]);
+                            }
+
+                            if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
+                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
+                                if ($transactionData['status'] == 'Approved') {
+                                    return view('settle.payment-success', compact('transactionDetails'));
+                                } else {
+                                    return view('settle.payment-pending', compact('transactionDetails'));
+                                }
+                            } else {
+                                // Send a failure notification email
+                                Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                // Refund the user and notify them
+                                $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDetails['amount']);
+                                if ($refund) {
+                                    $transactionData['status'] = 'Refunded';
+                                    $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                    Transaction::create($transactionData);
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
+                                } else {
+                                    Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                }
+
+                                // Show payment failure view
+                                return view('settle.servicesdown');
+                            }
+                        } elseif ($transactionDetails['channel'] === 'electricity') {
+                            $electricity = Electricity::where('service_id', $transactionDetails['provider'])->first();
+
+                            if ($electricity) {
+                                $mailData = [
+                                    'transact' => $transactionDetails['order_id'],
+                                    'network' => $electricity->provider,
+                                    'amount' => $transactionData['amount'],
+                                    'meternumber' => $transactionDetails['meternumber'],
+                                ];
+                                $transcriptId = Str::random(10);
+
+                                // $electricitydata = electricity($transactionDetails['provider'], $transactionDetails['meternumber'], $transactionData['amount'], $transactionDetails['meter_email'], $transactionDetails['mobile'], $transcriptId, $transactionDetails['meterid']);
+                                $electricitydata = payelect($transactionDetails['provider'], $transactionDetails['meternumber'], $transactionData['amount'], $transactionDetails['mobile']);
+
+                                if (isset($electricitydata['code']) && $electricitydata['code'] == '000' && is_array($electricitydata['content']) && isset($electricitydata['content']['transactions']['status'])) {
+                                    if ($electricitydata['code'] == '000' && $electricitydata['content']['transactions']['status']) {
+                                        $transactionData['status'] = 'Approved';
+                                    } elseif ($electricitydata['code'] == '099' && ['content']['transactions']['status']) {
+                                        $transactionData['status'] = 'Processing';
+                                    } else {
+                                        $transactionData['status'] = 'failure';
+                                    }
+
+                                    Transaction::create($transactionData);
+
+                                    $vtpass = getBalance();
+                                    ThirdWallet::query()->update([
+                                        'electricity' => $vtpass['contents']['balance'],
+                                        'electricity_date' => Carbon::now(),
+                                    ]);
+
+                                    $mailData = [
+                                        'transact' => $transactionDetails['order_id'],
+                                        'provider' => $electricity->provider,
+                                        'token' => $electricitydata['token'],
+                                        'amount' => $transactionData['amount'],
+                                    ];
+
+                                    if ($transactionData['status'] == 'Approved') {
+                                        Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Successful'));
+                                        return view('settle.payment-success', compact('transactionDetails'));
+                                    } elseif ($transactionData['status'] == 'Processing') {
+                                        Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
+                                        return view('settle.payment-pending', compact('transactionDetails'));
+                                    } else {
+                                        // Send a failure notification email
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                        // Refund the user and notify them
+                                        $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDetails['amount']);
+                                        if ($refund) {
+                                            $transactionData['status'] = 'Refunded';
+                                            $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                            Transaction::create($transactionData);
+                                            Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
+                                        } else {
+                                            Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                        }
+
+                                        // Show payment failure view
+                                        return view('settle.servicesdown');
+                                    }
+                                } else {
+                                    // Send a failure notification email
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                    // Refund the user and notify them
+                                    $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDetails['amount']);
+                                    if ($refund) {
+                                        $transactionData['status'] = 'Refunded';
+                                        $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                        Transaction::create($transactionData);
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
+                                    } else {
+                                        Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                    }
+
+                                    // Show payment failure view
+                                    return view('settle.servicesdown');
+                                }
+                            }
+                        } elseif ($transactionDetails['channel'] === 'wallet' && $user) {
+                            // Wallet channel logic
+                            $mailData = [
+                                'transact' => $transactionDetails['transaction_date'],
+                                'amount' => $transactionDetails['amount'], // Convert amount back to naira from kobo
+                                'fname' => $user->fName,
+                                'lname' => $user->lName,
+                            ];
+
+                            // Increment user's wallet balance
+                            $wallet = Wallet::where('user_id', $user->id)->first();
+                            $wallet->increment('current_balance', $transactionDetails['amount']);
+
+                            // Create a transaction record for wallet top-up
+                            $transactionData['type'] = 'Wallet Top Up';
+                            $transactionData['user_id'] = $user->id;
+                            Transaction::create($transactionData);
+
+                            // Send email notification
+                            Mail::to($user->email)->send(new Mailer($mailData, 'template.wallet', 'Wallet Top Up Successful'));
+
+                            return view('settle.payment-success', compact('transactionDetails'));
+                        }
+                    }
+                } elseif ($transactionDetails['pay_channel'] === 'bank') {
+                    $existingTransaction = Transaction::where('reference', $transactionDetails['reference'])->first();
+
+                    $transactionData = [
+                        'order_id' => $transactionDetails['order_id'],
+                        'email' => $transactionDetails['email'],
+                        'status' => $transactionDetails['status'],
+                        'amount' => $transactionDetails['amount'],
+                        'channel' => 'bank',
+                        'type' => 'Bank' . '/' . $transactionDetails['subject'],
+                        'reference' => $transactionDetails['reference'],
+                        'customer' => $transactionDetails['customer'],
+                        'paid_at' => $transactionDetails['transaction_date'],
+                    ];
+
+                    if (!$existingTransaction) {
+                        if ($transactionDetails['channel'] === 'data') {
+                            $dataprice = Dataprice::where('service_id', $transactionDetails['service'])->where('productCode', $transactionDetails['network'])->first();
+
+                            $mailData = [
+                                'transact' => $transactionDetails['order_id'],
+                                'network' => $dataprice->network,
+                                'amount' => $transactionDetails['amount'],
+                                'datasize' => $dataprice->datasize,
+                                'validity' => $dataprice->validity,
+                                'number' => $transactionDetails['number'],
+                            ];
+
+                            $service_id = $dataprice->service_id;
+                            $requestType = $dataprice->requestType;
+                            $originalAmount = $dataprice->originalPrice;
+
+                            // $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
+                            $data = getdata($transactionDetails['service'], $transactionDetails['network'], $transactionDetails['number']);
+
+
+                            // if ($data['message'] == 'success' && $data['details']['status']) {
+                            //     $transactionData['status'] = 'Approved';
+                            // } elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                            //     $transactionData['status'] = 'Processing';
+                            // } else {
+                            //     $transactionData['status'] = 'failure';
+                            // }
+
+                            // if (!$data || !isset($data['statuscode'])) {
+                            //     Log::error("Data transaction failed: ", $data);
+                            //     $transactionData['status'] = 'failure';
+                            // } elseif ($data['statuscode'] == '100') {
+                            //     $transactionData['status'] = 'Processing';
+                            //     $transactionData['tracking'] = $data['orderid'];
+                            // } else {
+                            //     $transactionData['status'] = 'failure';
+                            //     $transactionData['tracking'] = $data['orderid'];
+                            // }
+                            // elseif ($data['message'] == 'success' && !$data['details']['status']) {
+                            //     $transactionData['status'] = 'Processing';
+                            // } 
+                            // else {
+                            //     $transactionData['status'] = 'failure';
+                            // }
+
+                            if (!$data || !isset($data['statuscode'])) {
+                                if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
+                                    Log::error("Transaction failed due to timeout: ", $data);
+
+                                    // Mark transaction as failed due to timeout
+                                    $transactionData['status'] = 'failure';
+
+                                    // Send failure notification
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Service Down'));
+
+                                    // Refund user
+                                    $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDetails['amount']);
+                                    if ($refund) {
+                                        $transactionData['status'] = 'Refunded';
+                                        $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                        Transaction::create($transactionData);
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+                                    } else {
+                                        Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                    }
+
+                                    return view('settle.servicesdown');
+                                }
+
+                                Log::error("Data transaction failed: ", $data);
+                                $transactionData['status'] = 'failure';
+                            } elseif ($data['statuscode'] == '100') {
+                                $transactionData['status'] = 'Processing';
+                                $transactionData['tracking'] = $data['orderid'] ?? null;
+                            } else {
+                                $transactionData['status'] = 'failure';
+                                $transactionData['tracking'] = $data['orderid'] ?? null;
+                            }
+
+                            Transaction::create($transactionData);
+
+                            // Update third wallet balance
+                            if (isset($data['walletbalance'])) {
+                                ThirdWallet::query()->update([
+                                    'data' => $data['walletbalance'],
+                                    'data_date' => Carbon::now(),
+                                ]);
+                            }
+
+                            if ($transactionData['status'] == 'Processing') {
+                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
+                                if ($transactionData['status'] == 'Approved') {
+                                    return view('settle.payment-success', compact('transactionDetails'));
+                                } else {
+                                    return view('settle.payment-pending', compact('transactionDetails'));
+                                }
+                            } else {
+                                // Send a failure notification email
+                                Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                // Refund the user and notify them
+                                $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDetails['amount']);
+                                if ($refund) {
+                                    $transactionData['status'] = 'Refunded';
+                                    $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                    Transaction::create($transactionData);
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+                                } else {
+                                    Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                }
+
+                                // Show payment failure view
+                                return view('settle.servicesdown');
+                            }
+                        } elseif ($transactionDetails['channel'] === 'airtime') {
+                            $airtime = Airtimeprice::where('service_id', $transactionDetails['network'])->first();
+
+                            $mailData = [
+                                'transact' => $transactionDetails['order_id'],
+                                'network' => $airtime->network,
+                                'amount' => $transactionDetails['amount'],
+                                'number' => $transactionDetails['number'],
+                            ];
+
+                            $service_id = $airtime->service_id;
+                            $service_type = $airtime->service_type;
+
+                            $airtimedata = dataArtime("phoneNumber", $transactionDetails['number'], $transactionDetails['network'], $transactionDetails['amount'], $service_id, $service_type);
+
+                            if ($airtimedata['message'] == 'success' && $airtimedata['details']['status']) {
+                                $transactionData['status'] = 'Approved';
+                            } elseif ($airtimedata['message'] == 'success' && !$airtimedata['details']['status']) {
+                                $transactionData['status'] = 'Processing';
+                            } else {
+                                $transactionData['status'] = 'failure';
+                            }
+
+                            Transaction::create($transactionData);
+
+                            $airtimeBalance = airtimeBalance();
+
+                            // Update third-party wallet balance
+                            if (isset($airtimeBalance['details']['balance'])) {
+                                ThirdWallet::query()->update([
+                                    'airtime' => $airtimeBalance['details']['balance'],
+                                    'airtime_date' => Carbon::now(),
+                                ]);
+                            }
+
+                            if ($transactionData['status'] == 'Approved' || $transactionData['status'] == 'Processing') {
+                                Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.airtime', $mailData['network'] . ' Airtime Top Up Successful'));
+                                if ($transactionData['status'] == 'Approved') {
+                                    return view('settle.payment-success', compact('transactionDetails'));
+                                } else {
+                                    return view('settle.payment-pending', compact('transactionDetails'));
+                                }
+                            } else {
+                                // Send a failure notification email
+                                Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                // Refund the user and notify them
+                                $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDetails['amount']);
+                                if ($refund) {
+                                    $transactionData['status'] = 'Refunded';
+                                    $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                    Transaction::create($transactionData);
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
+                                } else {
+                                    Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                }
+
+                                // Show payment failure view
+                                return view('settle.servicesdown');
+                            }
+                        } elseif ($transactionDetails['channel'] === 'electricity') {
+                            $electricity = Electricity::where('service_id', $transactionDetails['provider'])->first();
+
+                            if ($electricity) {
+                                $mailData = [
+                                    'transact' => $transactionDetails['order_id'],
+                                    'network' => $electricity->provider,
+                                    'amount' => $transactionData['amount'],
+                                    'meternumber' => $transactionDetails['meternumber'],
+                                ];
+                                $transcriptId = Str::random(10);
+
+                                // $electricitydata = electricity($transactionDetails['provider'], $transactionDetails['meternumber'], $transactionData['amount'], $transactionDetails['meter_email'], $transactionDetails['mobile'], $transcriptId, $transactionDetails['meterid']);
+                                $electricitydata = payelect($transactionDetails['provider'], $transactionDetails['meternumber'], $transactionData['amount'], $transactionDetails['mobile']);
+
+                                if (isset($electricitydata['code']) && $electricitydata['code'] == '000' && is_array($electricitydata['content']) && isset($electricitydata['content']['transactions']['status'])) {
+                                    if ($electricitydata['code'] == '000' && $electricitydata['content']['transactions']['status']) {
+                                        $transactionData['status'] = 'Approved';
+                                    } elseif ($electricitydata['code'] == '099' && ['content']['transactions']['status']) {
+                                        $transactionData['status'] = 'Processing';
+                                    } else {
+                                        $transactionData['status'] = 'failure';
+                                    }
+
+                                    Transaction::create($transactionData);
+
+                                    $vtpass = getBalance();
+                                    ThirdWallet::query()->update([
+                                        'electricity' => $vtpass['contents']['balance'],
+                                        'electricity_date' => Carbon::now(),
+                                    ]);
+
+                                    $mailData = [
+                                        'transact' => $transactionDetails['order_id'],
+                                        'provider' => $electricity->provider,
+                                        'token' => $electricitydata['token'],
+                                        'amount' => $transactionData['amount'],
+                                    ];
+
+                                    if ($transactionData['status'] == 'Approved') {
+                                        Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Successful'));
+                                        return view('settle.payment-success', compact('transactionDetails'));
+                                    } elseif ($transactionData['status'] == 'Processing') {
+                                        Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.electricity', $mailData['provider'] . ' Electricity Top Up Processing'));
+                                        return view('settle.payment-pending', compact('transactionDetails'));
+                                    } else {
+                                        // Send a failure notification email
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                        // Refund the user and notify them
+                                        $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDetails['amount']);
+                                        if ($refund) {
+                                            $transactionData['status'] = 'Refunded';
+                                            $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                            Transaction::create($transactionData);
+                                            Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['provider'] . ' Refund Successful'));
+                                        } else {
+                                            Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                        }
+
+                                        // Show payment failure view
+                                        return view('settle.servicesdown');
+                                    }
+                                } else {
+                                    // Send a failure notification email
+                                    Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                    // Refund the user and notify them
+                                    $refund = gtBankRefund($transactionDetails['customer_code'], $transactionDetails['reference'], $transactionDetails['amount']);
+                                    if ($refund) {
+                                        $transactionData['status'] = 'Refunded';
+                                        $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
+                                        Transaction::create($transactionData);
+                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
+                                    } else {
+                                        Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
+                                    }
+
+                                    // Show payment failure view
+                                    return view('settle.servicesdown');
+                                }
+                            }
+                        } elseif ($transactionDetails['channel'] === 'wallet' && $user) {
+                            // Wallet channel logic
+                            $mailData = [
+                                'transact' => $transactionDetails['transaction_date'],
+                                'amount' => $transactionDetails['amount'], // Convert amount back to naira from kobo
+                                'fname' => $user->fName,
+                                'lname' => $user->lName,
+                            ];
+
+                            // Increment user's wallet balance
+                            $wallet = Wallet::where('user_id', $user->id)->first();
+                            $wallet->increment('current_balance', $transactionDetails['amount']);
+
+                            // Create a transaction record for wallet top-up
+                            $transactionData['type'] = 'Wallet Top Up';
+                            $transactionData['user_id'] = $user->id;
+                            Transaction::create($transactionData);
+
+                            // Send email notification
+                            Mail::to($user->email)->send(new Mailer($mailData, 'template.wallet', 'Wallet Top Up Successful'));
+
+                            return view('settle.payment-success', compact('transactionDetails'));
+                        }
+                    }
+                }
+            }
+
+            // HTTP response code
+            http_response_code(200);
+
+            return response()->json(['message' => 'Webhook received'], 200);
+        } catch (\Exception $e) {
+            Log::error('Error in webHandle: ' . $e->getMessage());
             return view('settle.servicesdown');
         }
     }
