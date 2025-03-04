@@ -2236,6 +2236,8 @@ class transactController extends Controller
                         'number'    => $transactionDetails['number'],
                     ];
 
+                    Log::info($transactionData);
+
                     if ($transactionDetails['pay_channel'] == 'card') {
                         $metadataChannel = $transactionDetails['channel'];
 
@@ -2257,6 +2259,8 @@ class transactController extends Controller
 
                             return view('settle.payment-success', compact('transactionDetails'));
                         } elseif ($metadataChannel == 'airtime') {
+
+                            Log::info('I dey Airtime Section');
                             // Airtime top-up
                             $airtime = Airtimeprice::where('service_id', $transactionDetails['network'])->first();
 
@@ -2495,6 +2499,11 @@ class transactController extends Controller
                                 }
                             }
                         }
+                    } else {
+                        // Send a failure notification email
+                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                        return view('settle.servicesdown');
                     }
                 } else {
                     // Handle duplicate transactions
