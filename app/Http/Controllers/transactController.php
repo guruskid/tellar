@@ -3877,7 +3877,7 @@ class transactController extends Controller
         Mail::to($mailData['email'])->send(new Mailer($mailData, 'template.supportreceived', 'Support Request Received'));
         Mail::to('support@tellar.ng')->send(new Mailer($mailData, 'template.supportrequest', 'New Support Request'));
 
-        // return back()->with('success', 'Your request has been submitted. We will get back to you shortly.');
-        Log::info('Support Request: ' . json_encode($mailData));
+        // return to view
+        return view('template.supportfeedback');
     }
 }
