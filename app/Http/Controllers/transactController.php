@@ -3875,7 +3875,7 @@ class transactController extends Controller
         // Send confirmation email to the user
 
         Mail::to($mailData['email'])->send(new Mailer($mailData, 'template.supportreceived', 'Support Request Received'));
-        Mail::to('support@tellar.ng')->send(new Mailer($mailData, 'template.supportrequest', 'New Support Request'));
+        Mail::to('support@tellar.ng')->send(new Mailer($mailData, 'template.supportrequest', 'New Support Request From' . $mailData['name']));
 
         // return to view
         return view('template.supportfeedback');
