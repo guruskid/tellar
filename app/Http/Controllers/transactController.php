@@ -30,7 +30,9 @@ class transactController extends Controller
     {
         $paystack = new Paystack();
 
-        $totalAmount = $dataAmount * 1.01;
+        // $totalAmount = $dataAmount * 1.01;
+        // $totalAmount = $dataAmount + 100;
+        $totalAmount = ($dataAmount > 1000) ? ($dataAmount + 100) : ($dataAmount * 1.01);
 
         $transactionData = [
             // 'amount' => $dataAmount . '00',
@@ -223,8 +225,8 @@ class transactController extends Controller
                     'subject' => $datasize . ' ' . $provider . ' Data Top Up',
                     'channel' => 'data',
                 ];
-                // return $this->redirectToPayment($dataAmount, $dataEmail, $metadata);
-                return  redirect(gtBank($dataAmount, $dataEmail, $metadata));
+                return $this->redirectToPayment($dataAmount, $dataEmail, $metadata);
+                // return  redirect(gtBank($dataAmount, $dataEmail, $metadata));
             }
         } catch (\Exception $e) {
             Log::error('Error processing data top-up: ' . $e->getMessage());
@@ -352,8 +354,8 @@ class transactController extends Controller
                     'subject' => $provider . ' Airtime Top Up',
                     'channel' => 'airtime',
                 ];
-                // return $this->redirectToPayment($amount, $email, $metadata);
-                return redirect(gtBank($amount, $email, $metadata));
+                return $this->redirectToPayment($amount, $email, $metadata);
+                // return redirect(gtBank($amount, $email, $metadata));
             }
         } catch (\Exception $e) {
             Log::error('Airtime processing error: ' . $e->getMessage());
@@ -465,8 +467,8 @@ class transactController extends Controller
                     'mobile' => $meterMobileNumber,
                     'meterid' => base64_decode($meterid),
                 ];
-                // return $this->redirectToPayment($electricamount, $electricemail, $metadata);
-                return redirect(gtBank($electricamount, $electricemail, $metadata));
+                return $this->redirectToPayment($electricamount, $electricemail, $metadata);
+                // return redirect(gtBank($electricamount, $electricemail, $metadata));
             }
         } catch (\Exception $e) {
             Log::error('Electricity processing error: ' . $e->getMessage());
@@ -867,8 +869,8 @@ class transactController extends Controller
             'subject' => "Wallet Top Up",
             'channel' => 'wallet',
         ];
-        // return $this->redirectToPayment($amount, $email, $metadata);
-        return redirect(gtBank($amount, $email, $metadata));
+        return $this->redirectToPayment($amount, $email, $metadata);
+        // return redirect(gtBank($amount, $email, $metadata));
     }
     public function webHandle(Request $request)
     {
