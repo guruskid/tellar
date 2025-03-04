@@ -118,10 +118,11 @@
               <h2 class="text-6 mb-4">Send a Request</h2>
               <hr class="mx-n4 mb-4">
               <p class="text-3">Please fill out the form below. we will get back to you within a couple of hours.</p>
-              <form id="recharge-bill" method="post">
+              <form id="recharge-bill" method="post" action="{{Route('support')}}">
+                @csrf
                 <div class="mb-3">
                   <label class="form-label" for="subject">Subject</label>
-                  <select class="form-select" id="subject" required="">
+                  <select class="form-select" name="subject" id="subject" required="">
                     <option disabled selected >Select Your Subject</option>
                     <option value="Recharge & Bill">Recharge & Bill</option>
                     <option value="Account">Account</option>
@@ -132,7 +133,7 @@
                 <div class="mb-3">
                   <label class="form-label" for="yourName">Your Name</label>
                   @if (Auth::user())
-                    <input type="text" name="yourName" value="{{ucfirst(Auth::user()->fName)}} {{ucfirst(Auth::user()->lName)}}" disabled class="form-control">
+                    <input type="text" name="yourName" value="{{ucfirst(Auth::user()->fName)}} {{ucfirst(Auth::user()->lName)}}" readonly class="form-control">
                   @else 
                     <input type="text" class="form-control" id="yourName" name="yourName" required placeholder="Enter Your Name">
                   @endif
@@ -141,7 +142,7 @@
                 <div class="mb-3">
                   <label class="form-label" for="yourEmail">Your Email</label>
                   @if (Auth::user())
-                    <input type="text" name="yourEmail" value="{{ucfirst(Auth::user()->email)}}" disabled class="form-control">
+                    <input type="text" name="yourEmail" value="{{ucfirst(Auth::user()->email)}}" readonly class="form-control">
                   @else
                     <input type="text" class="form-control" id="yourEmail" name="yourEmail" required placeholder="Enter Your Email">
                   @endif
@@ -150,14 +151,14 @@
                 <div class="mb-3">
                   <label class="form-label" for="mobileNumber">Mobile Number</label>
                   @if (Auth::user())
-                    <input type="text" name="mobileNumber" value="{{ucfirst(Auth::user()->number)}}" disabled class="form-control">
+                    <input type="text" name="mobileNumber" value="{{ucfirst(Auth::user()->number)}}" readonly class="form-control">
                   @else
                     <input type="text" class="form-control" id="mobileNumber" name="mobileNumber" required placeholder="Enter Mobile Number">
                   @endif
                 </div>
                 <div class="mb-3">
                   <label class="form-label" for="yourProblem">Your Query</label>
-                  <textarea class="form-control" rows="5" id="yourProblem" required
+                  <textarea class="form-control" name="yourProblem" rows="5" id="yourProblem" required
                     placeholder="Specify your query"></textarea>
                 </div>
                 <button class="btn btn-primary" type="submit">Submit</button>

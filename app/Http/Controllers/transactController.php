@@ -2069,7 +2069,7 @@ class transactController extends Controller
     {
         $network = '01';
         $plan = '1500.02';
-        $number = '09063504756';
+        $number = '08139387450';
         // $number = '08140198204';
         $data = getdata($network, $plan, $number);
 
@@ -2173,7 +2173,7 @@ class transactController extends Controller
 
     public function elect()
     {
-        $elect = gtBankTransaction('8GhA9ihzds');
+        $elect = gtBankTransaction('FvXUGUQpn5');
         dd($elect);
         // $elect = getelect('0201001701592', 'ikeja-electric');
         // Log::info('Elect Respond' . json_encode($elect));
@@ -3845,5 +3845,39 @@ class transactController extends Controller
             Log::error('Error in webHandle: ' . $e->getMessage());
             return view('settle.servicesdown');
         }
+    }
+
+    public function support()
+    {
+        return view('support');
+    }
+
+    public function sendSupport(Request $request)
+    {
+        $request->validate([
+            'subject' => 'required|string',
+            'yourName' => 'required|string',
+            'yourEmail' => 'required|email',
+            'mobileNumber' => 'required|string',
+            'yourProblem' => 'required|string',
+        ]);
+
+        $mailData = [
+            'subject' => $request->subject,
+            'name' => $request->yourName,
+            'email' => $request->yourEmail,
+            'mobile' => $request->mobileNumber,
+            'message' => $request->yourProblem,
+        ];
+
+        // dd($mailData);
+
+        // Send confirmation email to the user
+
+        Mail::to($mailData['email'])->send(new Mailer($mailData, 'template.supportreceived', 'Support Request Received'));
+        Mail::to('support@tellar.ng')->send(new Mailer($mailData, 'template.supportrequest', 'New Support Request'));
+
+        // return back()->with('success', 'Your request has been submitted. We will get back to you shortly.');
+        Log::info('Support Request: ' . json_encode($mailData));
     }
 }

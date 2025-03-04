@@ -26,9 +26,9 @@ use Faker\Guesser\Name;
 //     return view('coming');
 // })->where('query', '.*');
 
-Route::get('/support', function () {
-    return view('support');
-});
+// Route::get('/support', function () {
+//     return view('support');
+// });
 
 
 // Route::fallback(function () {
@@ -102,6 +102,9 @@ Route::post('auth/reset', [App\Http\Controllers\Auth\ResetPasswordController::cl
 Route::get('/status', [App\Http\Controllers\transactController::class, 'showStatus']);
 Route::get('/status/details', [App\Http\Controllers\transactController::class, 'statusSearch'])->name('search');
 
+// Support
+Route::get('/support', [App\Http\Controllers\transactController::class, 'support']);
+Route::post('/support', [App\Http\Controllers\transactController::class, 'sendSupport'])->name('support');
 
 // payment and callback
 Route::get('/payment/check/', [App\Http\Controllers\transactController::class, 'handleGatewayCallback']);
