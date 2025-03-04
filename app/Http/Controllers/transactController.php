@@ -32,7 +32,7 @@ class transactController extends Controller
 
         // $totalAmount = $dataAmount * 1.01;
         // $totalAmount = $dataAmount + 100;
-        $totalAmount = ($dataAmount > 1000) ? ($dataAmount + 100) : ($dataAmount * 1.01);
+        $totalAmount = ($dataAmount > 1000) ? ($dataAmount + 100) : ($dataAmount * 1.015);
 
         $transactionData = [
             // 'amount' => $dataAmount . '00',
