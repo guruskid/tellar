@@ -2067,7 +2067,7 @@ class transactController extends Controller
     {
         $network = '01';
         $plan = '1500.02';
-        $number = '08105385178';
+        $number = '09063504756';
         // $number = '08140198204';
         $data = getdata($network, $plan, $number);
 
@@ -2171,8 +2171,10 @@ class transactController extends Controller
 
     public function elect()
     {
-        $elect = getelect('0201001701592', 'ikeja-electric');
-        Log::info('Elect Respond' . json_encode($elect));
+        $elect = gtBankTransaction('8GhA9ihzds');
+        dd($elect);
+        // $elect = getelect('0201001701592', 'ikeja-electric');
+        // Log::info('Elect Respond' . json_encode($elect));
     }
 
     public function gtBankHandle(Request $request)
@@ -2540,6 +2542,8 @@ class transactController extends Controller
             // Parse event (which is JSON string) as object
             $event = json_decode($input);
 
+            Log::info($event);
+
             // Check if the event type is 'charge.success'
             if ($event->Event === 'charge_successful') {
                 // Perform actions specific to 'charge.success' event
@@ -2566,6 +2570,8 @@ class transactController extends Controller
                     'mobile' => $payload->meta->extra->mobile ?? null,
                     'meterid' => $payload->meta->extra->meterid ?? null,
                 ];
+
+                Log::info($transactionDetails);
 
 
                 // Find user by email
