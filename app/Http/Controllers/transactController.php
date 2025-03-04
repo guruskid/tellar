@@ -2194,7 +2194,7 @@ class transactController extends Controller
             $transactionDatas = $verificationResponse->json();
 
             // Log response for debugging
-            // Log::info('Squad Transaction Verification Response:', $transactionDatas);
+            Log::info('Squad Transaction Verification Response:', $transactionDatas);
 
             if (isset($transactionDatas['status']) && strtolower($transactionDatas['message']) === 'success') {
 
