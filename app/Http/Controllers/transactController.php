@@ -291,9 +291,9 @@ class transactController extends Controller
                 // $deductionAmount = $amount * $deductionRate;
 
                 // Deduct wallet balance only if API request was successful
-                if ($airtimedata['message'] === 'success') {
-                    $wallet->decrement('current_balance', $deductionAmount);
-                }
+                // if ($airtimedata['message'] === 'success') {
+                //     $wallet->decrement('current_balance', $deductionAmount);
+                // }
 
                 // Create transaction record
                 $airtimedb = [
@@ -332,10 +332,12 @@ class transactController extends Controller
                 ];
 
                 if ($airtimedata['message'] == 'success' && $airtimedata['details']['status'] == 'Approved') {
+                    $wallet->decrement('current_balance', $deductionAmount);
                     Mail::to($email)->send(new Mailer($mailData, 'template.airtime', $provider . ' Airtime Top Up Successful'));
                     session()->forget('airtime_top_up_processed');
                     return view('settle.airtime-payment-success', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 } else if ($airtimedata['message'] == 'success' && $airtimedata['details']['status'] == 'Processing') {
+                    $wallet->decrement('current_balance', $deductionAmount);
                     Mail::to($email)->send(new Mailer($mailData, 'template.airtime', $provider . ' Airtime Top Up Processing'));
                     session()->forget('airtime_top_up_processed');
                     return view('settle.airtime-payment-process', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
@@ -2068,7 +2070,8 @@ class transactController extends Controller
     public function getdata()
     {
         $network = '01';
-        $plan = '1500.02';
+        // $plan = '1500.02';
+        $plan = '';
         $number = '08139387450';
         // $number = '08140198204';
         $data = getdata($network, $plan, $number);
