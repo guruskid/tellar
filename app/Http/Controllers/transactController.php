@@ -239,6 +239,10 @@ class transactController extends Controller
     {
         try {
 
+            if (session()->has('airtime_top_up_processed')) {
+                return redirect()->route('home');
+            }
+
             // Fetch Airtime details
             $airtime = Airtimeprice::where('service_id', $network)->first();
             if (!$airtime) {
@@ -269,10 +273,6 @@ class transactController extends Controller
                 $service_type = $airtime->service_type;
                 $transcriptId = Str::random(10);
 
-                // Check for duplicate transaction
-                if (session()->has('airtime_top_up_processed')) {
-                    return redirect()->route('home');
-                }
 
                 // Process airtime top-up
                 $airtimedata = dataArtime("phoneNumber", $number, $network, $amount, $service_id, $service_type);
@@ -410,9 +410,6 @@ class transactController extends Controller
                     return view('settle.servicesdown'); // Custom API error view
                 }
 
-                // Deduct the amount from the user's wallet after validations and successful API response
-                $wallet->decrement('current_balance', $electricamount);
-
                 // Prepare transaction data for database
                 $eletricdb = [
                     'user_id' => $user->id,
@@ -444,12 +441,14 @@ class transactController extends Controller
                 ];
 
                 if ($electric['code'] == '000' && $transactionData['status'] == 'delivered') {
-                    session()->forget('electricity_top_up_processed');
+                    $wallet->decrement('current_balance', $electricamount);
                     Mail::to($electricemail)->send(new Mailer($mailData, 'template.electricity', $electricselect . ' Electricity Top Up Successful'));
+                    session()->forget('electricity_top_up_processed');
                     return view('settle.electricity-payment-success', compact('mailData', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
                 } elseif ($electric['code'] == '099' && $transactionData['status'] == 'pending') {
-                    session()->forget('electricity_top_up_processed');
+                    $wallet->decrement('current_balance', $electricamount);
                     Mail::to($electricemail)->send(new Mailer($mailData, 'template.electricity', $electricselect . ' Electricity Top Up Processing'));
+                    session()->forget('electricity_top_up_processed');
                     return view('settle.electricity-payment-process', compact('mailData', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
                 } else {
                     $wallet->increment('current_balance', $electricamount); // Refund
