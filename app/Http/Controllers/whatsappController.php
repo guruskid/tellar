@@ -903,16 +903,11 @@ class whatsappController extends Controller
                         // End user session
                         WhatsappApi::where('whatsappNumber', $number)->delete();
                     } else {
-                        if ($whatsappuser->role = 007) {
-                            $wallet->decrement('current_balance', $price * 0.985);
-                        } else {
-                            $wallet->decrement('current_balance', $price * 0.99);
-                        }
+                        $amountToStore = $whatsappuser->role == 007 ? $price * 0.985 : $price;
                         $airtimedata = dataArtime("phoneNumber", $recipientNumber, $network, $price, $service_id, $serviceType);
                         $transcriptId = Str::random(10);
 
                         if (isset($airtimedata['message']) && $airtimedata['message'] == 'success' && isset($airtimedata['details']['status']) && $airtimedata['details']['status']) {
-                            $amountToStore = $whatsappuser->role == 007 ? $price * 0.985 : $price;
                             Transaction::create([
                                 'order_id' => $transcriptId,
                                 'user_id' => $whatsappuser->id,
@@ -926,6 +921,7 @@ class whatsappController extends Controller
                                 'paid_at' => now(),
                             ]);
 
+                            $wallet->decrement('current_balance', $amountToStore);
                             $airtimeBalance = airtimeBalance();
 
                             // Update third-party wallet balance
@@ -940,7 +936,7 @@ class whatsappController extends Controller
                                 'transact' => $transcriptId,
                                 'network' => $network,
                                 'number' => $recipientNumber,
-                                'amount' => $price,
+                                'amount' => $amountToStore,
                             ];
 
                             // End user session
@@ -972,7 +968,7 @@ class whatsappController extends Controller
                             // $transactionType = 'Airtime Purchase'; // Ensure this is defined according to your application logic
 
                             // Wallet balance added on a failure
-                            $wallet->increment('current_balance', $price);
+                            // $wallet->increment('current_balance', $amountToStore);
 
 
                             Transaction::create([
@@ -980,7 +976,7 @@ class whatsappController extends Controller
                                 'user_id' => $whatsappuser->id,
                                 'email' => $whatsappuser->email,
                                 'status' => $airtimedata['details']['status'],
-                                'amount' => $price,
+                                'amount' => $amountToStore,
                                 'channel' => 'whatsapp',
                                 'type' => $transactionType,
                                 'reference' => $airtimedata['details']['trans_id'],
@@ -992,7 +988,7 @@ class whatsappController extends Controller
                                 'transact' => $transcriptId,
                                 'network' => $network,
                                 'number' => $recipientNumber,
-                                'amount' => $price,
+                                'amount' => $amountToStore,
                                 'transactionType' => $transactionType
                             ];
 
@@ -1021,7 +1017,7 @@ class whatsappController extends Controller
                             // }
                         } else {
                             // Wallet Increase
-                            $wallet->increment('current_balance', $price);
+                            // $wallet->increment('current_balance', $amountToStore);
                             // End user session
                             WhatsappApi::where('whatsappNumber', $number)->delete();
 

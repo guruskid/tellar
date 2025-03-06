@@ -1150,16 +1150,11 @@ class telegramController extends Controller
                             // End user session
                             TelegramApi::where('telegram_username', $username)->delete();
                         } else {
-                            if ($telegramuser->role = 007) {
-                                $wallet->decrement('current_balance', $price * 0.985);
-                            } else {
-                                $wallet->decrement('current_balance', $price * 0.99);
-                            }
+                            $amountToStore = $telegramuser->role == 007 ? $price * 0.985 : $price;
                             $airtimedata = dataArtime("phoneNumber", $recipientNumber, $network, $price, $service_id, $serviceType);
                             $transcriptId = Str::random(10);
 
                             if (isset($airtimedata['message']) && $airtimedata['message'] == 'success' && isset($airtimedata['details']['status']) && $airtimedata['details']['status']) {
-                                $amountToStore = $telegramuser->role == 007 ? $price * 0.985 : $price;
                                 Transaction::create([
                                     'order_id' => $transcriptId,
                                     'user_id' => $telegramuser->id,
@@ -1173,6 +1168,7 @@ class telegramController extends Controller
                                     'paid_at' => now(),
                                 ]);
 
+                                $wallet->decrement('current_balance', $amountToStore);
                                 $airtimeBalance = airtimeBalance();
 
                                 // Update third-party wallet balance
@@ -1187,7 +1183,7 @@ class telegramController extends Controller
                                     'transact' => $transcriptId,
                                     'network' => $network,
                                     'number' => $recipientNumber,
-                                    'amount' => $price,
+                                    'amount' => $amountToStore,
                                 ];
 
                                 // End user session
@@ -1231,7 +1227,7 @@ class telegramController extends Controller
 
 
                                 // Wallet balance added on a failure
-                                $wallet->increment('current_balance', $price);
+                                // $wallet->increment('current_balance', $price);
 
 
                                 Transaction::create([
@@ -1239,7 +1235,7 @@ class telegramController extends Controller
                                     'user_id' => $telegramuser->id,
                                     'email' => $telegramuser->email,
                                     'status' => $airtimedata['details']['status'],
-                                    'amount' => $price,
+                                    'amount' => $amountToStore,
                                     'channel' => 'telegram',
                                     'type' => $transactionType,
                                     'reference' => $airtimedata['details']['trans_id'],
@@ -1289,6 +1285,16 @@ class telegramController extends Controller
                                 //     ]);
                                 //     $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
                                 // }
+                            } else {
+                                TelegramApi::where('telegram_username', $username)->delete();
+
+                                Mail::to($telegramuser->email)->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+                                // Send WhatsApp message
+                                Telegram::sendMessage([
+                                    'chat_id' => $chatId,
+                                    'text' => view('template.telegram.servicesdown')->render(),
+                                ]);
                             }
                         }
                     } elseif ($telegramapi->type == 'data') {

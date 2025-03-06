@@ -28,7 +28,7 @@ class SendEmails extends Command
      */
     public function handle()
     {
-        // $this->info('Starting email dispatch...');
+        // $this->info('Starting email dispatch...');   
 
         // Send emails to users from the users table
         $users = DB::table('users')->select('email', 'fName', 'lName')->get();
