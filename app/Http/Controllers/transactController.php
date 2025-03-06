@@ -272,7 +272,7 @@ class transactController extends Controller
 
                 // Process airtime top-up
                 $airtimedata = dataArtime("phoneNumber", $number, $network, $amount, $service_id, $service_type);
-                // Log::info($airtimedata);
+                Log::info($airtimedata);
 
                 // Validate API response
                 if (!isset($airtimedata['details']) || !isset($airtimedata['details']['status'])) {
