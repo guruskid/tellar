@@ -1333,12 +1333,15 @@ class telegramController extends Controller
                                 'text' => view('template.telegram.insufficient', compact('walletBalance'))->render(),
                             ]);
                         } else {
-                            $wallet->decrement('current_balance', $price);
+
                             // $data = dataArtime("beneficiary", $recipientNumber, $telegramapi->productCode, $originalAmount, $service_id, $requestType);
                             $data = getdata($telegramapi->service_id, $telegramapi->productCode, $recipientNumber);
                             $transcriptId = Str::random(10);
 
                             if (isset($data['statuscode']) && $data['statuscode'] == '100') {
+
+                                $wallet->decrement('current_balance', $price);
+
                                 Transaction::create([
                                     'order_id' => $transcriptId,
                                     'user_id' => $telegramuser->id,
@@ -1416,7 +1419,7 @@ class telegramController extends Controller
                                 // }
                             } elseif (empty($data) || !isset($data['statuscode'])) {
                                 // Wallet balance added on a failure
-                                $wallet->increment('current_balance', $price);
+                                // $wallet->increment('current_balance', $price);
 
 
                                 Transaction::create([
@@ -1476,7 +1479,7 @@ class telegramController extends Controller
                                 // }
                             } elseif (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
                                 // Wallet Increase
-                                $wallet->increment('current_balance', $price);
+                                // $wallet->increment('current_balance', $price);
                                 // End user session
                                 TelegramApi::where('telegram_username', $username)->delete();
 
@@ -1487,7 +1490,7 @@ class telegramController extends Controller
                                 $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.servicesdown')->render());
                             } else {
                                 // Wallet Increase
-                                $wallet->increment('current_balance', $price);
+                                // $wallet->increment('current_balance', $price);
                                 // End user session
                                 TelegramApi::where('telegram_username', $username)->delete();
 
@@ -1515,13 +1518,15 @@ class telegramController extends Controller
                             //End user session
                             TelegramApi::where('telegram_username', $username)->delete();
                         } else {
-                            $wallet->decrement('current_balance', $price);
+
                             $transcriptId = Str::random(10);
 
                             // $electric = electricity($telegramapi->service_id, $telegramapi->thirdnumber, $price, $telegramuser->email, $telegramuser->number, $transcriptId, $telegramapi->requestType);
                             $electric = payelect($telegramapi->service_id, $telegramapi->thirdnumber, $price, $telegramuser->number);
 
                             if (isset($electric['code']) && $electric['code'] == '000' && isset($electric['content']['transactions']['status']) && $electric['content']['transactions']['status']) {
+                                $wallet->decrement('current_balance', $price);
+
                                 Transaction::create([
                                     'order_id' => $transcriptId,
                                     'user_id' => $telegramuser->id,
@@ -1560,7 +1565,7 @@ class telegramController extends Controller
                                 ]);
                             } elseif (isset($electric['code']) && $electric['code'] == '016') {
                                 // Wallet balance added on a failure
-                                $wallet->increment('current_balance', $price);
+                                // $wallet->increment('current_balance', $price);
 
                                 Transaction::create([
                                     'order_id' => $transcriptId,
@@ -1593,7 +1598,7 @@ class telegramController extends Controller
                                 ]);
                             } else {
                                 // Wallet Increase
-                                $wallet->increment('current_balance', $price);
+                                // $wallet->increment('current_balance', $price);
 
                                 //End user session
                                 TelegramApi::where('telegram_username', $username)->delete();

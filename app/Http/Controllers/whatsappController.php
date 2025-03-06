@@ -1060,7 +1060,6 @@ class whatsappController extends Controller
                     } else {
                         // $data = dataArtime("beneficiary", $recipientNumber, $whatsappapi->productCode, $originalAmount, $service_id, $requestType);
                         $data = getdata($whatsappapi->service_id, $whatsappapi->productCode, $recipientNumber);
-                        $wallet->decrement('current_balance', $price);
                         $transcriptId = Str::random(10);
 
                         if (isset($data['statuscode']) && $data['statuscode'] == '100') {
@@ -1076,6 +1075,8 @@ class whatsappController extends Controller
                                 'customer' => $recipientNumber,
                                 'paid_at' => now(),
                             ]);
+
+                            $wallet->decrement('current_balance', $price);
 
                             // Update third-party wallet balance
                             if (isset($data['walletbalance'])) {
@@ -1130,7 +1131,7 @@ class whatsappController extends Controller
                             // }
                         } elseif (empty($data) || !isset($data['statuscode'])) {
                             // Wallet balance added on a failure
-                            $wallet->increment('current_balance', $price);
+                            // $wallet->increment('current_balance', $price);
 
 
                             Transaction::create([
@@ -1179,7 +1180,7 @@ class whatsappController extends Controller
                             // }
                         } elseif (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
                             // Wallet Increase
-                            $wallet->increment('current_balance', $price);
+                            // $wallet->increment('current_balance', $price);
                             // End user session
                             WhatsappApi::where('whatsappNumber', $number)->delete();
 
@@ -1187,7 +1188,7 @@ class whatsappController extends Controller
                             $whatsAppService->whatsApp($number, view('template.whatsapp.servicesdown')->render());
                         } else {
                             // Wallet Increase
-                            $wallet->increment('current_balance', $price);
+                            // $wallet->increment('current_balance', $price);
                             // End user session
                             WhatsappApi::where('whatsappNumber', $number)->delete();
 
@@ -1209,7 +1210,7 @@ class whatsappController extends Controller
                         // End user session
                         WhatsappApi::where('whatsappNumber', $number)->delete();
                     } else {
-                        $wallet->decrement('current_balance', $price);
+
                         $transcriptId = Str::random(10);
                         // $electric = electricity($whatsappapi->service_id, $whatsappapi->thirdnumber, $price, $whatsappuser->email, $whatsappuser->number, $transcriptId, $whatsappapi->requestType);
                         $electric = payelect($whatsappapi->service_id, $whatsappapi->thirdnumber, $price, $whatsappuser->number);
@@ -1227,6 +1228,8 @@ class whatsappController extends Controller
                                 'customer' => $whatsappapi->thirdnumber,
                                 'paid_at' => now(),
                             ]);
+
+                            $wallet->decrement('current_balance', $price);
 
                             $vtpass = getBalance();
                             ThirdWallet::query()->update([
@@ -1251,7 +1254,7 @@ class whatsappController extends Controller
                         } elseif (isset($electric['code']) && $electric['code'] == '016') {
 
                             // Wallet balance added on a failure
-                            $wallet->increment('current_balance', $price);
+                            // $wallet->increment('current_balance', $price);
 
 
                             Transaction::create([
@@ -1283,7 +1286,7 @@ class whatsappController extends Controller
                             $whatsAppService->whatsApp($number, view('template.whatsapp.fail', compact('mailData', 'transactionType'))->render());
                         } else {
                             // Wallet Increase
-                            $wallet->increment('current_balance', $price);
+                            // $wallet->increment('current_balance', $price);
                             // End user session
                             WhatsappApi::where('whatsappNumber', $number)->delete();
 
