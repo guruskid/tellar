@@ -160,11 +160,6 @@ class transactController extends Controller
                     return view('settle.servicesdown');
                 }
 
-                // Deduct wallet balance
-                if ($data['statuscode'] === '100') {
-                    $wallet->decrement('current_balance', $dataAmount);
-                }
-
                 // Prepare transaction data
                 $datadb = [
                     'user_id' => $user->id,
@@ -200,6 +195,7 @@ class transactController extends Controller
                 ];
 
                 if ($data['statuscode'] == '100') {
+                    $wallet->decrement('current_balance', $dataAmount);
                     Mail::to($dataEmail)->send(new Mailer($mailData, 'template.data', $provider . ' Data Top Up Successful'));
                     session()->forget('data_top_up_processed');
                     return view('settle.data-payment-success', compact('data', 'dataAmount', 'transcriptId', 'provider', 'mailData'));
@@ -210,7 +206,7 @@ class transactController extends Controller
                 //     return view('settle.data-payment-process', compact('data', 'dataAmount', 'transcriptId', 'provider'));
                 // } 
                 else {
-                    $wallet->increment('current_balance', $dataAmount);
+                    // $wallet->increment('current_balance', $dataAmount);
                     session()->forget('data_top_up_processed');
                     Log::info('API response:', $data);
                     return view('settle.data-payment-fail', compact('data', 'dataAmount', 'transcriptId', 'provider'));
@@ -343,7 +339,7 @@ class transactController extends Controller
                     return view('settle.airtime-payment-process', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 } else {
                     // Refund and handle failure
-                    $wallet->increment('current_balance', $deductionAmount);
+                    // $wallet->increment('current_balance', $deductionAmount);
                     session()->forget('airtime_top_up_processed');
                     return view('settle.airtime-payment-fail', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
                 }
@@ -451,7 +447,7 @@ class transactController extends Controller
                     session()->forget('electricity_top_up_processed');
                     return view('settle.electricity-payment-process', compact('mailData', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
                 } else {
-                    $wallet->increment('current_balance', $electricamount); // Refund
+                    // $wallet->increment('current_balance', $electricamount); // Refund
                     session()->forget('electricity_top_up_processed');
                     Mail::to($electricemail)->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
                     return view('settle.electricity-payment-fail', compact('mailData', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
