@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Service Downtime & Price Change Notice</title>
+    <title>Tellar Data Hacks - Get More, Pay Less!</title>
     <style>
         body {
             margin: 0;
@@ -16,7 +16,7 @@
             font-size: 16px;
             text-align: center;
             line-height: 22px;
-            color: #AAB2BA;
+            color: #2A3E52;
         }
         @media only screen and (max-width: 520px) {
             .main-table {
@@ -45,38 +45,35 @@
                             <td style="padding: 48px;">
                                 <table width="100%" cellpadding="0" cellspacing="0" border="0">
                                     <tr>
-                                        <td style="font-size: 24px; line-height: 38px; color: #1B2653;">
-                                            <strong>{{$mailData['name']}},</strong>
+                                        <td style="font-size: 24px; line-height: 38px; color: #1B2653; font-weight: bold;">
+                                            Smart Data Deals Just for You! 🚀
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style="color: #2A3E52; padding-top: 16px; text-align: left;">
-                                            We sincerely apologize for the recent service downtime and the sudden changes in our data pricing. Due to the Tariff hike by Telcos, our operations were affected.
+                                            <strong>🔥 MTN USERS – SAVE ₦960!</strong><br>
+                                            Instead of buying <strong>10GB for ₦7,100</strong>, here’s the <strong>smart move</strong>:<br>
+                                            ✅ <strong>Buy 5GB for ₦3,070</strong> and <strong>get it twice</strong> – that’s <strong>10GB for just ₦6,140!</strong><br>
+                                            🎉 <strong>BOOM! You just saved ₦960</strong>—enough for a cold drink while you enjoy smooth browsing. 🥤📱<br>
+                                            📅 <strong>Valid for 30 days!</strong>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style="color: #2A3E52; padding-top: 16px; text-align: left;">
-                                            We at Tellar are dedicated to providing the best value, and we are working hard to secure data pricing that is more user-friendly and reasonably priced. Our first goal is your satisfaction.
+                                            <strong>⚡ GLO USERS – DOUBLE YOUR DATA!</strong><br>
+                                            Thinking of <strong>10GB for ₦4,747</strong>? 🤔 Hold on!<br>
+                                            ✅ Grab <strong>7.5GB for ₦2,518.50</strong>, buy it twice, and <strong>BOOM! You now have 15GB for just ₦5,037</strong>!<br>
+                                            📅 <strong>Lasts 30 days</strong> + more data for just <strong>₦290 extra</strong>! <strong>Mad o!</strong> 😆🔥
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td style="color: #2A3E52; padding-top: 16px; text-align: left;">
-                                            This month, our mantra is simple: <span style="font-weight: bold;">keeping everyone connected, no matter what</span>. 
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="color: #2A3E52; padding-top: 16px; text-align: left;">
-                                            You can check available data plans on Tellar anytime. For feedback or complain, please visit our <a href="https://tellar.ng/support" style="color: #0071cc; text-decoration: none;">support page</a> or email us at <a href="mailto:support@tellar.ng" style="color: #0071cc; text-decoration: none;">support@tellar.ng</a>.
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="color: #2A3E52; padding-top: 16px; font-weight: bold;">
-                                            Remember, <em>all that glitters is Tellar, but you are the gold</em>—the heart of our journey.
+                                        <td style="color: #2A3E52; padding-top: 16px; text-align: left; font-weight: bold;">
+                                            This month, our mantra is simple: <strong>keeping everyone connected, no matter what.</strong>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style="padding-top: 20px;">
-                                            <a href="https://tellar.ng/support" style="background-color: #0071cc; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 5px; display: inline-block;">Visit Support Center</a>
+                                            <a href="https://tellar.ng/" style="background-color: #0071cc; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 5px; display: inline-block;">Get Your Data Now</a>
                                         </td>
                                     </tr>
                                 </table>

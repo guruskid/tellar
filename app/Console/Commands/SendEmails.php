@@ -39,7 +39,7 @@ class SendEmails extends Command
                 'name' => 'Hi, ' . ucfirst($user->fName) . ' ' . ucfirst($user->lName),
             ];
 
-            Mail::to($user->email)->send(new Mailer($mailData, 'template.down', 'We Apologize for the Downtime & Sudden Price Changes'));
+            Mail::to($user->email)->send(new Mailer($mailData, 'template.down', '😏 Outsmart Your Network Provider'));
 
 
             // $this->info("Email sent to user: {$user->fName} ({$user->email})");
@@ -60,7 +60,7 @@ class SendEmails extends Command
                 'name' => 'Hi, Boss',
             ];
 
-            Mail::to($email)->send(new Mailer($mailData, 'template.down', 'We Apologize for the Downtime & Sudden Price Changes'));
+            Mail::to($email)->send(new Mailer($mailData, 'template.down', '😏 Outsmart Your Network Provider'));
 
 
             // $this->info("Email sent to transaction email: $email");
