@@ -72,7 +72,7 @@ class UpdateTransaction extends Command
             ->get();
 
         $token = env('MOBILENIG_API_KEY');
-        $url = env('MOBILENIG_API_KEY_URL') . '/query';
+        $url = env('MOBILENIG_API_KEY_URL') . 'services/query';
         $authorization = "Bearer " . $token;
         $content_type = "application/json";
 
