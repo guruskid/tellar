@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 if (!function_exists('dataArtime')) {
     function dataArtime($dataField, $dataValue, $dataNetwork, $originalAmount, $service_id, $requestType)
     {
-        $url = env('MOBILENIG_API_KEY_URL') . 'services';
+        $url = env('MOBILENIG_API_KEY_URL') . 'services/';
         $token = env('MOBILENIG_API_KEY');
         $authorization = "Bearer " . $token;
         $content_type = "application/json";
@@ -262,7 +262,7 @@ if (!function_exists('getDataStatus')) {
                 ->get($url, [
                     'UserID' => env('CLUBKONNECT_USER_ID'),
                     'APIKey' => env('CLUBKONNECT_API_KEY'),
-                    'OrderID' => '6671970353',
+                    'OrderID' => '6669304884',
                 ]);
 
             // If response is successful, return JSON
@@ -343,7 +343,7 @@ if (!function_exists('gtBankRefund')) {
 if (!function_exists('gtBankTransaction')) {
     function gtBankTransaction($gateref)
     {
-        $apiUrl = env('SQUAD_API_URL') . "/transaction/verify";
+        $apiUrl = env('SQUAD_API_URL') . "/transaction/verify/" . $gateref;
 
         $apiData = [
             'transaction_ref' => $gateref,
@@ -352,7 +352,7 @@ if (!function_exists('gtBankTransaction')) {
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . env('SQUAD_SECRET_KEY'),
             'Content-Type' => 'application/json',
-        ])->get($apiUrl, $apiData);
+        ])->get($apiUrl);
 
         if ($response->successful()) {
             return $response->json();
