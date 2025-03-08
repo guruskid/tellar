@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tellar Data Hacks - Get More, Pay Less!</title>
+    <title>Happy International Women's Day - Tellar</title>
     <style>
         body {
             margin: 0;
@@ -46,34 +46,23 @@
                                 <table width="100%" cellpadding="0" cellspacing="0" border="0">
                                     <tr>
                                         <td style="font-size: 24px; line-height: 38px; color: #1B2653; font-weight: bold;">
-                                            Smart Data Deals Just for You! 🚀
+                                            🌸 Happy International Women's Day! 🌸
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style="color: #2A3E52; padding-top: 16px; text-align: left;">
-                                            <strong>🔥 MTN USERS – SAVE ₦960!</strong><br>
-                                            Instead of buying <strong>10GB for ₦7,100</strong>, here’s the <strong>smart move</strong>:<br>
-                                            ✅ <strong>Buy 5GB for ₦3,070</strong> and <strong>get it twice</strong> – that’s <strong>10GB for just ₦6,140!</strong><br>
-                                            🎉 <strong>BOOM! You just saved ₦960</strong>—enough for a cold drink while you enjoy smooth browsing. 🥤📱<br>
-                                            📅 <strong>Valid for 30 days!</strong>
+                                            Today, we honor the courage, tenacity, and intelligence of every woman who has improved the lives of others around her. From your mothers, wives, sisters, daughters, and friends to our own mothers. 💙✨
+                                            <br><br>
+                                            We celebrate how women have shaped our lives, our families, and our world, and we pay tribute to all the amazing women who use Tellar and the men who encourage and support them.
+                                            <br><br>
+                                            Let's keep empowering, appreciating, and uniting for equality and advancement.  
+                                            <br><br>
+                                            <strong>Here’s to the women who inspire us every day!</strong> 🚀💙
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td style="color: #2A3E52; padding-top: 16px; text-align: left;">
-                                            <strong>⚡ GLO USERS – DOUBLE YOUR DATA!</strong><br>
-                                            Thinking of <strong>10GB for ₦4,747</strong>? 🤔 Hold on!<br>
-                                            ✅ Grab <strong>7.5GB for ₦2,518.50</strong>, buy it twice, and <strong>BOOM! You now have 15GB for just ₦5,037</strong>!<br>
-                                            📅 <strong>Lasts 30 days</strong> + more data for just <strong>₦290 extra</strong>! <strong>Mad o!</strong> 😆🔥
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="color: #2A3E52; padding-top: 16px; text-align: left; font-weight: bold;">
-                                            This month, our mantra is simple: <strong>keeping everyone connected, no matter what.</strong>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="padding-top: 20px;">
-                                            <a href="https://tellar.ng/" style="background-color: #0071cc; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 5px; display: inline-block;">Get Your Data Now</a>
+                                        <td style="padding-top: 20px; text-align: center;">
+                                            <a href="https://tellar.ng/" style="background-color: #0071cc; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 5px; display: inline-block;">Celebrate with Us</a>
                                         </td>
                                     </tr>
                                 </table>
