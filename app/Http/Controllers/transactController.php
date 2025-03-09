@@ -109,6 +109,7 @@ class transactController extends Controller
         try {
 
             if (session()->has('data_top_up_processed')) {
+                session()->forget('data_top_up_processed');
                 return redirect()->route('home');
             }
 
@@ -236,6 +237,7 @@ class transactController extends Controller
         try {
 
             if (session()->has('airtime_top_up_processed')) {
+                session()->forget('airtime_top_up_processed');
                 return redirect()->route('home');
             }
 
@@ -364,6 +366,7 @@ class transactController extends Controller
     {
         try {
             if (session()->has('electricity_top_up_processed')) {
+                session()->forget('electricity_top_up_processed');
                 return redirect()->route('home');
             }
 
@@ -2063,10 +2066,11 @@ class transactController extends Controller
 
     public function getdata()
     {
-        $network = '01';
+        $network = '02';
         // $plan = '1500.02';
-        $plan = '';
-        $number = '08139387450';
+        $plan = '1500.01';
+        $number = '09056205334';
+        // $number = '08054826038';
         // $number = '08140198204';
         $data = getdata($network, $plan, $number);
 
@@ -2104,7 +2108,7 @@ class transactController extends Controller
 
     public function cal()
     {
-        $newPrice = '9679.91';
+        $newPrice = '3152.5';
         // $newPrice += floor($newPrice * 0.070);
         $newPrice += floor($newPrice * 0.055);
 
