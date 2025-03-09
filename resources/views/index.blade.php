@@ -590,7 +590,7 @@
 
             // Data Yop Up
             const dataOperator = $('#dataOperator').hide();
-            const dataAmount = $('#dataAmount').hide();
+            const dataAmount = $('#dataAmount')
             const dataEmail = $('#dataEmail').hide();
             const dataTopup = $('#dataTopup').hide();
             const dataMobileNumber = $('#dataMobileNumber');
@@ -900,21 +900,24 @@
             $('.datanetwork-select').change(function () {
                 var productCode = $(this).val();
                 var serviceInput = $(this).find(':selected').data('service-id');
+                
 
                 // Make AJAX request to fetch price
                 $.ajax({
                     url: '/price', // Update the URL to match your route
                     type: 'GET', // Change to GET method
                     data: {
-                        productCode: productCode
+                        productCode: productCode,
+                        service_id: serviceInput
                     },
                     success: function (response) {
                         // Check if the product code from the response matches the chosen one
-                        if (response && response.productCode === productCode && response.service_id === serviceInput) {
+                        if (response.productCode === productCode) {
                             $('#dataAmount').val(response.price);
                         } else {
                             console.error('Received price does not match the selected product code.');
                         }
+                        // console.log("AJAX Response:", response); // Debugging
                     },
                     error: function (xhr, status, error) {
                         console.error('Error fetching price:', error);

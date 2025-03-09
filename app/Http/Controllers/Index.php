@@ -62,14 +62,13 @@ class Index extends Controller
     {
         if ($request->ajax()) {
             $productCode = $request->input('productCode');
-            // Determine the price based on the user's role
-            if (Auth::check() && Auth::user()->role == 007) {
-                $price = Dataprice::where('productCode', $productCode)->value('agentPrice');
-            } else {
-                $price = Dataprice::where('productCode', $productCode)->value('price');
-            }
+            $serviceId = $request->input('service_id');
 
-            return Response::json(['price' => $price, 'productCode' => $productCode]);
+            // Determine the price based on the user's role
+            $column = (Auth::check() && Auth::user()->role == 007) ? 'agentPrice' : 'price';
+            $price = Dataprice::where('productCode', $productCode)->where('service_id', $serviceId)->value($column);
+
+            return Response::json(['price' => $price, 'productCode' => $productCode, 'serviceId' => $serviceId]);
         }
     }
 
