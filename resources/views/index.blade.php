@@ -324,7 +324,7 @@
                                             </div>
                                         @endforeach
                                         <input type="hidden" name="dataservice" id="serviceId" value="">
-                                        <input class="form-control" id="dataAmount" name="dataamount" type="hidden"value="">
+                                        <input class="form-control" id="dataAmount" name="dataamount" type="hidden" value="">
                                         <span class="small" id="dataErroram"></span>
                                         <div class="input-group mb-3" id="dataEmailField">
                                             <span class="input-group-text">@</span>
@@ -899,6 +899,7 @@
 
             $('.datanetwork-select').change(function () {
                 var productCode = $(this).val();
+                var serviceInput = $(this).find(':selected').data('service-id');
 
                 // Make AJAX request to fetch price
                 $.ajax({
@@ -909,7 +910,7 @@
                     },
                     success: function (response) {
                         // Check if the product code from the response matches the chosen one
-                        if (response.productCode === productCode) {
+                        if (response && response.productCode === productCode && response.service_id === serviceInput) {
                             $('#dataAmount').val(response.price);
                         } else {
                             console.error('Received price does not match the selected product code.');
