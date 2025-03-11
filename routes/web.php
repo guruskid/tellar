@@ -66,6 +66,10 @@ Route::get('/datadial', function () {
 Route::get('/datapin', function () {
     return view('datapin');
 });
+
+Route::get('/down', function () {
+    return view('template.down');
+});
 Route::get('/price', [App\Http\Controllers\Index::class, 'getPrice']);
 
 // Sign In Routes...
@@ -161,6 +165,9 @@ Route::any('/bank', [App\Http\Controllers\transactController::class, 'bank']);
 Route::middleware('auth')->group(function () {
     Route::get('account', [App\Http\Controllers\accountController::class, 'account'])->name('account');
     Route::get('account/profile', [App\Http\Controllers\accountController::class, 'accountProfile']);
+    Route::get('account/transactions', [App\Http\Controllers\accountController::class, 'accountTransactions']);
+    Route::get('account/transactions/{id}', [App\Http\Controllers\accountController::class, 'accountTransactionsDetails']);
+    Route::post('account/transactions/refund/{id}', [App\Http\Controllers\accountController::class, 'accountTransactionsRefund']);
     Route::get('account/datapin', [App\Http\Controllers\accountController::class, 'accountDatapin']);
     Route::get('account/favorites', [App\Http\Controllers\accountController::class, 'accountFavorite']);
     Route::get('account/history', [App\Http\Controllers\accountController::class, 'accountHistory']);

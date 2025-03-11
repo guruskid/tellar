@@ -1,8 +1,9 @@
 Failed Transaction Return
 
 *Details:*
-- Amount: *@currency($mailData['amount'])*
-- Transaction ID: *{{ $mailData['reference'] }}*
+- Service: {{ $mailData['type'] }}
+- Amount: @currency($mailData['amount'])
+- Transaction ID: {{ $mailData['reference'] }}
 
 We regret to inform you that your top-up could not be processed due to a network failure. The amount for this transaction has been returned to your wallet.
 

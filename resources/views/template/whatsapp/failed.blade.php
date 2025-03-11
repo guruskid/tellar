@@ -1,6 +1,7 @@
 Failed Transaction Return
 
 *Details:*
+- Service: *{{ $mailData['type'] }}*
 - Amount: *@currency($mailData['amount'])*
 - Transaction ID: *{{ $mailData['reference'] }}*
 

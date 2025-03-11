@@ -12,6 +12,12 @@ use App\Models\DataDial;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Telegram\Bot\Laravel\Facades\Telegram;
+use App\Mail\Mailer;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -118,6 +124,116 @@ class accountController extends Controller
     public function accountFavorite()
     {
         return view('account.favorites');
+    }
+
+    public function accountTransactions()
+    {
+        $alltransact = Transaction::orderBy('created_at', 'desc')->limit(10)->get();
+        return view('account.transactions', compact('alltransact'));
+    }
+
+    public function accountTransactionsDetails($id)
+    {
+        $transaction = Transaction::findOrFail($id);
+        return response()->json([
+            'order_id' => $transaction->order_id,
+            'type' => $transaction->type,
+            'status' => $transaction->status,
+            'created_at' => $transaction->created_at->format('M d, Y - h:i A'),
+            'reference' => $transaction->reference ?? 'N/A',
+            'trace_id' => $transaction->tracking ?? 'N/A',
+            'amount' => number_format($transaction->amount, 2),
+            'customer_id' => $transaction->customer,
+            'email' => $transaction->email,
+            'channel' => $transaction->channel
+        ]);
+    }
+
+    public function accountTransactionsRefund($id)
+    {
+        try {
+            $whatsAppService = app(WhatsAppService::class);
+            $transaction = Transaction::findOrFail($id);
+
+            // Ensure transaction is linked to a valid user
+            if ($transaction->user_id != 0) {
+
+                // Validate if user exists
+                $user = User::find($transaction->user_id);
+                if (!$user) {
+                    return response()->json(['error' => 'User not found for this transaction'], 404);
+                }
+
+                // Validate wallet existence
+                $wallet = Wallet::where('user_id', $transaction->user_id)->first();
+                if (!$wallet) {
+                    return response()->json(['error' => 'Wallet not found for this user'], 404);
+                }
+
+                // Refund process
+                $wallet->increment('current_balance', $transaction->amount);
+                Transaction::where('order_id', $transaction->order_id)->update([
+                    'status' => 'Refunded',
+                    'failed_count' => 1,
+                    'updated_at' => now()
+                ]);
+
+                // Prepare message data
+                $mailData = [
+                    'type' => $transaction->type,
+                    'amount' => $transaction->amount,
+                    'reference' => $transaction->order_id,
+                ];
+
+                // Send WhatsApp message
+                if (!empty($user->whatsappNumber)) {
+                    $whatsAppService->whatsApp(
+                        $user->whatsappNumber,
+                        view('template.whatsapp.failed', compact('mailData'))->render()
+                    );
+                }
+
+                // Send Email notification
+                if (!empty($user->email)) {
+                    Mail::to($user->email)->send(new Mailer($mailData, 'template.failed', 'Failed Transaction'));
+                }
+
+                // Send Telegram message
+                if (!empty($user->telegram_id)) {
+                    $telegramMessage = view('template.telegram.failed', compact('mailData'))->render();
+                    Telegram::sendMessage([
+                        'chat_id' => $user->telegram_id,
+                        'text' => $telegramMessage,
+                    ]);
+                }
+
+                return response()->json(['message' => 'Transaction refunded successfully']);
+            } else {
+                Transaction::where('order_id', $transaction->order_id)->update([
+                    'status' => 'Refunded',
+                    'failed_count' => 1,
+                    'updated_at' => now(),
+                ]);
+                $mailData = [
+                    'type' => $transaction->type,
+                    'amount' => $transaction->amount,
+                    'reference' => $transaction->order_id,
+                ];
+                Mail::to($transaction->email)->send(new Mailer($mailData, 'template.failed', 'Failed Transaction'));
+
+                return response()->json(['message' => 'Transaction refunded successfully']);
+            }
+
+            return response()->json(['error' => 'Invalid transaction for refund'], 400);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Something went wrong: ' . $e->getMessage()], 500);
+        }
+    }
+
+
+    public function accountDatapin()
+    {
+        return view('account.datapin');
     }
 
     public function accountHistory()

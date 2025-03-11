@@ -127,6 +127,7 @@ class UpdateTransaction extends Command
 
             $mailData = [
                 'amount' => $transaction->amount,
+                'type' => $transaction->type,
                 'reference' => $trans['reference'],
             ];
 

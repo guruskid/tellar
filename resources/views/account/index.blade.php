@@ -284,8 +284,10 @@
                                             <h2 class="text-primary fw-bold">{{$allusers->count()}}</h2>
                                             <h6 class="text-muted">Total Users</h6>
                                             <small class="text-muted d-block">
-                                                {{-- Updated {{ \Carbon\Carbon::parse($allusers->first()->created_at)->diffForHumans() }} --}}
-                                                Updated {{ \Carbon\Carbon::parse($allusers->sortByDesc('created_at')->first()->created_at ?? now())->diffForHumans() }}
+                                                {{-- Updated {{ \Carbon\Carbon::parse($allusers->first()->created_at)->diffForHumans() }}
+                                                --}}
+                                                Updated
+                                                {{ \Carbon\Carbon::parse($allusers->sortByDesc('created_at')->first()->created_at ?? now())->diffForHumans() }}
                                             </small>
                                             <hr>
                                             <div class="row">
@@ -311,8 +313,10 @@
                                             <h2 class="text-primary fw-bold">{{$alltransactions->count()}}</h2>
                                             <h6 class="text-muted">Total Transactions</h6>
                                             <small class="text-muted d-block">
-                                                {{-- Updated {{ \Carbon\Carbon::parse($alltransactions->first()->created_at)->diffForHumans() }} --}}
-                                                Updated {{ \Carbon\Carbon::parse($alltransactions->sortByDesc('created_at')->first()->created_at ?? now())->diffForHumans() }}
+                                                {{-- Updated {{ \Carbon\Carbon::parse($alltransactions->first()->created_at)->diffForHumans() }}
+                                                --}}
+                                                Updated
+                                                {{ \Carbon\Carbon::parse($alltransactions->sortByDesc('created_at')->first()->created_at ?? now())->diffForHumans() }}
                                             </small>
                                             <hr>
                                             <div class="row">
@@ -326,7 +330,7 @@
                                                     <h6 class="text-danger fw-bold">
                                                         {{$alltransactions->whereIn('status', ['Cancelled', 'failure'])->count()}}
                                                     </h6>
-                                                      <small class="text-muted">Cancel / Fail</small>
+                                                    <small class="text-muted">Cancel / Fail</small>
                                                 </div>
                                             </div>
                                         </div>
@@ -340,8 +344,10 @@
                                                 @currency($allwallets->sum('current_balance'))
                                             </h5>
                                             <small class="text-muted d-block">
-                                                {{-- Updated {{ \Carbon\Carbon::parse($allwallets->first()->updated_at)->diffForHumans() }} --}}
-                                                Updated {{ \Carbon\Carbon::parse($allwallets->sortByDesc('updated_at')->first()->updated_at ?? now())->diffForHumans() }}
+                                                {{-- Updated {{ \Carbon\Carbon::parse($allwallets->first()->updated_at)->diffForHumans() }}
+                                                --}}
+                                                Updated
+                                                {{ \Carbon\Carbon::parse($allwallets->sortByDesc('updated_at')->first()->updated_at ?? now())->diffForHumans() }}
                                             </small>
                                             <div class="mt-2">
                                                 <hr class="my-1">
@@ -351,7 +357,8 @@
                                                         @currency($thirdwallets->sum('airtime'))
                                                     </h6>
                                                     <small class="text-muted d-block">
-                                                        Updated {{ \Carbon\Carbon::parse($thirdwallets->first()->airtime_date)->diffForHumans() }}
+                                                        Updated
+                                                        {{ \Carbon\Carbon::parse($thirdwallets->first()->airtime_date)->diffForHumans() }}
                                                     </small>
                                                 </div>
                                                 <hr class="my-1">
@@ -361,7 +368,8 @@
                                                         @currency($thirdwallets->sum('data'))
                                                     </h6>
                                                     <small class="text-muted d-block">
-                                                        Updated {{ \Carbon\Carbon::parse($thirdwallets->first()->data_date)->diffForHumans() }}
+                                                        Updated
+                                                        {{ \Carbon\Carbon::parse($thirdwallets->first()->data_date)->diffForHumans() }}
                                                     </small>
                                                 </div>
                                                 <hr class="my-1">
@@ -371,14 +379,15 @@
                                                         @currency($thirdwallets->sum('electricity'))
                                                     </h6>
                                                     <small class="text-muted d-block">
-                                                        Updated {{ \Carbon\Carbon::parse($thirdwallets->first()->electricity_date)->diffForHumans() }}
+                                                        Updated
+                                                        {{ \Carbon\Carbon::parse($thirdwallets->first()->electricity_date)->diffForHumans() }}
                                                     </small>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <div class="col-12 col-md-6 col-lg-3">
                                     <div class="card shadow-sm border-0">
                                         <div class="card-body text-center p-3">
@@ -389,26 +398,29 @@
                                                 </span>
                                             </div>
                                             <hr class="my-2">
-                                            
+
                                             <div class="mb-3">
                                                 <small class="text-muted d-block">💰 Today's Revenue</small>
                                                 <h5 class="text-primary fw-bold mb-0">
-                                                    @currency($alltransactions->whereIn('status', ['success', 'Approved', 'delivered'])->where('created_at', '>=', today())->sum('amount'))
+                                                    @currency($alltransactions->whereIn('status', ['success',
+                                                    'Approved', 'delivered'])->where('created_at', '>=',
+                                                    today())->sum('amount'))
                                                 </h5>
                                             </div>
                                             <hr class="my-2">
-                                            
+
                                             <div class="mb-3">
                                                 <small class="text-muted d-block">📈 Total Revenue</small>
                                                 <h5 class="text-primary fw-bold mb-0">
-                                                    @currency($alltransactions->whereIn('status', ['success', 'Approved', 'delivered'])->sum('amount'))
+                                                    @currency($alltransactions->whereIn('status', ['success',
+                                                    'Approved', 'delivered'])->sum('amount'))
                                                 </h5>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                
-                                
+
+
                             </div>
                             @endif
 
@@ -425,7 +437,6 @@
                                             <th>Amount</th>
                                             <th>Date & Time</th>
                                             <th>Status</th>
-                                            {{-- <th>Action</th> --}}
                                         </tr>
                                     </thead>
                                     @if ($alltransact->count() > 0)
@@ -433,16 +444,81 @@
                                     <tbody>
                                         <tr>
                                             <th scope="row">{{$index+1}}</th>
-                                            <td>{{$transaction->order_id}}</td>
+                                            <td>
+                                                <a href="#" class="text-primary fw-bold" data-bs-toggle="collapse"
+                                                    data-bs-target="#transactionDetails{{$transaction->id}}"
+                                                    onclick="fetchTransactionDetails('{{$transaction->id}}')">
+                                                    {{ $transaction->order_id }}
+                                                </a>
+                                            </td>
                                             <td>{{$transaction->type}}</td>
                                             <td class="align-middle">@currency($transaction->amount)</td>
                                             <td class="align-middle">
-                                                {{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}
+                                                {{ \Carbon\Carbon::parse($transaction->updated_at)->diffForHumans() }}
                                             </td>
                                             <td class="text-warning">{{$transaction->status}}</td>
-                                            {{-- <td><button type="button" class="btn btn-secondary btn-sm">Refund</button></td> --}}
-                                            {{-- <td><a href="{{route('refund', [$transaction->reference])}}"
-                                                    class="btn btn-secondary btn-sm">Refund</a></td> --}}
+                                        </tr>
+
+                                        <!-- Collapsible Row for Transaction Details -->
+                                        <tr id="transactionDetails{{$transaction->id}}" class="collapse">
+                                            <td colspan="6">
+                                                <div class="p-3 bg-light">
+                                                    <div class="row">
+                                                        <div class="col-6 col-lg-3 text-muted">Transaction Type:
+                                                            <span class="text-3 d-block fw-bold"
+                                                                id="transactionType{{$transaction->id}}">-</span>
+                                                        </div>
+                                                        <div class="col-6 col-lg-3 text-muted">Transaction ID:
+                                                            <span class="text-3 d-block fw-bold"
+                                                                id="transactionId{{$transaction->id}}">-</span>
+                                                        </div>
+                                                        <div class="col-6 col-lg-3 text-muted">Transaction Status:
+                                                            <span class="text-3 d-block fw-bold"
+                                                                id="transactionStatus{{$transaction->id}}">-</span>
+                                                        </div>
+                                                        <div class="col-6 col-lg-3 text-muted">Transaction Date:
+                                                            <span class="text-3 d-block fw-bold"
+                                                                id="transactionDate{{$transaction->id}}">-</span>
+                                                        </div>
+                                                    </div>
+                                                    <hr>
+
+                                                    <div class="row">
+                                                        <div class="col-6 col-lg-3 text-muted">Reference Number:
+                                                            <span class="text-3 d-block fw-bold"
+                                                                id="referenceNumber{{$transaction->id}}">-</span>
+                                                        </div>
+                                                        <div class="col-6 col-lg-3 text-muted">Trace ID:
+                                                            <span class="text-3 d-block fw-bold"
+                                                                id="traceId{{$transaction->id}}">-</span>
+                                                        </div>
+                                                        <div class="col-6 col-lg-3 text-muted">Amount:
+                                                            <span class="text-3 d-block fw-bold"
+                                                                id="transactionAmount{{$transaction->id}}">-</span>
+                                                        </div>
+                                                        <div class="col-6 col-lg-3">
+                                                            <button class="btn btn-danger btn-sm px-4"
+                                                                onclick="refundTransaction('{{$transaction->id}}')">Refund</button>
+                                                        </div>
+                                                    </div>
+                                                    <hr>
+
+                                                    <div class="row">
+                                                        <div class="col-6 col-lg-3 text-muted">Customer ID:
+                                                            <span class="text-3 d-block fw-bold"
+                                                                id="customerId{{$transaction->id}}">-</span>
+                                                        </div>
+                                                        <div class="col-6 col-lg-3 text-muted">Email:
+                                                            <span class="text-3 d-block fw-bold"
+                                                                id="customerEmail{{$transaction->id}}">-</span>
+                                                        </div>
+                                                        <div class="col-6 col-lg-3 text-muted">Channel:
+                                                            <span class="text-3 d-block fw-bold"
+                                                                id="transactionChannel{{$transaction->id}}">-</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </td>
                                         </tr>
 
                                     </tbody>
@@ -475,7 +551,7 @@
                                             <td class="text-success">{{$transaction->type}}</td>
                                             <td class="align-middle text-success">@currency($transaction->amount)</td>
                                             <td class="align-middle text-success">
-                                                {{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}
+                                                {{ \Carbon\Carbon::parse($transaction->updated_at)->diffForHumans() }}
                                             </td>
                                             @elseif($transaction->status == 'pending' || $transaction->status ==
                                             'Processing')
@@ -483,14 +559,14 @@
                                             <td class="text-info">{{$transaction->type}}</td>
                                             <td class="align-middle text-info">@currency($transaction->amount)</td>
                                             <td class="align-middle text-info">
-                                                {{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}
+                                                {{ \Carbon\Carbon::parse($transaction->updated_at)->diffForHumans() }}
                                             </td>
                                             @else
                                             <td class="text-danger">{{$transaction->order_id}}</td>
                                             <td class="text-danger">{{$transaction->type}}</td>
                                             <td class="align-middle text-danger">@currency($transaction->amount)</td>
                                             <td class="align-middle text-danger">
-                                                {{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}
+                                                {{ \Carbon\Carbon::parse($transaction->updated_at)->diffForHumans() }}
                                             </td>
                                             @endif
                                         </tr>
@@ -559,8 +635,50 @@
 
                 // Initialize ClipboardJS
                 new ClipboardJS(button[0]);
-            }); 
-            </script>
+            });
+        </script>
+        <script>
+            function fetchTransactionDetails(transactionId) {
+                $.ajax({
+                    url: "/account/transactions/" + transactionId, // Backend route
+                    type: "GET",
+                    success: function(response) {
+                        $("#transactionId" + transactionId).text(response.order_id);
+                        $("#transactionType" + transactionId).text(response.type);
+                        $("#transactionStatus" + transactionId).text(response.status);
+                        $("#transactionDate" + transactionId).text(response.created_at);
+                        $("#referenceNumber" + transactionId).text(response.reference);
+                        $("#traceId" + transactionId).text(response.trace_id);
+                        $("#transactionAmount" + transactionId).text(response.amount);
+                        $("#customerId" + transactionId).text(response.customer_id);
+                        $("#customerEmail" + transactionId).text(response.email);
+                        $("#transactionChannel" + transactionId).text(response.channel);
+                    },
+                    error: function(error) {
+                        console.error("Error fetching transaction details:", error);
+                    }
+                });
+            }
+        
+            function refundTransaction(transactionId) {
+                if (confirm("Are you sure you want to refund this transaction?")) {
+                    $.ajax({
+                        url: "/account/transactions/refund/" + transactionId,
+                        type: "POST",
+                        headers: {
+                            "X-CSRF-TOKEN": "{{ csrf_token() }}"
+                        },
+                        success: function(response) {
+                            alert("Transaction refunded successfully!");
+                        },
+                        error: function(error) {
+                            console.error("Refund failed:", error);
+                            alert("Refund failed. Please try again.");
+                        }
+                    });
+                }
+            }
+        </script>  
 </body>
 
 </html>
