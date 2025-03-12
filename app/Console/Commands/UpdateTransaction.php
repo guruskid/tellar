@@ -66,7 +66,7 @@ class UpdateTransaction extends Command
 
         $type = ['MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up'];
 
-        $transactions = Transaction::select('id', 'status', 'reference', 'user_id', 'amount', 'failed_count')
+        $transactions = Transaction::select('id', 'status', 'reference', 'user_id', 'type', 'amount', 'failed_count')
             ->whereIn('type', $type)
             ->where('status', 'Processing')
             ->get();
