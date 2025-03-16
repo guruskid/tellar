@@ -7,7 +7,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no">
   <link href="{{ URL('/images/favicon.png')}}" rel="icon" />
   <title>Data Dial - Recharge & Bill Payment.</title>
-  <meta name="description" content="Tellar - Recharge & Bill Payment">
+  <meta name="description" content="DataDial by Tellar – Run out of data? Just dial a number to get connected instantly. No airtime needed. Stay online anytime, anywhere.">
+  <meta name="keywords" content="DataDial, get data without airtime, emergency data top-up, instant data recharge, dial to buy data, no airtime data purchase, mobile internet emergency, stay online without airtime, quick data solution, MTN Airtel Glo 9mobile">
 
   <!-- Web Fonts
 ============================================= -->

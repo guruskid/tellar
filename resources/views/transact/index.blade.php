@@ -7,7 +7,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no">
   <link href="{{ URL('/images/favicon.png')}}" rel="icon" />
   <title>Transction Status - Recharge & Bill Payment</title>
-  <meta name="description" content="Quickai - Recharge & Bill Payment, Booking HTML5 Template">
+  <meta name="description" content="Tellar Status Page – Track your transaction status in real-time. Check airtime, data, and bill payment history instantly. Secure & reliable.">
+  <meta name="keywords" content="transaction status, check payment status, track transaction, verify payment, bill payment history, data purchase history, airtime recharge status, electricity payment tracking, secure transaction monitoring">
+
 
   <!-- Web Fonts
 ============================================= -->

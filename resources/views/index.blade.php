@@ -9,6 +9,7 @@
 
     <title>Tellar - Recharge & Bill Payment</title>
     <meta name="description" content="Tellar - Recharge & Bill Payment">
+    <meta name="keywords" content="Tellar, buy airtime online, data top-up, pay electricity bills, mobile recharge Nigeria, fast airtime recharge, cheap data bundles, MTN data, Glo data, Airtel data, 9mobile data, WhatsApp airtime recharge, Telegram bill payment, online wallet payments, prepaid meter recharge, PHCN bill payment, instant mobile top-up, Nigeria airtime and data service">
     <meta name="author" content="intellitech.ng">
 
     <!-- Web Fonts

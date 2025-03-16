@@ -7,7 +7,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no">
   <link href="{{ URL('/images/favicon.png')}}" rel="icon" />
   <title>Support - Recharge & Bill Payment.</title>
-  <meta name="description" content="Tellar - Recharge & Bill Payment">
+  <meta name="description" content="Tellar Support – Get help with airtime, data, and bill payments. Contact customer support via chat, WhatsApp, or email for quick assistance.">
+  <meta name="keywords" content="Tellar support, customer service, help center, contact Tellar, airtime recharge issues, data top-up support, electricity bill payment help, WhatsApp support, resolve transaction issues, Tellar customer care, payment troubleshooting, TalkCash support, DataPin help, DataDial assistance">
+
 
   <!-- Web Fonts
 ============================================= -->
