@@ -905,6 +905,7 @@ class whatsappController extends Controller
                     } else {
                         $amountToStore = $whatsappuser->role == 007 ? $price * 0.985 : $price;
                         $airtimedata = dataArtime("phoneNumber", $recipientNumber, $network, $price, $service_id, $serviceType);
+                        Log::info('Airtime Respond' . json_encode($airtimedata));
                         $transcriptId = Str::random(10);
 
                         if (isset($airtimedata['message']) && $airtimedata['message'] == 'success' && isset($airtimedata['details']['status']) && $airtimedata['details']['status']) {
