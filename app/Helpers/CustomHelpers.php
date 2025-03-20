@@ -26,7 +26,7 @@ if (!function_exists('dataArtime')) {
         $response = Http::withHeaders([
             'Authorization' => $authorization,
             'Content-Type' => $content_type
-        ])->withoutVerifying()->post($url, $data);
+        ])->post($url, $data);
 
         return $response->json();
     }
@@ -42,7 +42,7 @@ if (!function_exists('airtimeBalance')) {
         $response = Http::withHeaders([
             'Authorization' => $authorization,
             'Content-Type' => $content_type
-        ])->withoutVerifying()->get($url);
+        ])->get($url);
 
         return $response->json();
     }
@@ -262,7 +262,7 @@ if (!function_exists('getDataStatus')) {
                 ->get($url, [
                     'UserID' => env('CLUBKONNECT_USER_ID'),
                     'APIKey' => env('CLUBKONNECT_API_KEY'),
-                    'OrderID' => '6669304884',
+                    'OrderID' => '6674457003',
                 ]);
 
             // If response is successful, return JSON
