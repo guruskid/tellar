@@ -892,9 +892,9 @@ class whatsappController extends Controller
                         $recipientNumber = $whatsappapi->thirdnumber;
                     }
 
-                    if (!$networkData || !$wallet) {
-                        return; // Handle missing data or wallet
-                    }
+                    // if (!$networkData || !$wallet) {
+                    //     return; // Handle missing data or wallet
+                    // }
 
                     if ($wallet->current_balance < $price) {
                         $walletBalance = $wallet->current_balance;
