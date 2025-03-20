@@ -904,7 +904,7 @@ class whatsappController extends Controller
                         WhatsappApi::where('whatsappNumber', $number)->delete();
                     } else {
                         $airtimedata = dataArtime("phoneNumber", $recipientNumber, $network, $price, $service_id, $serviceType);
-                        Log::info('Airtime Respond' . $airtimedata);
+                        Log::info('Airtime Respond', $airtimedata);
                         $transcriptId = Str::random(10);
                         $amountToStore = $whatsappuser->role == 007 ? $price * 0.985 : $price;
 
