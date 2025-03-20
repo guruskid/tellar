@@ -903,10 +903,10 @@ class whatsappController extends Controller
                         // End user session
                         WhatsappApi::where('whatsappNumber', $number)->delete();
                     } else {
-                        $amountToStore = $whatsappuser->role == 007 ? $price * 0.985 : $price;
                         $airtimedata = dataArtime("phoneNumber", $recipientNumber, $network, $price, $service_id, $serviceType);
                         Log::info('Airtime Respond' . $airtimedata);
                         $transcriptId = Str::random(10);
+                        $amountToStore = $whatsappuser->role == 007 ? $price * 0.985 : $price;
 
                         if (isset($airtimedata['message']) && $airtimedata['message'] == 'success' && isset($airtimedata['details']['status']) && $airtimedata['details']['status']) {
                             Transaction::create([
