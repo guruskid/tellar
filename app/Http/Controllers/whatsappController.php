@@ -876,8 +876,8 @@ class whatsappController extends Controller
 
                 if ($whatsappapi->type == 'airtime') {
                     $networkData = Airtimeprice::where('network', $whatsappapi->network)->first();
-                    $service_id = $networkData->service_id;
-                    $serviceType = $networkData->service_type;
+                    $service_id = $whatsappapi->service_id;
+                    $serviceType = $whatsappapi->requestType;
                     $network = $whatsappapi->network;
                     $price = $whatsappapi->amount;
                     $transactionType = $network . ' Airtime Top Up';
