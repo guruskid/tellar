@@ -274,6 +274,7 @@ class transactController extends Controller
 
                 // Process airtime top-up
                 $airtimedata = dataArtime("phoneNumber", $number, $network, $amount, $service_id, $service_type);
+                Log::info('API response:', $airtimedata);
 
                 // Validate API response
                 if (!isset($airtimedata['details']) || !isset($airtimedata['details']['status'])) {
@@ -820,8 +821,8 @@ class transactController extends Controller
         $request->validate(
             ['transid' => 'required|string'],
             [
-                'transid.required' => 'Transaction ID, Phone number, or Email Address is required',
-                'transid.string' => 'Transaction ID, Phone number, or Email Address is required',
+                'transid.required' => 'Transaction ID or Email Address is required',
+                'transid.string' => 'Transaction ID or Email Address is required',
             ]
         );
 
@@ -2066,12 +2067,12 @@ class transactController extends Controller
 
     public function getdata()
     {
-        $network = '02';
+        $network = '01';
         // $plan = '1500.02';
-        $plan = '1500.01';
-        $number = '09056205334';
+        $plan = '500';
+        $number = '08140198204';
         // $number = '08054826038';
-        // $number = '08140198204';
+        // $number = '08109166321';
         $data = getdata($network, $plan, $number);
 
         dd($data);
@@ -2108,7 +2109,7 @@ class transactController extends Controller
 
     public function cal()
     {
-        $newPrice = '3152.5';
+        $newPrice = '2910';
         // $newPrice += floor($newPrice * 0.070);
         $newPrice += floor($newPrice * 0.055);
 
