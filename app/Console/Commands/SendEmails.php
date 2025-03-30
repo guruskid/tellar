@@ -32,6 +32,7 @@ class SendEmails extends Command
 
         // Send emails to users from the users table
         $users = DB::table('users')->select('email', 'fName', 'lName')->get();
+        $subject = '🌙 Eid Mubarak! Celebrate, Connect & Share with Tellar 🎉';
 
         foreach ($users as $user) {
 
@@ -39,7 +40,7 @@ class SendEmails extends Command
                 'name' => 'Hi, ' . ucfirst($user->fName) . ' ' . ucfirst($user->lName),
             ];
 
-            Mail::to($user->email)->send(new Mailer($mailData, 'template.down', 'Why Pay for 30 Days When Your Data Won’t Last That Long? 📢'));
+            Mail::to($user->email)->send(new Mailer($mailData, 'template.down', $subject));
 
 
             // $this->info("Email sent to user: {$user->fName} ({$user->email})");
@@ -60,7 +61,7 @@ class SendEmails extends Command
                 'name' => 'Hi, Boss',
             ];
 
-            Mail::to($email)->send(new Mailer($mailData, 'template.down', 'Why Pay for 30 Days When Your Data Won’t Last That Long? 📢'));
+            Mail::to($email)->send(new Mailer($mailData, 'template.down', $subject));
 
 
             // $this->info("Email sent to transaction email: $email");

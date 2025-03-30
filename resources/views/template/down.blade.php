@@ -46,25 +46,29 @@
                                 <table width="100%" cellpadding="0" cellspacing="0" border="0">
                                     <tr>
                                         <td style="font-size: 24px; line-height: 38px; color: #1B2653; font-weight: bold;">
-                                            🚀 Smart Data, Smarter Savings! 🚀
+                                            🌙 Eid Mubarak from Tellar! 🎉
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style="color: #2A3E52; padding-top: 16px; text-align: left;">
-                                            Did you know that the average Nigerian consumes <strong>7GB – 10GB of data in just 1 to 5 days?</strong> 🤯
+                                            Hey Tellar Family! 🎊
                                             <br><br>
-                                            Why pay for a <strong>30-day plan</strong> when your data won’t even last that long? Instead, switch to our <strong>weekly plans</strong> from <strong>5GB to 10GB</strong> and <strong>save more money</strong> while ensuring you always have enough data when you need it.
+                                            Eid is here, and it’s time to celebrate, connect, and share the joy! May your home be filled with laughter, your heart with peace, and your wallet... well, let’s keep that loaded too! 😉
                                             <br><br>
-                                            ✅ <strong>More Data for Less Money</strong><br>
-                                            ✅ <strong>No Wastage – Buy What You Actually Need</strong><br>
-                                            ✅ <strong>Flexible & Budget-Friendly</strong><br>
+                                            Let’s make this Eid extra special:
                                             <br>
-                                            <strong>Make the smart switch today and top up your weekly plan now!</strong> 🔥
+                                            💡 <strong>Light up your home</strong> with our electricity top-up.<br>
+                                            📶 <strong>Top up data with our data plans</strong> and stay connected.<br>
+                                            📞 <strong>Top up your airtime with us</strong> so you can call your loved ones.<br>
+                                            <br>
+                                            Whatever you need to make this Eid memorable, <strong>Tellar’s got you covered!</strong> 💙
+                                            <br><br>
+                                            Wishing you endless happiness, delicious feasts, and all the blessings this season brings. Eid Mubarak! 🎊🐑
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style="padding-top: 20px; text-align: center;">
-                                            <a href="https://tellar.ng/" style="background-color: #0071cc; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 5px; display: inline-block;">Get Your Weekly Plan Now</a>
+                                            <a href="https://tellar.ng/" style="background-color: #0071cc; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 5px; display: inline-block;">Celebrate Eid with Tellar</a>
                                         </td>
                                     </tr>
                                 </table>
