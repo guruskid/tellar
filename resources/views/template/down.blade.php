@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Data, Smarter Savings! - Tellar</title>
+    <title>Good Friday Wishes - Tellar</title>
     <style>
         body {
             margin: 0;
@@ -46,29 +46,33 @@
                                 <table width="100%" cellpadding="0" cellspacing="0" border="0">
                                     <tr>
                                         <td style="font-size: 24px; line-height: 38px; color: #1B2653; font-weight: bold;">
-                                            🌙 Eid Mubarak from Tellar! 🎉
+                                            ✝️ A Gentle Pause… and a Lot of Love this Good Friday 💙
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style="color: #2A3E52; padding-top: 16px; text-align: left;">
-                                            Hey Tellar Family! 🎊
+                                            {{ $mailData['name'] }},
                                             <br><br>
-                                            Eid is here, and it’s time to celebrate, connect, and share the joy! May your home be filled with laughter, your heart with peace, and your wallet... well, let’s keep that loaded too! 😉
+                                            We know life moves fast — but today’s a gentle reminder to <strong>pause, breathe, and reflect</strong>. 
                                             <br><br>
-                                            Let’s make this Eid extra special:
+                                            Good Friday isn’t just a date on the calendar, it’s a moment to feel gratitude, spread kindness, and maybe even unplug (just a little 😉).
+                                            <br><br>
+                                            Whether you're spending it with family, deep in thought, or just enjoying some quiet time…
+                                            <br><br>
+                                            <strong>We’re sending you love, peace, and a little nudge to recharge your soul.</strong> 💫
+                                            <br><br>
+                                            From all of us at <strong>Tellar</strong>, we hope today brings you clarity, calm, and a touch of joy. 
+                                            <br><br>
+                                            You deserve it. 💙
+                                            <br><br>
+                                            Stay blessed and stay awesome,  
                                             <br>
-                                            💡 <strong>Light up your home</strong> with our electricity top-up.<br>
-                                            📶 <strong>Top up data with our data plans</strong> and stay connected.<br>
-                                            📞 <strong>Top up your airtime with us</strong> so you can call your loved ones.<br>
-                                            <br>
-                                            Whatever you need to make this Eid memorable, <strong>Tellar’s got you covered!</strong> 💙
-                                            <br><br>
-                                            Wishing you endless happiness, delicious feasts, and all the blessings this season brings. Eid Mubarak! 🎊🐑
+                                            — The Tellar Team 🌟
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style="padding-top: 20px; text-align: center;">
-                                            <a href="https://tellar.ng/" style="background-color: #0071cc; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 5px; display: inline-block;">Celebrate Eid with Tellar</a>
+                                            <a href="https://tellar.ng/" style="background-color: #0071cc; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 5px; display: inline-block;">Visit Tellar</a>
                                         </td>
                                     </tr>
                                 </table>
