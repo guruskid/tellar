@@ -32,7 +32,7 @@ class SendEmails extends Command
 
         // Send emails to users from the users table
         $users = DB::table('users')->select('email', 'fName', 'lName')->get();
-        $subject = '🌙 Eid Mubarak! Celebrate, Connect & Share with Tellar 🎉';
+        $subject = 'From Us to You: A Little Love This Good Friday 💙';
 
         foreach ($users as $user) {
 
