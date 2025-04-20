@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Good Friday Wishes - Tellar</title>
+    <title>Happy Easter - Tellar</title>
     <style>
         body {
             margin: 0;
@@ -45,29 +45,18 @@
                             <td style="padding: 48px;">
                                 <table width="100%" cellpadding="0" cellspacing="0" border="0">
                                     <tr>
-                                        <td style="font-size: 24px; line-height: 38px; color: #1B2653; font-weight: bold;">
-                                            ✝️ A Gentle Pause… and a Lot of Love this Good Friday 💙
-                                        </td>
-                                    </tr>
-                                    <tr>
                                         <td style="color: #2A3E52; padding-top: 16px; text-align: left;">
                                             {{ $mailData['name'] }},
                                             <br><br>
-                                            We know life moves fast — but today’s a gentle reminder to <strong>pause, breathe, and reflect</strong>. 
+                                            This Easter, we’re sending a little extra love to <strong>YOU</strong>! 💙 Thank you for being such an amazing part of the Tellar journey. We couldn’t do it without your trust and support, and we’re so grateful to have you with us. You’re not just a user, you’re the heart of what makes Tellar special!
                                             <br><br>
-                                            Good Friday isn’t just a date on the calendar, it’s a moment to feel gratitude, spread kindness, and maybe even unplug (just a little 😉).
+                                            As you celebrate this season of new beginnings, may your days be filled with joy, laughter, and lots of sweet moments (and maybe a few chocolate eggs too 😉). We’re cheering you on in everything you do!
                                             <br><br>
-                                            Whether you're spending it with family, deep in thought, or just enjoying some quiet time…
+                                            Enjoy your Easter, and know that we’re always here to make your life a little easier. 🌼✨
                                             <br><br>
-                                            <strong>We’re sending you love, peace, and a little nudge to recharge your soul.</strong> 💫
-                                            <br><br>
-                                            From all of us at <strong>Tellar</strong>, we hope today brings you clarity, calm, and a touch of joy. 
-                                            <br><br>
-                                            You deserve it. 💙
-                                            <br><br>
-                                            Stay blessed and stay awesome,  
+                                            With love and gratitude,  
                                             <br>
-                                            — The Tellar Team 🌟
+                                            The Tellar Team 💙
                                         </td>
                                     </tr>
                                     <tr>
