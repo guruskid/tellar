@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Happy New Month & Workers' Day - Tellar</title>
+    <title>Happy Children's Day - Tellar</title>
     <style>
         body {
             margin: 0;
@@ -46,36 +46,32 @@
                                 <table width="100%" cellpadding="0" cellspacing="0" border="0">
                                     <tr>
                                         <td style="color: #2A3E52; text-align: left;">
-                                            {{ $mailData['name'] }}! 👋
+                                            🎉 Hey {{ $mailData['name'] }}! 👋  
                                             <br><br>
-                                            Welcome to a fresh new month! And guess what?  
-                                            It’s <strong>Workers’ Day</strong> — so we’re celebrating <strong>YOU</strong>: the real MVP who grinds, hustles, creates, builds, and makes things happen! 💼💪
+                                            It’s May 27th – and you know what that means? It’s <strong>Children’s Day</strong>! 🧒👧💃  
                                             <br><br>
-                                            Whether you’re working from home, in traffic, at the office, or running your own thing — you deserve all the love, data, and NEPA light this month can bring! 🔌📱
+                                            Whether you're a super parent, cool aunt/uncle, or the favorite big sibling – today’s all about celebrating the little champs who bring sunshine, noise, and endless “why?” questions into our lives. 😅☀️  
                                             <br><br>
-                                            Here’s our little Tellar toast to you:
+                                            At Tellar, we know how much you do to keep them smiling – from topping up data for their cartoons to paying bills so the lights stay on for bedtime stories.  
                                             <br><br>
-                                            💙 May your hustle pay like MMM in 2016 (but legal o 😂) <br>
-                                            💙 May your data last longer than a 9–5 shift <br>
-                                            💙 May your wallet be fuller than a Lagos danfo <br>
-                                            💙 And may your month be smoother than your boss's network signal during Zoom calls
+                                            You’re a real-life superhero 🦸‍♂️🦸‍♀️ — and we’re proud to be your sidekick. 💙  
                                             <br><br>
-                                            Thanks for always choosing Tellar — where we make your everyday transactions faster than your crush’s reply, easier, and totally stress-free!
+                                            Give your little one an extra hug today — and maybe sneak in a little sweet treat too 😉🍬  
                                             <br><br>
-                                            ✨ Let’s make this month one to remember.  
-                                            Top up. Pay bills. Share DataPins. And shine like the hardworking star you are!
+                                            <strong>Happy Children’s Day</strong> from your Tellar family!  
+                                            <br>
+                                            We love you — and your mini-you’s too! 💙
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style="padding-top: 32px; text-align: center;">
-                                            <a href="https://tellar.ng/" style="background-color: #0071cc; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; display: inline-block;">Top Up Now</a>
+                                            <a href="https://tellar.ng/" style="background-color: #0071cc; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; display: inline-block;">Top Up for Your Champs</a>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style="padding-top: 40px; color: #2A3E52; text-align: left;">
-                                            Cheers to wins ahead, <br><br>
                                             <strong>Team Tellar 💙</strong><br>
-                                            Making work (and bills) less wahala since day one.
+                                            Helping families shine — one top-up at a time.
                                         </td>
                                     </tr>
                                 </table>
