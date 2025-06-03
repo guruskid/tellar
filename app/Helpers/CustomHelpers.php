@@ -128,22 +128,30 @@ if (!function_exists('payelect')) {
         $url = env('VT_PASS_URL') . '/api/pay';
         $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdH') . '_tellar_' . Str::random(5);
 
-        $requestData = [
-            'request_id' => $transcriptId,
-            'serviceID' => $serviceID,
-            'billersCode' => $meternumber,
-            'variation_code' => 'prepaid',
-            'amount' => $amount,
-            'phone' => $phone,
-        ];
+        try {
+            $requestData = [
+                'request_id' => $transcriptId,
+                'serviceID' => $serviceID,
+                'billersCode' => $meternumber,
+                'variation_code' => 'prepaid',
+                'amount' => $amount,
+                'phone' => $phone,
+            ];
 
-        $response = Http::withHeaders([
-            'Content-Type' => 'application/json',
-            'api-key' => env('VT_PASS_API_KEY'),
-            'secret-key' => env('VT_PASS_SECRET_KEY'),
-        ])->post($url, $requestData);
+            $response = Http::withHeaders([
+                'Content-Type' => 'application/json',
+                'api-key' => env('VT_PASS_API_KEY'),
+                'secret-key' => env('VT_PASS_SECRET_KEY'),
+            ])->timeout(30)->post($url, $requestData);
 
-        return $response->json();
+            return $response->json();
+        } catch (\Illuminate\Http\Client\RequestException $e) {
+            return ['error' => 'HTTP request failed: ' . $e->getMessage()];
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            return ['error' => 'Connection error: ' . $e->getMessage()];
+        } catch (\Exception $e) {
+            return ['error' => 'Unexpected error: ' . $e->getMessage()];
+        }
     }
 }
 
@@ -362,3 +370,171 @@ if (!function_exists('gtBankTransaction')) {
         }
     }
 }
+
+if (!function_exists('getSim')) {
+    function getSim()
+    {
+        $url = env('SIMHARDWARE_API_URL') . '/api/get_port_info';
+
+        $params = [
+            'info_type' => 'type,imei,imsi,number,reg,signal', // Must be comma-separated string, not array
+            'port' => '' // Also as string
+        ];
+
+        $fullUrl = $url . '?' . http_build_query($params);
+
+        $username = env('SIMHARDWARE_USERNAME');
+        $password = env('SIMHARDWARE_PASSWORD');
+
+        try {
+            $response = Http::withOptions([
+                'curl' => [
+                    CURLOPT_HTTPAUTH => CURLAUTH_DIGEST,
+                    CURLOPT_USERPWD => "$username:$password",
+                    CURLOPT_SSL_VERIFYPEER => false,
+                    CURLOPT_SSL_VERIFYHOST => false,
+                ]
+            ])
+                ->get($fullUrl);
+
+            if ($response->successful()) {
+                return $response->json();
+            }
+
+            return [
+                'error' => 'API request failed',
+                'status' => $response->status(),
+                'body' => $response->body()
+            ];
+        } catch (\Exception $e) {
+            return ['error' => 'Unexpected error: ' . $e->getMessage()];
+        }
+    }
+}
+
+if (!function_exists('sendUssd')) {
+    function sendUssd($text, $ports)
+    {
+        $url = env('SIMHARDWARE_API_URL') . '/api/send_ussd';
+
+        $payload = [
+            'text' => $text,
+            'port' => is_array($ports) ? $ports : [$ports],
+            'command' => 'send'
+        ];
+
+        $username = env('SIMHARDWARE_USERNAME'); // e.g., tellar
+        $password = env('SIMHARDWARE_PASSWORD'); // e.g., admin@2025
+
+        try {
+            $response = Http::withOptions([
+                'curl' => [
+                    CURLOPT_HTTPAUTH => CURLAUTH_ANY, // allow any method
+                    CURLOPT_USERPWD => "$username:$password",
+                    CURLOPT_SSL_VERIFYPEER => false,
+                    CURLOPT_SSL_VERIFYHOST => false,
+                ]
+            ])
+                ->withHeaders([
+                    'Content-Type' => 'application/json'
+                ])
+                ->post($url, $payload);
+
+            if ($response->successful()) {
+                return $response->json();
+            }
+
+            return [
+                'error' => 'API request failed',
+                'status' => $response->status(),
+                'body' => $response->body()
+            ];
+        } catch (\Exception $e) {
+            return ['error' => 'Unexpected error: ' . $e->getMessage()];
+        }
+    }
+}
+
+
+if (!function_exists('getUssdReply')) {
+    function getUssdReply($port)
+    {
+        $url = env('SIMHARDWARE_API_URL') . '/api/query_ussd_reply';
+
+        $username = env('SIMHARDWARE_USERNAME');
+        $password = env('SIMHARDWARE_PASSWORD');
+
+        try {
+            $response = Http::withOptions([
+                'curl' => [
+                    CURLOPT_HTTPAUTH => CURLAUTH_DIGEST,
+                    CURLOPT_USERPWD => "$username:$password",
+                    CURLOPT_SSL_VERIFYPEER => false,
+                    CURLOPT_SSL_VERIFYHOST => false,
+                ]
+            ])->get($url, [
+                'port' => $port
+            ]);
+
+            if ($response->successful()) {
+                return $response->json();
+            }
+
+            return [
+                'error' => 'API request failed',
+                'status' => $response->status(),
+                'body' => $response->body()
+            ];
+        } catch (\Exception $e) {
+            return ['error' => 'Unexpected error: ' . $e->getMessage()];
+        }
+    }
+}
+
+
+if (!function_exists('endUssdSession')) {
+    function endUssdSession($ports)
+    {
+        $url = env('SIMHARDWARE_API_URL') . '/api/send_ussd';
+
+        $payload = [
+            'text' => '',
+            'port' => is_array($ports) ? $ports : [$ports],
+            'command' => 'cancel'
+        ];
+
+        $username = env('SIMHARDWARE_USERNAME'); // e.g., tellar
+        $password = env('SIMHARDWARE_PASSWORD'); // e.g., admin@2025
+
+        try {
+            $response = Http::withOptions([
+                'curl' => [
+                    CURLOPT_HTTPAUTH => CURLAUTH_ANY,
+                    CURLOPT_USERPWD => "$username:$password",
+                    CURLOPT_SSL_VERIFYPEER => false,
+                    CURLOPT_SSL_VERIFYHOST => false,
+                ]
+            ])
+                ->withHeaders([
+                    'Content-Type' => 'application/json'
+                ])
+                ->post($url, $payload);
+
+            if ($response->successful()) {
+                return $response->json();
+            }
+
+            return [
+                'error' => 'API request failed',
+                'status' => $response->status(),
+                'body' => $response->body()
+            ];
+        } catch (\Exception $e) {
+            return ['error' => 'Unexpected error: ' . $e->getMessage()];
+        }
+    }
+}
+
+
+
+// End of Sim Hardware
