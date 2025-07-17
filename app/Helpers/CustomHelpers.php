@@ -538,3 +538,20 @@ if (!function_exists('endUssdSession')) {
 
 
 // End of Sim Hardware
+
+
+if (!function_exists('verifyPaystackPayment')) {
+    function verifyPaystackPayment($reference)
+    {
+        $response = Http::withToken(env('PAYSTACK_SECRET_KEY'))
+            ->get(env('PAYSTACK_PAYMENT_URL') . '/transaction/verify/' . $reference);
+
+        if ($response->successful()) {
+            return $response->json();
+        } else {
+            // Log the HTTP error
+            Log::error('Paystack API error:', ['response' => $response->body()]);
+            return response('Payment verification failed.', 500);
+        }
+    }
+}

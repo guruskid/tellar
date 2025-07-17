@@ -67,14 +67,21 @@
         ============================================= -->
         <nav class="primary-menu navbar navbar-expand-lg">
             <div id="header-nav" class="collapse navbar-collapse">
-              <ul class="navbar-nav">
-                <li><a href="{{URL('/')}}">Home</a></li>
-                <li class="active"><a href="{{URL('/datadial')}}">DataDial</a></li>
-                <li><a href="{{URL('/status')}}">Status</a></li>
-                <li><a href="{{URL('/support')}}">Support</a></li>
-              </ul>
+                <ul class="navbar-nav">
+                    <li><a href="{{URL('/')}}">Home</a></li>
+                    <li class="dropdown active"><a class="dropdown-item dropdown-toggle" href="#">Features</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="{{URL('/datadial')}}">DataDial</a></li>
+                            <li><a href="{{URL('/datapin')}}">DataPin</a></li>
+                            <li><a href="{{URL('/esim')}}">E-sim</a></li>
+                        </ul>
+                    </li>
+
+                    <li><a href="{{URL('/status')}}">Status</a></li>
+                    <li><a href="{{URL('/support')}}">Support</a></li>
+                </ul>
             </div>
-          </nav>
+        </nav>
             <!-- Primary Navigation end -->
 
             <!-- Collapse Button
@@ -129,8 +136,8 @@
               <!-- Left Column: Text Content -->
               <div class="col-md-6">
                   <p class="text-dark" style="text-align: justify">Out of data? No problem! With DataDial, simply call
-                      our dedicated number: <strong><a href="tel:+2347080629884"
-                              class="text-primary">07080629884</a></strong>, and 500MB will be automatically allocated
+                      our dedicated number: <strong><a href="tel:+N/A"
+                              class="text-primary">N/A</a></strong>, and 500MB will be automatically allocated
                       to your phone, deducted directly from your Tellar wallet.</p>
               </div>
               <!-- Right Column: Image -->
@@ -196,7 +203,7 @@
       <div class="text-center py-3 mt-3">
           <h2 class="text-5 text-primary">Ready to Stay Connected?</h2>
           <p class="text-secondary">Activate DataDial today and never be disconnected again.</p>
-          <a href="tel:+2347080629884" class="btn btn-primary btn-lg">Call Now: 07080629884</a>
+          <a href="tel:+N/A" class="btn btn-primary btn-lg">Call Now: N/A</a>
       </div>
   </div>
 

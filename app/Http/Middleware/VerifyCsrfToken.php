@@ -21,5 +21,6 @@ class VerifyCsrfToken extends Middleware
         'club/webhook',
         'payment/squad',
         'payment/gtbank',
+        'gateway',
     ];
 }

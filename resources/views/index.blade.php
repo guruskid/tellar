@@ -91,7 +91,14 @@
                             <div id="header-nav" class="collapse navbar-collapse">
                                 <ul class="navbar-nav">
                                     <li class="active"><a href="{{URL('/')}}">Home</a></li>
-                                    <li><a href="{{URL('/datadial')}}">DataDial</a></li>
+                                    <li class="dropdown"><a class="dropdown-item dropdown-toggle" href="#">Features</a>
+                                        <ul class="dropdown-menu">
+                                            <li><a href="{{URL('/datadial')}}">DataDial</a></li>
+                                            <li><a href="{{URL('/datapin')}}">DataPin</a></li>
+                                            <li><a href="{{URL('/esim')}}">E-sim</a></li>
+                                        </ul>
+                                    </li>
+
                                     <li><a href="{{URL('/status')}}">Status</a></li>
                                     <li><a href="{{URL('/support')}}">Support</a></li>
                                 </ul>

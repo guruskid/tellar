@@ -2066,11 +2066,11 @@ class transactController extends Controller
 
     public function getdata()
     {
-        $network = '01';
+        $network = '02';
         // $plan = '1500.02';
-        $plan = '500';
-        $number = '08140198204';
-        // $number = '08054826038';
+        $plan = '3000';
+        $number = '09056205334';
+        // $number = '09056786214';
         // $number = '08109166321';
         $data = getdata($network, $plan, $number);
 
@@ -2108,11 +2108,13 @@ class transactController extends Controller
 
     public function cal()
     {
-        $newPrice = '2910';
-        // $newPrice += floor($newPrice * 0.070);
-        $newPrice += floor($newPrice * 0.055);
+        // $newPrice = '2910';
+        // // $newPrice += floor($newPrice * 0.070);
+        // $newPrice += floor($newPrice * 0.055);
 
-        dd($newPrice);
+        // dd($newPrice);
+        $pay = verifyPaystackPayment('hk9lp7xart');
+        dd($pay);
     }
 
     public function datastatus()
@@ -3880,5 +3882,108 @@ class transactController extends Controller
 
         // return to view
         return view('template.supportfeedback');
+    }
+
+    public function sim()
+    {
+        // dd(getSim());
+        // $data = getSim();
+        // Log::info('Sim Respond' . json_encode($data));
+
+        $data = getSim();
+        $port = 0;
+
+        // $sim = checkSimStatus($port);
+        $sim = collect($data['info'] ?? [])->firstWhere('port', $port);
+
+        Log::info("Sim Port {$port} Info: " . json_encode($sim));
+    }
+
+    public function ussd()
+    {
+        // $text = '*456*1*2*100*08060000000*1*1234#';
+        $number = '08140198204';
+        $datasize = '100';
+        $text = '*312*' . $number . '*' . $datasize . '#';
+        // $text = '*123#';
+        $port = 0;
+
+        $data = sendUssd($text, $port);
+        Log::info('USSD Respond: ' . json_encode($data));
+        dd($data);
+    }
+
+    public function ussdReply()
+    {
+        $port = 0;
+
+        // sendUssd('*456*1*2*100*08060000000*1*1234#', $port);
+
+        $reply = getUssdReply($port);
+
+        $text = collect($reply['reply'] ?? [])->firstWhere('port', $port)['text'] ?? 'No reply found';
+
+        Log::info("USSD Response Text from Port {$port}: {$text}");
+
+        return response()->json([
+            'port' => $port,
+            'text' => $text
+        ]);
+    }
+
+    public function sendRechargeCode()
+    {
+        $port = 0; // The port your SIM is connected to
+        $code = '*456*1*2*100*08060000000*1*1234#';
+
+        // Step 1: Send USSD code
+        $sendResponse = sendUssd($code, $port);
+        Log::info("USSD Sent: " . json_encode($sendResponse));
+
+        // If send fails, return error
+        if (isset($sendResponse['error'])) {
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Failed to send USSD',
+                'error' => $sendResponse
+            ]);
+        }
+
+        // Step 2: Wait for the USSD to process
+        sleep(5); // 3–5 seconds usually works well
+
+        // Step 3: Fetch USSD reply
+        $reply = getUssdReply($port);
+        Log::info("USSD Reply: " . json_encode($reply));
+
+        // Extract the text from the reply
+        $replyText = collect($reply['reply'] ?? [])
+            ->firstWhere('port', $port)['text'] ?? 'No reply received';
+
+        return response()->json([
+            'status' => 'success',
+            'sent_code' => $code,
+            'reply' => $replyText
+        ]);
+    }
+
+    public function ussdCancel()
+    {
+        $port = 0;
+
+        $endUssd = endUssdSession($port);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'USSD session ended successfully',
+            'endUssd' => $endUssd
+        ]);
+    }
+
+    public function callBack(Request $request)
+    {
+        Log::info('Call Back', $request->all());
+
+        return response()->json(['status' => 'success'], 200);
     }
 }

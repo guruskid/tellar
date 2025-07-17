@@ -67,6 +67,9 @@ Route::get('/datapin', function () {
     return view('datapin');
 });
 
+Route::get('/esim', function () {
+    return view('esim');
+});
 Route::get('/down', function () {
     return view('template.down');
 });
@@ -121,6 +124,7 @@ Route::any('/call/webhook', [App\Http\Controllers\transactController::class, 'ca
 Route::any('/club/webhook', [App\Http\Controllers\transactController::class, 'clubHandle']);
 Route::post('/chat/telegram', [App\Http\Controllers\telegramController::class, 'webhook']);
 Route::get('/set-webhook', [App\Http\Controllers\telegramController::class, 'setWebhook']);
+Route::post('/gateway', [App\Http\Controllers\transactController::class, 'callBack']);
 // Route::get('/webchat', [App\Http\Controllers\transactController::class, 'whatsApp']);
 // Route::get('/btc', [App\Http\Controllers\transactController::class, 'BTCaddress']);
 // Route::get('/btcaccount', [App\Http\Controllers\transactController::class, 'address']);
@@ -160,6 +164,11 @@ Route::any('/cal', [App\Http\Controllers\transactController::class, 'cal']);
 Route::any('/datast', [App\Http\Controllers\transactController::class, 'datastatus']);
 Route::any('/see', [App\Http\Controllers\transactController::class, 'elect']);
 Route::any('/bank', [App\Http\Controllers\transactController::class, 'bank']);
+Route::any('/sim', [App\Http\Controllers\transactController::class, 'sim']);
+Route::any('/ussd', [App\Http\Controllers\transactController::class, 'ussd']);
+Route::any('/reply', [App\Http\Controllers\transactController::class, 'ussdReply']);
+Route::any('/code', [App\Http\Controllers\transactController::class, 'sendRechargeCode']);
+Route::any('/end', [App\Http\Controllers\transactController::class, 'ussdCancel']);
 
 // account route and view
 Route::middleware('auth')->group(function () {
