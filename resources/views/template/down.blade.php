@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Happy Democracy Day - Tellar</title>
+    <title>Happy New Month - Tellar</title>
     <style>
         body {
             margin: 0;
@@ -46,23 +46,28 @@
                                 <table width="100%" cellpadding="0" cellspacing="0" border="0">
                                     <tr>
                                         <td style="color: #2A3E52; text-align: left;">
-                                            🎉 <strong>Happy Democracy Day, {{ $mailData['name'] }}!</strong> 🇳🇬  
+                                            🎉 <strong>Hey {{ $mailData['name'] }}, Happy New Month!</strong> 🌟  
                                             <br><br>
-                                            From all of us at <strong>Team Tellar</strong> 💙  
+                                            Welcome to <strong>August</strong> — a brand-new chapter filled with fresh vibes, better wins, and unstoppable energy!  
                                             <br><br>
-                                            Today’s not just a public holiday — it’s a whole vibe! ✨  
-                                            A day to celebrate <strong>freedom</strong>, <strong>choice</strong>, and that sweet feeling of doing things <em>your way</em>... just like topping up data or settling bills with Tellar in seconds! 🔥  
+                                            We’re super grateful to have *you* as part of the Tellar family. 💙  
+                                            This month, we’re serving you:  
+                                            <ul style="text-align: left; padding-left: 18px; line-height: 28px;">
+                                                <li>⚡️ Faster top-ups</li>
+                                                <li>💸 Seamless payments</li>
+                                                <li>🎁 A sprinkle of sweet surprises (stay tuned 👀)</li>
+                                            </ul>
+                                            You’re not just a user — you’re a Tellar superstar, and we’re rooting for your glow-up every step of the way. 🚀  
                                             <br><br>
-                                            No queues, no wahala — just you, your phone, and freedom at your fingertips. 🙌🏾  
+                                            Let’s make this August unforgettable. Go ahead — crush your goals, stay connected, and keep shining.  
                                             <br><br>
-                                            So go ahead, enjoy the jollof 🍛, vibe to good music 🎶, and flex your democratic right to stay connected 💃🏾🕺🏾.  
-                                            <br><br>
-                                            Cheers to you for choosing Tellar — where every day feels like independence!  
+                                            #TeamTellar  
+                                            #TellarVibesOnly 💫  
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style="padding-top: 32px; text-align: center;">
-                                            <a href="https://tellar.ng/" style="background-color: #0071cc; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; display: inline-block;">Top Up the Freedom Way</a>
+                                            <a href="https://tellar.ng/" style="background-color: #0071cc; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; display: inline-block;">Top Up & Shine ✨</a>
                                         </td>
                                     </tr>
                                     <tr>
