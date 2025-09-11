@@ -102,4 +102,34 @@ class LoginController extends Controller
         // Invalid credentials
         return redirect()->back()->with('error', 'Invalid credentials.');
     }
+
+    public function apiLogin(Request $request)
+    {
+        $request->validate([
+            'account' => 'required|string',
+            'password' => 'required|string',
+        ]);
+
+        $credentialsEmail = ['email' => $request->account, 'password' => $request->password];
+        $credentialsNumber = ['number' => $request->account, 'password' => $request->password];
+
+        if (auth()->attempt($credentialsEmail) || auth()->attempt($credentialsNumber)) {
+            $user = auth()->user();
+
+            // Generate API token (Laravel Sanctum recommended)
+            $token = $user->createToken('API Token')->plainTextToken;
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Login successful.',
+                'user'    => $user,
+                'token'   => $token
+            ], 200);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Invalid credentials.'
+        ], 401);
+    }
 }

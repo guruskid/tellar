@@ -19,9 +19,10 @@ use Illuminate\Support\Facades\Route;
 // });
 Route::post('auth/signup', [App\Http\Controllers\Auth\RegisterController::class, 'apiRegister']);
 Route::post('auth/signup/{referral}', [App\Http\Controllers\Auth\RegisterController::class, 'registerWithReferral']);
+Route::post('auth/signin', [App\Http\Controllers\Auth\LoginController::class, 'apiLogin']);
 
 
-// Route::post('auth/signin', [App\Http\Controllers\Auth\LoginController::class, 'login']);
+
 // Route::any('auth/signout', [App\Http\Controllers\Auth\LoginController::class, 'logout']);
 // Route::post('auth/forget', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'sendResetLinkEmail']);
 // Route::post('auth/otp', [App\Http\Controllers\Auth\OtpController::class, 'verifyOtp']);
