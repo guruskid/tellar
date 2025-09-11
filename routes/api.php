@@ -14,6 +14,15 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
-});
+// Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+//     return $request->user();
+// });
+Route::post('auth/signup', [App\Http\Controllers\Auth\RegisterController::class, 'apiRegister']);
+Route::post('auth/signup/{referral}', [App\Http\Controllers\Auth\RegisterController::class, 'registerWithReferral']);
+
+
+// Route::post('auth/signin', [App\Http\Controllers\Auth\LoginController::class, 'login']);
+// Route::any('auth/signout', [App\Http\Controllers\Auth\LoginController::class, 'logout']);
+// Route::post('auth/forget', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'sendResetLinkEmail']);
+// Route::post('auth/otp', [App\Http\Controllers\Auth\OtpController::class, 'verifyOtp']);
+// Route::post('auth/reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset']);

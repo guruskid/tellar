@@ -223,7 +223,8 @@ class RegisterController extends Controller
     // }
     protected function create(array $mailData)
     {
-        $referralCode = isset($mailData['referral_code']) ? $mailData['referral_code'] : null;
+        // $referralCode = isset($mailData['referral_code']) ? $mailData['referral_code'] : null;
+        $referralCode = $mailData['referral_code'] ?? null;
 
         // Create the user
         $user = User::create([
@@ -287,5 +288,56 @@ class RegisterController extends Controller
         session()->flash('success', 'A One Time Password (OTP) has been sent to your email. Please check your email and use the OTP to verify your account.');
 
         return $user;
+    }
+
+    /**
+     * API Registration (without breaking web).
+     */
+    public function apiRegister(Request $request)
+    {
+        $validator = $this->validator($request->all());
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Registration failed',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        $user = $this->create($request->all());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'User registered successfully. OTP sent to email.',
+            'user' => $user
+        ], 201);
+    }
+
+    /**
+     * API Registration with referral.
+     */
+    public function registerWithReferral(Request $request, $referral)
+    {
+        $data = $request->all();
+        $data['referral_code'] = $referral;
+
+        $validator = $this->validator($data);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Registration failed',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        $user = $this->create($data);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'User registered with referral. OTP sent to email.',
+            'user' => $user
+        ], 201);
     }
 }
