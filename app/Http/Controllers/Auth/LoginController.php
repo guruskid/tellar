@@ -110,26 +110,28 @@ class LoginController extends Controller
             'password' => 'required|string',
         ]);
 
-        $credentialsEmail = ['email' => $request->account, 'password' => $request->password];
-        $credentialsNumber = ['number' => $request->account, 'password' => $request->password];
+        // Try email or number
+        $credentials = filter_var($request->account, FILTER_VALIDATE_EMAIL)
+            ? ['email' => $request->account, 'password' => $request->password]
+            : ['number' => $request->account, 'password' => $request->password];
 
-        if (auth()->attempt($credentialsEmail) || auth()->attempt($credentialsNumber)) {
-            $user = auth()->user();
-
-            // Generate API token (Laravel Sanctum recommended)
-            $token = $user->createToken('API Token')->plainTextToken;
-
+        if (!auth()->attempt($credentials)) {
             return response()->json([
-                'success' => true,
-                'message' => 'Login successful.',
-                'user'    => $user,
-                'token'   => $token
-            ], 200);
+                'success' => false,
+                'message' => 'Invalid credentials'
+            ], 401);
         }
 
+        $user = auth()->user();
+
+        // 🔑 Generate Sanctum token
+        $token = $user->createToken('API Token')->plainTextToken;
+
         return response()->json([
-            'success' => false,
-            'message' => 'Invalid credentials.'
-        ], 401);
+            'success' => true,
+            'message' => 'Login successful',
+            'user' => $user,
+            'token' => $token
+        ]);
     }
 }
