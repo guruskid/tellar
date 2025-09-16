@@ -83,4 +83,66 @@ class ForgotPasswordController extends Controller
 
         return redirect()->back()->with('error', 'Something went wrong, please try again');
     }
+
+    public function apiSendResetLinkEmail(Request $request)
+    {
+        $request->validate([
+            'account' => 'required|string',
+        ], [
+            'account.required' => 'Phone Number or Email Address is required',
+            'account.string' => 'Phone Number or Email Address must be a string',
+        ]);
+
+        $user = User::where('email', $request->account)->orWhere('number', $request->account)->first();
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'These credentials do not match our records'
+            ], 404);
+        }
+
+        $id = Crypt::encryptString($user->id);
+
+        if ($user->email == $request->account) {
+            $OTP = rand(123456, 999999);
+            Session::put('otp', $OTP);
+            Session::put('otp_time', now()->addMinutes(15));
+            Session::put('reset_user', $user->id);
+
+            $mailData = [
+                'id' => $id,
+                'OTP' => $OTP,
+                'fname' => $user->fName,
+                'lname' => $user->lName,
+            ];
+
+            try {
+                Mail::to($request->account)->send(new Mailer($mailData, 'template.otp', 'OTP (One Time Password)'));
+            } catch (\Exception $e) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to send email. Please try again later.'
+                ], 500);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'OTP has been sent to your email address',
+                'reset_token' => $id // frontend can use this in verification request
+            ], 200);
+        }
+
+        if ($user->number == $request->account) {
+            return response()->json([
+                'success' => false,
+                'message' => 'For security reasons, please use your email address'
+            ], 400);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Something went wrong, please try again'
+        ], 500);
+    }
 }

@@ -20,12 +20,12 @@ use Illuminate\Support\Facades\Route;
 Route::post('auth/signup', [App\Http\Controllers\Auth\RegisterController::class, 'apiRegister']);
 Route::post('auth/signup/{referral}', [App\Http\Controllers\Auth\RegisterController::class, 'registerWithReferral']);
 Route::post('auth/signin', [App\Http\Controllers\Auth\LoginController::class, 'apiLogin']);
+Route::post('auth/forget', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'apiSendResetLinkEmail']);
 
 Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::post('auth/signout', [App\Http\Controllers\Auth\LogoutApi::class, 'apiLogout']);
 });
 
 
-// Route::post('auth/forget', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'sendResetLinkEmail']);
 // Route::post('auth/otp', [App\Http\Controllers\Auth\OtpController::class, 'verifyOtp']);
 // Route::post('auth/reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset']);
