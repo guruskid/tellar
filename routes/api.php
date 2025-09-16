@@ -27,5 +27,5 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
 });
 
 
-// Route::post('auth/otp', [App\Http\Controllers\Auth\OtpController::class, 'verifyOtp']);
+Route::post('auth/otp/verify', [App\Http\Controllers\Auth\OtpController::class, 'apiVerifyOtp']);
 // Route::post('auth/reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset']);

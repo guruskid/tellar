@@ -88,9 +88,6 @@ class ForgotPasswordController extends Controller
     {
         $request->validate([
             'account' => 'required|string',
-        ], [
-            'account.required' => 'Phone Number or Email Address is required',
-            'account.string' => 'Phone Number or Email Address must be a string',
         ]);
 
         $user = User::where('email', $request->account)->orWhere('number', $request->account)->first();
@@ -106,13 +103,18 @@ class ForgotPasswordController extends Controller
 
         if ($user->email == $request->account) {
             $OTP = rand(123456, 999999);
-            Session::put('otp', $OTP);
-            Session::put('otp_time', now()->addMinutes(15));
-            Session::put('reset_user', $user->id);
+            $otp_time = now()->addMinutes(15);
+
+            // Encrypt payload (id, otp, expiry)
+            $encryptedPayload = Crypt::encryptString(json_encode([
+                'id' => $id,
+                'otp' => $OTP,
+                'otp_time' => $otp_time->toDateTimeString()
+            ]));
 
             $mailData = [
-                'id' => $id,
-                'OTP' => $OTP,
+                'id'    => $id,
+                'OTP'   => $OTP,
                 'fname' => $user->fName,
                 'lname' => $user->lName,
             ];
@@ -129,7 +131,7 @@ class ForgotPasswordController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'OTP has been sent to your email address',
-                'reset_token' => $id // frontend can use this in verification request
+                'payload' => $encryptedPayload
             ], 200);
         }
 
