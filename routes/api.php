@@ -21,11 +21,9 @@ Route::post('auth/signup', [App\Http\Controllers\Auth\RegisterController::class,
 Route::post('auth/signup/{referral}', [App\Http\Controllers\Auth\RegisterController::class, 'registerWithReferral']);
 Route::post('auth/signin', [App\Http\Controllers\Auth\LoginController::class, 'apiLogin']);
 Route::post('auth/forget', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'apiSendResetLinkEmail']);
+Route::post('auth/otp/verify', [App\Http\Controllers\Auth\OtpController::class, 'apiVerifyOtp']);
+Route::post('auth/reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'apiReset']);
 
 Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::post('auth/signout', [App\Http\Controllers\Auth\LogoutApi::class, 'apiLogout']);
 });
-
-
-Route::post('auth/otp/verify', [App\Http\Controllers\Auth\OtpController::class, 'apiVerifyOtp']);
-// Route::post('auth/reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset']);

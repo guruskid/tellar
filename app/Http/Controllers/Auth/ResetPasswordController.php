@@ -63,4 +63,58 @@ class ResetPasswordController extends Controller
             return redirect()->route('signin')->with('success', 'Password reset successfully');
         }
     }
+
+    public function apiReset(Request $request)
+    {
+        $request->validate([
+            'reset_token'      => 'required|string', // this is the encrypted user id from OTP verify
+            'password'         => 'required|string|min:6|same:passwordConfirm',
+            'passwordConfirm'  => 'required|string|min:6|same:password',
+        ], [
+            'password.required'        => 'Password is required',
+            'password.string'          => 'Password must be a string',
+            'password.min'             => 'Password must be at least 6 characters',
+            'password.same'            => 'Password does not match',
+            'passwordConfirm.required' => 'Confirm Password is required',
+            'passwordConfirm.string'   => 'Confirm Password must be a string',
+            'passwordConfirm.min'      => 'Confirm Password must be at least 6 characters',
+            'passwordConfirm.same'     => 'Confirm Password does not match',
+        ]);
+
+        try {
+            // Decrypt the token to get user id
+            $userId = Crypt::decryptString($request->reset_token);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid or expired reset token',
+            ], 400);
+        }
+
+        $user = User::find($userId);
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User not found',
+            ], 404);
+        }
+
+        // Check if new password is same as old password
+        if (Hash::check($request->input('password'), $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'New password cannot be the same as old password',
+            ], 422);
+        }
+
+        // Update password
+        $user->password = Hash::make($request->input('password'));
+        $user->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Password reset successfully',
+        ], 200);
+    }
 }
