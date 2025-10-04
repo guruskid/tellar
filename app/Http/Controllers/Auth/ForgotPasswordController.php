@@ -70,6 +70,8 @@ class ForgotPasswordController extends Controller
 
             $mailData = [
                 'OTP' => $OTP,
+                'fname' => $user->fName,
+                'lname' => $user->lName,
             ];
 
             if (Mail::to($request->account)->send(new Mailer($mailData, 'template.otp', 'OTP (One Time Password)'))) {
