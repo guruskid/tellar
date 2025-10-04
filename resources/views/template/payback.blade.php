@@ -1,92 +1,143 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payback Notification</title>
-    <style>
-        /* General Styles */
-        body {
-            margin: 0;
-            padding: 0;
-            -webkit-text-size-adjust: 100%;
-            -ms-text-size-adjust: 100%;
-            background: #ffffff;
-            width: 100%;
-            font-family: 'Roboto', sans-serif;
-            font-size: 16px;
-            text-align: center;
-            line-height: 22px;
-            color: #AAB2BA;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payback Notification - Tellar</title>
+  <style>
+    /* General Styles */
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f6f9fc;
+      font-family: 'Roboto', sans-serif;
+      color: #2A3E52;
+      text-align: center;
+    }
 
-        /* Responsive Styles */
-        @media only screen and (max-width: 520px) {
-            .main-table {
-                width: 90% !important;
-            }
-            .top {
-                padding-top: 33px !important;
-                padding-bottom: 37px !important;
-            }
-            .content {
-                padding: 24px 29px !important;
-            }
-            .verify-button {
-                padding: 25px 0 !important;
-            }
-        }
-    </style>
+    table {
+      border-collapse: collapse;
+      margin: 0 auto;
+    }
+
+    /* Container */
+    .main-table {
+      width: 80%;
+      max-width: 600px;
+      background-color: #ffffff;
+      border: 1px solid rgba(223, 226, 230, 0.6);
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Header */
+    .header {
+      padding: 40px 0 20px;
+      background-color: #ffffff;
+    }
+
+    .header img {
+      width: 140px;
+      height: auto;
+    }
+
+    /* Content */
+    .content {
+      padding: 40px;
+      text-align: left;
+    }
+
+    .content h1 {
+      font-size: 22px;
+      color: #0071cc;
+      margin-bottom: 10px;
+    }
+
+    .content p {
+      line-height: 26px;
+      color: #2A3E52;
+      font-size: 16px;
+    }
+
+    .details {
+      margin-top: 20px;
+      padding: 15px 20px;
+      background-color: #f2f8ff;
+      border-radius: 6px;
+      font-size: 15px;
+      color: #1B2653;
+    }
+
+    .details strong {
+      color: #0071cc;
+    }
+
+    .footer {
+      font-size: 13px;
+      color: #AAB2BA;
+      padding: 20px 40px 40px;
+      line-height: 20px;
+    }
+
+    .footer a {
+      color: #0071cc;
+      text-decoration: none;
+    }
+
+    /* Responsive */
+    @media only screen and (max-width: 520px) {
+      .main-table {
+        width: 90% !important;
+      }
+      .content {
+        padding: 25px !important;
+      }
+      .footer {
+        padding: 20px 25px 30px !important;
+      }
+    }
+  </style>
 </head>
 <body>
-    <table class="main-table" style="margin: 20px auto 10px; width: 80%; max-width: 600px;" width="80%" cellspacing="0" cellpadding="0" border="0">
-        <tr>
-            <td align="center" class="top" valign="top" style="padding-top: 72px; padding-bottom: 48px;">
-                <a href="#" style="color: #3999c1 !important;">
-                    <img src="{{ URL('/images/logo.png') }}" alt="Logo" width="159" style="height: auto; line-height: 100%; border: 0; outline: none; text-decoration: none;">
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td align="center" valign="top">
-                <!-- BODY -->
-                <div style="border: 1px solid rgba(223, 226, 230, 0.6); border-radius: 4px; background-image: url(https://d1pgqke3goo8l6.cloudfront.net/DNHYRhpZQ2G5MrcSDPDm_help%20wave%402x.png); background-repeat: no-repeat; background-position: bottom -3px right -3px; background-size: 36%;">
-                    <table class="container" width="100%" style="width: 100%; max-width: 600px; margin: 0 auto; padding: 0; clear: both;" cellpadding="0" cellspacing="0" border="0">
-                        <tr>
-                            <td style="padding: 0;">
-                                <table class="row" width="100%" cellpadding="0" cellspacing="0" border="0">
-                                    <tr>
-                                        <td class="content" style="padding: 48px;">
-                                            <table class="row" width="100%" cellpadding="0" cellspacing="0" border="0">
-                                                <tr>
-                                                    <td style="font-size: 24px; line-height: 38px; color: #1B2653;">
-                                                        <span style="font-weight: bold; color: #0071cc;">Exciting news!</span> You've earned Payback!
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="color: #2A3E52; padding-top: 16px;">
-                                                        <strong>Payback Details:</strong>
-                                                        <ul>
-                                                            <li><strong>Total Payback Earned:</strong> @currency($mailData['paybackAmount'])</li>
-                                                        </ul>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="color: #2A3E52; padding-top: 16px;">
-                                                        Your available Payback can be utilized for various services or transactions. Take advantage of this opportunity!
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-                <!-- BODY END -->
-            </td>
-        </tr>
-    </table>
+  <table class="main-table" cellspacing="0" cellpadding="0" border="0">
+    <tr>
+      <td class="header" align="center">
+        <img src="{{ URL('/images/logo.png') }}" alt="Tellar Logo" />
+      </td>
+    </tr>
+    <tr>
+      <td class="content">
+        <h1>Exciting news! 🎉</h1>
+        <p>
+          You’ve just earned <strong>Payback</strong> rewards on Tellar!<br>
+          Here’s a summary of your earnings:
+        </p>
+
+        <div class="details">
+          <p>
+            • Total Payback Earned: <strong>@currency($mailData['paybackAmount'])</strong><br>
+            • Date: <strong>{{ $mailData['date'] ?? date('M d, Y') }}</strong>
+          </p>
+        </div>
+
+        <p style="margin-top: 20px;">
+          You can use your Payback balance for airtime, data, electricity bills, or other Tellar services.<br>
+          Keep transacting to earn even more rewards!
+        </p>
+
+        <p style="margin-top: 20px;">
+          Need help? Reach us at 
+          <a href="mailto:support@tellar.ng">support@tellar.ng</a>.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td class="footer" align="center">
+        You’re receiving this email because you earned Payback rewards on 
+        <a href="https://tellar.ng" target="_blank">Tellar</a>.<br>
+        &copy; {{ date('Y') }} Tellar. All rights reserved.
+      </td>
+    </tr>
+  </table>
 </body>
 </html>

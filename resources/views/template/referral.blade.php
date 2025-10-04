@@ -1,92 +1,144 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Referral Reward Notification</title>
-    <style>
-        /* General Styles */
-        body {
-            margin: 0;
-            padding: 0;
-            -webkit-text-size-adjust: 100%;
-            -ms-text-size-adjust: 100%;
-            background: #ffffff;
-            width: 100%;
-            font-family: 'Roboto', sans-serif;
-            font-size: 16px;
-            text-align: center;
-            line-height: 22px;
-            color: #AAB2BA;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Referral Reward Notification - Tellar</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Roboto', sans-serif;
+      background-color: #f6f9fc;
+      color: #2a3e52;
+      text-align: center;
+    }
 
-        /* Responsive Styles */
-        @media only screen and (max-width: 520px) {
-            .main-table {
-                width: 90% !important;
-            }
-            .top {
-                padding-top: 33px !important;
-                padding-bottom: 37px !important;
-            }
-            .content {
-                padding: 24px 29px !important;
-            }
-            .verify-button {
-                padding: 25px 0 !important;
-            }
-        }
-    </style>
+    .main-table {
+      width: 100%;
+      max-width: 600px;
+      margin: 40px auto;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0, 113, 204, 0.08);
+      overflow: hidden;
+    }
+
+    .header {
+      background-color: #ffffff;
+      padding: 40px 0 20px 0;
+    }
+
+    .header img {
+      width: 160px;
+      height: auto;
+    }
+
+    .content {
+      padding: 40px 48px;
+      text-align: left;
+    }
+
+    .content h1 {
+      font-size: 22px;
+      color: #1b2653;
+      margin: 0 0 16px;
+    }
+
+    .content p {
+      margin: 10px 0;
+      color: #2a3e52;
+      line-height: 1.6;
+    }
+
+    .reward-box {
+      background: #f0f7ff;
+      border-left: 4px solid #0071cc;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 24px 0;
+    }
+
+    .reward-box strong {
+      color: #0071cc;
+      font-size: 18px;
+    }
+
+    .cta {
+      margin-top: 28px;
+      text-align: center;
+    }
+
+    .cta a {
+      display: inline-block;
+      padding: 12px 24px;
+      background-color: #0071cc;
+      color: #fff;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 500;
+      transition: background 0.3s ease;
+    }
+
+    .cta a:hover {
+      background-color: #005fa8;
+    }
+
+    .footer {
+      font-size: 14px;
+      color: #99a3b5;
+      padding: 30px 0;
+      text-align: center;
+    }
+
+    .footer a {
+      color: #0071cc;
+      text-decoration: none;
+    }
+
+    @media only screen and (max-width: 520px) {
+      .content {
+        padding: 28px;
+      }
+    }
+  </style>
 </head>
 <body>
-    <table class="main-table" style="margin: 20px auto 10px; width: 80%; max-width: 600px;" width="80%" cellspacing="0" cellpadding="0" border="0">
-        <tr>
-            <td align="center" class="top" valign="top" style="padding-top: 72px; padding-bottom: 48px;">
-                <a href="#" style="color: #3999c1 !important;">
-                    <img src="{{ URL('/images/logo.png') }}" alt="Logo" width="159" style="height: auto; line-height: 100%; border: 0; outline: none; text-decoration: none;">
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td align="center" valign="top">
-                <!-- BODY -->
-                <div style="border: 1px solid rgba(223, 226, 230, 0.6); border-radius: 4px; background-image: url(https://d1pgqke3goo8l6.cloudfront.net/DNHYRhpZQ2G5MrcSDPDm_help%20wave%402x.png); background-repeat: no-repeat; background-position: bottom -3px right -3px; background-size: 36%;">
-                    <table class="container" width="100%" style="width: 100%; max-width: 600px; margin: 0 auto; padding: 0; clear: both;" cellpadding="0" cellspacing="0" border="0">
-                        <tr>
-                            <td style="padding: 0;">
-                                <table class="row" width="100%" cellpadding="0" cellspacing="0" border="0">
-                                    <tr>
-                                        <td class="content" style="padding: 48px;">
-                                            <table class="row" width="100%" cellpadding="0" cellspacing="0" border="0">
-                                                <tr>
-                                                    <td style="font-size: 24px; line-height: 38px; color: #1B2653;">
-                                                        <span style="font-weight: bold; color: #0071cc;">Congratulations!</span> You've earned a referral reward!
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="color: #2A3E52; padding-top: 16px;">
-                                                        <strong>Referral Reward:</strong>
-                                                        <ul>
-                                                            <li><strong>Amount:</strong> ${{$Amount}}</li>
-                                                        </ul>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="color: #2A3E52; padding-top: 16px;">
-                                                        Thank you for referring others. Enjoy your reward!
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-                <!-- BODY END -->
-            </td>
-        </tr>
-    </table>
+  <table class="main-table" cellspacing="0" cellpadding="0">
+    <tr>
+      <td class="header" align="center">
+        <img src="{{ URL('/images/logo.png') }}" alt="Tellar Logo" />
+      </td>
+    </tr>
+
+    <tr>
+      <td class="content">
+        <h1>🎉 Congratulations, {{ ucfirst($mailData['fname']).' '.ucfirst($mailData['lname']) }}!</h1>
+
+        <p>You’ve just earned a <strong style="color: #0071cc;">referral reward</strong> for bringing someone to Tellar. Thank you for helping us grow our amazing community!</p>
+
+        <div class="reward-box">
+          <p><strong>Referral Reward</strong></p>
+          <p>💰 <strong>Amount:</strong> ₦{{ number_format($mailData['Amount'], 2) }}</p>
+        </div>
+
+        <p>Your reward has been credited to your Tellar wallet. Keep referring and earning — the more friends you invite, the more you earn!</p>
+
+        <div class="cta">
+          <a href="https://tellar.ng" target="_blank">Go to Dashboard</a>
+        </div>
+
+        <p style="margin-top: 30px;">Thanks for being part of <span style="color: #0071cc; font-weight: 600;">Tellar</span> 💙</p>
+      </td>
+    </tr>
+
+    <tr>
+      <td class="footer">
+        Need help? Contact us at 
+        <a href="mailto:support@tellar.ng">support@tellar.ng</a><br />
+        © {{ date('Y') }} Tellar. All rights reserved.
+      </td>
+    </tr>
+  </table>
 </body>
 </html>

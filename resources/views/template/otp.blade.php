@@ -3,101 +3,115 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Password Reset OTP</title>
+    <title>Password Reset OTP - Tellar</title>
     <style>
         /* General Styles */
         body {
             margin: 0;
             padding: 0;
-            -webkit-text-size-adjust: 100%;
-            -ms-text-size-adjust: 100%;
-            background: #ffffff;
+            background: #f6f9fc;
             width: 100%;
             font-family: 'Roboto', sans-serif;
             font-size: 16px;
             text-align: center;
-            line-height: 22px;
-            color: #AAB2BA;
+            line-height: 24px;
+            color: #2A3E52;
         }
 
-        /* Responsive Styles */
+        a {
+            color: #0071cc;
+            text-decoration: none;
+        }
+
+        /* Main Container */
+        .main-table {
+            margin: 40px auto;
+            width: 80%;
+            max-width: 600px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e6ecf1;
+        }
+
+        .logo {
+            padding-top: 40px;
+            padding-bottom: 20px;
+        }
+
+        .content {
+            padding: 40px 50px;
+            text-align: left;
+        }
+
+        .otp-code {
+            font-size: 32px;
+            font-weight: bold;
+            color: #0071cc;
+            letter-spacing: 6px;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .footer {
+            padding: 20px 40px 40px;
+            font-size: 14px;
+            color: #AAB2BA;
+            text-align: center;
+        }
+
+        .footer a {
+            color: #0071cc;
+        }
+
+        /* Responsive */
         @media only screen and (max-width: 520px) {
             .main-table {
                 width: 90% !important;
             }
-            .top {
-                padding-top: 33px !important;
-                padding-bottom: 37px !important;
-            }
+
             .content {
-                padding: 24px 29px !important;
+                padding: 24px 25px !important;
             }
-            .verify-button {
-                padding: 25px 0 !important;
+
+            .otp-code {
+                font-size: 28px !important;
             }
         }
     </style>
 </head>
 <body>
-    <table class="main-table" style="margin: 20px auto 10px; width: 80%; max-width: 600px;" width="80%" cellspacing="0" cellpadding="0" border="0">
+    <table class="main-table" cellpadding="0" cellspacing="0" border="0">
         <tr>
-            <td align="center" class="top" valign="top" style="padding-top: 72px; padding-bottom: 48px;">
-                <a href="#" style="color: #3999c1 !important;">
-                    <img src="{{ URL('/images/logo.png') }}" alt="Logo" width="159" style="height: auto; line-height: 100%; border: 0; outline: none; text-decoration: none;">
-                </a>
+            <td align="center" class="logo">
+                <img src="{{ URL('/images/logo.png') }}" alt="Tellar Logo" width="150" style="height:auto;">
             </td>
         </tr>
         <tr>
-            <td align="center" valign="top">
-                <!-- BODY -->
-                <div style="border: 1px solid rgba(223, 226, 230, 0.6); border-radius: 4px; background-image: url(https://d1pgqke3goo8l6.cloudfront.net/DNHYRhpZQ2G5MrcSDPDm_help%20wave%402x.png); background-repeat: no-repeat; background-position: bottom -3px right -3px; background-size: 36%;">
-                    <table class="container" width="100%" style="width: 100%; max-width: 600px; margin: 0 auto; padding: 0; clear: both;" cellpadding="0" cellspacing="0" border="0">
-                        <tr>
-                            <td style="padding: 0;">
-                                <table class="row" width="100%" cellpadding="0" cellspacing="0" border="0">
-                                    <tr>
-                                        <td class="content" style="padding: 48px;">
-                                            <table class="row" width="100%" cellpadding="0" cellspacing="0" border="0">
-                                                <tr>
-                                                    <td style="font-size: 24px; line-height: 38px; color: #1B2653;">
-                                                        <span style="font-weight: bold; color: #0071cc;">My Boss,</span>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="color: #2A3E52; padding-top: 16px;">
-                                                        In order to preserve the security and privacy of your account, please use the code below to complete the process.
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="color: #2A3E52; padding-top: 16px;">
-                                                        If you didn't request for OTP (One Time Password) to your account, decline this email or please contact <a href="mailto:support@tellar.ng" style="color: #4F8DF9 !important; text-decoration: none;">support@tellar.ng</a>.
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td align="center" style="color: #000; font-weight: bold; font-size: 24px; padding-top: 24px;">
-                                                        {{ $mailData['OTP'] }}
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="color: #2A3E52; padding-top: 16px;">
-                                                        Have a great day,<br>
-                                                        From <span style="color: #0071cc; font-weight: bold;">tellar</span>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="font-size: 14px; line-height: 16px; padding-top: 16px;">
-                                                        Need help? Contact <a href="mailto:support@tellar.ng" style="color: #4F8DF9 !important; text-decoration: none;">support@tellar.ng</a>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </td>
-                        </tr>
-                    </table>
+            <td class="content">
+                <p style="font-size: 20px; font-weight: bold; color: #1B2653; margin: 0 0 10px;">{{ ucfirst($mailData['fname']) }} {{ ucfirst($mailData['lname']) }},</p>
+                <p>
+                    To ensure the security of your Tellar account, please use the verification code below to complete your password reset request.
+                </p>
+
+                <div class="otp-code">
+                    {{ $mailData['OTP'] }}
                 </div>
-                <!-- BODY END -->
+
+                <p>
+                    If you didn’t request this OTP, please ignore this email or contact our support team immediately.
+                </p>
+
+                <p style="margin-top: 24px;">
+                    Best regards,<br>
+                    <strong style="color: #0071cc;">The Tellar Team</strong>
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td class="footer">
+                Need help? Contact <a href="mailto:support@tellar.ng">support@tellar.ng</a><br>
+                &copy; {{ date('Y') }} Tellar. All rights reserved.
             </td>
         </tr>
     </table>

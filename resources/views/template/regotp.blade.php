@@ -1,102 +1,120 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <style type="text/css">
-      a .yshortcuts:hover {
-        background-color: transparent !important;
-        border: none !important;
-        color: inherit !important
-      }
-      a .yshortcuts:active {
-        background-color: transparent !important;
-        border: none !important;
-        color: inherit !important
-      }
-      a .yshortcuts:focus {
-        background-color: transparent !important;
-        border: none !important;
-        color: inherit !important
-      }
-    </style>
-    <style media="only screen and (max-width: 520px)" type="text/css">
-      /* /\/\/\/\/\/\/\/\/ RESPONSIVE MOJO /\/\/\/\/\/\/\/\/ */
-      /*  must escape media query with double symbol */
-      @media only screen and (max-width: 520px) {
-        .main-table {
-          width: 90% !important;
-        }
-        .top {
-          padding-top: 33px !important;
-          padding-bottom: 37px !important;
-        }
-        .content {
-          padding: 24px 29px !important;
-        }
-        .verify-button {
-          padding: 25px 0 !important;
-        }
-      }
-    </style>
-  </head>
-  <body align="center" style="margin:0; padding:0; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; background:#ffffff; width:100%; font-family:'Roboto',sans-serif; font-size:16px; text-align:center; line-height:22px; color:#AAB2BA" width="100%">
-    <table class="main-table" height="100%" style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; font-family:'Roboto', sans-serif; padding-left:0; padding-right:0; padding-top:0; padding-bottom:0; margin:20px auto 10px; padding:0; height:100%; width:80%; max-width:600px" width="80%">
-      <tr>
-        <td align="center" class="top" style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; font-family:'Roboto', sans-serif; padding-left:0; padding-right:0; padding-top:72px; padding-bottom:48px" valign="top">
-          <a data-click-track-id="3182" href="#" style="color:#3999c1 !important"><img alt="Logo" class="1ex" height="auto" src="{{URL('images/logo.png')}}" style="height:auto; line-height:100%; border:0; outline:none; text-decoration:none" width="159" /></a>
-        </td>
-      </tr>
-      <tr>
-        <td align="center" style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; font-family:'Roboto', sans-serif; padding-left:0; padding-right:0; padding-top:0; padding-bottom:0" valign="top">
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Password Reset OTP - Tellar</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Roboto', sans-serif;
+      background-color: #f6f9fc;
+      color: #2a3e52;
+      text-align: center;
+    }
 
-          <!-- BODY -->
-          <div style="border: 1px solid rgba(223,226,230,0.6); border-radius: 4px; background-image:url(https://d1pgqke3goo8l6.cloudfront.net/DNHYRhpZQ2G5MrcSDPDm_help%20wave%402x.png); background-repeat: no-repeat; background-position: bottom -3px right -3px; background-size: 36%;">
-            <table class="container" style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; font-family:'Roboto', sans-serif; padding-left:0; padding-right:0; padding-top:0; padding-bottom:0; width:100%; max-width:600px; margin:0 auto; padding:0; clear:both" width="100%">
-              <tr>
-                <td style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; font-family:'Roboto', sans-serif; padding-left:0; padding-right:0; padding-top:0; padding-bottom:0">
-                  <table class="row" style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; font-family:'Roboto', sans-serif; padding-left:0; padding-right:0; padding-top:0; padding-bottom:0; width:100%" width="100%">
-                    <tr>
-                      <td class="content" style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; font-family:'Roboto', sans-serif; padding-top:48px; padding-right:48px; padding-bottom:48px; padding-left:48px">
-                        <table class="row" style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; font-family:'Roboto', sans-serif; padding-left:0; padding-right:0; padding-top:0; padding-bottom:0; width:100%" width="100%">
-                          <tr>
-                            <td style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; padding-left:0; padding-right:0; padding-top:0; padding-bottom:0; font-family:'Roboto', sans-serif; font-size:24px; line-height:38px; color:#1B2653">
-                              <span style="font-weight: bold; color: #0071cc;">Hi {{ ucfirst($mailData['fname']).' '.ucfirst($mailData['lname'])}},</span>
-                            </td>
-                          </tr>
-                          <tr>
-                            <td style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; font-family:'Roboto', sans-serif; padding-left:0; padding-right:0; color:#2A3E52; padding-top:16px; padding-bottom:0px">In order to preserve the security and privacy of your account, please use the code below to complete the password reset process.</td>
-                          </tr>
-                          <tr>
-                            <td style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; font-family:'Roboto', sans-serif; padding-left:0; padding-right:0; color:#2A3E52; padding-top:16px; padding-bottom:0px">
-                              If you didn't request for OTP (One Time Password) to reset your account password, decline this email or please contact <a href="mailto:support@tellar.ng" style="color:#4F8DF9 !important; text-decoration:none" target="_blank">support@tellar.ng</a>
-                            </td>
-                          </tr>
-                          <tr>
-                            <td align="center" style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; font-family:'Roboto', sans-serif; padding-left:0; padding-right:0; padding-bottom:0; color:#000; font-weight:bold; font-size:24px; padding-top:24px; text-align:center">
-                              {{$mailData['OTP']}}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; color:#2A3E52; font-family:'Roboto', sans-serif; font-size:16px; line-height:22px; padding-top:0px; padding-right:0px; padding-bottom:26px; padding-left:0">
-                              Have a great day, <br />From <span style="color: #0071cc; font-weight: bold">tellar</span>
-                            </td>
-                          </tr>
-                          <tr>
-                            <td style="border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; padding-left:0; padding-top:0; padding-bottom:0; font-family:'Roboto', sans-serif; font-size:14px; line-height:16px; padding-right:80px">
-                              Need help? Contact <a href="mailto:support@similarweb.com" style="color:#4F8DF9 !important; text-decoration:none" target="_blank">support@tellar.ng</a>
-                            </td>
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-            </table>
-          </div>
+    .main-table {
+      width: 100%;
+      max-width: 600px;
+      margin: 40px auto;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0, 113, 204, 0.08);
+      overflow: hidden;
+    }
 
-          <!-- BODY END -->
-        </td>
-      </tr>
-    </table>
-  </body>
+    .header {
+      background-color: #ffffff;
+      padding: 40px 0 20px 0;
+    }
+
+    .header img {
+      width: 160px;
+      height: auto;
+    }
+
+    .content {
+      padding: 40px 48px;
+      text-align: left;
+    }
+
+    .content h1 {
+      font-size: 22px;
+      color: #1b2653;
+      margin: 0 0 16px;
+    }
+
+    .content p {
+      margin: 10px 0;
+      color: #2a3e52;
+      line-height: 1.6;
+    }
+
+    .otp {
+      display: inline-block;
+      margin: 30px 0;
+      font-size: 28px;
+      letter-spacing: 4px;
+      color: #0071cc;
+      font-weight: bold;
+      background: #f0f7ff;
+      padding: 14px 30px;
+      border-radius: 8px;
+    }
+
+    .footer {
+      font-size: 14px;
+      color: #99a3b5;
+      padding: 30px 0;
+      text-align: center;
+    }
+
+    .footer a {
+      color: #0071cc;
+      text-decoration: none;
+    }
+
+    @media only screen and (max-width: 520px) {
+      .content {
+        padding: 28px;
+      }
+
+      .otp {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <table class="main-table" cellspacing="0" cellpadding="0">
+    <tr>
+      <td class="header" align="center">
+        <img src="{{URL('images/logo.png')}}" alt="Tellar Logo" />
+      </td>
+    </tr>
+
+    <tr>
+      <td class="content">
+        <h1>Hi {{ ucfirst($mailData['fname']).' '.ucfirst($mailData['lname'])}},</h1>
+        <p>We received a request to reset your Tellar account password. Please use the OTP code below to complete the process.</p>
+
+        <div class="otp">{{$mailData['OTP']}}</div>
+
+        <p>If you did not request a password reset, please ignore this message or contact our support team immediately.</p>
+
+        <p>Have a great day, <br />
+        — The <span style="color: #0071cc; font-weight: 600;">Tellar</span> Team</p>
+      </td>
+    </tr>
+
+    <tr>
+      <td class="footer">
+        Need help? Contact us at 
+        <a href="mailto:support@tellar.ng">support@tellar.ng</a><br />
+        © {{ date('Y') }} Tellar. All rights reserved.
+      </td>
+    </tr>
+  </table>
+</body>
 </html>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> {{ $mailData['transactionType'] }} Failed </title>
+    <title>{{ $mailData['transactionType'] }} Failed - Tellar</title>
     <style>
         /* General Styles */
         body {
@@ -11,97 +11,131 @@
             padding: 0;
             -webkit-text-size-adjust: 100%;
             -ms-text-size-adjust: 100%;
-            background: #ffffff;
+            background-color: #f6f9fc;
             width: 100%;
             font-family: 'Roboto', sans-serif;
             font-size: 16px;
-            text-align: center;
-            line-height: 22px;
-            color: #AAB2BA;
+            line-height: 24px;
+            color: #2A3E52;
         }
 
-        /* Responsive Styles */
+        .main-table {
+            margin: 30px auto;
+            width: 90%;
+            max-width: 600px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e5e9f2;
+            overflow: hidden;
+        }
+
+        .header {
+            /* background-color: #0071cc; */
+            padding: 40px 0;
+        }
+
+        .header img {
+            width: 160px;
+            height: auto;
+        }
+
+        .content {
+            padding: 40px 50px;
+            text-align: left;
+        }
+
+        h1 {
+            color: #1B2653;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            margin: 10px 0;
+        }
+
+        a {
+            color: #0071cc;
+            text-decoration: none;
+        }
+
+        .details {
+            background-color: #f1f6fc;
+            border: 1px solid #e3edf9;
+            border-radius: 6px;
+            padding: 15px 20px;
+            margin-top: 20px;
+            font-size: 15px;
+            color: #2A3E52;
+        }
+
+        .cta {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .cta a {
+            background-color: #0071cc;
+            color: #ffffff !important;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            font-size: 13px;
+            color: #8b97a5;
+        }
+
         @media only screen and (max-width: 520px) {
-            .main-table {
-                width: 90% !important;
-            }
-            .top {
-                padding-top: 33px !important;
-                padding-bottom: 37px !important;
-            }
             .content {
-                padding: 24px 29px !important;
-            }
-            .verify-button {
-                padding: 25px 0 !important;
+                padding: 30px 25px;
             }
         }
     </style>
 </head>
 <body>
-    <table class="main-table" style="margin: 20px auto 10px; width: 80%; max-width: 600px;" width="80%" cellspacing="0" cellpadding="0" border="0">
+    <table class="main-table" cellspacing="0" cellpadding="0" border="0">
+        <!-- Header -->
         <tr>
-            <td align="center" class="top" valign="top" style="padding-top: 72px; padding-bottom: 48px;">
-                <a href="#" style="color: #3999c1 !important;">
-                    <img src="{{ URL('/images/logo.png') }}" alt="Logo" width="159" style="height: auto; line-height: 100%; border: 0; outline: none; text-decoration: none;">
-                </a>
+            <td class="header" align="center">
+                <img src="{{ URL('/images/logo.png') }}" alt="Tellar Logo">
             </td>
         </tr>
+
+        <!-- Body -->
         <tr>
-            <td align="center" valign="top">
-                <!-- BODY -->
-                <div style="border: 1px solid rgba(223, 226, 230, 0.6); border-radius: 4px; background-image: url(https://d1pgqke3goo8l6.cloudfront.net/DNHYRhpZQ2G5MrcSDPDm_help%20wave%402x.png); background-repeat: no-repeat; background-position: bottom -3px right -3px; background-size: 36%;">
-                    <table class="container" width="100%" style="width: 100%; max-width: 600px; margin: 0 auto; padding: 0; clear: both;" cellpadding="0" cellspacing="0" border="0">
-                        <tr>
-                            <td style="padding: 0;">
-                                <table class="row" width="100%" cellpadding="0" cellspacing="0" border="0">
-                                    <tr>
-                                        <td class="content" style="padding: 48px;">
-                                            <table class="row" width="100%" cellpadding="0" cellspacing="0" border="0">
-                                                <tr>
-                                                    <td style="font-size: 24px; line-height: 38px; color: #1B2653;">
-                                                        <span style="font-weight: bold; color: #0071cc;">My Boss,</span>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="color: #2A3E52; padding-top: 16px;">
-                                                        We regret to inform you that your top-up could not be processed due to a network failure.
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="color: #2A3E52; padding-top: 16px;">
-                                                            Details:
-                                                            <br>
-                                                            - Amount: <strong>@currency($mailData['amount'])</strong>
-                                                            <br>
-                                                            - Provider: <strong>{{ $mailData['network'] }}</strong>
-                                                            <br>
-                                                            - Recipient Number: <strong>{{ $mailData['number'] }}</strong>
-                                                            <br>
-                                                            - Transaction ID: <strong>{{ $mailData['transact'] }}</strong>
-                                                            <br><br>
-                                                            Please check the recipient number and try again later. If the issue persists, we recommend contacting your provider for assistance.
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="color: #2A3E52; padding-top: 16px;">
-                                                        If you encounter any issues or have questions, please contact us immediately at <a href="mailto:support@tellar.ng" style="color: #4F8DF9 !important; text-decoration: none;">support@tellar.ng</a>.
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="font-size: 14px; line-height: 16px; padding-top: 16px;">
-                                                        Need further assistance? Contact <a href="mailto:support@tellar.ng" style="color: #4F8DF9 !important; text-decoration: none;">support@tellar.ng</a>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </td>
-                        </tr>
-                    </table>
+            <td class="content">
+                <h1>{{ $mailData['transactionType'] }} Failed</h1>
+                <p>Hi {{ $mailData['name'] ?? 'there' }},</p>
+
+                <p>We regret to inform you that your transaction could not be processed due to a network failure.</p>
+
+                <div class="details">
+                    <strong>Transaction Details:</strong><br>
+                    Amount: <strong>@currency($mailData['amount'])</strong><br>
+                    Provider: <strong>{{ $mailData['network'] }}</strong><br>
+                    Recipient Number: <strong>{{ $mailData['number'] }}</strong><br>
+                    Transaction ID: <strong>{{ $mailData['transact'] }}</strong>
                 </div>
-                <!-- BODY END -->
+
+                <p style="margin-top:20px;">Please verify the recipient number and try again later. If the issue persists, feel free to contact our support team for further assistance.</p>
+
+                <p style="margin-top: 25px;">Need help? Contact us at 
+                    <a href="mailto:support@tellar.ng">support@tellar.ng</a>.
+                </p>
+            </td>
+        </tr>
+
+        <!-- Footer -->
+        <tr>
+            <td class="footer">
+                &copy; {{ date('Y') }} Tellar. All rights reserved.<br>
+                You received this email because you made a transaction on 
+                <a href="https://tellar.ng" style="color:#0071cc;">Tellar.ng</a>.
             </td>
         </tr>
     </table>

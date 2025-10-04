@@ -3,95 +3,137 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Services Down</title>
+    <title>Services Temporarily Down - Tellar</title>
     <style>
-        /* General Styles */
+        /* Reset & Base */
         body {
             margin: 0;
             padding: 0;
-            -webkit-text-size-adjust: 100%;
-            -ms-text-size-adjust: 100%;
-            background: #ffffff;
-            width: 100%;
-            font-family: 'Roboto', sans-serif;
-            font-size: 16px;
+            background-color: #f7faff;
+            font-family: 'Poppins', Arial, sans-serif;
+            color: #2A3E52;
             text-align: center;
-            line-height: 22px;
-            color: #AAB2BA;
+            line-height: 1.6;
+            font-size: 16px;
         }
 
-        /* Responsive Styles */
+        table {
+            border-collapse: collapse;
+        }
+
+        /* Container */
+        .main-table {
+            width: 100%;
+            max-width: 600px;
+            margin: 40px auto;
+            background: #ffffff;
+            border: 1px solid rgba(223, 226, 230, 0.6);
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .top {
+            padding: 50px 0 30px;
+            background-color: #ffffff;
+        }
+
+        /* Content */
+        .content {
+            padding: 40px 45px 50px;
+            text-align: left;
+        }
+
+        h1 {
+            font-size: 22px;
+            color: #1b2a3b;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        p {
+            margin: 10px 0;
+            color: #4a5a6a;
+        }
+
+        a {
+            color: #0071cc;
+            text-decoration: none;
+        }
+
+        .highlight {
+            color: #0071cc;
+            font-weight: 600;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 13px;
+            color: #7a8a9c;
+            padding: 20px;
+            border-top: 1px solid #eef1f5;
+            background-color: #ffffff;
+        }
+
+        /* Decorative banner */
+        .banner {
+            background: linear-gradient(135deg, #0071cc, #4fa9ff);
+            padding: 25px;
+            color: #fff;
+            text-align: center;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        /* Responsive */
         @media only screen and (max-width: 520px) {
             .main-table {
                 width: 90% !important;
-            }
-            .top {
-                padding-top: 33px !important;
-                padding-bottom: 37px !important;
+                margin: 20px auto !important;
             }
             .content {
-                padding: 24px 29px !important;
+                padding: 25px 25px 35px !important;
             }
-            .verify-button {
-                padding: 25px 0 !important;
+            h1 {
+                font-size: 20px !important;
             }
         }
     </style>
 </head>
 <body>
-    <table class="main-table" style="margin: 20px auto 10px; width: 80%; max-width: 600px;" width="80%" cellspacing="0" cellpadding="0" border="0">
+    <table class="main-table" cellspacing="0" cellpadding="0" border="0">
+        <!-- Logo -->
         <tr>
-            <td align="center" class="top" valign="top" style="padding-top: 72px; padding-bottom: 48px;">
-                <a href="#" style="color: #3999c1 !important;">
-                    <img src="{{ URL('/images/logo.png') }}" alt="Logo" width="159" style="height: auto; line-height: 100%; border: 0; outline: none; text-decoration: none;">
+            <td align="center" class="top">
+                <a href="{{ URL('/') }}">
+                    <img src="{{ URL('/images/logo.png') }}" alt="Tellar Logo" width="140" style="display:block; border:0;">
                 </a>
             </td>
         </tr>
+
+        <!-- Banner -->
         <tr>
-            <td align="center" valign="top">
-                <!-- BODY -->
-                <div style="border: 1px solid rgba(223, 226, 230, 0.6); border-radius: 4px; background-image: url(https://d1pgqke3goo8l6.cloudfront.net/DNHYRhpZQ2G5MrcSDPDm_help%20wave%402x.png); background-repeat: no-repeat; background-position: bottom -3px right -3px; background-size: 36%;">
-                    <table class="container" width="100%" style="width: 100%; max-width: 600px; margin: 0 auto; padding: 0; clear: both;" cellpadding="0" cellspacing="0" border="0">
-                        <tr>
-                            <td style="padding: 0;">
-                                <table class="row" width="100%" cellpadding="0" cellspacing="0" border="0">
-                                    <tr>
-                                        <td class="content" style="padding: 48px;">
-                                            <table class="row" width="100%" cellpadding="0" cellspacing="0" border="0">
-                                                <tr>
-                                                    <td style="font-size: 24px; line-height: 38px; color: #1B2653;">
-                                                        <span style="font-weight: bold; color: #0071cc;">My Boss,</span>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="color: #2A3E52; padding-top: 16px;">
-                                                        We're sorry for the inconvenience, but it seems that our services are temporarily down at the moment. Please try again in a few minutes.
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="color: #2A3E52; padding-top: 16px;">
-                                                        If you have any urgent inquiries or require assistance, feel free to reach out to our support team. Thank you for your patience and understanding.
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="color: #2A3E52; padding-top: 16px;">
-                                                        If you encounter any issues or have questions, please contact us immediately at <a href="mailto:support@tellar.ng" style="color: #4F8DF9 !important; text-decoration: none;">support@tellar.ng</a>.
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="font-size: 14px; line-height: 16px; padding-top: 16px;">
-                                                        Need further assistance? Contact <a href="mailto:support@tellar.ng" style="color: #4F8DF9 !important; text-decoration: none;">support@tellar.ng</a>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-                <!-- BODY END -->
+            <td class="banner">
+                ⚙️ Our Services Are Temporarily Down
+            </td>
+        </tr>
+
+        <!-- Body -->
+        <tr>
+            <td class="content">
+                <h1>Dear Valued User,</h1>
+                <p>We’re currently experiencing a temporary outage with our services. Our technical team is actively working to restore full functionality as quickly as possible.</p>
+                <p>We sincerely apologize for the inconvenience this may cause and appreciate your patience during this period.</p>
+                <p>If you have urgent inquiries, please reach out to us at <a href="mailto:support@tellar.ng">support@tellar.ng</a>. We’ll ensure you get timely assistance.</p>
+                <p>Thank you for trusting <span class="highlight">Tellar</span></p>
+            </td>
+        </tr>
+
+        <!-- Footer -->
+        <tr>
+            <td class="footer">
+                &copy; {{ date('Y') }} Tellar. All Rights Reserved.<br>
+                <a href="{{ URL('/') }}">Visit tellar.ng</a>
             </td>
         </tr>
     </table>
