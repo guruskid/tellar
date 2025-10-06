@@ -5,6 +5,105 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
 
+if (!function_exists('redirectToPayment')) {
+    function redirectToPayment($amount, $email, $metadata = [])
+    {
+        $url = env('PAYSTACK_PAYMENT_URL', 'https://api.paystack.co') . '/transaction/initialize';
+        $total = ($amount > 1000) ? ($amount + 100) : ($amount * 1.015);
+
+        $data = [
+            'amount' => intval($total * 100),
+            'email' => $email,
+            'currency' => 'NGN',
+            'metadata' => $metadata,
+            'callback_url' => env('APP_URL') . '/payment/check',
+            // 'callback_url' => url('/api/paystack/callback'),
+        ];
+
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . env('PAYSTACK_SECRET_KEY'),
+                'Content-Type' => 'application/json',
+            ])->post($url, $data);
+
+            $responseData = $response->json();
+
+            if ($response->successful() && isset($responseData['data']['authorization_url'])) {
+                $paymentUrl = $responseData['data']['authorization_url'];
+
+                if (request()->expectsJson() || request()->is('api/*')) {
+                    // ✅ API request
+                    return $paymentUrl;
+                } else {
+                    // 🌐 Web request
+                    return redirect()->away($paymentUrl);
+                }
+            }
+
+            // Log::error('Paystack initialization failed', ['response' => $responseData]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to initialize payment',
+            ], 400);
+        } catch (\Exception $e) {
+            // Log::error('Paystack API exception', ['error' => $e->getMessage()]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Payment initialization failed',
+            ], 500);
+        }
+    }
+}
+
+if (!function_exists('verifyPaystackPayment')) {
+    function verifyPaystackPayment(string $reference)
+    {
+        if (!$reference) {
+            return [
+                'status' => false,
+                'message' => 'No transaction reference found.'
+            ];
+        }
+
+        $url = env('PAYSTACK_PAYMENT_URL', 'https://api.paystack.co') . '/transaction/verify/' . $reference;
+
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . env('PAYSTACK_SECRET_KEY'),
+            'Cache-Control' => 'no-cache',
+        ])->get($url);
+
+        $data = $response->json();
+
+        if ($response->successful() && isset($data['data'])) {
+            $status = $data['data']['status'];
+
+            if ($status === 'success') {
+                // Log::info('✅ Paystack Payment Success:', $data);
+                return [
+                    'status' => true,
+                    'message' => 'Payment verified successfully!',
+                    'data' => $data['data'],
+                ];
+            }
+
+            return [
+                'status' => false,
+                'message' => 'Payment failed or incomplete.',
+                'data' => $data['data'],
+            ];
+        }
+
+        // Log::error('❌ Paystack verification failed:', ['response' => $response->body()]);
+
+        return [
+            'status' => false,
+            'message' => 'Unable to verify payment.',
+            'error' => $data['message'] ?? 'Unknown error.',
+        ];
+    }
+}
+
+
 if (!function_exists('dataArtime')) {
     function dataArtime($dataField, $dataValue, $dataNetwork, $originalAmount, $service_id, $requestType)
     {
