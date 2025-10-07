@@ -140,19 +140,16 @@ Route::post('/gateway', [App\Http\Controllers\transactController::class, 'callBa
 
 // airtime route and view
 Route::get('airtime', [App\Http\Controllers\transactController::class, 'showOrder'])->name('airtime')->defaults('type', 'airtime');
-Route::any('airtime-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\transactController::class, 'processAirtime'])->name('pay');
-Route::get('airtime-payment-success', [App\Http\Controllers\transactController::class, 'showAirtimePaymentSuccess']);
+Route::any('airtime-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\Airtime::class, 'processAirtime'])->name('pay');
 
 // data route and view
 Route::get('data', [App\Http\Controllers\transactController::class, 'showOrder'])->name('data')->defaults('type', 'data');
-Route::any('data-pay/{number}/{network}/{amount}/{email}/{services}', [App\Http\Controllers\transactController::class, 'processData'])->name('data-pay');
-Route::get('data-payment-success', [App\Http\Controllers\transactController::class, 'showDataPaymentSuccess']);
+Route::any('data-pay/{number}/{network}/{amount}/{email}/{services}', [App\Http\Controllers\Data::class, 'processData'])->name('data-pay');
 
 // Electricity route and view
 Route::get('electricity', [App\Http\Controllers\transactController::class, 'showOrder'])->name('electricity')->defaults('type', 'electricity');
-Route::any('electricity-pay/{electricselect}/{meternumber}/{electricamount}/{meterMobileNumber}/{electricemail}/{meterid}/', [App\Http\Controllers\transactController::class, 'processElectricity'])->name('electricity-pay');
-Route::get('electricity-payment-success', [App\Http\Controllers\transactController::class, 'showElectricityPaymentSuccess']);
-Route::get('/electvent', [App\Http\Controllers\electricityController::class, 'electvent']);
+Route::any('electricity-pay/{electricselect}/{meternumber}/{electricamount}/{meterMobileNumber}/{electricemail}/{meterid}/', [App\Http\Controllers\Electricity::class, 'processElectricity'])->name('electricity-pay');
+Route::get('/electvent', [App\Http\Controllers\Electricity::class, 'electvent']);
 
 Route::get('/datacheck', [App\Http\Controllers\transactController::class, 'dataApi']);
 Route::get('/newusers', [App\Http\Controllers\transactController::class, 'newUsers']);
