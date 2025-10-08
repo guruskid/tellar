@@ -27,6 +27,8 @@ Route::post('auth/reset', [App\Http\Controllers\Auth\ResetPasswordController::cl
 // Route::get('airtimenonuser', [App\Http\Controllers\Airtime::class, 'apiAirtime']);
 Route::post('airtime', [App\Http\Controllers\Airtime::class, 'apiAirtime']);
 Route::post('data', [App\Http\Controllers\Data::class, 'apiData']);
+Route::post('electric', [App\Http\Controllers\Electricity::class, 'apiElectricity']);
+Route::post('electric/validate', [App\Http\Controllers\Electricity::class, 'electvent']);
 
 Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::post('auth/signout', [App\Http\Controllers\Auth\LogoutApi::class, 'apiLogout']);

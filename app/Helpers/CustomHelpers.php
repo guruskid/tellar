@@ -105,7 +105,7 @@ if (!function_exists('verifyPaystackPayment')) {
 
 
 if (!function_exists('dataArtime')) {
-    function dataArtime($dataField, $dataValue, $dataNetwork, $originalAmount, $service_id, $requestType)
+    function dataArtime($dataField, $dataValue, $originalAmount, $service_id, $requestType)
     {
         $url = env('MOBILENIG_API_KEY_URL') . 'services/';
         $token = env('MOBILENIG_API_KEY');
@@ -115,10 +115,9 @@ if (!function_exists('dataArtime')) {
 
         $data = [
             "service_id" => $service_id,
+            "trans_id" => $transcriptId,
             "service_type" => $requestType,
             $dataField => $dataValue,
-            "trans_id" => $transcriptId,
-            "code" => $dataNetwork,
             "amount" => $originalAmount,
         ];
 

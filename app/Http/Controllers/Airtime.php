@@ -157,7 +157,7 @@ class Airtime extends Controller
                 'email'   => 'required|email',
             ]);
 
-            Log::info('API Airtime request:', $request->all());
+            // Log::info('API Airtime request:', $request->all());
 
             $number  = $request->input('number');
             $network = $request->input('network');
@@ -210,7 +210,7 @@ class Airtime extends Controller
                 }
 
                 // Call your airtime vendor API
-                $airtimedata = dataArtime("phoneNumber", $number, $network, $amount, $service_id, $service_type);
+                $airtimedata = dataArtime("phoneNumber", $number, $amount, $service_id, $service_type);
                 Log::info('Airtime API response: ' . json_encode($airtimedata));
 
                 if (!isset($airtimedata['message']) || !isset($airtimedata['details']['status'])) {
