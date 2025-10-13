@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Http;
 use Carbon\Carbon;
 use App\Http\Controllers\AfricasTalkingController;
 use App\Models\DataDial;
-// use Unicodeveloper\Paystack\Paystack;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class transactController extends Controller
 {
@@ -417,7 +417,7 @@ class transactController extends Controller
     }
 
 
-    public function showStatus()
+    public function mshowStatus()
     {
         $payment = Transaction::all();
         return view('transact.index', compact('payment'));
@@ -443,6 +443,53 @@ class transactController extends Controller
         })->orderBy('created_at', 'desc')->get();
         return view('transact.details', compact('transactions'));
     }
+
+    public function apiTransactions(Request $request)
+    {
+        $request->validate(
+            ['transid' => 'nullable|string'],
+            [
+                'transid.string' => 'Transaction ID or Email Address is required',
+            ]
+        );
+
+        $query = $request->input('transid');
+        $token = $request->bearerToken();
+
+        $user = null;
+        if ($token) {
+            $accessToken = PersonalAccessToken::findToken($token);
+            if ($accessToken) {
+                $user = $accessToken->tokenable;
+            }
+        }
+
+        // Start the query
+        $transactions = Transaction::query();
+
+        // 🧍‍♂️ If user is logged in, show only their transactions by default
+        if ($user) {
+            $transactions->where('user_id', $user->id);
+        }
+
+        // 🔍 If a search query is provided, override filter to search all transactions
+        if ($query) {
+            $transactions->where(function ($q) use ($query) {
+                $q->where('reference', 'LIKE', "%{$query}%")
+                    ->orWhere('email', 'LIKE', "%{$query}%")
+                    ->orWhere('order_id', 'LIKE', "%{$query}%");
+            });
+        }
+
+        $result = $transactions->orderBy('created_at', 'desc')->get();
+
+        return response()->json([
+            'success' => true,
+            'count' => $result->count(),
+            'transactions' => $result,
+        ]);
+    }
+
 
     public function insufficient()
     {
