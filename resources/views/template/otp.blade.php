@@ -89,7 +89,7 @@
         </tr>
         <tr>
             <td class="content">
-                <p style="font-size: 20px; font-weight: bold; color: #1B2653; margin: 0 0 10px;">{{ ucfirst($mailData['fname']) }} {{ ucfirst($mailData['lname']) }},</p>
+                <p style="font-size: 20px; font-weight: bold; color: #1B2653; margin: 0 0 10px;">{{ ucfirst($mailData['fName']) }} {{ ucfirst($mailData['lName']) }},</p>
                 <p>
                     To ensure the security of your Tellar account, please use the verification code below to complete your password reset request.
                 </p>

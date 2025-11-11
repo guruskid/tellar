@@ -23,12 +23,16 @@ Route::post('auth/signin', [App\Http\Controllers\Auth\LoginController::class, 'a
 Route::post('auth/forget', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'apiSendResetLinkEmail']);
 Route::post('auth/otp/verify', [App\Http\Controllers\Auth\OtpController::class, 'apiVerifyOtp']);
 Route::post('auth/reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'apiReset']);
+Route::post('auth/otp/resend', [App\Http\Controllers\Auth\OtpController::class, 'apiResendOtp']);
+Route::post('auth/otp/complete', [App\Http\Controllers\Auth\OtpController::class, 'completeRegistration']);
 
 // Route::get('airtimenonuser', [App\Http\Controllers\Airtime::class, 'apiAirtime']);
 Route::post('airtime', [App\Http\Controllers\Airtime::class, 'apiAirtime']);
 Route::post('data', [App\Http\Controllers\Data::class, 'apiData']);
 Route::post('electric', [App\Http\Controllers\Electricity::class, 'apiElectricity']);
 Route::post('electric/validate', [App\Http\Controllers\Electricity::class, 'electvent']);
+Route::get('/transactions/search', [App\Http\Controllers\transactController::class, 'apiTransactions']);
+
 
 Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::post('auth/signout', [App\Http\Controllers\Auth\LogoutApi::class, 'apiLogout']);

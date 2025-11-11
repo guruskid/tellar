@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 use App\Mail\Mailer;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Log;
 
 
 
@@ -117,8 +118,8 @@ class ForgotPasswordController extends Controller
             $mailData = [
                 'id'    => $id,
                 'OTP'   => $OTP,
-                'fname' => $user->fName,
-                'lname' => $user->lName,
+                'fName' => $user->fName,
+                'lName' => $user->lName,
             ];
 
             try {

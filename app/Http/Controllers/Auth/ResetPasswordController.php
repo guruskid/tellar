@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 // use App\Providers\RouteServiceProvider;
 // use Illuminate\Foundation\Auth\ResetsPasswords;
 
@@ -84,6 +85,13 @@ class ResetPasswordController extends Controller
         try {
             // Decrypt the token to get user id
             $userId = Crypt::decryptString($request->reset_token);
+            $payload = json_decode($userId, true);
+
+            if (!$payload || !isset($payload['id'])) {
+                throw new \Exception('Invalid payload format');
+            }
+
+            $Id = Crypt::decryptString($payload['id']);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -91,7 +99,8 @@ class ResetPasswordController extends Controller
             ], 400);
         }
 
-        $user = User::find($userId);
+        $user = User::find($Id);
+
 
         if (!$user) {
             return response()->json([
@@ -108,9 +117,7 @@ class ResetPasswordController extends Controller
             ], 422);
         }
 
-        // Update password
-        $user->password = Hash::make($request->input('password'));
-        $user->save();
+        $user->update(['password' => Hash::make($request->password)], ['updated_at' => now()]);
 
         return response()->json([
             'success' => true,

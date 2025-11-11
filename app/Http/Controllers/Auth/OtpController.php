@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Carbon\Carbon;
 use App\Models\User;
+use App\Mail\Mailer;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class OtpController extends Controller
 {
@@ -102,5 +105,109 @@ class OtpController extends Controller
             'success' => false,
             'message' => 'OTP does not match, please check and try again',
         ], 400);
+    }
+
+    public function apiResendOtp(Request $request)
+    {
+        $request->validate([
+            'payload' => 'required|string',
+        ]);
+
+        try {
+            // 🔐 Decode the existing payload
+            $payload = json_decode(Crypt::decryptString($request->payload), true);
+            $id = Crypt::decryptString($payload['id']);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid or corrupted payload',
+            ], 400);
+        }
+
+        // ✅ Find the user
+        $user = User::find($id);
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User not found',
+            ], 404);
+        }
+
+        // 🔢 Generate new OTP
+        $otp = rand(100000, 999999);
+        $otpExpiry = Carbon::now()->addMinutes(10);
+
+        // 🔐 Create new payload
+        $newPayload = Crypt::encryptString(json_encode([
+            'id' => Crypt::encryptString($user->id),
+            'otp' => $otp,
+            'otp_time' => $otpExpiry,
+        ]));
+
+        // 📧 Send OTP to user’s email
+        try {
+
+            $mailData = [
+                'OTP' => $otp,
+                'fName' => $user->fName,
+                'lName' => $user->lName,
+            ];
+
+            Mail::to($user->email)->send(new Mailer($mailData, 'template.otp', 'OTP (One Time Password)'));
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to send OTP email',
+            ], 500);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'A new OTP has been sent to your email.',
+            'payload' => $newPayload,
+        ], 200);
+    }
+
+    public function completeRegistration(Request $request)
+    {
+        $request->validate([
+            'reset_token' => 'required|string', // from your OTP verification step
+        ]);
+
+        try {
+            // 🔐 Decrypt the user ID from the token
+            $payload = json_decode(Crypt::decryptString($request->reset_token), true);
+            $userId = Crypt::decryptString($payload['id']);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid or expired token',
+            ], 400);
+        }
+
+        $user = User::find($userId);
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User not found',
+            ], 404);
+        }
+        do {
+            $referralCode = strtoupper(Str::random(6));
+        } while (User::where('referral', $referralCode)->exists());
+
+        // ✅ Update user record
+        $user->update([
+            'email_verified_at' => now(),
+            'status' => 'active',
+            'referral' => $referralCode,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Account activated successfully',
+            'user' => $user,
+        ], 200);
     }
 }

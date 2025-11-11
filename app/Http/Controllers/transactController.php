@@ -1708,41 +1708,41 @@ class transactController extends Controller
     }
 
 
-    // public function getdata()
-    // {
-    //     $network = '01';
-    //     // $plan = '1500.02';
-    //     $plan = '2000';
-    //     // $number = '08067013794';
-    //     // $number = '08161397430';
-    //     // $number = '08109166321';
-    //     $data = getdata($network, $plan, $number);
+    public function getdata()
+    {
+        $network = '01';
+        $plan = '2000.0';
+        // $plan = '1499.93';
+        $number = '08067013794';
+        // $number = '08083774611';
+        // $number = '08109166321';
+        $data = getdata($network, $plan, $number);
 
-    //     dd($data);
+        dd($data);
 
-    //     // if (!empty($data) && isset($data['statuscode']) && $data['statuscode'] == '100') {
-    //     //     $orderid = $data['orderid'];
-    //     //     $status    = $data['status'];
-    //     //     $mobilenumber = $data['mobilenumber'];
-    //     //     // Log the successful API response
-    //     //     $datadb = [
-    //     //         'user_id' => $user->id,
-    //     //         'order_id' => $transcriptId,
-    //     //         'email' => $dataEmail,
-    //     //         'status' => 'Processing',
-    //     //         'amount' => $dataAmount,
-    //     //         'channel' => 'web',
-    //     //         'type' => $datasize . ' ' . $provider . ' Data Top Up',
-    //     //         'reference' => $orderid,
-    //     //         'customer' => $mobilenumber,
-    //     //         'paid_at' => now(),
-    //     //     ];
-    //     //     Log::info('API response:', $data);
-    //     // } else {
-    //     //     // Log the error for debugging
-    //     //     Log::error('Failed to fetch data. Response:', $data);
-    //     // }
-    // }
+        // if (!empty($data) && isset($data['statuscode']) && $data['statuscode'] == '100') {
+        //     $orderid = $data['orderid'];
+        //     $status    = $data['status'];
+        //     $mobilenumber = $data['mobilenumber'];
+        //     // Log the successful API response
+        //     $datadb = [
+        //         'user_id' => $user->id,
+        //         'order_id' => $transcriptId,
+        //         'email' => $dataEmail,
+        //         'status' => 'Processing',
+        //         'amount' => $dataAmount,
+        //         'channel' => 'web',
+        //         'type' => $datasize . ' ' . $provider . ' Data Top Up',
+        //         'reference' => $orderid,
+        //         'customer' => $mobilenumber,
+        //         'paid_at' => now(),
+        //     ];
+        //     Log::info('API response:', $data);
+        // } else {
+        //     // Log the error for debugging
+        //     Log::error('Failed to fetch data. Response:', $data);
+        // }
+    }
     public function getDataPlans()
     {
         $data = getDataPlans();

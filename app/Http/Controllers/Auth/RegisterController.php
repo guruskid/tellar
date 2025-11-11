@@ -18,6 +18,7 @@ use GuzzleHttp\Client;
 use App\Models\CryptoVa;
 use GuzzleHttp\Exception\RequestException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 
 class RegisterController extends Controller
 {
@@ -276,18 +277,32 @@ class RegisterController extends Controller
         }
 
         // Generate OTP
-        $otp = rand(123456, 999999);
-        Session::put('otp', $otp);
-        Session::put('otp_time', now()->addMinutes(15));
-        Session::put('email', $mailData['email']);
+        // $otp = rand(123456, 999999);
+        // Session::put('otp', $otp);
+        // Session::put('otp_time', now()->addMinutes(15));
+        // Session::put('email', $mailData['email']);
 
-        $Data['OTP'] = $otp;
+        $otp = rand(123456, 999999);
+        $otp_time = now()->addMinutes(15);
+        $id = Crypt::encryptString($user->id);
+
+        $encryptedPayload = Crypt::encryptString(json_encode([
+            'id' => $id,
+            'otp' => $otp,
+            'otp_time' => $otp_time->toDateTimeString()
+        ]));
+
+        $Data = [
+            'OTP' => $otp,
+            'fName' => $mailData['fName'],
+            'lName' => $mailData['lName'],
+        ];
         Mail::to($mailData['email'])->send(new Mailer($Data, 'template.otp', 'OTP (One Time Password)'));
 
         // Flash success message to the session
         session()->flash('success', 'A One Time Password (OTP) has been sent to your email. Please check your email and use the OTP to verify your account.');
 
-        return $user;
+        return ['user' => $user, 'payload' => $encryptedPayload];
     }
 
     /**
@@ -310,7 +325,8 @@ class RegisterController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'User registered successfully. OTP sent to email.',
-            'user' => $user
+            'user' => $user['user'],
+            'payload' => $user['payload']
         ], 201);
     }
 
@@ -337,7 +353,8 @@ class RegisterController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'User registered with referral. OTP sent to email.',
-            'user' => $user
+            'user' => $user['user'],
+            'payload' => $user['payload']
         ], 201);
     }
 }

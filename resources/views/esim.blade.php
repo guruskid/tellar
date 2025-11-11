@@ -124,7 +124,7 @@
   ============================================= -->
         <!-- Content -->
         <div class="hero-wrap section shadow-md my-auto">
-            <div class="hero-mask opacity-6 bg-dark"></div>
+            <div class="hero-mask opacity-8 bg-dark"></div>
             <div class="hero-bg" style="background-image:url('{{URL('images/datapin.jpg')}}');"></div>
             <div class="hero-content py-5">
                 <div class="container">

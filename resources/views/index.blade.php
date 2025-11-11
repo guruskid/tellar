@@ -43,6 +43,11 @@
     .supported-services-carousel .item:hover img {
         transform: scale(1.1); /* Smooth hover effect */
     }
+
+    .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+    }
     </style>
 
 </head>
@@ -498,6 +503,43 @@
 
         </div>
         <!-- Content end -->
+
+        <div class="container" style="padding: 30px;">
+            <div class="justify-content-center text-center py-4">
+                <h2 class="text-9 mb-3" style="color:#0056b3; font-weight:700;">
+                    Tap. Chat. Click. Done!
+                </h2>
+                <p class="lead mb-4" style="color:#444; font-size:1.1rem;">
+                    All Your Transactions. One Platform..
+                </p>
+
+                <!-- App Store -->
+                <a href="https://apps.apple.com/app/idYOUR_APP_ID" target="_blank" class="btn shadow-none m-2"
+                    style="background-color:#000000; color:#fff; border-radius:50px; padding:10px 20px; font-weight:600; box-shadow:0 4px 8px rgba(0,0,0,0.2); transition:all 0.3s;">
+                    <i class="fab fa-apple me-1"></i> App Store
+                </a>
+
+                <!-- Play Store -->
+                <a href="https://play.google.com/store/apps/details?id=YOUR_APP_PACKAGE" target="_blank"
+                    class="btn shadow-none m-2"
+                    style="background-color:#34A853; color:#fff; border-radius:50px; padding:10px 20px; font-weight:600; box-shadow:0 4px 8px rgba(52,168,83,0.3); transition:all 0.3s;">
+                    <i class="fab fa-android me-1"></i> Play Store
+                </a>
+
+                <!-- WhatsApp -->
+                <a href="https://wa.me/234XXXXXXXXXX" target="_blank" class="btn shadow-none m-2"
+                    style="background-color:#25D366; color:#fff; border-radius:50px; padding:10px 20px; font-weight:600; box-shadow:0 4px 8px rgba(37,211,102,0.3); transition:all 0.3s;">
+                    <i class="fab fa-whatsapp me-1"></i> WhatsApp
+                </a>
+
+                <!-- Telegram Bot -->
+                <a href="https://t.me/YourTellarBot" target="_blank" class="btn shadow-none m-2"
+                    style="background-color:#0088cc; color:#fff; border-radius:50px; padding:10px 20px; font-weight:600; box-shadow:0 4px 8px rgba(0,136,204,0.3); transition:all 0.3s;">
+                    <i class="fab fa-telegram-plane me-1"></i> Telegram
+                </a>
+            </div>
+        </div>
+
 
         <!-- Footer
   ============================================= -->
