@@ -8,6 +8,9 @@ use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
+use App\Mail\Mailer;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Crypt;
 
 class LoginController extends Controller
 {
@@ -110,7 +113,7 @@ class LoginController extends Controller
             'password' => 'required|string',
         ]);
 
-        // Try email or number
+        // Try email or phone number
         $credentials = filter_var($request->account, FILTER_VALIDATE_EMAIL)
             ? ['email' => $request->account, 'password' => $request->password]
             : ['number' => $request->account, 'password' => $request->password];
@@ -118,20 +121,55 @@ class LoginController extends Controller
         if (!auth()->attempt($credentials)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Invalid credentials'
+                'message' => 'Invalid credentials',
             ], 401);
         }
 
         $user = auth()->user();
 
-        // 🔑 Generate Sanctum token
+        // Check email verification & status
+        if (is_null($user->email_verified_at) || $user->status !== 'active') {
+
+            // Generate new OTP
+            $otp = random_int(100000, 999999);
+            $payload = [
+                'id' => Crypt::encryptString($user->id),
+                'otp' => $otp,
+                'otp_time' => now()->addMinutes(10)->toDateTimeString(),
+            ];
+
+            $encryptedPayload = Crypt::encryptString(json_encode($payload));
+
+            // Send OTP email
+            try {
+                $mailData = [
+                    'OTP' => $otp,
+                    'fName' => $user->fName,
+                    'lName' => $user->lName,
+                ];
+                Mail::to($user->email)->send(new Mailer($mailData, 'template.otp', 'OTP (One Time Password)'));
+            } catch (\Exception $e) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to send OTP email. Please try again later.',
+                ], 500);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Account not verified or inactive. A new OTP has been sent to your email.',
+                'payload' => $encryptedPayload,
+            ], 403);
+        }
+
+        // Generate Sanctum token
         $token = $user->createToken('API Token')->plainTextToken;
 
         return response()->json([
             'success' => true,
             'message' => 'Login successful',
             'user' => $user,
-            'token' => $token
-        ]);
+            'token' => $token,
+        ], 200);
     }
 }

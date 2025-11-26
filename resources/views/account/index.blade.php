@@ -136,6 +136,8 @@
                                         class="me-2"><i class="fas fa-user"></i></span>All Users</a></li>
                             <li class="nav-item"><a class="nav-link" href="{{URL('account/profile')}}"><span
                                         class="me-2"><i class="fas fa-user"></i></span>All Transaction</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{URL('account/profile')}}"><span
+                                        class="me-2"><i class="fas fa-user"></i></span>Slider</a></li>
                             @endif
                             <li class="nav-item"><a class="nav-link" href="{{URL('account/profile')}}"><span
                                         class="me-2"><i class="fas fa-user"></i></span>Personal Information</a></li>

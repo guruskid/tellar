@@ -199,4 +199,17 @@ Route::middleware('auth')->group(function () {
     Route::any('account/xmas', [App\Http\Controllers\transactController::class, 'xmas'])->name('mas');
     Route::post('account/datadial', [App\Http\Controllers\transactController::class, 'dataDial']);
     Route::delete('/account/datadial/{id}', [App\Http\Controllers\transactController::class, 'dataDialDelete']);
+
+    //slider management for admin
+    Route::get('account/slider', [App\Http\Controllers\SliderController::class, 'index'])->name('slider.index');
+
+
+    Route::post('account/slider/onboard', [App\Http\Controllers\SliderController::class, 'onboard'])->name('slider.onboard');
+    Route::post('account/slider/app', [App\Http\Controllers\SliderController::class, 'app'])->name('slider.app');
+    Route::post('account/slider/web', [App\Http\Controllers\SliderController::class, 'web'])->name('slider.web');
+
+
+    Route::post('account/slider/active/{id}', [App\Http\Controllers\SliderController::class, 'active'])->name('slider.active');
+    Route::post('account/slider/inactive/{id}', [App\Http\Controllers\SliderController::class, 'inactive'])->name('slider.inactive');
+    Route::post('account/slider/delete/{id}', [App\Http\Controllers\SliderController::class, 'destroy'])->name('slider.destroy');
 });

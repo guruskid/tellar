@@ -144,6 +144,44 @@ class Data extends Controller
         }
     }
 
+    public function getDataPlans(Request $request)
+    {
+        $request->validate([
+            'network' => 'nullable|string',
+        ]);
+
+        $query = Dataprice::select([
+            'network',
+            'price',
+            'datasize',
+            'validity',
+        ]);
+
+        if ($request->network) {
+            $query->where('network', $request->network);
+        }
+
+        $plans = $query->orderBy('price', 'asc')->get();
+
+        // Build custom display text
+        $formatted = $plans->map(function ($item) {
+
+            return [
+                'price' => $item->price,
+                'data' => $item->network . ' ' . $item->datasize . ' - ' . $item->validity . ' (₦ ' . $item->price . ')'
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data plans retrieved successfully',
+            'data' => $formatted
+        ]);
+    }
+
+
+
+
     public function apiData(Request $request)
     {
         try {

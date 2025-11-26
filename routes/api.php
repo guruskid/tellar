@@ -29,11 +29,20 @@ Route::post('auth/otp/complete', [App\Http\Controllers\Auth\OtpController::class
 // Route::get('airtimenonuser', [App\Http\Controllers\Airtime::class, 'apiAirtime']);
 Route::post('airtime', [App\Http\Controllers\Airtime::class, 'apiAirtime']);
 Route::post('data', [App\Http\Controllers\Data::class, 'apiData']);
+Route::get('dataplan', [App\Http\Controllers\Data::class, 'getDataPlans']);
 Route::post('electric', [App\Http\Controllers\Electricity::class, 'apiElectricity']);
 Route::post('electric/validate', [App\Http\Controllers\Electricity::class, 'electvent']);
 Route::get('/transactions/search', [App\Http\Controllers\transactController::class, 'apiTransactions']);
+Route::get('dashboard', [App\Http\Controllers\ProfileController::class, 'apiDashboard']);
 
 
 Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::post('auth/signout', [App\Http\Controllers\Auth\LogoutApi::class, 'apiLogout']);
+
+    //profile routes
+    Route::get('profile', [App\Http\Controllers\ProfileController::class, 'apiProfile']);
+    Route::post('profile/update', [App\Http\Controllers\ProfileController::class, 'apiUpdateProfile']);
+    Route::post('profile/password/change', [App\Http\Controllers\ProfileController::class, 'apiChangePassword']);
+    Route::post('profile/delete', [App\Http\Controllers\ProfileController::class, 'apiDeleteProfile']);
+    Route::post('profile/restore', [App\Http\Controllers\ProfileController::class, 'apiRestoreProfile']);
 });

@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Crypt;
+use App\Models\Slider;
 
 class Index extends Controller
 {
@@ -40,6 +41,10 @@ class Index extends Controller
             return Electricity::all();
         });
 
+        $airtimeslider = Slider::where('section', 'airtime')->where('status', 'active')->get();
+        $dataslider = Slider::where('section', 'data')->where('status', 'active')->get();
+        $electricslider = Slider::where('section', 'electricity')->where('status', 'active')->get();
+
         // Check if the user is authenticated
         if (Auth::check()) {
             // Retrieve the authenticated user
@@ -48,13 +53,13 @@ class Index extends Controller
             // Check if the user exists and their status is active
             if ($user && $user->status === 'active') {
                 // User is active, proceed to the index view
-                return view('index', compact('dataprice', 'airtimeprice', 'electric'));
+                return view('index', compact('dataprice', 'airtimeprice', 'electric', 'dataslider', 'airtimeslider', 'electricslider'));
             } else {
                 return view('auth.reg-otp');
             }
         } else {
             // User is not authenticated, proceed to the index view
-            return view('index', compact('dataprice', 'airtimeprice', 'electric'));
+            return view('index', compact('dataprice', 'airtimeprice', 'electric', 'dataslider', 'airtimeslider', 'electricslider'));
         }
     }
 
