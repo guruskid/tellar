@@ -34,6 +34,7 @@ Route::post('electric', [App\Http\Controllers\Electricity::class, 'apiElectricit
 Route::post('electric/validate', [App\Http\Controllers\Electricity::class, 'electvent']);
 Route::get('/transactions/search', [App\Http\Controllers\transactController::class, 'apiTransactions']);
 Route::get('dashboard', [App\Http\Controllers\ProfileController::class, 'apiDashboard']);
+Route::get('onboarding', [App\Http\Controllers\SliderController::class, 'getOnboardingSliders']);
 
 
 Route::group(['middleware' => 'auth:sanctum'], function () {

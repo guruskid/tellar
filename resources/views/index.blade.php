@@ -253,14 +253,17 @@
                                     <div class="owl-carousel owl-theme slideshow single-slider"
                                         data-animateout="fadeOut" data-animatein="fadeIn" data-autoplay="true"
                                         data-loop="true" data-autoheight="true" data-nav="true" data-items="1">
-                                        <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/airtime.jpg')}}" alt="Airtime" /></div>
-                                        <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/bot.jpg')}}" alt="Bot" /></div>
+
+                                        @foreach ($airtimeslider as $slide)
+                                        <div class="item">
+                                            <img class="img-fluid" src="{{ asset('storage/' . $slide->image) }}"
+                                                alt="Airtime Slider">
+                                        </div>
+                                        @endforeach
+
                                     </div>
                                 </div>
                                 <!-- Slideshow end -->
-
                             </div>
                         </div>
                     </section>
@@ -364,18 +367,17 @@
                                     <div class="owl-carousel owl-theme slideshow single-slider"
                                         data-animateout="fadeOut" data-animatein="fadeIn" data-autoplay="true"
                                         data-loop="true" data-autoheight="true" data-nav="true" data-items="1">
-                                        <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/mtn.png')}}" alt="MTN Banner" /></div>
-                                        <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/9mobile.png')}}" alt="9 Mobile Banner" /></div>
-                                        <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/glo.png')}}" alt="GLO Banner" /></div>
-                                        <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/airtel.png')}}" alt="Airtel Banner" /></div>
+
+                                        @foreach ($dataslider as $slide)
+                                        <div class="item">
+                                            <img class="img-fluid" src="{{ asset('storage/' . $slide->image) }}"
+                                                alt="Data Slider">
+                                        </div>
+                                        @endforeach
+
                                     </div>
                                 </div>
                                 <!-- Slideshow end -->
-
                             </div>
                         </div>
                     </section>
@@ -462,14 +464,17 @@
                                     <div class="owl-carousel owl-theme slideshow single-slider"
                                         data-animateout="fadeOut" data-animatein="fadeIn" data-autoplay="true"
                                         data-loop="true" data-autoheight="true" data-nav="true" data-items="1">
-                                        <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/electric.jpg')}}" alt="Electricity Banner" /></div>
-                                        <div class="item"><img class="img-fluid"
-                                                src="{{URL('images/slider/electric1.jpg')}}" alt="Electricity Banner" /></div>
+
+                                        @foreach ($electricslider as $slide)
+                                        <div class="item">
+                                            <img class="img-fluid" src="{{ asset('storage/' . $slide->image) }}"
+                                                alt="Electricity Slider Image">
+                                        </div>
+                                        @endforeach
+
                                     </div>
                                 </div>
                                 <!-- Slideshow end -->
-
                             </div>
                         </div>
                     </section>
@@ -514,26 +519,26 @@
                 </p>
 
                 <!-- App Store -->
-                <a href="https://apps.apple.com/app/idYOUR_APP_ID" target="_blank" class="btn shadow-none m-2"
+                <a href="{{ env('APP_STORE_LINK') }}" target="_blank" class="btn shadow-none m-2"
                     style="background-color:#000000; color:#fff; border-radius:50px; padding:10px 20px; font-weight:600; box-shadow:0 4px 8px rgba(0,0,0,0.2); transition:all 0.3s;">
                     <i class="fab fa-apple me-1"></i> App Store
                 </a>
 
                 <!-- Play Store -->
-                <a href="https://play.google.com/store/apps/details?id=YOUR_APP_PACKAGE" target="_blank"
+                <a href="{{ env('PLAY_STORE_LINK') }}" target="_blank"
                     class="btn shadow-none m-2"
                     style="background-color:#34A853; color:#fff; border-radius:50px; padding:10px 20px; font-weight:600; box-shadow:0 4px 8px rgba(52,168,83,0.3); transition:all 0.3s;">
                     <i class="fab fa-android me-1"></i> Play Store
                 </a>
 
                 <!-- WhatsApp -->
-                <a href="https://wa.me/234XXXXXXXXXX" target="_blank" class="btn shadow-none m-2"
+                <a href="{{ env('WHATSAPP_LINK') }}" target="_blank" class="btn shadow-none m-2"
                     style="background-color:#25D366; color:#fff; border-radius:50px; padding:10px 20px; font-weight:600; box-shadow:0 4px 8px rgba(37,211,102,0.3); transition:all 0.3s;">
                     <i class="fab fa-whatsapp me-1"></i> WhatsApp
                 </a>
 
                 <!-- Telegram Bot -->
-                <a href="https://t.me/YourTellarBot" target="_blank" class="btn shadow-none m-2"
+                <a href="{{ env('TELEGRAM_LINK') }}" target="_blank" class="btn shadow-none m-2"
                     style="background-color:#0088cc; color:#fff; border-radius:50px; padding:10px 20px; font-weight:600; box-shadow:0 4px 8px rgba(0,136,204,0.3); transition:all 0.3s;">
                     <i class="fab fa-telegram-plane me-1"></i> Telegram
                 </a>

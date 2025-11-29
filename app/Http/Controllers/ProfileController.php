@@ -177,10 +177,11 @@ class ProfileController extends Controller
         // Load slider images only
         $sliders = Slider::where('status', 'active')
             ->where('type', 'app')
+            ->select('image')
             ->get()
             ->map(function ($slider) {
                 return [
-                    'image' => asset('uploads/sliders/' . $slider->image),
+                    'image' => asset('storage/' . $slider->image),
                 ];
             });
 

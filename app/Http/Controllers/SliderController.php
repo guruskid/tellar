@@ -32,7 +32,7 @@ class SliderController extends Controller
         ]);
 
         $image = $request->file('image');
-        $filename = now()->format('Ymd_His') . '.jpg';
+        $filename = 'onboarding_' . now()->format('Ymd_His') . '.jpg';
         $path = 'sliders/' . $filename;
 
         // Compress and save image without changing dimensions
@@ -63,7 +63,7 @@ class SliderController extends Controller
 
         // Get the uploaded file
         $image = $request->file('image');
-        $filename = now()->format('Ymd_His') . '.jpg';
+        $filename = 'app_' . now()->format('Ymd_His') . '.jpg';
         $path = 'sliders/' . $filename;
 
         // Compress and save image without changing dimensions
@@ -94,7 +94,7 @@ class SliderController extends Controller
         ]);
 
         $image = $request->file('image');
-        $filename = now()->format('Ymd_His') . '.jpg';
+        $filename = 'web_' . now()->format('Ymd_His') . '.jpg';
         $path = 'sliders/' . $filename;
 
         // Make and compress the image without changing dimensions
@@ -150,5 +150,22 @@ class SliderController extends Controller
         $slider->save();
 
         return redirect()->route('slider.index')->with('success', 'Slider deactivated successfully.');
+    }
+
+    public function getOnboardingSliders()
+    {
+        $sliders = Slider::where('type', 'onboard')
+            ->where('status', 'active')
+            ->select('sub_title', 'title', 'description', 'image')
+            ->get()
+            ->map(function ($item) {
+                $item->image = asset('storage/' . $item->image); // FULL URL
+                return $item;
+            });
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $sliders
+        ], 200);
     }
 }
