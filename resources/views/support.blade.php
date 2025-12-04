@@ -120,62 +120,92 @@
     <!-- Content
   ============================================= -->
     <div id="content">
-      <div class="container mt-4">
-        <div class="row g-4 justify-content-center">
-          <div class="col-lg-10">
-            <div class="bg-white shadow-md rounded p-4">
-              <h2 class="text-6 mb-4">Send a Request</h2>
-              <hr class="mx-n4 mb-4">
-              <p class="text-3">Please fill out the form below. we will get back to you within a couple of hours.</p>
-              <form id="recharge-bill" method="post" action="{{Route('support')}}">
-                @csrf
-                <div class="mb-3">
-                  <label class="form-label" for="subject">Subject</label>
-                  <select class="form-select" name="subject" id="subject" required="">
-                    <option disabled selected >Select Your Subject</option>
-                    <option value="Recharge & Bill">Recharge & Bill</option>
-                    <option value="Account">Account</option>
-                    <option value="Payment">Payment</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label" for="yourName">Your Name</label>
-                  @if (Auth::user())
-                    <input type="text" name="yourName" value="{{ucfirst(Auth::user()->fName)}} {{ucfirst(Auth::user()->lName)}}" readonly class="form-control">
-                  @else 
-                    <input type="text" class="form-control" id="yourName" name="yourName" required placeholder="Enter Your Name">
-                  @endif
-                </div>
+        <div class="container mt-4">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="bg-white shadow-md rounded p-4">
 
-                <div class="mb-3">
-                  <label class="form-label" for="yourEmail">Your Email</label>
-                  @if (Auth::user())
-                    <input type="text" name="yourEmail" value="{{ucfirst(Auth::user()->email)}}" readonly class="form-control">
-                  @else
-                    <input type="text" class="form-control" id="yourEmail" name="yourEmail" required placeholder="Enter Your Email">
-                  @endif
+                        <h2 class="text-6 mb-3">Send a Request</h2>
+                        <hr class="mx-n4 mb-4">
+                        <p class="text-3">Please fill out the form below. We will get back to you within a couple of
+                            hours.</p>
+
+                        <form id="recharge-bill" method="post" action="{{ Route('support') }}">
+                            @csrf
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="yourName">Your Name</label>
+                                    @if (Auth::user())
+                                    <input type="text" name="yourName"
+                                        value="{{ ucfirst(Auth::user()->fName) }} {{ ucfirst(Auth::user()->lName) }}"
+                                        readonly class="form-control">
+                                    @else
+                                    <input type="text" class="form-control" id="yourName" name="yourName" required
+                                        placeholder="Enter Your Name">
+                                    @endif
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="subject">Subject</label>
+                                    <select class="form-control" name="subject" id="subject" required>
+                                        <option disabled selected>Select Your Subject</option>
+                                        <option value="Recharge & Bill">Recharge & Bill</option>
+                                        <option value="Account">Account</option>
+                                        <option value="Payment">Payment</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="yourEmail">Your Email</label>
+                                    @if (Auth::user())
+                                    <input type="text" name="yourEmail" value="{{ Auth::user()->email }}" readonly
+                                        class="form-control">
+                                    @else
+                                    <input type="email" class="form-control" id="yourEmail" name="yourEmail" required
+                                        placeholder="Enter Your Email">
+                                    @endif
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="mobileNumber">Mobile Number</label>
+                                    @if (Auth::user())
+                                    <input type="text" name="mobileNumber" value="{{ Auth::user()->number }}" readonly
+                                        class="form-control">
+                                    @else
+                                    <input type="text" class="form-control" id="mobileNumber" name="mobileNumber"
+                                        required placeholder="Enter Mobile Number">
+                                    @endif
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="yourProblem">Your Query</label>
+                                    <textarea class="form-control" name="yourProblem" id="yourProblem" rows="5" required
+                                        placeholder="Specify your query"></textarea>
+                                </div>
+
+                                <!-- reCAPTCHA -->
+                                <div class="col-12">
+                                    {!! NoCaptcha::display() !!}
+                                    @error('g-recaptcha-response')
+                                    <span class="text-danger">{{ $message }}</span>
+                                    @enderror
+                                </div>
+
+                            </div>
+
+                            <button class="btn btn-primary mt-3" type="submit">Submit</button>
+
+                        </form>
+
+                        {!! NoCaptcha::renderJs() !!}
+
+                    </div>
                 </div>
-                
-                <div class="mb-3">
-                  <label class="form-label" for="mobileNumber">Mobile Number</label>
-                  @if (Auth::user())
-                    <input type="text" name="mobileNumber" value="{{ucfirst(Auth::user()->number)}}" readonly class="form-control">
-                  @else
-                    <input type="text" class="form-control" id="mobileNumber" name="mobileNumber" required placeholder="Enter Mobile Number">
-                  @endif
-                </div>
-                <div class="mb-3">
-                  <label class="form-label" for="yourProblem">Your Query</label>
-                  <textarea class="form-control" name="yourProblem" rows="5" id="yourProblem" required
-                    placeholder="Specify your query"></textarea>
-                </div>
-                <button class="btn btn-primary" type="submit">Submit</button>
-              </form>
             </div>
-          </div>
         </div>
-      </div>
     </div>
     <!-- Content end -->
 
