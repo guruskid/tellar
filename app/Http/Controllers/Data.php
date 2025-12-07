@@ -154,7 +154,9 @@ class Data extends Controller
             'network',
             'price',
             'datasize',
+            'productCode',
             'validity',
+            'service_id',
         ]);
 
         if ($request->network) {
@@ -168,6 +170,9 @@ class Data extends Controller
 
             return [
                 'price' => $item->price,
+                'network' => $item->network,
+                'provider' => $item->service_id,
+                'dataplan' => $item->productCode,
                 'data' => $item->network . ' ' . $item->datasize . ' - ' . $item->validity . ' (₦ ' . $item->price . ')'
             ];
         });
@@ -187,23 +192,21 @@ class Data extends Controller
         try {
             $request->validate([
                 'number'        => 'required|string|digits:11',
-                'network'       => 'required|string',
+                'provider'       => 'required|string',
+                'dataplan'      => 'required|string',
                 'amount'        => 'required|numeric|min:100',
                 'email'         => 'required|email',
-                'service_id'    => 'required|string',
             ]);
 
-            Log::info('API Data request:', $request->all());
-
             $number      = $request->input('number');
-            $network     = $request->input('network');
+            $provider     = $request->input('provider');
+            $dataplan    = $request->input('dataplan');
             $amount      = $request->input('amount');
             $email       = $request->input('email');
-            $service_id  = $request->input('service_id');
 
             // 🔍 Find the plan from DB
-            $dataprice = Dataprice::where('service_id', $service_id)
-                ->where('productCode', $network)
+            $dataprice = Dataprice::where('service_id', $provider)
+                ->where('productCode', $dataplan)
                 ->first();
 
             if (!$dataprice) {
@@ -213,10 +216,10 @@ class Data extends Controller
                 ], 503);
             }
 
-            $provider     = $dataprice->network;
             $datasize     = $dataprice->datasize;
-            $requestType  = $dataprice->requestType;
-            $originalAmt  = $dataprice->originalPrice;
+            $network      = $dataprice->network;
+            // $requestType  = $dataprice->requestType;
+            // $originalAmt  = $dataprice->originalPrice;
             $transcriptId = Str::upper(Str::random(10));
 
             // 🔑 Check for user authentication using token
@@ -251,9 +254,7 @@ class Data extends Controller
                 }
 
                 // 🔥 Call vendor API
-                $response = getdata($service_id, $network, $number);
-
-                Log::info('Vendor API Response:', $response);
+                $response = getdata($provider, $dataplan, $number);
 
                 if (empty($response) || !isset($response['statuscode'])) {
                     return response()->json([
@@ -270,7 +271,7 @@ class Data extends Controller
                     'status'    => 'Processing',
                     'amount'    => $amount,
                     'channel'   => 'api',
-                    'type'      => $datasize . ' ' . $provider . ' Data Top Up',
+                    'type'      => $datasize . ' ' . $network . ' Data Top Up',
                     'reference' => $response['orderid'] ?? null,
                     'customer'  => $response['mobilenumber'] ?? $number,
                     'paid_at'   => now(),
@@ -284,7 +285,7 @@ class Data extends Controller
                 // ✅ Send mail
                 $mailData = [
                     'transact' => $transaction->order_id,
-                    'network'  => $provider,
+                    'network'  => $network,
                     'amount'   => $amount,
                     'datasize' => $datasize,
                     'validity' => $dataprice->validity ?? '30 Days',
@@ -306,8 +307,8 @@ class Data extends Controller
                 'number'   => $number,
                 'network'  => $network,
                 'order_id' => $transcriptId,
-                'service_id' => $service_id,
-                'subject'  => $datasize . ' ' . $provider . ' Data Top Up',
+                'service_id' => $provider,
+                'subject'  => $datasize . ' ' . $network . ' Data Top Up',
                 'channel'  => 'data',
             ];
 

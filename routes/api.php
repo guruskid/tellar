@@ -32,6 +32,7 @@ Route::post('data', [App\Http\Controllers\Data::class, 'apiData']);
 Route::get('dataplan', [App\Http\Controllers\Data::class, 'getDataPlans']);
 Route::post('electric', [App\Http\Controllers\Electricity::class, 'apiElectricity']);
 Route::post('electric/validate', [App\Http\Controllers\Electricity::class, 'electvent']);
+Route::get('electric/providers', [App\Http\Controllers\Electricity::class, 'getElectricityProviders']);
 Route::get('/transactions/search', [App\Http\Controllers\transactController::class, 'apiTransactions']);
 Route::get('dashboard', [App\Http\Controllers\ProfileController::class, 'apiDashboard']);
 Route::get('onboarding', [App\Http\Controllers\SliderController::class, 'getOnboardingSliders']);

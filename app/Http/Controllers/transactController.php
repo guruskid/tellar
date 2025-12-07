@@ -3507,6 +3507,7 @@ class transactController extends Controller
             'yourEmail' => 'required|email',
             'mobileNumber' => 'required|string',
             'yourProblem' => 'required|string',
+            'g-recaptcha-response' => 'required|captcha',
         ]);
 
         $mailData = [

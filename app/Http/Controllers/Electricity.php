@@ -294,4 +294,25 @@ class Electricity extends Controller
             return response()->json(['success' => false, 'message' => 'Something went wrong'], 500);
         }
     }
+
+    public function getElectricityProviders()
+    {
+        $providers = Elect::select([
+            'provider',
+            'service_id',
+            'region',
+        ])->get(); // <-- Fetch the data
+
+        $formattedProviders = $providers->map(function ($provider) {
+            return [
+                'provider' => $provider->service_id,
+                'plan' => $provider->provider . ($provider->region ? ' (' . $provider->region . ')' : '')
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => $formattedProviders
+        ]);
+    }
 }
