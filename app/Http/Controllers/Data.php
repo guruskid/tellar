@@ -327,7 +327,6 @@ class Data extends Controller
                 'payment_url' => $paymentUrl,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('API Data error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'Server error: ' . $e->getMessage(),
