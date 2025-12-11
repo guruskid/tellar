@@ -165,8 +165,6 @@ class Electricity extends Controller
             $electricemail = $request->input('email');
             $meterid = $request->input('meterid');
 
-            Log::info('API Electricity Request: ', $request->all());
-
 
             // ======================================
             // 2. CONFIRM SERVICE EXISTS
@@ -220,7 +218,6 @@ class Electricity extends Controller
 
                 // Call VTpass or Vendor
                 $electric = payelect($electricselect, $meternumber, $electricamount, $meterMobileNumber);
-                Log::info('API Electricity Vendor Response: ', $electric);
 
                 if (!isset($electric['code'])) {
                     return response()->json(['success' => false, 'message' => 'Invalid vendor response'], 502);
@@ -332,7 +329,7 @@ class Electricity extends Controller
             // ======================================
             $metadata = [
                 'meternumber' => $meternumber,
-                'provider'    => $provider,
+                'provider'    => $electricselect,
                 'order_id'    => Str::random(10),
                 'subject'     => $provider . ' Electricity Top Up',
                 'channel'     => 'electricity',
