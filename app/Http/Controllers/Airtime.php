@@ -232,7 +232,7 @@ class Airtime extends Controller
                     'email'     => $email,
                     'status'    => $airtimedata['details']['status'],
                     'amount'    => $amount,
-                    'channel'   => 'api',
+                    'channel'   => 'App',
                     'type'      => $provider . ' Airtime Top Up',
                     'reference' => $airtimedata['details']['trans_id'] ?? null,
                     'customer'  => $airtimedata['details']['details']['phoneNumber'] ?? $number,

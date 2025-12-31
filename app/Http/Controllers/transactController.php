@@ -417,7 +417,7 @@ class transactController extends Controller
     }
 
 
-    public function mshowStatus()
+    public function showStatus()
     {
         $payment = Transaction::all();
         return view('transact.index', compact('payment'));

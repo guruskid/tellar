@@ -270,7 +270,7 @@ class Data extends Controller
                     'email'     => $email,
                     'status'    => 'Processing',
                     'amount'    => $amount,
-                    'channel'   => 'api',
+                    'channel'   => 'App',
                     'type'      => $datasize . ' ' . $network . ' Data Top Up',
                     'reference' => $response['orderid'] ?? null,
                     'customer'  => $response['mobilenumber'] ?? $number,

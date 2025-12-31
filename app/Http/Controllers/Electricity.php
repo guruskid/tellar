@@ -38,6 +38,7 @@ class Electricity extends Controller
             ]);
         }
     }
+
     public function processElectricity($electricselect, $meternumber, $electricamount, $meterMobileNumber, $electricemail, $meterid)
     {
         try {
@@ -236,7 +237,7 @@ class Electricity extends Controller
                     'email'     => $electricemail,
                     'status'    => $transaction['status'],
                     'amount'    => $electricamount,
-                    'channel'   => 'api',
+                    'channel'   => 'App',
                     'type'      => $provider . ' Electricity Top Up',
                     'reference' => $transaction['transactionId'],
                     'customer'  => $electric['customerNumber'] ?? ($transaction['unique_element'] ?? ''),
