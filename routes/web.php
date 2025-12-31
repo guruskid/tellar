@@ -113,6 +113,11 @@ Route::get('/status/details', [App\Http\Controllers\transactController::class, '
 Route::get('/support', [App\Http\Controllers\transactController::class, 'support']);
 Route::post('/support', [App\Http\Controllers\transactController::class, 'sendSupport'])->name('support');
 
+//Privacy Policy
+Route::get('/privacy', function () {
+    return view('privacy');
+});
+
 // payment and callback
 Route::get('/payment/check/', [App\Http\Controllers\transactController::class, 'handleGatewayCallback']);
 Route::post('/payment/webhook', [App\Http\Controllers\transactController::class, 'webHandle']);
@@ -120,6 +125,7 @@ Route::post('/payment/webhook', [App\Http\Controllers\transactController::class,
 Route::any('/payment/squad/', [App\Http\Controllers\transactController::class, 'gtBankHandle']);
 Route::any('/payment/gtbank/', [App\Http\Controllers\transactController::class, 'gtwebHandle']);
 Route::post('/chat/whatsapp', [App\Http\Controllers\whatsappController::class, 'whatsAppHandle']);
+Route::post('/whatsapp/send', [App\Http\Controllers\whatsappController::class, 'sendMessage'])->name('whatsapp.send');
 Route::any('/call/webhook', [App\Http\Controllers\transactController::class, 'callHandle']);
 Route::any('/club/webhook', [App\Http\Controllers\transactController::class, 'clubHandle']);
 Route::post('/chat/telegram', [App\Http\Controllers\telegramController::class, 'webhook']);
