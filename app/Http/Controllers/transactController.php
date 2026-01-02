@@ -1372,7 +1372,7 @@ class transactController extends Controller
 
     public function xmas()
     {
-        $whatsAppService = app(WhatsAppService::class);
+        // $whatsAppService = app(WhatsAppService::class);
 
         $users = User::select('number', 'fname', 'lname', 'whatsappNumber')->get();
 
@@ -1399,7 +1399,8 @@ class transactController extends Controller
 
             // Send the WhatsApp message
             $numbers = [$internationalNumber, $user->whatsappNumber];
-            $whatsAppService->whatsApp($numbers, view('template.whatsapp.back', compact('mailData'))->render());
+            // $whatsAppService->whatsApp($numbers, view('template.whatsapp.back', compact('mailData'))->render());
+            sendWhatsAppMessage($numbers, view('template.whatsapp.back', compact('mailData'))->render());
 
             // Add a delay to avoid spamming
             sleep(65);
@@ -1820,8 +1821,10 @@ class transactController extends Controller
 
     public function elect()
     {
-        $elect = gtBankTransaction('FvXUGUQpn5');
-        dd($elect);
+        // $elect = gtBankTransaction('FvXUGUQpn5');
+        $send = sendWhatsAppMessage('2348067013794', 'This is a test message from Tellar Tech.');
+        dd($send);
+        // dd($elect);
         // $elect = getelect('0201001701592', 'ikeja-electric');
         // Log::info('Elect Respond' . json_encode($elect));
     }

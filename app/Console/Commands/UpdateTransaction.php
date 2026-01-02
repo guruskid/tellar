@@ -37,7 +37,7 @@ class UpdateTransaction extends Command
      * Execute the console command.
      */
 
-    public function handle(WhatsAppService $whatsAppService)
+    public function handle()
     {
         // $dataprice = Dataprice::pluck('datasize');
         // $type = [
@@ -94,9 +94,9 @@ class UpdateTransaction extends Command
                     $transaction->update(['status' => $check['details']['status']]);
 
                     if ($check['message'] == 'failure' && $check['details']['status'] == 'Cancelled') {
-                        $this->handleFailedTransaction($transaction, $user, $whatsAppService);
+                        $this->handleFailedTransaction($transaction, $user);
                     } elseif ($check['message'] == 'success' && $check['details']['status'] == 'Processing' && Carbon::parse($transaction->updated_at)->addMinutes(10)->isPast()) {
-                        $this->notifyProcessingTransaction($transaction, $user, $whatsAppService);
+                        $this->notifyProcessingTransaction($transaction, $user);
                     }
                 } else {
                     Log::warning('No status found in API response for Transaction ID ' . $transaction->id);
@@ -107,7 +107,7 @@ class UpdateTransaction extends Command
         }
     }
 
-    private function handleFailedTransaction($transaction, $user, $whatsAppService)
+    private function handleFailedTransaction($transaction, $user)
     {
         if ($user && $user->wallet && $transaction->failed_count != 1) {
             $user->wallet->increment('current_balance', $transaction->amount);
@@ -132,13 +132,13 @@ class UpdateTransaction extends Command
             ];
 
             Transaction::create($trans);
-            $this->notifyUser($user, $mailData, $whatsAppService);
+            $this->notifyUser($user, $mailData);
         } elseif (!$user) {
             Log::alert('Failed Transaction: User not found for Transaction ID ' . $transaction->reference);
         }
     }
 
-    private function notifyProcessingTransaction($transaction, $user, $whatsAppService)
+    private function notifyProcessingTransaction($transaction, $user)
     {
         if ($user) {
             $mailData = [
@@ -147,7 +147,8 @@ class UpdateTransaction extends Command
                 'reference' => $transaction->reference,
             ];
 
-            $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.processing', compact('mailData'))->render());
+            // $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.processing', compact('mailData'))->render());
+            sendWhatsAppMessage($user->whatsappNumber, view('template.whatsapp.processing', compact('mailData'))->render());
             Mail::to($user->email)->send(new Mailer($mailData, 'template.processing', 'Processing Transaction'));
 
             if ($user->telegram_id) {
@@ -160,9 +161,10 @@ class UpdateTransaction extends Command
         }
     }
 
-    private function notifyUser($user, $mailData, $whatsAppService)
+    private function notifyUser($user, $mailData)
     {
-        $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.failed', compact('mailData'))->render());
+        // $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.failed', compact('mailData'))->render());
+        sendWhatsAppMessage($user->whatsappNumber, view('template.whatsapp.failed', compact('mailData'))->render());
         Mail::to($user->email)->send(new Mailer($mailData, 'template.failed', 'Failed Transaction'));
 
         if ($user->telegram_id) {

@@ -32,7 +32,7 @@ class ReferralReward extends Command
      */
     public function handle()
     {
-        $whatsAppService = app(WhatsAppService::class);
+        // $whatsAppService = app(WhatsAppService::class);
         $users = User::with('wallet')->select('id', 'email', 'whatsappNumber', 'number', 'referral', 'referral_count', 'referred_by')->get();
 
         foreach ($users as $user) {
@@ -65,7 +65,8 @@ class ReferralReward extends Command
                             'Amount' => $Amount
                         ];
                         Transaction::create($trans);
-                        $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.referral', compact('Amount'))->render());
+                        // $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.referral', compact('Amount'))->render());
+                        sendWhatsAppMessage($user->whatsappNumber, view('template.whatsapp.referral', compact('Amount'))->render());
                         Mail::to($user->email)->send(new Mailer($mailData, 'template.referral', ' Referral Reward'));
                     }
                 }

@@ -24,7 +24,7 @@ class CalculateCashback extends Command
 
     public function handle()
     {
-        $whatsAppService = app(WhatsAppService::class);
+        // $whatsAppService = app(WhatsAppService::class);
         $users = User::with('wallet')->select('id', 'email', 'whatsappNumber', 'number', 'telegram_id')->get();
 
         $dataprice = Dataprice::pluck('datasize')->toArray();
@@ -86,7 +86,11 @@ class CalculateCashback extends Command
 
                         // Notify user
                         $mailData = ['cashbackAmount' => $cashbackAmount];
-                        $whatsAppService->whatsApp(
+                        // $whatsAppService->whatsApp(
+                        //     $user->whatsappNumber,
+                        //     view('template.whatsapp.cashback', compact('cashbackAmount'))->render()
+                        // );
+                        sendWhatsAppMessage(
                             $user->whatsappNumber,
                             view('template.whatsapp.cashback', compact('cashbackAmount'))->render()
                         );

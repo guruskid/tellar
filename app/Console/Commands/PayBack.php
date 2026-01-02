@@ -164,7 +164,7 @@ class PayBack extends Command
 
     public function handle()
     {
-        $whatsAppService = app(WhatsAppService::class);
+        // $whatsAppService = app(WhatsAppService::class);
         $users = User::with('wallet')->select('id', 'email', 'whatsappNumber', 'number', 'telegram_id', 'created_at')->get();
 
         foreach ($users as $user) {
@@ -228,7 +228,8 @@ class PayBack extends Command
                             Transaction::create($trans);
 
                             // WhatsApp
-                            $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.payback', compact('totalPaybackAmount'))->render());
+                            // $whatsAppService->whatsApp($user->whatsappNumber, view('template.whatsapp.payback', compact('totalPaybackAmount'))->render());
+                            sendWhatsAppMessage($user->whatsappNumber, view('template.whatsapp.payback', compact('totalPaybackAmount'))->render());
 
                             // Email
                             Mail::to($user->email)->send(new Mailer($mailData, 'template.payback', 'Payback Successful'));
