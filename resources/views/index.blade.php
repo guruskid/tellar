@@ -519,17 +519,17 @@
                 </p>
 
                 <!-- App Store -->
-                <a href="{{ env('APP_STORE_LINK') }}" target="_blank" class="btn shadow-none m-2"
+                {{-- <a href="{{ env('APP_STORE_LINK') }}" target="_blank" class="btn shadow-none m-2"
                     style="background-color:#000000; color:#fff; border-radius:50px; padding:10px 20px; font-weight:600; box-shadow:0 4px 8px rgba(0,0,0,0.2); transition:all 0.3s;">
                     <i class="fab fa-apple me-1"></i> App Store
-                </a>
+                </a> --}}
 
                 <!-- Play Store -->
-                <a href="{{ env('PLAY_STORE_LINK') }}" target="_blank"
+                {{-- <a href="{{ env('PLAY_STORE_LINK') }}" target="_blank"
                     class="btn shadow-none m-2"
                     style="background-color:#34A853; color:#fff; border-radius:50px; padding:10px 20px; font-weight:600; box-shadow:0 4px 8px rgba(52,168,83,0.3); transition:all 0.3s;">
                     <i class="fab fa-android me-1"></i> Play Store
-                </a>
+                </a> --}}
 
                 <!-- WhatsApp -->
                 <a href="{{ env('WHATSAPP_LINK') }}" target="_blank" class="btn shadow-none m-2"
