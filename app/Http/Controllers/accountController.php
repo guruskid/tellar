@@ -439,7 +439,8 @@ Stay online without overspending – Tellar's cheap data plans have got you cove
 ";
 
 
-            $whatsAppService->whatsApp(session()->get('number'), $message);
+            // $whatsAppService->whatsApp(session()->get('number'), $message);
+            sendWhatsAppMessage(session()->get('number'), $message);
 
             session()->forget('otp', 'number', 'otp_time');
 

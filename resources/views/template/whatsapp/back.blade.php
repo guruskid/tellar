@@ -1,8 +1,13 @@
 Hi *{{ $mailData['fName'] }} {{ $mailData['lName'] }}*,  
 
-Our WhatsApp number has been temporarily suspended for checks. In the meantime, please reach us on our new number: *+23438311475*.  
+We owe you a small apology 😊
 
-We’re sorry for any inconvenience and appreciate your understanding. The old number will be back as soon as possible!  
+We probably should have warned you that using *Tellar* can make you allergic to slow apps, failed transactions, and unnecessary charges.
 
-Thank you,  
-*The Tellar Team*  
+We’re sorry for making airtime, data, electricity payments, and wallet funding happen in seconds ⚡
+We’re sorry everything just works smoothly, without stress.
+And we’re really sorry that once you experience Tellar, going back to “network is busy, try again later” apps just doesn’t feel right anymore.
+
+That one is on us 😌
+
+With love from *Tellar* 💙
