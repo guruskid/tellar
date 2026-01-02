@@ -1099,7 +1099,7 @@ class telegramController extends Controller
                             'lastName' => ucfirst($telegramuser->lName),
                         ])->render(),
                     ]);
-                } elseif ((filter_var($text, FILTER_VALIDATE_EMAIL) || Str::length($text) === 10) && $telegramapi && $telegramapi->telegram_username === $username && $telegramapi->type === 'transaction' && $telegramapi->response === '47') {
+                } elseif ((filter_var($text, FILTER_VALIDATE_EMAIL) || Str::length($text) === 10) && $telegramapi && $telegramapi->telegram_username === $username && $telegramapi->type === 'transaction' && $telegramapi->response === '49') {
                     $transactions = Transaction::where(function ($query) use ($text) {
                         $query->where('email', $text)
                             ->orWhere('order_id', $text);

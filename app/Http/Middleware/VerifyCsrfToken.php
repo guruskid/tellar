@@ -19,6 +19,7 @@ class VerifyCsrfToken extends Middleware
         'handle-transaction',
         'call/webhook',
         'club/webhook',
+        'whatsapp/webhook',
         'payment/squad',
         'payment/gtbank',
         'gateway',

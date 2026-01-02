@@ -125,7 +125,6 @@ Route::post('/payment/webhook', [App\Http\Controllers\transactController::class,
 Route::any('/payment/squad/', [App\Http\Controllers\transactController::class, 'gtBankHandle']);
 Route::any('/payment/gtbank/', [App\Http\Controllers\transactController::class, 'gtwebHandle']);
 Route::post('/chat/whatsapp', [App\Http\Controllers\whatsappController::class, 'whatsAppHandle']);
-Route::post('/whatsapp/send', [App\Http\Controllers\whatsappController::class, 'sendMessage'])->name('whatsapp.send');
 Route::any('/call/webhook', [App\Http\Controllers\transactController::class, 'callHandle']);
 Route::any('/club/webhook', [App\Http\Controllers\transactController::class, 'clubHandle']);
 Route::post('/chat/telegram', [App\Http\Controllers\telegramController::class, 'webhook']);
@@ -142,6 +141,10 @@ Route::post('/gateway', [App\Http\Controllers\transactController::class, 'callBa
 // Route::get('/naira', [App\Http\Controllers\transactController::class, 'convertToNaira']);
 // Route::any('/handle-transaction', [App\Http\Controllers\transactController::class, 'handleIncomingTransaction']);
 // Route::get('/hook', [App\Http\Controllers\transactController::class, 'createWebhook']);
+
+// whatsapp webhook
+Route::get('/whatsapp/webhook', [App\Http\Controllers\whatsappController::class, 'verify']);
+Route::post('/whatsapp/webhook', [App\Http\Controllers\whatsappController::class, 'whatsAppHandle']);
 
 
 // airtime route and view

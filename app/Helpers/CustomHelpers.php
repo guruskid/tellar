@@ -653,3 +653,38 @@ if (!function_exists('verifyPaystackPayment')) {
         }
     }
 }
+
+
+// whatsapp send
+if (!function_exists('sendWhatsAppMessage')) {
+    function sendWhatsAppMessage($to, $message)
+    {
+        $url = "https://graph.facebook.com/" . env('WHATSAPP_API_VERSION') . "/" . env('WHATSAPP_PHONE_NUMBER_ID') . "/messages";
+
+        $payload = [
+            'messaging_product' => 'whatsapp',
+            'to' => $to,
+            'type' => 'text',
+            'text' => [
+                'body' => $message
+            ]
+        ];
+
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . env('WHATSAPP_ACCESS_TOKEN'),
+                'Content-Type' => 'application/json',
+            ])->post($url, $payload);
+
+            if ($response->successful()) {
+                return $response->json();
+            } else {
+                Log::error('WhatsApp API error', ['response' => $response->body()]);
+                return ['error' => 'WhatsApp API error', 'response' => $response->body()];
+            }
+        } catch (\Exception $e) {
+            Log::error('WhatsApp API Exception', ['message' => $e->getMessage()]);
+            return ['error' => 'Unexpected error: ' . $e->getMessage()];
+        }
+    }
+}
