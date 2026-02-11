@@ -1,7 +1,7 @@
 Hi *{{ $mailData['fName'] }} {{ $mailData['lName'] }}* 😊
 
 Love dey everywhere this season ❤️
-So Tellar wan show you small love too 💙
+So *Tellar* wan show you small love too 💙
 
 Buy airtime, data & pay bills sharp sharp — no stress, no delay ⚡
 Everything just dey work smoothly.

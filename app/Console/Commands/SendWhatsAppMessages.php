@@ -65,10 +65,10 @@ class SendWhatsAppMessages extends Command
                 view('template.whatsapp.back', compact('mailData'))->render()
             );
 
-            $this->info("Message sent to {$internationalNumber}");
+            // $this->info("Message sent to {$internationalNumber}");
 
             // Delay to avoid rate limits
-            sleep(65);
+            sleep(20);
         }
 
         $this->info('WhatsApp Xmas broadcast completed.');
@@ -153,8 +153,8 @@ class SendWhatsAppMessages extends Command
     // }
 
     /**
- * Remove empty rows and shift remaining rows up.
- */
+     * Remove empty rows and shift remaining rows up.
+     */
     // protected function removeEmptyRows($sheet)
     // {
     //     $highestRow = $sheet->getHighestRow();
