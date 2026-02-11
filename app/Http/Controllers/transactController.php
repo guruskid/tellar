@@ -1238,7 +1238,7 @@ class transactController extends Controller
     public function AppHandle(Request $request)
     {
         // Instantiate WhatsAppService
-        $whatsAppService = app(WhatsAppService::class);
+        // $whatsAppService = app(WhatsAppService::class);
 
         // Validate request
         $request->validate([
@@ -1274,7 +1274,9 @@ class transactController extends Controller
         ];
 
         // Send WhatsApp message with OTP
-        $whatsAppService->whatsApp($internationalNumber, view('template.whatsapp.otp', compact('mailData'))->render());
+        sendWhatsAppMessage($internationalNumber, view('template.whatsapp.otp', compact('mailData'))->render());
+
+        // $whatsAppService->whatsApp($internationalNumber, view('template.whatsapp.otp', compact('mailData'))->render());
 
         // Redirect with success message
         return redirect('account/whatsapp-otp')->with('success', 'OTP has been sent to your WhatsApp');

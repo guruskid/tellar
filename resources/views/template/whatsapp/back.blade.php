@@ -1,13 +1,13 @@
-Hi *{{ $mailData['fName'] }} {{ $mailData['lName'] }}*,  
+Hi *{{ $mailData['fName'] }} {{ $mailData['lName'] }}* 😊
 
-We owe you a small apology 😊
+Love dey everywhere this season ❤️
+So Tellar wan show you small love too 💙
 
-We probably should have warned you that using *Tellar* can make you allergic to slow apps, failed transactions, and unnecessary charges.
+Buy airtime, data & pay bills sharp sharp — no stress, no delay ⚡
+Everything just dey work smoothly.
 
-We’re sorry for making airtime, data, electricity payments, and wallet funding happen in seconds ⚡
-We’re sorry everything just works smoothly, without stress.
-And we’re really sorry that once you experience Tellar, going back to “network is busy, try again later” apps just doesn’t feel right anymore.
+Because the things wey you love suppose never finish.
 
-That one is on us 😌
+Enjoy am with *Tellar* 💙
 
-With love from *Tellar* 💙
+_Tellar Team_

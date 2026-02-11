@@ -242,6 +242,8 @@ class Index extends Controller
         // $mailData['OTP'] = $otp;
         $mailData = [
             'OTP' => $otp,
+            'fName' => Auth::user()->fName,
+            'lName' => Auth::user()->lName,
         ];
         Mail::to($userEmail)->send(new Mailer($mailData, 'template.otp', 'OTP (One Time Password)'));
 

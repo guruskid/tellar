@@ -409,8 +409,6 @@ class accountController extends Controller
 
     public function whatsappOtpHandle(Request $request)
     {
-        $whatsAppService = app(WhatsAppService::class);
-
         $request->validate([
             'otp' => 'required|digits:6',
         ], [

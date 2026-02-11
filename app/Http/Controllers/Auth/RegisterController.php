@@ -271,26 +271,15 @@ class RegisterController extends Controller
         if ($referralCode) {
             $referrer = User::where('referral', $referralCode)->first();
             if ($referrer) {
-                $referrer->referral_count += 1;
-                $referrer->save();
+                $referrer->increment('referral_count');
             }
         }
 
         // Generate OTP
-        // $otp = rand(123456, 999999);
-        // Session::put('otp', $otp);
-        // Session::put('otp_time', now()->addMinutes(15));
-        // Session::put('email', $mailData['email']);
-
         $otp = rand(123456, 999999);
-        $otp_time = now()->addMinutes(15);
-        $id = Crypt::encryptString($user->id);
-
-        $encryptedPayload = Crypt::encryptString(json_encode([
-            'id' => $id,
-            'otp' => $otp,
-            'otp_time' => $otp_time->toDateTimeString()
-        ]));
+        Session::put('otp', $otp);
+        Session::put('otp_time', now()->addMinutes(15));
+        Session::put('email', $mailData['email']);
 
         $Data = [
             'OTP' => $otp,
@@ -302,7 +291,7 @@ class RegisterController extends Controller
         // Flash success message to the session
         session()->flash('success', 'A One Time Password (OTP) has been sent to your email. Please check your email and use the OTP to verify your account.');
 
-        return ['user' => $user, 'payload' => $encryptedPayload];
+        return $user;
     }
 
     /**
@@ -315,20 +304,30 @@ class RegisterController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Registration failed',
                 'errors' => $validator->errors()
             ], 422);
         }
 
         $user = $this->create($request->all());
 
+        // build payload here (NOT inside create)
+        $otp = rand(123456, 999999);
+        $otp_time = now()->addMinutes(15);
+
+        $payload = Crypt::encryptString(json_encode([
+            'id' => $user->id,
+            'otp' => $otp,
+            'otp_time' => $otp_time
+        ]));
+
         return response()->json([
             'success' => true,
-            'message' => 'User registered successfully. OTP sent to email.',
-            'user' => $user['user'],
-            'payload' => $user['payload']
+            'message' => 'User registered successfully',
+            'user' => $user,
+            'payload' => $payload
         ], 201);
     }
+
 
     /**
      * API Registration with referral.
@@ -343,18 +342,26 @@ class RegisterController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Registration failed',
                 'errors' => $validator->errors()
             ], 422);
         }
 
         $user = $this->create($data);
 
+        $otp = rand(123456, 999999);
+        $otp_time = now()->addMinutes(15);
+
+        $payload = Crypt::encryptString(json_encode([
+            'id' => $user->id,
+            'otp' => $otp,
+            'otp_time' => $otp_time
+        ]));
+
         return response()->json([
             'success' => true,
-            'message' => 'User registered with referral. OTP sent to email.',
-            'user' => $user['user'],
-            'payload' => $user['payload']
+            'message' => 'User registered with referral',
+            'user' => $user,
+            'payload' => $payload
         ], 201);
     }
 }
