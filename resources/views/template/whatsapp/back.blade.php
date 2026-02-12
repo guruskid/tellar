@@ -1,13 +1,6 @@
 Hi *{{ $mailData['fName'] }} {{ $mailData['lName'] }}* 😊
 
-Love dey everywhere this season ❤️
-So *Tellar* wan show you small love too 💙
+No let your data finish unexpectedly o 😅
 
-Buy airtime, data & pay bills sharp sharp — no stress, no delay ⚡
-Everything just dey work smoothly.
-
-Because the things wey you love suppose never finish.
-
-Enjoy am with *Tellar* 💙
-
-_Tellar Team_
+Use Tellar buy airtime, data & pay bills sharp sharp ⚡
+No wahala. Just smooth transactions 💙
