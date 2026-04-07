@@ -512,7 +512,7 @@ class transactController extends Controller
             'subject' => "Wallet Top Up",
             'channel' => 'wallet',
         ];
-        return $this->redirectToPayment($amount, $email, $metadata);
+        return redirectToPayment($amount, $email, $metadata);
         // return redirect(gtBank($amount, $email, $metadata));
     }
     public function webHandle(Request $request)
@@ -1713,10 +1713,10 @@ class transactController extends Controller
 
     public function getdata()
     {
-        $network = '01';
-        $plan = '2000.0';
+        $network = '02';
+        $plan = '5000.21';
         // $plan = '1499.93';
-        $number = '08067013794';
+        $number = '09056205334';
         // $number = '08083774611';
         // $number = '08109166321';
         $data = getdata($network, $plan, $number);

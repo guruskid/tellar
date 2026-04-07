@@ -8,6 +8,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Illuminate\Support\Facades\Log;
 use App\Models\User;
+use App\Jobs\SendWhatsAppJob;
 
 class SendWhatsAppMessages extends Command
 {
@@ -31,50 +32,74 @@ class SendWhatsAppMessages extends Command
 
     public function handle()
     {
-        $this->info('Starting WhatsApp Xmas broadcast...');
+        $this->info('Queueing WhatsApp messages...');
 
-        $users = User::select('number', 'fname', 'lname', 'whatsappNumber')->get();
+        $users = User::whereNull('whatsapp_sent_at')
+            ->whereNotNull('whatsappNumber')
+            ->get();
+
+        $delay = 0;
 
         foreach ($users as $user) {
 
-            // Skip if whatsappNumber is empty
-            if (empty($user->whatsappNumber)) {
-                continue;
-            }
+            SendWhatsAppJob::dispatch($user)
+                ->delay(now()->addSeconds($delay));
 
-            // Format phone number
-            if (substr($user->number, 0, 1) === '0' && strlen($user->number) === 11) {
-                $internationalNumber = '234' . substr($user->number, 1);
-            } else {
-                $internationalNumber = $user->number;
-            }
-
-            $mailData = [
-                'fName' => ucfirst($user->fname),
-                'lName' => ucfirst($user->lname),
-            ];
-
-            // $numbers = [
-            //     $internationalNumber,
-            //     $user->whatsappNumber
-            // ];
-
-            // Send WhatsApp message
-            sendWhatsAppMessage(
-                $internationalNumber,
-                view('template.whatsapp.back', compact('mailData'))->render()
-            );
-
-            // $this->info("Message sent to {$internationalNumber}");
-
-            // Delay to avoid rate limits
-            sleep(20);
+            $delay += 10; // 10 seconds spacing
         }
 
-        $this->info('WhatsApp Xmas broadcast completed.');
+        $this->info('All messages queued successfully.');
 
         return Command::SUCCESS;
     }
+
+
+    // public function handle()
+    // {
+    //     $this->info('Starting WhatsApp Xmas broadcast...');
+
+    //     $users = User::select('number', 'fname', 'lname', 'whatsappNumber')->get();
+
+    //     foreach ($users as $user) {
+
+    //         // Skip if whatsappNumber is empty
+    //         if (empty($user->whatsappNumber)) {
+    //             continue;
+    //         }
+
+    //         // Format phone number
+    //         if (substr($user->number, 0, 1) === '0' && strlen($user->number) === 11) {
+    //             $internationalNumber = '234' . substr($user->number, 1);
+    //         } else {
+    //             $internationalNumber = $user->number;
+    //         }
+
+    //         $mailData = [
+    //             'fName' => ucfirst($user->fname),
+    //             'lName' => ucfirst($user->lname),
+    //         ];
+
+    //         // $numbers = [
+    //         //     $internationalNumber,
+    //         //     $user->whatsappNumber
+    //         // ];
+
+    //         // Send WhatsApp message
+    //         sendWhatsAppMessage(
+    //             $internationalNumber,
+    //             view('template.whatsapp.back', compact('mailData'))->render()
+    //         );
+
+    //         // $this->info("Message sent to {$internationalNumber}");
+
+    //         // Delay to avoid rate limits
+    //         sleep(20);
+    //     }
+
+    //     $this->info('WhatsApp Xmas broadcast completed.');
+
+    //     return Command::SUCCESS;
+    // }
 
 
     // public function handle()
