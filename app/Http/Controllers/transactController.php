@@ -1413,42 +1413,6 @@ class transactController extends Controller
         return redirect()->back()->with('success', 'Messages sent successfully.');
     }
 
-    // public function refund()
-    // {
-    //     $url = env('PAYSTACK_PAYMENT_URL') . "/transaction/verify/";
-    //     $authorization = "Bearer " . env('PAYSTACK_SECRET_KEY');
-    //     $contentType = "application/json";
-
-    //     $reference = 'ir7kqs17za'; // Replace with dynamic reference if needed
-
-    //     $response = Http::withHeaders([
-    //         'Authorization' => $authorization,
-    //         'Content-Type' => $contentType,
-    //     ])->get($url . $reference);
-
-    //     Log::info('Payment verification response: ' . json_encode($response->json()));
-    // }
-
-    // public function money()
-    // {
-    //     $url = "https://api.paystack.co/refund"; // Paystack refund URL
-    //     $authorization = "Bearer " . env('PAYSTACK_SECRET_KEY');
-    //     $contentType = "application/json";
-
-    //     $data = [
-    //         'transaction' => 'ir7kqs17za' // Replace with dynamic transaction ID if needed
-    //     ];
-
-    //     // Make the POST request using Laravel's Http client
-    //     $response = Http::withHeaders([
-    //         'Authorization' => $authorization,
-    //         'Content-Type' => $contentType,
-    //     ])->post($url, $data);
-
-    //     // Log the response
-    //     Log::info('Refund response: ' . json_encode($response->json()));
-    // }
-
     public function callHandle(Request $request)
     {
         $sessionId = $request->input('sessionId');
@@ -1713,10 +1677,10 @@ class transactController extends Controller
 
     public function getdata()
     {
-        $network = '02';
-        $plan = '5000.21';
+        $network = '01';
+        $plan = '2000.0';
         // $plan = '1499.93';
-        $number = '09056205334';
+        $number = '07031214372';
         // $number = '08083774611';
         // $number = '08109166321';
         $data = getdata($network, $plan, $number);
@@ -1751,28 +1715,6 @@ class transactController extends Controller
         $data = getDataPlans();
 
         dd($data);
-    }
-
-    public function cal()
-    {
-        // $newPrice = '2910';
-        // // $newPrice += floor($newPrice * 0.070);
-        // $newPrice += floor($newPrice * 0.055);
-
-        // dd($newPrice);
-        $pay = verifyPaystackPayment('hk9lp7xart');
-        dd($pay);
-    }
-
-    public function datastatus()
-    {
-        // dd(getDataStatus());
-        $data = getDataStatus();
-        if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
-            dd('To the sky');
-        } else {
-            dd($data);
-        }
     }
 
     public function dataDial(Request $request)
@@ -1819,16 +1761,6 @@ class transactController extends Controller
         $entry->delete();
 
         return response()->json(['message' => 'Entry deleted successfully'], 200);
-    }
-
-    public function elect()
-    {
-        // $elect = gtBankTransaction('FvXUGUQpn5');
-        $send = sendWhatsAppMessage('2348067013794', 'This is a test message from Tellar Tech.');
-        dd($send);
-        // dd($elect);
-        // $elect = getelect('0201001701592', 'ikeja-electric');
-        // Log::info('Elect Respond' . json_encode($elect));
     }
 
     public function gtBankHandle(Request $request)
@@ -3534,106 +3466,99 @@ class transactController extends Controller
         return view('template.supportfeedback');
     }
 
-    public function sim()
-    {
-        // dd(getSim());
-        // $data = getSim();
-        // Log::info('Sim Respond' . json_encode($data));
+    // public function sim()
+    // {
+    //     // dd(getSim());
+    //     // $data = getSim();
+    //     // Log::info('Sim Respond' . json_encode($data));
 
-        $data = getSim();
-        $port = 0;
+    //     $data = getSim();
+    //     $port = 0;
 
-        // $sim = checkSimStatus($port);
-        $sim = collect($data['info'] ?? [])->firstWhere('port', $port);
+    //     // $sim = checkSimStatus($port);
+    //     $sim = collect($data['info'] ?? [])->firstWhere('port', $port);
 
-        Log::info("Sim Port {$port} Info: " . json_encode($sim));
-    }
+    //     Log::info("Sim Port {$port} Info: " . json_encode($sim));
+    // }
 
-    public function ussd()
-    {
-        // $text = '*456*1*2*100*08060000000*1*1234#';
-        $number = '08140198204';
-        $datasize = '100';
-        $text = '*312*' . $number . '*' . $datasize . '#';
-        // $text = '*123#';
-        $port = 0;
+    // public function ussd()
+    // {
+    //     // $text = '*456*1*2*100*08060000000*1*1234#';
+    //     $number = '08140198204';
+    //     $datasize = '100';
+    //     $text = '*312*' . $number . '*' . $datasize . '#';
+    //     // $text = '*123#';
+    //     $port = 0;
 
-        $data = sendUssd($text, $port);
-        Log::info('USSD Respond: ' . json_encode($data));
-        dd($data);
-    }
+    //     $data = sendUssd($text, $port);
+    //     Log::info('USSD Respond: ' . json_encode($data));
+    //     dd($data);
+    // }
 
-    public function ussdReply()
-    {
-        $port = 0;
+    // public function ussdReply()
+    // {
+    //     $port = 0;
 
-        // sendUssd('*456*1*2*100*08060000000*1*1234#', $port);
+    //     // sendUssd('*456*1*2*100*08060000000*1*1234#', $port);
 
-        $reply = getUssdReply($port);
+    //     $reply = getUssdReply($port);
 
-        $text = collect($reply['reply'] ?? [])->firstWhere('port', $port)['text'] ?? 'No reply found';
+    //     $text = collect($reply['reply'] ?? [])->firstWhere('port', $port)['text'] ?? 'No reply found';
 
-        Log::info("USSD Response Text from Port {$port}: {$text}");
+    //     Log::info("USSD Response Text from Port {$port}: {$text}");
 
-        return response()->json([
-            'port' => $port,
-            'text' => $text
-        ]);
-    }
+    //     return response()->json([
+    //         'port' => $port,
+    //         'text' => $text
+    //     ]);
+    // }
 
-    public function sendRechargeCode()
-    {
-        $port = 0; // The port your SIM is connected to
-        $code = '*456*1*2*100*08060000000*1*1234#';
+    // public function sendRechargeCode()
+    // {
+    //     $port = 0; // The port your SIM is connected to
+    //     $code = '*456*1*2*100*08060000000*1*1234#';
 
-        // Step 1: Send USSD code
-        $sendResponse = sendUssd($code, $port);
-        Log::info("USSD Sent: " . json_encode($sendResponse));
+    //     // Step 1: Send USSD code
+    //     $sendResponse = sendUssd($code, $port);
+    //     Log::info("USSD Sent: " . json_encode($sendResponse));
 
-        // If send fails, return error
-        if (isset($sendResponse['error'])) {
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'Failed to send USSD',
-                'error' => $sendResponse
-            ]);
-        }
+    //     // If send fails, return error
+    //     if (isset($sendResponse['error'])) {
+    //         return response()->json([
+    //             'status' => 'failed',
+    //             'message' => 'Failed to send USSD',
+    //             'error' => $sendResponse
+    //         ]);
+    //     }
 
-        // Step 2: Wait for the USSD to process
-        sleep(5); // 3–5 seconds usually works well
+    //     // Step 2: Wait for the USSD to process
+    //     sleep(5); // 3–5 seconds usually works well
 
-        // Step 3: Fetch USSD reply
-        $reply = getUssdReply($port);
-        Log::info("USSD Reply: " . json_encode($reply));
+    //     // Step 3: Fetch USSD reply
+    //     $reply = getUssdReply($port);
+    //     Log::info("USSD Reply: " . json_encode($reply));
 
-        // Extract the text from the reply
-        $replyText = collect($reply['reply'] ?? [])
-            ->firstWhere('port', $port)['text'] ?? 'No reply received';
+    //     // Extract the text from the reply
+    //     $replyText = collect($reply['reply'] ?? [])
+    //         ->firstWhere('port', $port)['text'] ?? 'No reply received';
 
-        return response()->json([
-            'status' => 'success',
-            'sent_code' => $code,
-            'reply' => $replyText
-        ]);
-    }
+    //     return response()->json([
+    //         'status' => 'success',
+    //         'sent_code' => $code,
+    //         'reply' => $replyText
+    //     ]);
+    // }
 
-    public function ussdCancel()
-    {
-        $port = 0;
+    // public function ussdCancel()
+    // {
+    //     $port = 0;
 
-        $endUssd = endUssdSession($port);
+    //     $endUssd = endUssdSession($port);
 
-        return response()->json([
-            'status' => 'success',
-            'message' => 'USSD session ended successfully',
-            'endUssd' => $endUssd
-        ]);
-    }
-
-    public function callBack(Request $request)
-    {
-        Log::info('Call Back', $request->all());
-
-        return response()->json(['status' => 'success'], 200);
-    }
+    //     return response()->json([
+    //         'status' => 'success',
+    //         'message' => 'USSD session ended successfully',
+    //         'endUssd' => $endUssd
+    //     ]);
+    // }
 }
