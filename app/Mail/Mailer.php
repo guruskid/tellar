@@ -12,6 +12,8 @@ class Mailer extends Mailable
     use Queueable, SerializesModels;
 
     public $mailData;
+    public $viewType;
+    public $subject;
 
     /**
      * Create a new message instance.
@@ -32,8 +34,6 @@ class Mailer extends Mailable
      */
     public function build()
     {
-        // return $this->view('view.name');
-        // return $this->subject('OTP')->view($this->viewType);
         return $this->subject($this->subject)->view($this->viewType);
     }
 }

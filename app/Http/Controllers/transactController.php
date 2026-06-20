@@ -93,6 +93,9 @@ class transactController extends Controller
             // $transactionDatas = $paystack->getPaymentData($trxref);
             // Log::info('Paystack response: ' . json_encode($transactionDatas));
 
+            // Initialize transactionDetails as empty array to avoid undefined variable
+            $transactionDetails = [];
+
             // Check if payment is successful
             if (isset($transactionDatas['data']['status']) && $transactionDatas['data']['status'] === 'success') {
                 $transactionDetails = [
@@ -176,23 +179,6 @@ class transactController extends Controller
                                 // $data = dataArtime("beneficiary", $transactionDetails['number'], $transactionDetails['network'], $originalAmount, $service_id, $requestType);
                                 $data = getdata($transactionDetails['service'], $transactionDetails['network'], $transactionDetails['number']);
 
-                                // if (!$data || !isset($data['statuscode'])) {
-                                //     Log::error("Data transaction failed: ", $data);
-                                //     $transactionData['status'] = 'failure';
-                                // } elseif ($data['statuscode'] == '100') {
-                                //     $transactionData['status'] = 'Processing';
-                                //     $transactionData['tracking'] = $data['orderid'];
-                                // } else {
-                                //     $transactionData['status'] = 'failure';
-                                //     $transactionData['tracking'] = $data['orderid'];
-                                // }
-                                // elseif ($data['message'] == 'success' && !$data['details']['status']) {
-                                //     $transactionData['status'] = 'Processing';
-                                // } 
-                                // else {
-                                //     $transactionData['status'] = 'failure';
-                                // }
-
                                 if (!$data || !isset($data['statuscode'])) {
                                     if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
                                         Log::error("Transaction failed due to timeout: ", $data);
@@ -209,7 +195,21 @@ class transactController extends Controller
                                             $transactionData['status'] = 'Refunded';
                                             $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                             Transaction::create($transactionData);
-                                            Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+
+                                            // Get user data for refund email
+                                            $user = User::where('email', $transactionDetails['email'])->first();
+
+                                            // Create refund mail data with user information
+                                            $refundMailData = [
+                                                'transact' => $order_id ?? null,
+                                                'network' => $mailData['network'] ?? null,
+                                                'datasize' => $mailData['datasize'] ?? null,
+                                                'amount' => $transactionData['amount'] ?? null,
+                                                'fname' => $user->fName ?? 'Dear',
+                                                'lname' => $user->lName ?? 'Customer',
+                                                'email' => $transactionDetails['email'] ?? null,
+                                            ];
+                                            Mail::to($transactionDetails['email'])->send(new Mailer($refundMailData, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
                                         } else {
                                             Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                         }
@@ -240,12 +240,7 @@ class transactController extends Controller
                                 if ($transactionData['status'] == 'Processing') {
                                     Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Successful'));
                                     return view('settle.payment-success', compact('transactionDetails'));
-                                }
-                                // elseif ($transactionData['status'] == 'Processing') {
-                                //     Mail::to($transactionDetails['email'])->send(new Mailer($mailData, 'template.data', $mailData['network'] . ' Data Top Up Processing'));
-                                //     return view('settle.payment-pending', compact('transactionDetails'));
-                                // } 
-                                else {
+                                } else {
                                     // Send a failure notification email
                                     Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
 
@@ -255,7 +250,21 @@ class transactController extends Controller
                                         $transactionData['status'] = 'Refunded';
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
-                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
+
+                                        // Get user data for refund email
+                                        $user = User::where('email', $transactionDetails['email'])->first();
+
+                                        // Create refund mail data with user information
+                                        $refundMailData = [
+                                            'transact' => $order_id ?? null,
+                                            'network' => $mailData['network'] ?? null,
+                                            'datasize' => $mailData['datasize'] ?? null,
+                                            'amount' => $transactionData['amount'] ?? null,
+                                            'fname' => $user->fName ?? 'Dear',
+                                            'lname' => $user->lName ?? 'Customer',
+                                            'email' => $transactionDetails['email'] ?? null,
+                                        ];
+                                        Mail::to($transactionDetails['email'])->send(new Mailer($refundMailData, 'template.refund', $mailData['datasize'] . ' ' . $mailData['network'] . ' Refund Successful'));
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
@@ -317,7 +326,20 @@ class transactController extends Controller
                                         $transactionData['status'] = 'Refunded';
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
-                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
+
+                                        // Get user data for refund email
+                                        $user = User::where('email', $transactionDetails['email'])->first();
+
+                                        // Create refund mail data with user information
+                                        $refundMailData = [
+                                            'transact' => $order_id ?? null,
+                                            'network' => $mailData['network'] ?? null,
+                                            'amount' => $transactionData['amount'] ?? null,
+                                            'fname' => $user->fName ?? 'Dear',
+                                            'lname' => $user->lName ?? 'Customer',
+                                            'email' => $transactionDetails['email'] ?? null,
+                                        ];
+                                        Mail::to($transactionDetails['email'])->send(new Mailer($refundMailData, 'template.refund', $mailData['network'] . ' Refund Successful'));
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
@@ -360,7 +382,7 @@ class transactController extends Controller
                                     $mailData = [
                                         'transact' => $order_id,
                                         'provider' => $electricity->provider,
-                                        'token' => $electricitydata['token'],
+                                        'token' => $electricitydata['token'] ?? null,
                                         'amount' => $transactionData['amount'],
                                     ];
 
@@ -384,7 +406,20 @@ class transactController extends Controller
                                         $transactionData['status'] = 'Refunded';
                                         $transactionData['type'] = 'Refund/ ' . $transactionDetails['subject'];
                                         Transaction::create($transactionData);
-                                        Mail::to($transactionDetails['email'])->send(new Mailer(null, 'template.refund', $mailData['network'] . ' Refund Successful'));
+
+                                        // Get user data for refund email
+                                        $user = User::where('email', $transactionDetails['email'])->first();
+
+                                        // Create refund mail data with user information
+                                        $refundMailData = [
+                                            'transact' => $order_id ?? null,
+                                            'network' => $mailData['network'] ?? null,
+                                            'amount' => $transactionData['amount'] ?? null,
+                                            'fname' => $user->fName ?? 'Dear',
+                                            'lname' => $user->lName ?? 'Customer',
+                                            'email' => $transactionDetails['email'] ?? null,
+                                        ];
+                                        Mail::to($transactionDetails['email'])->send(new Mailer($refundMailData, 'template.refund', ($mailData['network'] ?? 'Transaction') . ' Refund Successful'));
                                     } else {
                                         Log::error("Refund failed for transaction reference: " . $transactionDetails['reference']);
                                     }
@@ -407,12 +442,31 @@ class transactController extends Controller
                     }
                 }
             } else {
-                // Payment failed
+                // Payment failed - create basic transaction details for display
+                $transactionDetails = [
+                    'status' => 'failed',
+                    'reference' => $trxref,
+                    'amount' => 0,
+                    'order_id' => null,
+                    'subject' => 'Payment Failed',
+                    'email' => $transactionDatas['data']['customer']['email'] ?? null,
+                ];
                 return view('settle.payment-failure', compact('transactionDetails'));
             }
+
+            // If we get here without returning, something went wrong
+            return view('settle.payment-failure', compact('transactionDetails'));
         } catch (\Exception $e) {
             Log::error('Error in handleGatewayCallback: ' . $e->getMessage());
-            return view('settle.servicesdown');
+
+            // Create basic transaction details for error case
+            $errorDetails = [
+                'status' => 'error',
+                'reference' => $request->input('trxref') ?? 'unknown',
+                'error_message' => $e->getMessage(),
+            ];
+
+            return view('settle.servicesdown', compact('errorDetails'));
         }
     }
 
@@ -1678,9 +1732,9 @@ class transactController extends Controller
     public function getdata()
     {
         $network = '01';
-        $plan = '2000.0';
+        $plan = '3000.0';
         // $plan = '1499.93';
-        $number = '07031214372';
+        $number = '07030658447';
         // $number = '08083774611';
         // $number = '08109166321';
         $data = getdata($network, $plan, $number);

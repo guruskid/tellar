@@ -21,7 +21,7 @@ use App\Models\ThirdWallet;
 use Carbon\Carbon;
 use App\Mail\Mailer;
 use Illuminate\Support\Facades\Mail;
-use App\Services\WhatsAppService;
+// use App\Services\WhatsAppService;
 
 
 class telegramController extends Controller
@@ -55,7 +55,7 @@ class telegramController extends Controller
         // $validatedData = $request->validate($rules);
 
         $update = Telegram::commandsHandler(true);
-        $whatsAppService = app(WhatsAppService::class);
+        // $whatsAppService = app(WhatsAppService::class);
 
         // Log::info($update);
 
@@ -1487,7 +1487,8 @@ class telegramController extends Controller
                                     'chat_id' => $chatId,
                                     'text' => view('template.telegram.servicesdown')->render(),
                                 ]);
-                                $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.servicesdown')->render());
+                                // $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.servicesdown')->render());
+                                sendWhatsAppMessage($telegramuser->whatsappNumber, view("template.whatsapp.servicesdown")->render());
                             } else {
                                 // Wallet Increase
                                 // $wallet->increment('current_balance', $price);
@@ -1498,7 +1499,8 @@ class telegramController extends Controller
                                     'chat_id' => $chatId,
                                     'text' => view('template.telegram.servicesdown')->render(),
                                 ]);
-                                $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.servicesdown')->render());
+                                // $whatsAppService->whatsApp($telegramuser->whatsappNumber, view('template.whatsapp.servicesdown')->render());
+                                sendWhatsAppMessage($telegramuser->whatsappNumber, view("template.whatsapp.servicesdown")->render());
                             }
                         }
                     } elseif ($telegramapi->type == 'electric') {

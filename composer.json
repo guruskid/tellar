@@ -10,7 +10,7 @@
         "anhskohbo/no-captcha": "^3.7",
         "guzzlehttp/guzzle": "^7.2",
         "intervention/image": "^3.11",
-        "irazasyed/telegram-bot-sdk": "^3.14",
+        "irazasyed/telegram-bot-sdk": "^3.16",
         "laravel/framework": "^13.0",
         "laravel/sanctum": "^4.2",
         "laravel/tinker": "^3.0",
