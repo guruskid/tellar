@@ -4,10 +4,10 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class User extends Authenticatable
 {
@@ -39,6 +39,7 @@ class User extends Authenticatable
         'notify_whatsapp',
         'notify_telegram',
         'notify_low_balance',
+        'notify_push',
         'is_reseller',
         'two_factor_enabled',
         'team_id',
@@ -71,6 +72,7 @@ class User extends Authenticatable
         'notify_whatsapp' => 'boolean',
         'notify_telegram' => 'boolean',
         'notify_low_balance' => 'boolean',
+        'notify_push' => 'boolean',
         'is_reseller' => 'boolean',
         'two_factor_enabled' => 'boolean',
         'kyc_verified_at' => 'datetime',

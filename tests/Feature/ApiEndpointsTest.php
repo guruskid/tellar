@@ -7,6 +7,7 @@ use App\Models\Airtimeprice;
 use App\Models\BillReminder;
 use App\Models\DataPin;
 use App\Models\Dataprice;
+use App\Models\DeviceToken;
 use App\Models\Electricity;
 use App\Models\PriceAlert;
 use App\Models\PromoCode;
@@ -16,6 +17,7 @@ use App\Models\Team;
 use App\Models\TeamMember;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Models\UserNotification;
 use App\Models\Wallet;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Crypt;
@@ -736,6 +738,47 @@ class ApiEndpointsTest extends TestCase
             'channel' => 'loyalty',
             'amount' => 200,
         ]);
+    }
+
+    public function test_devices_can_be_registered_and_removed_for_push(): void
+    {
+        [$user, $token] = $this->createUserWithWallet();
+
+        $this->withToken($token)->postJson('/api/devices', [
+            'token' => 'fcm-test-token',
+            'platform' => 'android',
+        ])->assertOk()
+            ->assertJsonPath('data.platform', 'android');
+
+        $this->assertDatabaseHas('device_tokens', [
+            'user_id' => $user->id,
+            'token' => 'fcm-test-token',
+        ]);
+
+        $this->withToken($token)->deleteJson('/api/devices', [
+            'token' => 'fcm-test-token',
+        ])->assertOk();
+
+        $this->assertFalse(
+            DeviceToken::where('token', 'fcm-test-token')->exists()
+        );
+    }
+
+    public function test_notifications_include_a_mobile_route(): void
+    {
+        [$user, $token] = $this->createUserWithWallet();
+
+        UserNotification::create([
+            'user_id' => $user->id,
+            'type' => 'transaction',
+            'title' => 'Payment received',
+            'body' => 'Your payment was successful.',
+            'url' => url('/account/transactions/123'),
+        ]);
+
+        $this->withToken($token)->getJson('/api/notifications')
+            ->assertOk()
+            ->assertJsonPath('data.0.route', 'transaction/123');
     }
 
     public function test_guests_can_search_public_transactions_by_order_email_or_phone(): void

@@ -129,4 +129,9 @@ return [
         'mark_seen' => (bool) env('SUPPORT_IMAP_MARK_SEEN', false),
     ],
 
+    'firebase' => [
+        'credentials' => env('FIREBASE_CREDENTIALS'),
+        'project_id' => env('FIREBASE_PROJECT_ID'),
+    ],
+
 ];

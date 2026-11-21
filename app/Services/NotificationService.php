@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Mail\Mailer;
 use App\Models\User;
 use App\Models\UserNotification;
+use App\Support\NotificationRoute;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -38,6 +39,20 @@ class NotificationService
                     'body' => $body,
                     'url' => $url ? Str::limit($url, 2048, '') : null,
                 ]);
+
+                try {
+                    app(PushNotificationService::class)->send(
+                        $user,
+                        Str::limit($title, 160, ''),
+                        $body,
+                        NotificationRoute::data($notification->id, $type, $url)
+                    );
+                } catch (\Throwable $exception) {
+                    Log::warning('Unable to send push notification', [
+                        'user_id' => $user->id,
+                        'exception' => $exception::class,
+                    ]);
+                }
             } catch (\Throwable $exception) {
                 Log::warning('Unable to store in-app notification', [
                     'user_id' => $user->id,
@@ -50,7 +65,7 @@ class NotificationService
         if (in_array('email', $channels, true) && $user->notify_email && ! empty($user->email)) {
             try {
                 Mail::to($user->email)->send(new Mailer([
-                    'name' => trim($user->fName . ' ' . $user->lName),
+                    'name' => trim($user->fName.' '.$user->lName),
                     'title' => $title,
                     'body' => $body,
                     'url' => $url,
@@ -66,7 +81,7 @@ class NotificationService
 
         if (in_array('whatsapp', $channels, true) && $user->notify_whatsapp && ! empty($user->whatsappNumber)) {
             try {
-                $message = trim($title . "\n\n" . $body . ($url ? "\n\n" . $url : ''));
+                $message = trim($title."\n\n".$body.($url ? "\n\n".$url : ''));
                 if (function_exists('sendWhatsAppMessage')) {
                     sendWhatsAppMessage($user->whatsappNumber, $message);
                 }
@@ -83,7 +98,7 @@ class NotificationService
             try {
                 Telegram::sendMessage([
                     'chat_id' => $user->telegram_id,
-                    'text' => trim($title . "\n\n" . $body . ($url ? "\n\n" . $url : '')),
+                    'text' => trim($title."\n\n".$body.($url ? "\n\n".$url : '')),
                 ]);
             } catch (\Throwable $exception) {
                 Log::warning('Unable to send notification Telegram message', [

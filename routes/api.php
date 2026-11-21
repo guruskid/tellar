@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\BillReminderController as ApiBillReminderControl
 use App\Http\Controllers\Api\V1\CatalogController as ApiCatalogController;
 use App\Http\Controllers\Api\V1\DataDialController as ApiDataDialController;
 use App\Http\Controllers\Api\V1\DataPinController as ApiDataPinController;
+use App\Http\Controllers\Api\V1\DeviceController as ApiDeviceController;
 use App\Http\Controllers\Api\V1\EsimController as ApiEsimController;
 use App\Http\Controllers\Api\V1\FavouriteController as ApiFavouriteController;
 use App\Http\Controllers\Api\V1\KycController as ApiKycController;
@@ -106,7 +107,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('support-cases', [ApiSupportController::class, 'store'])
         ->middleware('throttle:5,1');
 
-    // Notifications.
+    // Devices for push notifications.
+    Route::post('devices', [ApiDeviceController::class, 'store']);
+    Route::delete('devices', [ApiDeviceController::class, 'destroy']);
+
     Route::get('notifications', [ApiNotificationController::class, 'index']);
     Route::post('notifications/read-all', [ApiNotificationController::class, 'markAllRead']);
     Route::post('notifications/{id}/read', [ApiNotificationController::class, 'markRead'])

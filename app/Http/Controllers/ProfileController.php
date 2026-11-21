@@ -322,6 +322,7 @@ class ProfileController extends Controller
             'notify_whatsapp' => ['nullable', 'boolean'],
             'notify_telegram' => ['nullable', 'boolean'],
             'notify_low_balance' => ['nullable', 'boolean'],
+            'notify_push' => ['nullable', 'boolean'],
             'two_factor_enabled' => ['nullable', 'boolean'],
         ]);
 
@@ -344,6 +345,7 @@ class ProfileController extends Controller
             'notify_whatsapp',
             'notify_telegram',
             'notify_low_balance',
+            'notify_push',
         ] as $key) {
             if ($request->has($key)) {
                 $updates[$key] = $request->boolean($key);
@@ -382,6 +384,7 @@ class ProfileController extends Controller
             'notify_whatsapp' => (bool) $user->notify_whatsapp,
             'notify_telegram' => (bool) $user->notify_telegram,
             'notify_low_balance' => (bool) $user->notify_low_balance,
+            'notify_push' => (bool) ($user->notify_push ?? true),
             'two_factor_enabled' => (bool) $user->two_factor_enabled,
             'kyc_status' => $user->kyc_status ?: 'unverified',
         ];
