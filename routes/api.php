@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\SupportController as ApiSupportController;
 use App\Http\Controllers\Api\V1\TeamController as ApiTeamController;
 use App\Http\Controllers\Api\V1\VirtualAccountController as ApiVirtualAccountController;
 use App\Http\Controllers\Api\V1\WalletController as ApiWalletController;
+use App\Http\Controllers\Api\V1\WhatsAppController as ApiWhatsAppController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutApi;
@@ -89,6 +90,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('virtual-account', [ApiVirtualAccountController::class, 'show']);
     Route::post('virtual-account', [ApiVirtualAccountController::class, 'store'])
         ->middleware('throttle:3,1');
+    Route::get('whatsapp', [ApiWhatsAppController::class, 'show']);
+    Route::post('whatsapp/start', [ApiWhatsAppController::class, 'start'])
+        ->middleware('throttle:3,1');
+    Route::post('whatsapp/verify', [ApiWhatsAppController::class, 'verify'])
+        ->middleware('throttle:10,1');
     Route::post('wallet/top-up', [ApiWalletController::class, 'topUp'])
         ->middleware('throttle:10,1');
 

@@ -577,6 +577,43 @@ class ApiEndpointsTest extends TestCase
             ->assertJsonPath('data.account_number', '1234567890');
     }
 
+    public function test_whatsapp_connection_sends_and_verifies_a_code(): void
+    {
+        [$user, $token] = $this->createUserWithWallet();
+        $sentCode = null;
+
+        Http::fake(function ($request) use (&$sentCode) {
+            $payload = json_decode($request->body(), true);
+            $text = $payload['text']['body'] ?? '';
+            if (preg_match('/\*(\d{6})\*/', (string) $text, $matches)) {
+                $sentCode = $matches[1];
+            }
+
+            return Http::response(['messages' => [['id' => 'wamid.test']]], 200);
+        });
+
+        $this->withToken($token)->postJson('/api/whatsapp/start', [
+            'number' => '08031234567',
+        ])->assertOk()
+            ->assertJsonPath('data.masked_number', '2348•••567');
+
+        $this->assertNotNull($sentCode);
+
+        $this->withToken($token)->postJson('/api/whatsapp/verify', [
+            'code' => $sentCode,
+        ])->assertOk()
+            ->assertJsonPath('data.connected', true);
+
+        $user->refresh();
+        $this->assertSame('2348031234567', $user->whatsappNumber);
+        $this->assertNotNull($user->is_whatsapp_verified);
+        $this->assertTrue((bool) $user->notify_whatsapp);
+
+        $this->withToken($token)->getJson('/api/whatsapp')
+            ->assertOk()
+            ->assertJsonPath('data.connected', true);
+    }
+
     public function test_guests_can_search_public_transactions_by_order_email_or_phone(): void
     {
         Transaction::create([
