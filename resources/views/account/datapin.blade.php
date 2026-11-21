@@ -2,28 +2,28 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no">
-    <link href="{{URL('/images/favicon.png')}}" rel="icon" />
-    <title>Favourites - Recharge & Bill Payment</title>
-    <meta name="description" content="Tellar - Recharge & Bill Payment">
-
-    <!-- Web Fonts
-============================================= -->
-    <link
-        href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
-        rel="stylesheet">
-
-    <!-- Stylesheet
-============================================= -->
-    <link rel="stylesheet" type="text/css" href="{{ URL('vendor/bootstrap/css/bootstrap.min.css') }}" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My DataPins - Tellar</title>
+    <link href="{{ URL('/images/favicon.png') }}" rel="icon">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ URL('vendor/bootstrap/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css"
-        integrity="sha512-KfkfwYDsLkIlwQp6LFnl8zNdLGxu9YAA1QvwINks4PhcElQSvqcyVLLD9aMhXd13uQjoXtEKNosOWaZqXgel0g=="
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" type="text/css" href="{{URL('vendor/owl.carousel/assets/owl.carousel.min.css')}}" />
-    <link rel="stylesheet" type="text/css" href="{{ URL('vendor/daterangepicker/daterangepicker.css') }}" />
-    <link rel="stylesheet" type="text/css" href="{{ URL('css/stylesheet.css') }}" />
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="{{ URL('css/stylesheet.css') }}">
+    <style>
+        .datapin-hero { background: linear-gradient(120deg, #102b55, #2254a2); color: #fff; }
+        .datapin-hero h1 { color: #fff !important; }
+        .datapin-hero .text-muted { color: rgba(255,255,255,.76) !important; }
+        .datapin-mark { width: 3rem; height: 3rem; display: inline-flex; align-items: center; justify-content: center; border-radius: .75rem; background: rgba(255,255,255,.14); color: #fff; }
+        .datapin-mark-light { background: #eaf3fc; color: #2469a8; }
+        .datapin-summary { border: 1px solid #e6ebf2; border-radius: .7rem; }
+        .datapin-table { min-width: 760px; }
+        .datapin-table thead th { color: #687386; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+        .datapin-code-link { font-family: monospace; font-weight: 600; }
+        .datapin-actions { white-space: nowrap; }
+        .generated-code-card { border: 1px solid #eedc9c; border-radius: .65rem; }
+    </style>
 </head>
 
 <body>
@@ -39,348 +39,317 @@
                 <div class="chase-dot"></div>
             </div>
         </div>
-      </div>
+    </div>
     <!-- Preloader End -->
 
-    <!-- Document Wrapper   
-============================================= -->
     <div id="main-wrapper">
 
-        <!-- Header
-  ============================================= -->
+        <!-- Header -->
         <header id="header">
             <div class="container">
                 <div class="header-row">
                     <div class="header-column justify-content-start">
-
-                        <!-- Logo
-        ============================================= -->
-                        <div class="logo me-2 me-lg-3"> <a href="{{ URL('/')}}"><img src="{{URL('images/logo.png')}}"
-                                    alt="Tellar" width="120" /></a></div>
-                        <!-- Logo end -->
-
+                        <div class="logo me-2 me-lg-3">
+                            <a href="{{ route('home') }}"><img src="{{ URL('images/logo.png') }}" alt="Tellar" width="120"></a>
+                        </div>
                     </div>
                     <div class="header-column justify-content-end">
-
-                        <!-- Primary Navigation
-        ============================================= -->
-                        <nav class="primary-menu navbar navbar-expand-lg">
-                            <div id="header-nav" class="collapse navbar-collapse">
-                                <ul class="navbar-nav">
-                                    <li><a href="{{URL('/')}}">Home</a></li>
-                                    <li><a href="{{URL('/datadial')}}">DataDial</a></li>
-                                    <li><a href="{{URL('/status')}}">Status</a></li>
-                                    <li><a href="{{URL('/support')}}">Support</a></li>
-                                </ul>
-                            </div>
-                        </nav>
-                        <!-- Primary Navigation end -->
-
-                        <!-- Collapse Button
-    =============================== -->
-                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                            data-bs-target="#header-nav">
-                            <span></span> <span></span> <span></span> </button>
-                        <div class="vr mx-2 h-25 my-auto"></div>
-                        <!-- Login Signup
-    =============================== -->
+                        @include('partials.public-navigation')
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#header-nav">
+                            <span></span><span></span><span></span>
+                        </button>
                         <nav class="login-signup navbar navbar-expand">
-                          <ul class="navbar-nav">
-                            <li class="profile dropdown active"><a class="pe-0 dropdown-toggle" href="#"
-                                    title="My Profile"><span class="d-none d-sm-inline-block">My Profile</span>
-                                    <span class="user-icon ms-sm-2"><i class="fas fa-user"></i></span></a>
-                                <ul class="dropdown-menu">
-                                    <li class="text-center text-3 py-2">Hi, {{ucfirst(Auth::user()->fName)}} {{ucfirst(Auth::user()->lName)}}</li>
-                                    <li class="dropdown-divider mx-n3"></li>
-                                    <li><a class="dropdown-item" href="{{URL('account/profile')}}"><i
-                                                class="fas fa-user"></i>Personal Information</a>
-                                    </li>
-                                    <li><a class="dropdown-item" href="{{URL('account/favorites')}}"><i
-                                                class="fas fa-bookmark"></i>Favourites</a></li>
-                                    <li><a class="dropdown-item" href="{{URL('account/history')}}"><i
-                                                class="fas fa-history"></i>Orders
-                                            History</a></li>
-                                    <li class="dropdown-divider mx-n3"></li>
-                                    <li><a class="dropdown-item" href="{{URL('/help')}}"><i
-                                                class="fas fa-life-ring"></i>Need Help?</a></li>
-                                    <li><a class="dropdown-item" href="{{ route('signout')}}"><i class="fas fa-sign-out-alt"></i>Sign Out</a></li>
-                                </ul>
-                            </li>
-                        </ul>
+                            <ul class="navbar-nav">
+                                <li><a class="btn btn-sm btn-primary" href="{{ route('account') }}">Dashboard</a></li>
+                            </ul>
                         </nav>
                     </div>
                 </div>
             </div>
         </header>
-        <!-- Header end -->
 
-        <!-- Content
-  ============================================= -->
-        <div id="content">
-            <div class="container mt-4">
-                <div class="row">
-                    <div class="col-lg-3">
-                        <!-- Nav Link
-          ============================================= -->
-                        <ul class="nav nav-pills alternate flex-lg-column mb-3 mb-lg-0">
-                            <li class="nav-item"><a class="nav-link" href="{{URL('account')}}"><span
-                                        class="me-2"><i class="fa fa-tachometer"
-                                            aria-hidden="true"></i></span>DashBoard</a></li>
-                            <li class="nav-item"><a class="nav-link active" href="{{URL('account/datapin')}}"><span
-                                        class="me-2"><i class="fa fa-tachometer"
-                                            aria-hidden="true"></i></span>Data Pin</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('account/profile')}}"><span class="me-2"><i
-                                            class="fas fa-user"></i></span>Personal Information</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('account/favorites')}}"><span class="me-2"><i
-                                            class="fas fa-bookmark"></i></span>Favourites</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('account/history')}}"><span class="me-2"><i
-                                            class="fas fa-history"></i></span>Orders History</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('signout')}}"><span
-                                                class="me-2"><i class="fas fa-sign-out-alt"></i></span>Sign out</a></li>
-                        </ul>
-                        <!-- Nav Link end -->
-                    </div>
-                    <div class="col-lg-9 mx-auto">
-                        <div class="bg-white shadow-md rounded p-4">
-                            <div class="row align-items-center">
-                                <div class="col-6">
-                                    <h4 class="mb-4">Manage Your DataPins</h4>
-                                </div>
-                                <div class="col-6 d-flex justify-content-end">
-                                    <button type="button" class="btn btn-primary btn-sm">Generate DataPin</button>
+        <main class="container mt-4 mb-5">
+            <div class="row g-4">
+                <aside class="col-lg-3">
+                    @include('account.partials.admin-navigation', ['active' => 'datapin'])
+                </aside>
+
+                <section class="col-lg-9">
+                    <div class="datapin-hero shadow-md rounded p-4 p-md-5 mb-4">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="datapin-mark"><i class="fas fa-ticket" aria-hidden="true"></i></span>
+                                <div>
+                                    <h1 class="h2 mb-1">DataPins</h1>
+                                    <p class="text-muted mb-0">Gift data with a shareable, one-time code.</p>
                                 </div>
                             </div>
-                    
-                            <!-- Table showing a few recently used DataPins -->
-                            <div class="table-responsive mt-4">
-                                <table class="table table-hover">
-                                    <thead class="table-light">
-                                        <tr class="text-muted">
-                                            <th>#</th>
-                                            <th>PIN</th>
-                                            <th>Data Size</th>
-                                            <th>Used By (Phone Number)</th>
-                                            <th>Status</th>
-                                            <th>Redeemed On</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td>1</td>
-                                            <td>1234-5678-9012</td>
-                                            <td>1GB</td>
-                                            <td>+2348012345678</td>
-                                            <td><span class="badge bg-danger">Used</span></td>
-                                            <td>2025-02-12 10:30 AM</td>
-                                        </tr>
-                                        <tr>
-                                            <td>2</td>
-                                            <td>2345-6789-0123</td>
-                                            <td>500MB</td>
-                                            <td>+2348098765432</td>
-                                            <td><span class="badge bg-danger">Used</span></td>
-                                            <td>2025-02-10 5:45 PM</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                    
-                            <!-- Navigation Tabs -->
-                            <ul class="nav nav-tabs mt-4" id="datapinTabs">
-                                <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#myPins">Unused Pins</a></li>
-                                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#redeem">Used Pins</a></li>
-                            </ul>
-                    
-                            <div class="tab-content mt-3">
-                                <!-- Unused Pins Section -->
-                                <div class="tab-pane fade show active" id="myPins">
-                                    <div class="table-responsive">
-                                        <table class="table table-hover">
-                                            <thead class="table-light">
-                                                <tr>
-                                                    <th>#</th>
-                                                    <th>PIN</th>
-                                                    <th>Data Size</th>
-                                                    <th>Expiration</th>
-                                                    <th>Status</th>
-                                                    <th class="text-center">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td>1</td>
-                                                    <td>3456-7890-1234</td>
-                                                    <td>2GB</td>
-                                                    <td>2025-03-10</td>
-                                                    <td><span class="badge bg-success">Unused</span></td>
-                                                    <td class="text-center">
-                                                        <div class="btn-group">
-                                                            <button class="btn btn-sm btn-outline-primary">
-                                                                <i class="fas fa-copy"></i>
-                                                            </button>
-                                                            <button class="btn btn-sm btn-outline-danger">
-                                                                <i class="fa fa-trash" aria-hidden="true"></i>
-                                                            </button>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                    
-                                <!-- Used Pins Section -->
-                                <div class="tab-pane fade" id="redeem">
-                                    <div class="table-responsive mt-4">
-                                        <table class="table table-hover">
-                                            <thead class="table-light">
-                                                <tr class="text-muted">
-                                                    <th>#</th>
-                                                    <th>PIN</th>
-                                                    <th>Data Size</th>
-                                                    <th>Used By (Phone Number)</th>
-                                                    <th>Status</th>
-                                                    <th>Redeemed On</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td>1</td>
-                                                    <td>1234-5678-9012</td>
-                                                    <td>1GB</td>
-                                                    <td>+2348012345678</td>
-                                                    <td><span class="badge bg-danger">Used</span></td>
-                                                    <td>2025-02-12 10:30 AM</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>2</td>
-                                                    <td>2345-6789-0123</td>
-                                                    <td>500MB</td>
-                                                    <td>+2348098765432</td>
-                                                    <td><span class="badge bg-danger">Used</span></td>
-                                                    <td>2025-02-10 5:45 PM</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                    
+                            <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#purchaseModal">
+                                <i class="fas fa-plus me-1" aria-hidden="true"></i>Buy a DataPin
+                            </button>
                         </div>
                     </div>
-                    <div class="container mt-5">
-                        <div class="row justify-content-center">
-                            <div class="col-lg-6">
-                                <div class="card shadow-sm">
-                                    <div class="card-header bg-primary text-white text-center">
-                                        <h4>Generate DataPin</h4>
+
+                    @if (session('status'))
+                        <div class="alert alert-success">{{ session('status') }}</div>
+                    @endif
+                    @if (session('error'))
+                        <div class="alert alert-danger">{{ session('error') }}</div>
+                    @endif
+
+                    {{-- Newly generated codes: shown once, straight after purchase --}}
+                    @if (session('generated_pins'))
+                        <div class="alert alert-warning">
+                            <div class="d-flex gap-3">
+                                <i class="fas fa-triangle-exclamation mt-1" aria-hidden="true"></i>
+                                <div class="flex-grow-1">
+                                    <strong>Copy or share your PIN now</strong>
+                                    <p class="small mb-2">These codes are shown only once and cannot be viewed again after leaving this page.</p>
+                                    <div class="d-flex flex-column gap-2">
+                                    @foreach (session('generated_pins') as $generated)
+                                        <div class="generated-code-card bg-white p-2 d-flex flex-wrap align-items-center gap-2">
+                                            <code class="gift-code fs-5 me-auto">{{ $generated['code'] }}</code>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary js-copy-pin"
+                                                data-code="{{ $generated['code'] }}">
+                                                <i class="fas fa-copy" aria-hidden="true"></i> Copy
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary js-share-pin"
+                                                data-code="{{ $generated['code'] }}">
+                                                <i class="fas fa-share-alt" aria-hidden="true"></i> Share
+                                            </button>
+                                        </div>
+                                    @endforeach
                                     </div>
-                                    <div class="card-body">
-                                        <form id="generatePinForm">
-                                            <!-- Pin Option -->
-                                            <div class="mb-3">
-                                                <label class="form-label">Enter Your Unique Pin (Optional)</label>
-                                                <div class="input-group">
-                                                    <input type="text" class="form-control" id="customPin" placeholder="Enter unique PIN">
-                                                    <button class="btn btn-outline-secondary" type="button" id="generateRandomPin">
-                                                        <i class="fas fa-random"></i> Auto Generate
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    <div class="datapin-summary bg-white shadow-md rounded p-3 mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="datapin-mark datapin-mark-light"><i class="fas fa-ticket-simple" aria-hidden="true"></i></span>
+                            <div>
+                                <div class="small text-muted">Your DataPins</div>
+                                <div class="h5 mb-0">{{ number_format($pins->total()) }} saved</div>
+                            </div>
+                            <small class="text-muted ms-auto d-none d-sm-block">Select a PIN ending to view its details.</small>
+                        </div>
+                    </div>
+
+                    <div class="bg-white shadow-md rounded p-3 p-md-4">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle datapin-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Plan</th>
+                                        <th>PIN ending</th>
+                                        <th>People</th>
+                                        <th>Redemptions</th>
+                                        <th>Expires</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse ($pins as $pin)
+                                        @php
+                                            $statusColors = [
+                                                'unused' => 'success',
+                                                'processing' => 'warning text-dark',
+                                                'redeemed' => 'secondary',
+                                                'failed' => 'danger',
+                                            ];
+                                            $statusColor = $statusColors[strtolower((string) $pin->status)] ?? 'dark';
+                                        @endphp
+                                        <tr>
+                                            <td class="fw-semibold">{{ $pin->datasize ?: "—" }}</td>
+                                            <td><a href="{{ route('account.datapin.show', $pin->id) }}" class="datapin-code-link text-decoration-none">&bull;&bull;&bull;&bull; {{ $pin->code_suffix }}</a></td>
+                                            <td>{{ $pin->max_redemptions }}</td>
+                                            <td class="text-nowrap">{{ $pin->redemption_count }} <span class="text-muted">/ {{ $pin->max_redemptions }}</span></td>
+                                            <td class="text-nowrap">{{ $pin->expires_at?->format('M d, Y H:i') ?: '—' }}</td>
+                                            <td><span class="badge bg-{{ $statusColor }}">{{ ucfirst((string) $pin->status) }}</span></td>
+                                            <td class="datapin-actions">
+                                                @if ($pin->encrypted_code)
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ \Illuminate\Support\Facades\Crypt::decryptString($pin->encrypted_code) }}')" title="Copy PIN" aria-label="Copy PIN">
+                                                        <i class="fas fa-copy" aria-hidden="true"></i>
                                                     </button>
-                                                </div>
-                                            </div>
-                    
-                                            <!-- Data Size Selection -->
-                                            <div class="mb-3">
-                                                <label class="form-label">Select Data Size</label>
-                                                <select class="form-select" id="dataSize">
-                                                    <option value="500MB">500MB</option>
-                                                    <option value="1GB">1GB</option>
-                                                    <option value="2GB">2GB</option>
-                                                    <option value="5GB">5GB</option>
-                                                </select>
-                                            </div>
-                    
-                                            <!-- Pin Usage Type -->
-                                            <div class="mb-3">
-                                                <label class="form-label">Usage Type</label>
-                                                <select class="form-select" id="usageType">
-                                                    <option value="single">Single Use</option>
-                                                    <option value="multiple">Multiple Users</option>
-                                                </select>
-                                            </div>
-                    
-                                            <!-- Number of Pins to Generate -->
-                                            <div class="mb-3">
-                                                <label class="form-label">How Many Pins?</label>
-                                                <input type="number" class="form-control" id="pinCount" min="1" value="1">
-                                            </div>
-                    
-                                            <!-- Expiration Date -->
-                                            <div class="mb-3">
-                                                <label class="form-label">Expiration Date</label>
-                                                <input type="date" class="form-control" id="expirationDate">
-                                            </div>
-                    
-                                            <!-- Submit Button -->
-                                            <div class="d-grid">
-                                                <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Generate DataPin</button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                    
-                                <!-- Generated Pins Display -->
-                                <div class="mt-4" id="generatedPins" style="display: none;">
-                                    <h5>Generated DataPins</h5>
-                                    <ul class="list-group" id="pinList"></ul>
-                                </div>
-                            </div>
+                                                @endif
+                                                @if ($pin->status === 'unused' && $pin->redemption_count === 0)
+                                                    <form method="POST" action="{{ route('account.datapin.destroy', $pin->id) }}" class="d-inline" onsubmit="return confirm('Delete this DataPin?')">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger ms-1" title="Delete DataPin" aria-label="Delete DataPin"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                                                    </form>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="7" class="text-center text-muted py-5">
+                                                <i class="fas fa-ticket-simple fa-2x d-block mb-3" aria-hidden="true"></i>
+                                                <span class="fw-semibold d-block text-dark">No DataPins yet</span>
+                                                Buy a DataPin to create a shareable data voucher.
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
                         </div>
+
+                        {{ $pins->links() }}
                     </div>
-                </div>
+                </section>
+            </div>
+        </main>
+
+        @include('account.partials.footer')
+    </div>
+
+    <!-- ======================================= -->
+    <!--            MODAL: BUY DATAPIN           -->
+    <!-- ======================================= -->
+    <div class="modal fade" id="purchaseModal" tabindex="-1" aria-labelledby="purchaseModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form method="POST" action="{{ route('account.datapin.purchase') }}" id="purchase-form">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="purchaseModalLabel">Buy DataPin</h5>
+                        <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        @if ($errors->any())
+                            <div class="alert alert-danger">
+                                <ul class="mb-0 ps-3">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        <div class="mb-3">
+                            <label class="form-label" for="datasize">Data size</label>
+                            <select class="form-select @error('datasize') is-invalid @enderror" id="datasize"
+                                name="datasize" required @disabled($datasizes->isEmpty())>
+                                <option value="">{{ $datasizes->isEmpty() ? 'No plans available right now' : 'Choose a size' }}</option>
+                                @foreach ($datasizes as $size)
+                                    <option value="{{ $size }}" @selected(old('datasize') === $size)>{{ $size }}</option>
+                                @endforeach
+                            </select>
+                            <div class="form-text">The system picks the best available price across networks for this size.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="max_redemptions">Number of PINs (people who can use this pin)</label>
+                            <input class="form-control @error('max_redemptions') is-invalid @enderror" type="number" min="1" max="100"
+                                value="{{ old('max_redemptions', 1) }}" id="max_redemptions" name="max_redemptions" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="expires_at">Expiry date</label>
+                            <input class="form-control @error('expires_at') is-invalid @enderror" type="datetime-local"
+                                value="{{ old('expires_at') }}" id="expires_at" name="expires_at" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="prefix">Code prefix (optional)</label>
+                            <input class="form-control @error('prefix') is-invalid @enderror" type="text" maxlength="6"
+                                value="{{ old('prefix') }}" id="prefix" name="prefix" placeholder="e.g. GIFT">
+                            <div class="form-text">Letters/numbers only, up to 6 characters.</div>
+                        </div>
+
+                        <p class="small text-muted mb-0">Each code can be redeemed once. The same phone number cannot redeem a pin twice. The wallet is charged at creation based on the highest network price for the selected size.</p>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                        <button class="btn btn-primary" type="submit" id="purchase-submit" @disabled($plans->isEmpty())>Buy and generate</button>
+                    </div>
+                </form>
             </div>
         </div>
-        <!-- Content end -->
-
-        <!-- Footer
-  ============================================= -->
-        <footer id="footer">
-            <div class="container">
-                <div class="footer-copyright">
-                  <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
-                </div>
-              </div>
-        </footer>
-        <!-- Footer end -->
-
     </div>
-    <!-- Document Wrapper end -->
 
-    <!-- Back to Top
-============================================= -->
     <a id="back-to-top" data-bs-toggle="tooltip" title="Back to Top" href="javascript:void(0)"><i
             class="fa fa-chevron-up"></i></a>
 
     <!-- Script -->
-    <script src="{{URL('vendor/jquery/jquery.min.js')}}"></script>
-    <script src="{{URL('vendor/bootstrap/js/bootstrap.bundle.min.js')}}"></script>
-    <script src="{{URL('vendor/owl.carousel/owl.carousel.min.js')}}"></script>
-    <script src="{{URL('vendor/daterangepicker/moment.min.js')}}"></script>
-    <script src="{{URL('vendor/daterangepicker/daterangepicker.js')}}"></script>
+    <script src="{{ URL('vendor/jquery/jquery.min.js') }}"></script>
+    <script src="{{ URL('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ URL('vendor/owl.carousel/owl.carousel.min.js') }}"></script>
+    <script src="{{ URL('js/theme.js') }}"></script>
     <script>
-        $(function () {
-            'use strict';
-            // Birth Date
-            $('#birthDate').daterangepicker({
-                singleDatePicker: true,
-                "showDropdowns": true,
-                autoUpdateInput: false,
-                maxDate: moment().add(0, 'days'),
-            }, function (chosen_date) {
-                $('#birthDate').val(chosen_date.format('MM-DD-YYYY'));
+        (function () {
+            var redeemUrl = @json(route('datapin'));
+
+            // ---- Copy / share generated codes ----
+            function flash(btn, label) {
+                var original = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> ' + label;
+                setTimeout(function () { btn.innerHTML = original; }, 1800);
+            }
+
+            function copyText(text, onDone) {
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(onDone).catch(function () {
+                        window.prompt('Copy this text:', text);
+                    });
+                } else {
+                    window.prompt('Copy this text:', text);
+                }
+            }
+
+            document.addEventListener('click', function (e) {
+                var copyBtn = e.target.closest('.js-copy-pin');
+                if (copyBtn) {
+                    copyText(copyBtn.dataset.code, function () { flash(copyBtn, 'Copied'); });
+                    return;
+                }
+
+                var shareBtn = e.target.closest('.js-share-pin');
+                if (shareBtn) {
+                    var text = 'You\u2019ve received a Tellar DataPin: ' + shareBtn.dataset.code +
+                        '. Redeem it at ' + redeemUrl;
+                    if (navigator.share) {
+                        navigator.share({ title: 'Tellar DataPin gift', text: text }).catch(function () {});
+                    } else {
+                        copyText(text, function () { flash(shareBtn, 'Message copied'); });
+                    }
+                }
             });
-        });
+
+            // ---- Live total in the purchase popup ----
+            var plan = document.getElementById('dataprice_id');
+
+            // ---- Prevent double charges: disable the button once the purchase is sent ----
+            var form = document.getElementById('purchase-form');
+            var submitBtn = document.getElementById('purchase-submit');
+            form.addEventListener('submit', function (e) {
+                if (form.dataset.submitting === '1') {
+                    e.preventDefault();
+                    return;
+                }
+                form.dataset.submitting = '1';
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Processing...';
+            });
+
+            // Back button can restore the page with the button still disabled.
+            window.addEventListener('pageshow', function (e) {
+                if (!e.persisted) return;
+                form.dataset.submitting = '0';
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Buy and generate';
+            });
+
+            // ---- Re-open the popup if the purchase failed validation ----
+            @if ($errors->any())
+                new bootstrap.Modal(document.getElementById('purchaseModal')).show();
+            @endif
+        })();
     </script>
-    <script src="{{URL('js/theme.js')}}"></script>
 </body>
 
 </html>

@@ -12,11 +12,11 @@ class tatumController extends Controller
 {
     // public function getTatumWalletData($endpoint)
     // {
-    //     $url = env('TATUM_URL') . $endpoint;
+    //     $url = config('services.tatum.url') . $endpoint;
 
     //     try {
     //         $response = Http::withHeaders([
-    //             'x-api-key' => env('TATUM_API_KEY'),
+    //             'x-api-key' => config('services.tatum.api_key'),
     //             'Accept' => 'application/json',
     //         ])->get($url);
 
@@ -68,12 +68,12 @@ class tatumController extends Controller
     // public function BTCAccount($endpoint, $xpup, $currency)
     // public function BTCAccount($currency, $xpub, $user)
     // {
-    //     $url = env('TATUM_URL') . '/ledger/account';
+    //     $url = config('services.tatum.url') . '/ledger/account';
 
     //     $client = new Client();
     //     $response = $client->post($url, [
     //         'headers' => [
-    //             'x-api-key' => env('TATUM_API_KEY'),
+    //             'x-api-key' => config('services.tatum.api_key'),
     //             'Content-Type' => 'application/json',
     //         ],
     //         'json' => [
@@ -93,12 +93,12 @@ class tatumController extends Controller
     // }
     // public function BTCAdmin()
     // {
-    //     $url = env('TATUM_URL') . '/ledger/account';
+    //     $url = config('services.tatum.url') . '/ledger/account';
 
     //     $client = new Client();
     //     $response = $client->post($url, [
     //         'headers' => [
-    //             'x-api-key' => env('TATUM_API_KEY'),
+    //             'x-api-key' => config('services.tatum.api_key'),
     //             'Content-Type' => 'application/json',
     //         ],
     //         'json' => [
@@ -149,12 +149,12 @@ class tatumController extends Controller
 
     // public function createWallet()
     // {
-    //     $url = env('TATUM_URL') . "/bitcoin/wallet";
+    //     $url = config('services.tatum.url') . "/bitcoin/wallet";
 
     //     $client = new Client();
     //     $response = $client->get($url, [
     //         'headers' => [
-    //             'x-api-key' => env('TATUM_API_KEY'),
+    //             'x-api-key' => config('services.tatum.api_key'),
     //             'Content-Type' => 'application/json',
     //         ]
     //     ]);
@@ -167,12 +167,12 @@ class tatumController extends Controller
     // public function generateDepositAddress()
     // {
     //     $accountId = '6665495ca2f60ae74043028a';
-    //     $url = env('TATUM_URL') . "/offchain/account/{$accountId}/address";
+    //     $url = config('services.tatum.url') . "/offchain/account/{$accountId}/address";
 
     //     $client = new Client();
     //     $response = $client->post($url, [
     //         'headers' => [
-    //             'x-api-key' => env('TATUM_API_KEY'),
+    //             'x-api-key' => config('services.tatum.api_key'),
     //             'Content-Type' => 'application/json',
     //         ]
     //     ]);
@@ -186,7 +186,7 @@ class tatumController extends Controller
     // {
     //     $amount = 0.0001951;
     //     $currency = 'BTC';
-    //     $url = env('EXCHANGE_RATE_URL') . "/" . env('EXCHANGE_RATE_API_KEY') . "/latest/" . $currency;
+    //     $url = config('services.exchange_rate.url') . "/" . config('services.exchange_rate.key') . "/latest/" . $currency;
 
     //     $client = new Client();
     //     $response = $client->get($url);
@@ -253,12 +253,12 @@ class tatumController extends Controller
 
     // public function createWebhook()
     // {
-    //     $url = env('TATUM_URL') . '/subscription';
+    //     $url = config('services.tatum.url') . '/subscription';
 
     //     $client = new Client();
     //     $response = $client->post($url, [
     //         'headers' => [
-    //             'x-api-key' => env('TATUM_API_KEY'),
+    //             'x-api-key' => config('services.tatum.api_key'),
     //             'Content-Type' => 'application/json',
     //         ],
     //         'json' => [
@@ -275,12 +275,12 @@ class tatumController extends Controller
 
     // public function generatePrivateKey()
     // {
-    //     $url = env('TATUM_URL') . '/bitcoin/wallet/priv';
+    //     $url = config('services.tatum.url') . '/bitcoin/wallet/priv';
 
     //     $client = new Client();
     //     $response = $client->post($url, [
     //         'headers' => [
-    //             'x-api-key' => env('TATUM_API_KEY'),
+    //             'x-api-key' => config('services.tatum.api_key'),
     //             'Content-Type' => 'application/json',
     //         ],
     //         'json' => [
@@ -296,12 +296,12 @@ class tatumController extends Controller
 
     // public function sendTestnetAsset()
     // {
-    //     $url = env('TATUM_URL') . "/bitcoin/transaction";
+    //     $url = config('services.tatum.url') . "/bitcoin/transaction";
 
     //     $client = new Client();
     //     $response = $client->post($url, [
     //         'headers' => [
-    //             'x-api-key' => env('TATUM_API_KEY'),
+    //             'x-api-key' => config('services.tatum.api_key'),
     //             'Content-Type' => 'application/json',
     //         ],
     //         'json' => [
@@ -317,7 +317,7 @@ class tatumController extends Controller
     // public function sendTestnetAsset()
     // {
     //     // Set the API URL
-    //     $url = env('TATUM_URL') . "/bitcoin/transaction";
+    //     $url = config('services.tatum.url') . "/bitcoin/transaction";
 
     //     // Create a new Guzzle HTTP client
     //     $client = new Client();
@@ -343,7 +343,7 @@ class tatumController extends Controller
     //         'headers' => [
     //             'accept' => 'application/json',
     //             'content-type' => 'application/json',
-    //             'x-api-key' => env('TATUM_API_KEY'),
+    //             'x-api-key' => config('services.tatum.api_key'),
     //         ],
     //         'json' => $payload
     //     ]);

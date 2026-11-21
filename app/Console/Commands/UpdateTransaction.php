@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use App\Models\Dataprice;
 use App\Models\ThirdWallet;
+use App\Models\Wallet;
+use App\Services\OperationalEventRecorder;
 use App\Services\WhatsAppService;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use App\Mail\Mailer;
@@ -66,13 +68,13 @@ class UpdateTransaction extends Command
 
         $type = ['MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up'];
 
-        $transactions = Transaction::select('id', 'status', 'reference', 'user_id', 'type', 'amount', 'failed_count')
+        $transactions = Transaction::select('id', 'status', 'reference', 'user_id', 'type', 'amount', 'failed_count', 'updated_at', 'processing_notified_at')
             ->whereIn('type', $type)
             ->where('status', 'Processing')
             ->get();
 
-        $token = env('MOBILENIG_API_KEY');
-        $url = env('MOBILENIG_API_KEY_URL') . 'services/query';
+        $token = config('services.mobilenig.secret_key');
+        $url = rtrim(config('services.mobilenig.base_url'), '/') . '/services/query';
         $authorization = "Bearer " . $token;
         $content_type = "application/json";
 
@@ -84,57 +86,98 @@ class UpdateTransaction extends Command
                 $response = Http::withHeaders([
                     'Authorization' => $authorization,
                     'Content-Type' => $content_type
-                ])->withoutVerifying()->get($url, $data);
+                ])->get($url, $data);
+                $response->throw();
 
                 $check = $response->json();
+                if (!is_array($check)) {
+                    Log::warning('Invalid provider status response for transaction', ['transaction_id' => $transaction->id]);
+                    continue;
+                }
 
                 $user = User::with('wallet')->find($transaction->user_id);
 
                 if (isset($check['details']['status'])) {
-                    $transaction->update(['status' => $check['details']['status']]);
-
-                    if ($check['message'] == 'failure' && $check['details']['status'] == 'Cancelled') {
+                    if (strcasecmp((string) ($check['message'] ?? ''), 'failure') === 0
+                        && strcasecmp((string) $check['details']['status'], 'Cancelled') === 0) {
                         $this->handleFailedTransaction($transaction, $user);
-                    } elseif ($check['message'] == 'success' && $check['details']['status'] == 'Processing' && Carbon::parse($transaction->updated_at)->addMinutes(10)->isPast()) {
-                        $this->notifyProcessingTransaction($transaction, $user);
+                    } else {
+                        $providerStatus = (string) $check['details']['status'];
+                        if (strcasecmp((string) $transaction->status, $providerStatus) !== 0) {
+                            $transaction->update(['status' => $providerStatus]);
+                        }
+
+                        if ($check['message'] == 'success'
+                            && strcasecmp($providerStatus, 'Processing') === 0
+                            && !$transaction->processing_notified_at
+                            && $transaction->updated_at
+                            && Carbon::parse($transaction->updated_at)->addMinutes(10)->isPast()) {
+                            $this->notifyProcessingTransaction($transaction, $user);
+                            $transaction->update(['processing_notified_at' => now()]);
+                        }
                     }
                 } else {
                     Log::warning('No status found in API response for Transaction ID ' . $transaction->id);
                 }
-            } catch (\Exception $e) {
-                Log::error('Error processing transaction ID ' . $transaction->id . ': ' . $e->getMessage());
+            } catch (\Throwable $e) {
+                Log::error('Error processing transaction status', [
+                    'transaction_id' => $transaction->id,
+                    'exception' => $e::class,
+                ]);
             }
         }
     }
 
     private function handleFailedTransaction($transaction, $user)
     {
-        if ($user && $user->wallet && $transaction->failed_count != 1) {
-            $user->wallet->increment('current_balance', $transaction->amount);
-            $transaction->update(['failed_count' => 1]);
+        if (!$user) {
+            Log::alert('Failed Transaction: User not found for Transaction ID ' . $transaction->reference);
+            return;
+        }
 
-            $trans = [
+        $refund = DB::transaction(function () use ($transaction, $user) {
+            $lockedTransaction = Transaction::whereKey($transaction->id)->lockForUpdate()->first();
+            if (!$lockedTransaction || (int) $lockedTransaction->failed_count === 1) {
+                return null;
+            }
+
+            $wallet = Wallet::where('user_id', $user->id)->lockForUpdate()->first();
+            if (!$wallet) {
+                return null;
+            }
+
+            $wallet->increment('current_balance', $lockedTransaction->amount);
+            $lockedTransaction->update([
+                'status' => 'Cancelled',
+                'failed_count' => 1,
+            ]);
+
+            $ledgerEntry = Transaction::create([
                 'user_id' => $user->id,
                 'order_id' => Str::random(10),
                 'email' => $user->email,
                 'status' => 'success',
-                'amount' => $transaction->amount,
+                'amount' => $lockedTransaction->amount,
                 'type' => 'Failed Transaction',
                 'reference' => Str::random(10),
                 'customer' => $user->number,
                 'paid_at' => now(),
-            ];
+            ]);
 
-            $mailData = [
-                'amount' => $transaction->amount,
-                'type' => $transaction->type,
-                'reference' => $trans['reference'],
+            return [
+                'amount' => $lockedTransaction->amount,
+                'type' => $lockedTransaction->type,
+                'reference' => $ledgerEntry->reference,
             ];
+        });
 
-            Transaction::create($trans);
-            $this->notifyUser($user, $mailData);
-        } elseif (!$user) {
-            Log::alert('Failed Transaction: User not found for Transaction ID ' . $transaction->reference);
+        if ($refund) {
+            app(OperationalEventRecorder::class)->record('transaction.automatic_refund', 'A wallet refund was issued after the provider confirmed a cancelled transaction.', [
+                'transaction_id' => $transaction->id,
+                'reference' => $transaction->reference,
+                'amount' => $refund['amount'],
+            ], 'info', $user->id);
+            $this->notifyUser($user, $refund);
         }
     }
 

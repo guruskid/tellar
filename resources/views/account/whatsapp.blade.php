@@ -23,6 +23,15 @@
   crossorigin="anonymous" referrerpolicy="no-referrer" />
 <link rel="stylesheet" type="text/css" href="{{URL('vendor/owl.carousel/assets/owl.carousel.min.css')}}" />
 <link rel="stylesheet" type="text/css" href="{{ URL('css/stylesheet.css') }}" />
+<style>
+  .whatsapp-hero { background: linear-gradient(120deg, #102b55, #2254a2); color: #fff; }
+  .whatsapp-hero h1 { color: #fff !important; }
+  .whatsapp-hero .text-muted { color: rgba(255,255,255,.76) !important; }
+  .whatsapp-mark { width: 3rem; height: 3rem; display: inline-flex; align-items: center; justify-content: center; border-radius: .75rem; background: rgba(255,255,255,.14); color: #fff; }
+  .whatsapp-card { border: 1px solid #e6ebf2; }
+  .whatsapp-step { width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 2rem; border-radius: 50%; background: #eaf3fc; color: #2469a8; font-weight: 600; }
+  .whatsapp-number-input { min-height: 48px; }
+</style>
 </head>
 
 <body>
@@ -64,16 +73,7 @@
 
             <!-- Primary Navigation
         ============================================= -->
-        <nav class="primary-menu navbar navbar-expand-lg">
-            <div id="header-nav" class="collapse navbar-collapse">
-              <ul class="navbar-nav">
-                <li><a href="{{URL('/')}}">Home</a></li>
-                <li><a href="{{URL('/datadial')}}">DataDial</a></li>
-                <li ><a href="{{URL('/status')}}">Status</a></li>
-                <li><a href="{{URL('/support')}}">Support</a></li>
-              </ul>
-            </div>
-          </nav>
+        @include('partials.public-navigation')
             <!-- Primary Navigation end -->
 
             <!-- Collapse Button
@@ -113,8 +113,21 @@
     <div id="content">
       <div class="container pt-5 pb-4">
         <div class="row">
-          <div class="col-md-9 col-lg-7 col-xl-6 mx-auto">
-            <div class="bg-white shadow-md rounded p-3 pt-sm-4 pb-sm-5 px-sm-5">
+          <aside class="col-lg-3 mb-4">
+            @include('account.partials.admin-navigation', ['active' => 'whatsapp'])
+          </aside>
+          <div class="col-lg-9">
+            <div class="whatsapp-hero shadow-md rounded p-4 p-md-5 mb-4">
+              <div class="d-flex align-items-center gap-3">
+                <span class="whatsapp-mark"><i class="fab fa-whatsapp fa-lg" aria-hidden="true"></i></span>
+                <div>
+                  <h1 class="h2 mb-1">WhatsApp</h1>
+                  <p class="text-muted mb-0">Connect a number to manage your Tellar account through chat.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="whatsapp-card bg-white shadow-md rounded p-4 p-md-5">
               @if (Session::has('success'))
                   <div class="alert alert-success">
                     {{ Session::get('success') }}
@@ -132,16 +145,37 @@
                     {{ Session::get('message') }}
                   </div>
               @endif
-              {{-- <p class="text-4 fw-300 text-muted text-center mb-4">Is the number registered to your account WhatsApp-enabled?</p> --}}
-              <p class="text-4 fw-300 text-muted text-center mb-4">Enter a WhatsApp-enabled number: example 08000009098</p>
+
+              @if (Auth::user()->is_whatsapp_verified && Auth::user()->whatsappNumber)
+                <div class="alert alert-success d-flex align-items-start gap-2">
+                  <i class="fas fa-circle-check mt-1" aria-hidden="true"></i>
+                  <div>
+                    <strong>WhatsApp is connected</strong>
+                    <div class="small">Verified number: {{ Auth::user()->whatsappNumber }}</div>
+                  </div>
+                </div>
+                <h2 class="h5 mb-1">Change your WhatsApp number</h2>
+                <p class="text-muted mb-4">Enter a new WhatsApp-enabled number. We’ll send an OTP to verify it before updating your account.</p>
+              @else
+                <h2 class="h5 mb-1">Connect your number</h2>
+                <p class="text-muted mb-4">Enter a WhatsApp-enabled number. We’ll send a one-time password to verify ownership.</p>
+              @endif
+
+              <div class="d-flex flex-column gap-3 mb-4">
+                <div class="d-flex align-items-center gap-2"><span class="whatsapp-step">1</span><span class="small">Enter your WhatsApp number</span></div>
+                <div class="d-flex align-items-center gap-2"><span class="whatsapp-step">2</span><span class="small">Verify the six-digit code sent to WhatsApp</span></div>
+              </div>
+
               <form action="{{Route('whatsappcheck')}}" method="post">
                 @csrf
                 <div class="mb-3">
-                  <input type="text" class="text-center form-control @error('number') is-invalid @enderror" name="number" placeholder="080xxxxxxxx" value="{{ old('number')}}">
-                  <span class="text-danger">{{ $errors->first('number')}}</span>
+                  <label class="form-label fw-semibold" for="whatsapp-number">WhatsApp number</label>
+                  <input id="whatsapp-number" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" pattern="[0-9]{11}" title="Enter an 11-digit number" class="whatsapp-number-input form-control @error('number') is-invalid @enderror" name="number" placeholder="08012345678" value="{{ old('number') }}" required>
+                  @error('number')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                  <div class="form-text">Use the 11-digit local number, including the leading 0.</div>
                 </div>
-                <div class="d-grid my-4">
-                  <button class="btn btn-primary" type="submit">OTP (One-Time Password)</button>
+                <div class="d-grid d-sm-flex justify-content-sm-end mt-4">
+                  <button class="btn btn-primary px-4" type="submit"><i class="fas fa-paper-plane me-1" aria-hidden="true"></i>Send verification code</button>
                 </div>
               </form>
             </div>
@@ -153,13 +187,7 @@
 
     <!-- Footer
   ============================================= -->
-    <footer id="footer">
-      <div class="container">
-        <div class="footer-copyright">
-          <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
-        </div>
-      </div>
-    </footer>
+    @include('account.partials.footer')
     <!-- Footer end -->
 
   </div>

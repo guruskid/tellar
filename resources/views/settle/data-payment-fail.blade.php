@@ -61,16 +61,7 @@
 
                         <!-- Primary Navigation
         ============================================= -->
-                        <nav class="primary-menu navbar navbar-expand-lg">
-                            <div id="header-nav" class="collapse navbar-collapse">
-                                <ul class="navbar-nav">
-                                    <li class="active"><a href="{{URL('/')}}">Home</a></li>
-                                    <li><a href="{{URL('/datadial')}}">DataDial</a></li>
-                                    <li><a href="{{URL('/status')}}">Status</a></li>
-                                    <li><a href="{{URL('/support')}}">Support</a></li>
-                                </ul>
-                            </div>
-                        </nav>
+                        @include('partials.public-navigation')
                         <!-- Primary Navigation end -->
 
                         <!-- Collapse Button
@@ -125,7 +116,7 @@
                             <hr>
                             <div class="row">
                                 <div class="col-sm text-muted">Date</div>
-                                <div class="col-sm text-sm-end fw-600">{{ \Carbon\Carbon::parse($data['details']['trans_id'])->diffForHumans() }}</div>
+                                <div class="col-sm text-sm-end fw-600">{{ now()->format('M d, Y H:i') }}</div>
                             </div>
                             <hr>
                             <div class="row">

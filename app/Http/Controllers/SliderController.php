@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\Encoders\JpegEncoder;
+use Illuminate\Support\Str;
 
 class SliderController extends Controller
 {
@@ -25,14 +26,14 @@ class SliderController extends Controller
     public function onboard(Request $request)
     {
         $request->validate([
-            'subtitle' => 'required|string',
-            'title' => 'required|string',
-            'description' => 'required|string',
-            'image' => 'required|image',
+            'subtitle' => 'required|string|max:150',
+            'title' => 'required|string|max:150',
+            'description' => 'required|string|max:2000',
+            'image' => 'required|image|max:5120',
         ]);
 
         $image = $request->file('image');
-        $filename = 'onboarding_' . now()->format('Ymd_His') . '.jpg';
+        $filename = 'onboarding_' . Str::uuid() . '.jpg';
         $path = 'sliders/' . $filename;
 
         // Compress and save image without changing dimensions
@@ -58,12 +59,12 @@ class SliderController extends Controller
     public function app(Request $request)
     {
         $request->validate([
-            'image' => 'required|image',
+            'image' => 'required|image|max:5120',
         ]);
 
         // Get the uploaded file
         $image = $request->file('image');
-        $filename = 'app_' . now()->format('Ymd_His') . '.jpg';
+        $filename = 'app_' . Str::uuid() . '.jpg';
         $path = 'sliders/' . $filename;
 
         // Compress and save image without changing dimensions
@@ -72,8 +73,6 @@ class SliderController extends Controller
 
         // Store in public disk
         Storage::disk('public')->put($path, $img);
-        $path = $image->storeAs('sliders', $filename, 'public');
-
         // Save to database
         Slider::create([
             'image' => $path,
@@ -89,12 +88,12 @@ class SliderController extends Controller
     public function web(Request $request)
     {
         $request->validate([
-            'image' => 'required|image',
-            'section' => 'required|string',
+            'image' => 'required|image|max:5120',
+            'section' => 'required|in:airtime,data,electricity',
         ]);
 
         $image = $request->file('image');
-        $filename = 'web_' . now()->format('Ymd_His') . '.jpg';
+        $filename = 'web_' . Str::uuid() . '.jpg';
         $path = 'sliders/' . $filename;
 
         // Make and compress the image without changing dimensions

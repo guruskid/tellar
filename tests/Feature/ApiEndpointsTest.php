@@ -1,0 +1,675 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Airtimeprice;
+use App\Models\DataPin;
+use App\Models\Dataprice;
+use App\Models\Electricity;
+use App\Models\PriceAlert;
+use App\Models\PromoCode;
+use App\Models\Team;
+use App\Models\TeamMember;
+use App\Models\Transaction;
+use App\Models\User;
+use App\Models\Wallet;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+class ApiEndpointsTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    public function test_payment_verification_returns_success_for_a_settled_transaction(): void
+    {
+        Transaction::create([
+            'user_id' => 0,
+            'order_id' => 'VERIFY-ORDER',
+            'email' => 'guest@example.com',
+            'status' => 'successful',
+            'amount' => 500,
+            'type' => 'MTN Airtime Top Up',
+            'reference' => 'PAY-VERIFY-1',
+            'customer' => '08031234567',
+            'paid_at' => now(),
+        ]);
+
+        Http::fake([
+            '*' => Http::response(['data' => ['status' => 'success']], 200),
+        ]);
+
+        $this->postJson('/api/payments/verify', ['reference' => 'PAY-VERIFY-1'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'success')
+            ->assertJsonPath('data.transaction.order_id', 'VERIFY-ORDER');
+    }
+
+    public function test_payment_verification_rejects_failed_payments(): void
+    {
+        Http::fake([
+            '*' => Http::response(['data' => ['status' => 'failed']], 200),
+        ]);
+
+        $this->postJson('/api/payments/verify', ['reference' => 'PAY-FAILED-1'])
+            ->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('code', 'payment_not_successful');
+    }
+
+    public function test_payment_verification_fulfils_a_guest_airtime_purchase(): void
+    {
+        Mail::fake();
+
+        Airtimeprice::create([
+            'network' => 'MTN',
+            'service_id' => 'mtn',
+            'service_type' => 'airtime',
+        ]);
+
+        Http::fake([
+            '*/transaction/verify/*' => Http::response([
+                'data' => [
+                    'status' => 'success',
+                    'amount' => 51500,
+                    'reference' => 'PAY-AIR-1',
+                    'paid_at' => now()->toIso8601String(),
+                    'channel' => 'card',
+                    'customer' => [
+                        'email' => 'guest@example.com',
+                        'customer_code' => 'CUS-GUEST',
+                    ],
+                    'metadata' => [
+                        'channel' => 'airtime',
+                        'number' => '08031234567',
+                        'network' => 'mtn',
+                        'order_id' => 'GUEST-AIR-1',
+                        'subject' => 'MTN Airtime Top Up',
+                        'amount' => 500,
+                    ],
+                ],
+            ], 200),
+            '*' => Http::response([
+                'message' => 'success',
+                'details' => ['status' => 'successful', 'trans_id' => 'TX-AIR-1'],
+            ], 200),
+        ]);
+
+        $this->postJson('/api/payments/verify', ['reference' => 'PAY-AIR-1'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'success')
+            ->assertJsonPath('data.transaction.order_id', 'GUEST-AIR-1');
+
+        $this->assertDatabaseHas('transactions', [
+            'order_id' => 'GUEST-AIR-1',
+            'reference' => 'PAY-AIR-1',
+        ]);
+    }
+
+    public function test_account_settings_password_and_session_management(): void
+    {
+        [$user, $token] = $this->createUserWithWallet();
+        $user->forceFill([
+            'notify_email' => false,
+            'notify_whatsapp' => false,
+            'notify_telegram' => false,
+            'notify_low_balance' => false,
+        ])->save();
+
+        $this->withToken($token)->getJson('/api/settings')
+            ->assertOk()
+            ->assertJsonPath('data.notify_email', false);
+
+        $this->withToken($token)->postJson('/api/settings', [
+            'notify_email' => true,
+            'notify_whatsapp' => true,
+            'notify_telegram' => false,
+            'notify_low_balance' => true,
+        ])->assertOk()
+            ->assertJsonPath('data.notify_email', true)
+            ->assertJsonPath('data.notify_low_balance', true);
+
+        $this->assertTrue((bool) $user->fresh()->notify_email);
+
+        $this->withToken($token)->postJson('/api/profile/password/change', [
+            'current_password' => 'password',
+            'new_password' => 'newsecret',
+            'new_password_confirm' => 'newsecret',
+        ])->assertOk();
+
+        $this->assertTrue(Hash::check('newsecret', $user->fresh()->password));
+
+        $this->withToken($token)->postJson('/api/auth/signout-all')->assertOk();
+        $this->assertSame(0, $user->tokens()->count());
+    }
+
+    public function test_two_factor_login_returns_a_challenge(): void
+    {
+        Mail::fake();
+
+        [$user] = $this->createUserWithWallet();
+        $user->update([
+            'two_factor_enabled' => true,
+            'status' => 'active',
+            'email_verified_at' => now(),
+            'password' => Hash::make('Secret123!'),
+        ]);
+
+        $response = $this->postJson('/api/auth/signin', [
+            'account' => $user->email,
+            'password' => 'Secret123!',
+        ])->assertStatus(202)
+            ->assertJsonPath('two_factor_required', true);
+
+        $challenge = $response->json('challenge');
+        $this->assertIsString($challenge);
+
+        $verify = $this->postJson('/api/auth/two-factor/verify', [
+            'challenge' => $challenge,
+            'code' => '000000',
+        ]);
+        $verify->assertStatus(422);
+    }
+
+    public function test_team_settings_member_permissions_and_removal(): void
+    {
+        [$owner, $ownerToken] = $this->createUserWithWallet();
+        [$member] = $this->createUserWithWallet();
+
+        $create = $this->withToken($ownerToken)
+            ->postJson('/api/teams', ['name' => 'Test Team'])
+            ->assertCreated();
+
+        $teamId = $create->json('data.id');
+
+        $invite = $this->withToken($ownerToken)
+            ->postJson("/api/teams/$teamId/invite", ['email' => $member->email])
+            ->assertOk();
+
+        $memberId = collect($invite->json('data.members'))
+            ->firstWhere('user_id', $member->id)['id'];
+
+        $this->withToken($ownerToken)->postJson("/api/teams/$teamId/settings", [
+            'shared_wallet_enabled' => true,
+            'require_approval' => true,
+            'approval_threshold' => 500,
+        ])->assertOk()
+            ->assertJsonPath('data.require_approval', true);
+
+        $this->withToken($ownerToken)
+            ->postJson("/api/teams/$teamId/members/$memberId", [
+                'can_spend' => false,
+                'use_shared_wallet' => false,
+                'spend_limit' => 200,
+            ])->assertOk();
+
+        $this->assertFalse((bool) TeamMember::find($memberId)->can_spend);
+
+        $this->withToken($ownerToken)
+            ->deleteJson("/api/teams/$teamId/members/$memberId")
+            ->assertOk();
+
+        $this->assertNull(TeamMember::find($memberId));
+        $this->assertNull($member->fresh()->team_id);
+    }
+
+    public function test_checkout_promo_reduces_the_wallet_charge(): void
+    {
+        Mail::fake();
+        [$user, $token] = $this->createUserWithWallet();
+
+        Airtimeprice::create([
+            'network' => 'MTN',
+            'service_id' => 'mtn',
+            'service_type' => 'airtime',
+        ]);
+
+        PromoCode::create([
+            'code' => 'SAVE100',
+            'description' => 'Test discount',
+            'kind' => 'checkout',
+            'service' => 'airtime',
+            'type' => 'fixed',
+            'value' => 100,
+            'active' => true,
+            'per_user_limit' => 1,
+        ]);
+
+        Http::fake([
+            '*' => Http::response([
+                'message' => 'success',
+                'details' => ['status' => 'successful', 'trans_id' => 'PROMO-TX'],
+            ], 200),
+        ]);
+
+        $this->withToken($token)->postJson('/api/airtime', [
+            'number' => '08031234567',
+            'network' => 'mtn',
+            'amount' => 500,
+            'email' => $user->email,
+            'promo' => 'SAVE100',
+        ])->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('discount', fn ($value) => (float) $value === 100.0);
+
+        $expected = 10000 - ((500 - 100) * 0.995);
+        $this->assertEqualsWithDelta($expected, (float) $user->wallet->fresh()->current_balance, 0.01);
+
+        $this->assertDatabaseHas('transactions', [
+            'user_id' => $user->id,
+            'amount' => 500,
+            'promo_code' => 'SAVE100',
+            'discount_amount' => 100,
+        ]);
+    }
+
+    public function test_team_wallet_can_pay_for_a_purchase(): void
+    {
+        Mail::fake();
+        [$owner, $ownerToken] = $this->createUserWithWallet();
+        [$member, $memberToken] = $this->createUserWithWallet();
+
+        $create = $this->withToken($ownerToken)
+            ->postJson('/api/teams', ['name' => 'Pay Team'])
+            ->assertCreated();
+        $teamId = $create->json('data.id');
+
+        $this->withToken($ownerToken)
+            ->postJson("/api/teams/$teamId/invite", ['email' => $member->email])
+            ->assertOk();
+
+        $this->withToken($ownerToken)
+            ->postJson("/api/teams/$teamId/fund", ['amount' => 2000])
+            ->assertOk();
+
+        Airtimeprice::create([
+            'network' => 'MTN',
+            'service_id' => 'mtn',
+            'service_type' => 'airtime',
+        ]);
+
+        Http::fake([
+            '*' => Http::response([
+                'message' => 'success',
+                'details' => ['status' => 'successful', 'trans_id' => 'TEAM-TX'],
+            ], 200),
+        ]);
+
+        $this->withToken($memberToken)->postJson('/api/airtime', [
+            'number' => '08031234567',
+            'network' => 'mtn',
+            'amount' => 500,
+            'email' => $member->email,
+            'pay_from_team' => true,
+        ])->assertOk()
+            ->assertJsonPath('success', true);
+
+        $this->assertEqualsWithDelta(
+            2000 - (500 * 0.995),
+            (float) Team::find($teamId)->wallet_balance,
+            0.01
+        );
+        $this->assertEqualsWithDelta(
+            10000,
+            (float) $member->wallet->fresh()->current_balance,
+            0.01
+        );
+    }
+
+    public function test_transaction_details_and_repeat_purchase_are_owner_scoped(): void
+    {
+        [$user, $token] = $this->createUserWithWallet();
+        [$other, $otherToken] = $this->createUserWithWallet();
+
+        $transaction = Transaction::create([
+            'user_id' => $user->id,
+            'order_id' => 'DETAIL-1',
+            'email' => $user->email,
+            'status' => 'successful',
+            'amount' => 500,
+            'type' => 'MTN Airtime Top Up',
+            'reference' => 'REF-DETAIL-1',
+            'customer' => '08031234567',
+            'paid_at' => now(),
+        ]);
+
+        $this->withToken($token)
+            ->getJson('/api/transactions/'.$transaction->id)
+            ->assertOk()
+            ->assertJsonPath('data.order_id', 'DETAIL-1')
+            ->assertJsonPath('data.type', 'MTN Airtime Top Up');
+
+        $this->withToken($token)
+            ->postJson('/api/transactions/'.$transaction->id.'/repeat')
+            ->assertOk()
+            ->assertJsonPath('data.service', 'airtime')
+            ->assertJsonPath('data.recipient', '08031234567');
+
+        $this->flushSession();
+        $this->app['auth']->forgetGuards();
+
+        $this->withToken($otherToken)
+            ->getJson('/api/transactions/'.$transaction->id)
+            ->assertStatus(404);
+    }
+
+    public function test_wallet_statement_classifies_credits_and_debits(): void
+    {
+        [$user, $token] = $this->createUserWithWallet();
+
+        Transaction::create([
+            'user_id' => $user->id,
+            'order_id' => 'WALLET-IN',
+            'email' => $user->email,
+            'status' => 'successful',
+            'amount' => 1000,
+            'type' => 'Wallet Top Up',
+            'customer' => 'Wallet credit',
+            'paid_at' => now(),
+        ]);
+
+        Transaction::create([
+            'user_id' => $user->id,
+            'order_id' => 'WALLET-OUT',
+            'email' => $user->email,
+            'status' => 'successful',
+            'amount' => 400,
+            'type' => 'MTN Airtime Top Up',
+            'customer' => '08031234567',
+            'paid_at' => now(),
+        ]);
+
+        $this->withToken($token)
+            ->getJson('/api/wallet/statement')
+            ->assertOk()
+            ->assertJsonPath('summary.credits', 1000)
+            ->assertJsonPath('summary.debits', 400)
+            ->assertJsonPath('count', 2);
+    }
+
+    public function test_promo_quote_returns_the_discounted_amount(): void
+    {
+        [, $token] = $this->createUserWithWallet();
+
+        PromoCode::create([
+            'code' => 'QUOTE10',
+            'description' => 'Quote test',
+            'kind' => 'checkout',
+            'service' => 'data',
+            'type' => 'percent',
+            'value' => 10,
+            'active' => true,
+        ]);
+
+        $this->withToken($token)->postJson('/api/promo/quote', [
+            'code' => 'QUOTE10',
+            'amount' => 1000,
+            'service' => 'data',
+        ])->assertOk()
+            ->assertJsonPath('data.discount', 100)
+            ->assertJsonPath('data.payable', 900);
+    }
+
+    public function test_data_pin_code_can_be_revealed_to_its_owner(): void
+    {
+        [$user, $token] = $this->createUserWithWallet();
+
+        $pin = DataPin::create([
+            'user_id' => $user->id,
+            'token_hash' => hash('sha256', 'REVEAL1234'),
+            'code_suffix' => '1234',
+            'encrypted_code' => Crypt::encryptString('REVEAL1234'),
+            'datasize' => '1GB',
+            'datasize_key' => '1GB',
+            'price' => 285,
+            'max_redemptions' => 1,
+            'redemption_count' => 0,
+            'status' => 'unused',
+            'purchase_order_id' => 'PIN-REVEAL',
+            'expires_at' => now()->addMonth(),
+        ]);
+
+        $this->withToken($token)
+            ->getJson('/api/data-pins/'.$pin->id)
+            ->assertOk()
+            ->assertJsonPath('data.code', 'REVEAL1234');
+    }
+
+    public function test_price_alerts_can_be_paused_and_resumed(): void
+    {
+        [$user, $token] = $this->createUserWithWallet();
+
+        $alert = PriceAlert::create([
+            'user_id' => $user->id,
+            'network' => 'MTN',
+            'threshold_price' => 250,
+            'active' => true,
+        ]);
+
+        $this->withToken($token)
+            ->postJson('/api/automation/price-alerts/'.$alert->id.'/toggle')
+            ->assertOk()
+            ->assertJsonPath('data.active', false);
+
+        $this->withToken($token)
+            ->postJson('/api/automation/price-alerts/'.$alert->id.'/toggle')
+            ->assertOk()
+            ->assertJsonPath('data.active', true);
+    }
+
+    public function test_guests_can_search_public_transactions_by_order_email_or_phone(): void
+    {
+        Transaction::create([
+            'user_id' => 0,
+            'order_id' => 'GUEST-ORDER',
+            'email' => 'guest@example.com',
+            'status' => 'successful',
+            'amount' => 500,
+            'type' => 'MTN Airtime Top Up',
+            'reference' => 'GUEST-REF',
+            'customer' => '08031234567',
+            'paid_at' => now(),
+        ]);
+
+        foreach (['GUEST-ORDER', 'guest@example.com', '08031234567', 'GUEST-REF'] as $term) {
+            $this->getJson('/api/transactions/lookup?query='.urlencode($term))
+                ->assertOk()
+                ->assertJsonPath('count', 1)
+                ->assertJsonPath('transactions.0.order_id', 'GUEST-ORDER');
+        }
+
+        $this->getJson('/api/transactions/lookup')->assertStatus(422);
+    }
+
+    public function test_authenticated_search_matches_email_phone_and_reference(): void
+    {
+        [$user, $token] = $this->createUserWithWallet();
+
+        Transaction::create([
+            'user_id' => $user->id,
+            'order_id' => 'MINE-ORDER',
+            'email' => $user->email,
+            'status' => 'successful',
+            'amount' => 500,
+            'type' => 'MTN Airtime Top Up',
+            'reference' => 'MINE-REF',
+            'customer' => '08039999999',
+            'paid_at' => now(),
+        ]);
+
+        foreach (['MINE-ORDER', 'MINE-REF', '08039999999', $user->email] as $term) {
+            $this->withToken($token)
+                ->getJson('/api/transactions/search?query='.urlencode($term))
+                ->assertOk()
+                ->assertJsonPath('count', 1)
+                ->assertJsonPath('transactions.0.order_id', 'MINE-ORDER');
+        }
+    }
+
+    public function test_authenticated_data_purchase_debits_wallet_and_returns_success(): void
+    {
+        [$user, $token] = $this->createUserWithWallet();
+
+        Dataprice::create([
+            'network' => 'MTN',
+            'price' => 500,
+            'originalPrice' => 500,
+            'agentPrice' => 450,
+            'productCode' => 'mtn-1gb',
+            'datasize' => '1GB',
+            'service_id' => 'mtn',
+            'requestType' => 'data',
+            'validity' => '30 Days',
+        ]);
+
+        Http::fake([
+            '*' => Http::response([
+                'statuscode' => '100',
+                'orderid' => 'PROVIDER-DATA-123',
+                'mobilenumber' => '08031234567',
+            ]),
+        ]);
+
+        $response = $this->withToken($token)->postJson('/api/data', [
+            'number' => '08031234567',
+            'network' => 'MTN',
+            'productCode' => 'mtn-1gb',
+            'email' => 'customer@example.com',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('status', 'successful')
+            ->assertJsonPath('transaction.status', 'successful')
+            ->assertJsonPath('transaction.order_id', fn ($value) => is_string($value) && $value !== '');
+
+        $this->assertSame(9500.0, (float) $user->wallet->fresh()->current_balance);
+    }
+
+    public function test_data_purchase_requires_a_known_plan(): void
+    {
+        [, $token] = $this->createUserWithWallet();
+
+        $this->withToken($token)->postJson('/api/data', [
+            'number' => '08031234567',
+            'productCode' => 'missing-plan',
+            'email' => 'customer@example.com',
+        ])->assertStatus(422)
+            ->assertJsonPath('success', false);
+    }
+
+    public function test_data_purchase_without_token_falls_back_to_the_payment_gateway(): void
+    {
+        Dataprice::create([
+            'network' => 'MTN',
+            'price' => 500,
+            'originalPrice' => 500,
+            'agentPrice' => 450,
+            'productCode' => 'mtn-1gb',
+            'datasize' => '1GB',
+            'service_id' => 'mtn',
+            'requestType' => 'data',
+            'validity' => '30 Days',
+        ]);
+
+        Http::fake([
+            '*/transaction/initialize' => Http::response([
+                'status' => true,
+                'data' => ['authorization_url' => 'https://checkout.paystack.test/data'],
+            ]),
+        ]);
+
+        $this->postJson('/api/data', [
+            'number' => '08031234567',
+            'network' => 'MTN',
+            'productCode' => 'mtn-1gb',
+            'email' => 'guest@example.com',
+        ])->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('payment_url', 'https://checkout.paystack.test/data');
+    }
+
+    public function test_electricity_providers_endpoint_lists_providers(): void
+    {
+        Electricity::create([
+            'provider' => 'Ikeja Electric',
+            'service_id' => 'test-electric-provider',
+            'region' => 'Lagos',
+        ]);
+
+        $response = $this->getJson('/api/electric/providers')
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $providers = collect($response->json('data'));
+        $provider = $providers->firstWhere('service_id', 'test-electric-provider');
+
+        $this->assertNotNull($provider);
+        $this->assertSame('Ikeja Electric', $provider['provider']);
+        $this->assertSame('Lagos', $provider['region']);
+    }
+
+    public function test_guest_dashboard_never_exposes_transaction_identifiers(): void
+    {
+        Transaction::create([
+            'user_id' => 0,
+            'order_id' => 'SECRET-ORDER-123',
+            'email' => 'private@example.com',
+            'status' => 'successful',
+            'amount' => 500,
+            'type' => 'MTN 1GB Data Top Up',
+            'reference' => 'SECRET-REFERENCE',
+            'customer' => '08031234567',
+            'paid_at' => now(),
+        ]);
+
+        $response = $this->getJson('/api/dashboard');
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.user.name', 'My Boss 👑');
+
+        $transactions = $response->json('data.transactions');
+
+        $this->assertLessThanOrEqual(10, count($transactions));
+
+        foreach ($transactions as $transaction) {
+            $this->assertArrayNotHasKey('order_id', $transaction);
+            $this->assertArrayNotHasKey('reference', $transaction);
+            $this->assertArrayNotHasKey('email', $transaction);
+            $this->assertArrayNotHasKey('customer', $transaction);
+        }
+    }
+
+    public function test_signed_in_dashboard_returns_referral_code_from_referral_column(): void
+    {
+        [$user, $token] = $this->createUserWithWallet();
+        $user->forceFill(['referral' => 'TELLAR7'])->save();
+
+        $this->withToken($token)->getJson('/api/dashboard')
+            ->assertOk()
+            ->assertJsonPath('data.user.referral_code', 'TELLAR7');
+    }
+
+    private function createUserWithWallet(): array
+    {
+        $user = User::factory()->create(['role' => 1, 'status' => 1]);
+        Wallet::create([
+            'user_id' => $user->id,
+            'current_balance' => 10000,
+            'previous_balance' => 0,
+            'first_deposit' => 0,
+            'last_deposit' => 0,
+            'last_withdrawal' => 0,
+            'total_deposits' => 0,
+            'total_withdrawals' => 0,
+            'total_earnings' => 0,
+            'total_balance' => 10000,
+        ]);
+
+        return [$user, $user->createToken('api-test')->plainTextToken];
+    }
+}

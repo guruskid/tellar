@@ -17,9 +17,29 @@ use App\Models\Account;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
+use App\Services\BotAiService;
+use App\Services\BotTransactionConcierge;
 
 class whatsappController extends Controller
 {
+    /**
+     * Verify the Meta/WhatsApp webhook subscription request.
+     */
+    public function verify(Request $request)
+    {
+        $verifyToken = config('services.whatsapp.verify_token');
+
+        if (
+            $request->get('hub_mode') === 'subscribe' &&
+            $verifyToken &&
+            hash_equals((string) $verifyToken, (string) $request->get('hub_verify_token'))
+        ) {
+            return response($request->get('hub_challenge'), 200);
+        }
+
+        return response('Verification failed', 403);
+    }
+
     public function whatsAppHandle(Request $request)
     {
         $value = $request->input('entry.0.changes.0.value');
@@ -39,7 +59,8 @@ class whatsappController extends Controller
 
         // FIX: message and messageLength are extracted here at the top and used throughout —
         // no inner isset($data['message']) block needed.
-        $message       = strtolower(trim($data['text']['body'] ?? ''));
+        $rawMessage    = trim($data['text']['body'] ?? '');
+        $message       = strtolower($rawMessage);
         $messageLength = strlen($message);
 
         // ── Lookup DB records ─────────────────────────────────────────────────────
@@ -65,7 +86,7 @@ class whatsappController extends Controller
                 sendWhatsAppMessage($number, view('template.whatsapp.first', [
                     'firstName' => ucfirst($whatsappuser->fName),
                     'lastName'  => ucfirst($whatsappuser->lName),
-                    'referral'  => env('APP_URL') . '/auth/signup/' . $whatsappuser->referral,
+                    'referral'  => config('app.url') . '/auth/signup/' . $whatsappuser->referral,
                 ])->render());
             } else {
                 sendWhatsAppMessage($number, view('template.whatsapp.nonuser')->render());
@@ -75,13 +96,14 @@ class whatsappController extends Controller
 
         // ── Guard: user must exist and have said hello ────────────────────────────
         if (!$whatsappuser || !$whatsappapi || $whatsappapi->initial_greeting !== 'hello') {
-            sendWhatsAppMessage($number, "I'm sorry, I didn't understand that. Do you want to transact? If yes, type *Hello*");
+            $reply = app(BotAiService::class)->reply($rawMessage, 'whatsapp', $number);
+            sendWhatsAppMessage($number, $reply ?? "I'm sorry, I didn't understand that. Do you want to transact? If yes, type *Hello*");
             return response()->json(['status' => 'ok'], 200);
         }
 
         // ── Wallet reference (used in many places) ────────────────────────────────
         $wallet  = Wallet::where('user_id', $whatsappuser->id)->first();
-        $isAgent = ($whatsappuser->role == 007);
+        $isAgent = ($whatsappuser->isAgent());
 
         // ════════════════════════════════════════════════════════════════════════════
         // MAIN MENU
@@ -683,8 +705,17 @@ class whatsappController extends Controller
         if (
             strtolower($message) === 'confirm'
             && $whatsappapi
+            && $whatsappapi->response !== 'processing'
             && ($whatsappapi->amount || $whatsappapi->network || $whatsappapi->productCode || $whatsappapi->thirdnumber)
         ) {
+            // Atomically claim this conversation before asking the vendor to fulfil it.
+            $claim = WhatsappApi::whereKey($whatsappapi->id)->where('response', $whatsappapi->response)->update(['response' => 'processing']);
+            if (!$claim) {
+                sendWhatsAppMessage($number, 'This purchase is already being processed. Please wait for its result.');
+                return response()->json(['status' => 'ok'], 200);
+            }
+            $whatsappapi->response = 'processing';
+
             // ── Airtime purchase ─────────────────────────────────────────────────
             if ($whatsappapi->type === 'airtime') {
                 $networkData     = Airtimeprice::where('network', $whatsappapi->network)->first();
@@ -961,7 +992,19 @@ class whatsappController extends Controller
         }
 
         // ── Fallback ──────────────────────────────────────────────────────────────
-        sendWhatsAppMessage($number, "I'm sorry, I didn't understand that. Do you want to transact? If yes, type *Hello*");
+        $isIdle = $whatsappapi->response === null
+            && empty($whatsappapi->type)
+            && empty($whatsappapi->responseChoice)
+            && empty($whatsappapi->choice);
+        $reply = null;
+        if ($isIdle && $whatsappuser && $whatsappuser->is_whatsapp_verified) {
+            $reply = app(BotTransactionConcierge::class)->reply($whatsappuser, $rawMessage);
+        }
+        if ($isIdle && $reply === null) {
+            $reply = app(BotAiService::class)->reply($rawMessage, 'whatsapp', $number);
+        }
+
+        sendWhatsAppMessage($number, $reply ?? "I'm sorry, I didn't understand that. Do you want to transact? If yes, type *Hello*");
         return response()->json(['status' => 'ok'], 200);
     }
 }

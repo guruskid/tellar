@@ -1,0 +1,1 @@
+@include('errors.status', ['errorCode' => 431, 'errorTitle' => 'Request headers too large', 'errorDescription' => 'The request contains too much information to process. Please retry with a shorter request.'])

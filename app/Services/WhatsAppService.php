@@ -11,11 +11,11 @@ class WhatsAppService
     // public function whatsApp($number, $message)
     // {
     //     // Replace these values with your actual data
-    //     $apiKey = env('WHATSAPP_API_KEY');
-    //     $sender = env('WHATSAPP_API_SENDER');
+    //     $apiKey = config('services.whatsapp.api_key');
+    //     $sender = config('services.whatsapp.sender');
     //     $number = $number; // Ensure this is the correct recipient number
 
-    //     $url = env('WHATSAPP_API_URL');
+    //     $url = config('services.whatsapp.api_url');
 
     //     try {
     //         $response = Http::post($url, [
@@ -48,9 +48,9 @@ class WhatsAppService
     public function whatsApp($numbers, $message)
     {
         // Replace these values with your actual data
-        $apiKey = env('WHATSAPP_API_KEY');
-        $sender = env('WHATSAPP_API_SENDER');
-        $url = env('WHATSAPP_API_URL');
+        $apiKey = config('services.whatsapp.api_key');
+        $sender = config('services.whatsapp.sender');
+        $url = config('services.whatsapp.api_url');
 
         // If $numbers is not an array, convert it to an array
         if (!is_array($numbers)) {
@@ -84,5 +84,46 @@ class WhatsAppService
                 // Handle exception
             }
         }
+    }
+
+    public function sendOne($number, string $message): bool
+    {
+        $apiKey = config('services.whatsapp.api_key');
+        $sender = config('services.whatsapp.sender');
+        $url = config('services.whatsapp.api_url');
+
+        if (! is_array($number)) {
+            $number = [$number];
+        }
+
+        foreach ($number as $target) {
+            try {
+                $response = \Illuminate\Support\Facades\Http::post($url, [
+                    'api_key' => $apiKey,
+                    'sender' => $sender,
+                    'number' => $target,
+                    'message' => $message,
+                ]);
+
+                if (! $response->successful()) {
+                    \Illuminate\Support\Facades\Log::error('Failed to send WhatsApp message', [
+                        'number' => $target,
+                        'status' => $response->status(),
+                        'body' => $response->body(),
+                    ]);
+
+                    return false;
+                }
+            } catch (\Throwable $exception) {
+                \Illuminate\Support\Facades\Log::error('Exception while sending WhatsApp message', [
+                    'number' => $target,
+                    'message' => $exception->getMessage(),
+                ]);
+
+                return false;
+            }
+        }
+
+        return true;
     }
 }

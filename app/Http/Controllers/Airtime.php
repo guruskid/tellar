@@ -2,147 +2,262 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Exceptions\ProviderUnavailableException;
 use App\Models\Airtimeprice;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
-use App\Models\Transaction;
 use App\Models\ThirdWallet;
+use App\Models\Transaction;
+use App\Services\CheckoutPromoService;
+use App\Services\OperationalEventRecorder;
+use App\Services\ProviderHealthService;
+use App\Services\TeamWalletService;
 use Carbon\Carbon;
 use App\Mail\Mailer;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class Airtime extends Controller
 {
     public function processAirtime($number, $network, $amount, $email)
     {
-        try {
+        if (Auth::check() && Auth::user()->requiresKyc()) {
+            return redirect()->to(route('account.profile') . '#kyc')->with('error', 'Complete your KYC before transacting.');
+        }
 
+        try {
             if (session()->has('airtime_top_up_processed')) {
                 session()->forget('airtime_top_up_processed');
+
                 return redirect()->route('home');
             }
 
-            // Fetch Airtime details
             $airtime = Airtimeprice::where('service_id', $network)->first();
-            if (!$airtime) {
-                return view('settle.servicesdown'); // Service down view
+            if (! $airtime) {
+                return view('settle.servicesdown');
             }
 
-            // Define provider
             $provider = $airtime->network;
+            $gross = (float) $amount;
+            $service = 'airtime';
 
-            // Check if user is authenticated
-            if (Auth::check()) {
-                $user = Auth::user();
-
-                // Ensure user's wallet exists
-                $wallet = $user->wallet;
-
-                if (!$wallet) {
-                    return view('settle.servicesdown'); // Custom view for missing wallet
-                }
-
-                // Check if wallet has sufficient balance
-                if ($wallet->current_balance < $amount) {
-                    return view('settle.insufficient'); // Insufficient funds
-                }
-
-                // Extract details for transaction
-                $service_id = $airtime->service_id;
-                $service_type = $airtime->service_type;
-                $transcriptId = Str::random(10);
-
-
-                // Process airtime top-up
-                $airtimedata = dataArtime("phoneNumber", $number, $network, $amount, $service_id, $service_type);
-                Log::info('Airtime API response: ' . json_encode($airtimedata));
-
-                // Validate API response
-                if (!isset($airtimedata['details']) || !isset($airtimedata['details']['status'])) {
-                    return view('settle.servicesdown'); // Custom API error view
-                }
-
-                // Fetch initial balance before deduction
-                // $initialBalance = $wallet->current_balance;
-
-                // Deduct from user's wallet after all validations and successful API response
-                $deductionAmount = $user->role == 007 ? $amount * 0.985 : $amount * 0.995;
-                // $deductionAmount = $amount * $deductionRate;
-
-                // Deduct wallet balance only if API request was successful
-                // if ($airtimedata['message'] === 'success') {
-                //     $wallet->decrement('current_balance', $deductionAmount);
-                // }
-
-                // Create transaction record
-                $airtimedb = [
-                    'user_id' => $user->id,
-                    'order_id' => $transcriptId,
-                    'email' => $email,
-                    'status' => $airtimedata['details']['status'],
-                    'amount' => $amount,
-                    'channel' => 'web',
-                    'type' => $provider . ' Airtime Top Up',
-                    'reference' => $airtimedata['details']['trans_id'],
-                    'customer' => $airtimedata['details']['details']['phoneNumber'] ?? $number,
-                    'paid_at' => now(),
-                ];
-                Transaction::create($airtimedb);
-
-                // Set session flag
-                session()->put('airtime_top_up_processed', true);
-
-                $airtimeBalance = airtimeBalance();
-
-                // Update third-party wallet balance
-                if (isset($airtimeBalance['details']['balance'])) {
-                    ThirdWallet::query()->update([
-                        'airtime' => $airtimeBalance['details']['balance'],
-                        'airtime_date' => Carbon::now(),
-                    ]);
-                }
-
-                // Prepare email data
-                $mailData = [
-                    'transact' => $airtimedb['order_id'],
-                    'network' => $airtime->network,
-                    'amount' => $amount,
-                    'number' => $number,
-                ];
-
-                if ($airtimedata['message'] == 'success' && $airtimedata['details']['status'] == 'Approved') {
-                    $wallet->decrement('current_balance', $deductionAmount);
-                    Mail::to($email)->send(new Mailer($mailData, 'template.airtime', $provider . ' Airtime Top Up Successful'));
-                    session()->forget('airtime_top_up_processed');
-                    return view('settle.airtime-payment-success', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
-                } else if ($airtimedata['message'] == 'success' && $airtimedata['details']['status'] == 'Processing') {
-                    $wallet->decrement('current_balance', $deductionAmount);
-                    Mail::to($email)->send(new Mailer($mailData, 'template.airtime', $provider . ' Airtime Top Up Processing'));
-                    session()->forget('airtime_top_up_processed');
-                    return view('settle.airtime-payment-process', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
-                } else {
-                    // Refund and handle failure
-                    // $wallet->increment('current_balance', $deductionAmount);
-                    session()->forget('airtime_top_up_processed');
-                    return view('settle.airtime-payment-fail', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
-                }
-            } else {
-                // Handle unauthenticated user
+            if (! Auth::check()) {
                 $metadata = [
                     'number' => $number,
                     'network' => $network,
                     'order_id' => Str::random(10),
                     'subject' => $provider . ' Airtime Top Up',
                     'channel' => 'airtime',
+                    'amount' => $gross,
                 ];
-                return redirectToPayment($amount, $email, $metadata);
-                // return redirect(gtBank($amount, $email, $metadata));
+
+                return redirectToPayment($gross, $email, $metadata);
             }
+
+            $user = Auth::user();
+            $promo = app(CheckoutPromoService::class)->quote(request()->query('promo'), $user, $service, $gross);
+            if (request()->filled('promo') && ! $promo['valid']) {
+                return redirect()->back()->withErrors(['promo' => $promo['message']]);
+            }
+
+            $payable = $promo['valid'] ? (float) $promo['payable'] : $gross;
+            $payFromTeam = request()->query('pay_from') === 'team';
+            $teamContext = $payFromTeam
+                ? app(TeamWalletService::class)->evaluate($user, $payable, $service)
+                : null;
+
+            if ($payFromTeam) {
+                if ($teamContext['status'] === TeamWalletService::STATUS_APPROVAL) {
+                    $walletRequest = app(TeamWalletService::class)->createApprovalRequest(
+                        $user,
+                        $teamContext['team'],
+                        $service,
+                        $payable,
+                        $teamContext['message']
+                    );
+
+                    return view('settle.service-notice', [
+                        'noticeTitle' => 'Approval required',
+                        'noticeMessage' => $teamContext['message'] . ' The team owner has been notified.',
+                        'noticeDetails' => [
+                            'Request' => '#' . $walletRequest->id,
+                            'Amount' => 'NGN ' . number_format($payable, 2),
+                        ],
+                        'backUrl' => url('/airtime?' . http_build_query(request()->except(['pay_from', 'promo']))),
+                        'backLabel' => 'Back to order',
+                    ]);
+                }
+
+                if ($teamContext['status'] !== TeamWalletService::STATUS_OK) {
+                    return view('settle.service-notice', [
+                        'noticeTitle' => 'Team wallet unavailable',
+                        'noticeMessage' => $teamContext['message'],
+                        'noticeDetails' => [],
+                        'backUrl' => url('/airtime?' . http_build_query(request()->except(['pay_from', 'promo']))),
+                        'backLabel' => 'Back to order',
+                    ]);
+                }
+            } else {
+                $wallet = $user->wallet;
+                if (! $wallet) {
+                    return view('settle.servicesdown');
+                }
+                if ((float) $wallet->current_balance < $payable) {
+                    return view('settle.insufficient');
+                }
+            }
+
+            $service_id = $airtime->service_id;
+            $service_type = $airtime->service_type;
+            $transcriptId = Str::random(10);
+            $health = app(ProviderHealthService::class);
+            $failover = config('tellar.provider_failover.airtime', []);
+            $primaryProvider = $failover['primary'] ?? 'mobilenig';
+
+            $airtimedata = $health->run(
+                $primaryProvider,
+                $service,
+                fn () => dataArtime('phoneNumber', $number, $gross, $service_id, $service_type),
+                $failover['fallback'] ?? null,
+                fn () => vtpassAirtime($provider, $number, $gross)
+            );
+
+            Log::info('Airtime API response: ' . json_encode($airtimedata));
+
+            if (! isset($airtimedata['details']['status'])) {
+                $health->recordFailure($primaryProvider, $service, 'Invalid airtime response');
+
+                return view('settle.servicesdown');
+            }
+
+            $deductionAmount = $payable * ($user->isAgent() ? 0.985 : 0.995);
+
+            $transaction = Transaction::create([
+                'user_id' => $user->id,
+                'team_id' => $teamContext['team']->id ?? null,
+                'order_id' => $transcriptId,
+                'email' => $email,
+                'status' => $airtimedata['details']['status'],
+                'amount' => $gross,
+                'discount_amount' => $promo['discount'],
+                'promo_code' => $promo['valid'] ? $promo['code'] : null,
+                'channel' => $payFromTeam ? 'team' : 'web',
+                'type' => $provider . ' Airtime Top Up',
+                'reference' => $airtimedata['details']['trans_id'] ?? null,
+                'customer' => $airtimedata['details']['details']['phoneNumber'] ?? $number,
+                'paid_at' => now(),
+            ]);
+
+            session()->put('airtime_top_up_processed', true);
+
+            $airtimeBalance = airtimeBalance();
+            if (isset($airtimeBalance['details']['balance'])) {
+                ThirdWallet::query()->update([
+                    'airtime' => $airtimeBalance['details']['balance'],
+                    'airtime_date' => Carbon::now(),
+                ]);
+            }
+
+            $mailData = [
+                'transact' => $transcriptId,
+                'network' => $provider,
+                'amount' => $gross,
+                'number' => $number,
+            ];
+
+            $successful = ($airtimedata['message'] ?? null) === 'success'
+                && in_array($airtimedata['details']['status'], ['Approved', 'Processing'], true);
+
+            if ($successful) {
+                if ($teamContext && $teamContext['status'] === TeamWalletService::STATUS_OK) {
+                    try {
+                        app(TeamWalletService::class)->debit(
+                            $teamContext['team'],
+                            $user,
+                            $deductionAmount,
+                            $provider . ' Airtime Top Up',
+                            $transcriptId,
+                            ['service' => $service]
+                        );
+                    } catch (\Throwable $exception) {
+                        app(OperationalEventRecorder::class)->record(
+                            'team.debit_failed',
+                            'Airtime was delivered but the team wallet could not be charged.',
+                            [
+                                'transaction_id' => $transaction->id,
+                                'order_id' => $transcriptId,
+                                'amount' => $deductionAmount,
+                                'error' => $exception->getMessage(),
+                            ],
+                            'critical',
+                            $user->id
+                        );
+                    }
+                } else {
+                    $user->wallet->decrement('current_balance', $deductionAmount);
+                }
+
+                if ($promo['valid']) {
+                    try {
+                        app(CheckoutPromoService::class)->consume(
+                            $promo['promo'],
+                            $user,
+                            $service,
+                            $gross,
+                            $promo['discount'],
+                            $transaction,
+                            $transcriptId
+                        );
+                    } catch (\Throwable $exception) {
+                        app(OperationalEventRecorder::class)->record(
+                            'promo.consume_failed',
+                            'A promo discount was applied but could not be recorded.',
+                            ['order_id' => $transcriptId, 'code' => $promo['code'], 'error' => $exception->getMessage()],
+                            'warning',
+                            $user->id
+                        );
+                    }
+                }
+
+                Mail::to($email)->send(new Mailer(
+                    $mailData,
+                    'template.airtime',
+                    $provider . ' Airtime Top Up ' . ($airtimedata['details']['status'] === 'Approved' ? 'Successful' : 'Processing')
+                ));
+
+                session()->forget('airtime_top_up_processed');
+
+                return $airtimedata['details']['status'] === 'Approved'
+                    ? view('settle.airtime-payment-success', compact('airtimedata', 'amount', 'transcriptId', 'provider'))
+                    : view('settle.airtime-payment-process', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
+            }
+
+            session()->forget('airtime_top_up_processed');
+
+            $health->recordFailure(
+                $primaryProvider,
+                $service,
+                'Provider returned status ' . ($airtimedata['details']['status'] ?? 'unknown')
+            );
+
+            return view('settle.airtime-payment-fail', compact('airtimedata', 'amount', 'transcriptId', 'provider'));
+        } catch (ProviderUnavailableException $exception) {
+            session()->forget('airtime_top_up_processed');
+            Log::warning('Airtime provider unavailable: ' . $exception->getMessage());
+
+            return view('settle.service-notice', [
+                'noticeTitle' => 'Service temporarily unavailable',
+                'noticeMessage' => 'The airtime provider is not responding right now. No money was taken from your wallet. Please try again in a few minutes.',
+                'noticeDetails' => [],
+                'backUrl' => url('/airtime'),
+                'backLabel' => 'Try again',
+            ]);
         } catch (\Exception $e) {
+            session()->forget('airtime_top_up_processed');
             Log::error('Airtime processing error: ' . $e->getMessage());
+
             return view('settle.servicesdown');
         }
     }
@@ -151,36 +266,34 @@ class Airtime extends Controller
     {
         try {
             $request->validate([
-                'number'  => 'required|string|digits:11',
+                'number' => 'required|string|digits:11',
                 'network' => 'required|string',
-                'amount'  => 'required|numeric|min:50',
-                'email'   => 'required|email',
+                'amount' => 'required|numeric|min:50',
+                'email' => 'required|email',
+                'promo' => 'nullable|string|max:40',
+                'pay_from_team' => 'nullable|boolean',
             ]);
 
-            // Log::info('API Airtime request:', $request->all());
-
-            $number  = $request->input('number');
+            $number = $request->input('number');
             $network = $request->input('network');
-            $amount  = $request->input('amount');
-            $email   = $request->input('email');
+            $amount = $request->input('amount');
+            $email = $request->input('email');
 
-            // ✅ Fetch airtime service
             $airtime = Airtimeprice::where('service_id', $network)->first();
-            if (!$airtime) {
+            if (! $airtime) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Service temporarily unavailable',
                 ], 503);
             }
 
-            $provider     = $airtime->network;
-            $service_id   = $airtime->service_id;
+            $provider = $airtime->network;
+            $service_id = $airtime->service_id;
             $service_type = $airtime->service_type;
-            $orderId      = Str::upper(Str::random(10));
+            $orderId = Str::upper(Str::random(10));
 
-            // ✅ Check user login via bearer token
             $token = $request->bearerToken();
-            $user  = null;
+            $user = null;
 
             if ($token) {
                 $accessToken = PersonalAccessToken::findToken($token);
@@ -189,98 +302,192 @@ class Airtime extends Controller
                 }
             }
 
-            // ----------------------------------
-            // CASE 1: LOGGED-IN USER (WALLET)
-            // ----------------------------------
             if ($user) {
-                $wallet = $user->wallet;
-
-                if (!$wallet) {
+                if ($user->requiresKyc()) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Wallet not found for this user',
-                    ], 404);
+                        'message' => 'Complete your KYC before transacting.',
+                        'kyc_required' => true,
+                        'redirect' => url('/account/profile#kyc'),
+                    ], 403);
                 }
 
-                if ($wallet->current_balance < $amount) {
+                $gross = (float) $amount;
+                $promo = app(CheckoutPromoService::class)->quote(
+                    $request->input('promo'),
+                    $user,
+                    'airtime',
+                    $gross
+                );
+
+                if ($request->filled('promo') && ! $promo['valid']) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Insufficient wallet balance',
-                    ], 400);
+                        'message' => $promo['message'],
+                    ], 422);
                 }
 
-                // Call your airtime vendor API
-                $airtimedata = dataArtime("phoneNumber", $number, $amount, $service_id, $service_type);
+                $payable = $promo['valid'] ? (float) $promo['payable'] : $gross;
+                $payFromTeam = $request->boolean('pay_from_team');
+                $teamContext = null;
+
+                if ($payFromTeam) {
+                    $teamContext = app(TeamWalletService::class)->evaluate($user, $payable, 'airtime');
+
+                    if ($teamContext['status'] === TeamWalletService::STATUS_APPROVAL) {
+                        $walletRequest = app(TeamWalletService::class)->createApprovalRequest(
+                            $user,
+                            $teamContext['team'],
+                            'airtime',
+                            $payable,
+                            $teamContext['message']
+                        );
+
+                        return response()->json([
+                            'success' => true,
+                            'approval_required' => true,
+                            'message' => $teamContext['message'].' The team owner has been notified.',
+                            'request_id' => $walletRequest->id,
+                        ]);
+                    }
+
+                    if ($teamContext['status'] !== TeamWalletService::STATUS_OK) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => $teamContext['message'],
+                        ], 422);
+                    }
+                } else {
+                    $wallet = $user->wallet;
+
+                    if (! $wallet) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Wallet not found for this user',
+                        ], 404);
+                    }
+
+                    if ((float) $wallet->current_balance < $payable) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Insufficient wallet balance',
+                        ], 400);
+                    }
+                }
+
+                $airtimedata = dataArtime('phoneNumber', $number, $gross, $service_id, $service_type);
                 Log::info('Airtime API response: ' . json_encode($airtimedata));
 
-                if (!isset($airtimedata['message']) || !isset($airtimedata['details']['status'])) {
+                if (! isset($airtimedata['message']) || ! isset($airtimedata['details']['status'])) {
                     return response()->json([
                         'success' => false,
                         'message' => 'Third-party service failed',
                     ], 502);
                 }
 
-                // Deduction rate (Agent vs Regular)
-                $deductionAmount = $user->role == '007'
-                    ? $amount * 0.985  // agent 1.5% discount
-                    : $amount * 0.995; // regular 0.5% discount
+                $deductionAmount = $payable * ($user->isAgent() ? 0.985 : 0.995);
 
-                // Record transaction
                 $transaction = Transaction::create([
-                    'user_id'   => $user->id,
-                    'order_id'  => $orderId,
-                    'email'     => $email,
-                    'status'    => $airtimedata['details']['status'],
-                    'amount'    => $amount,
-                    'channel'   => 'App',
-                    'type'      => $provider . ' Airtime Top Up',
+                    'user_id' => $user->id,
+                    'team_id' => $teamContext['team']->id ?? null,
+                    'order_id' => $orderId,
+                    'email' => $email,
+                    'status' => $airtimedata['details']['status'],
+                    'amount' => $gross,
+                    'discount_amount' => $promo['discount'],
+                    'promo_code' => $promo['valid'] ? $promo['code'] : null,
+                    'channel' => $payFromTeam ? 'team' : 'App',
+                    'type' => $provider . ' Airtime Top Up',
                     'reference' => $airtimedata['details']['trans_id'] ?? null,
-                    'customer'  => $airtimedata['details']['details']['phoneNumber'] ?? $number,
-                    'paid_at'   => now(),
+                    'customer' => $airtimedata['details']['details']['phoneNumber'] ?? $number,
+                    'paid_at' => now(),
                 ]);
 
-                // Deduct wallet if success
                 if ($airtimedata['message'] === 'success') {
-                    $wallet->decrement('current_balance', $deductionAmount);
+                    try {
+                        if ($payFromTeam && $teamContext) {
+                            app(TeamWalletService::class)->debit(
+                                $teamContext['team'],
+                                $user,
+                                $deductionAmount,
+                                $provider.' Airtime Top Up',
+                                $orderId,
+                                ['service' => 'airtime']
+                            );
+                        } else {
+                            $user->wallet->decrement('current_balance', $deductionAmount);
+                        }
+                    } catch (\Throwable $exception) {
+                        Log::error('Airtime charge failed after delivery', [
+                            'order_id' => $orderId,
+                            'error' => $exception->getMessage(),
+                        ]);
+                    }
+
+                    if ($promo['valid']) {
+                        try {
+                            app(CheckoutPromoService::class)->consume(
+                                $promo['promo'],
+                                $user,
+                                'airtime',
+                                $gross,
+                                $promo['discount'],
+                                $transaction,
+                                $orderId
+                            );
+                        } catch (\Throwable $exception) {
+                            Log::warning('Airtime promo consume failed', [
+                                'order_id' => $orderId,
+                                'error' => $exception->getMessage(),
+                            ]);
+                        }
+                    }
                 }
 
-                // Send confirmation email
                 $mailData = [
                     'transact' => $transaction->order_id,
-                    'network'  => $provider,
-                    'amount'   => $amount,
-                    'number'   => $number,
+                    'network' => $provider,
+                    'amount' => $gross,
+                    'number' => $number,
                 ];
                 Mail::to($email)->send(new Mailer($mailData, 'template.airtime', $provider . ' Airtime Purchase'));
 
                 return response()->json([
                     'success' => true,
                     'message' => 'Airtime purchase successful via wallet',
+                    'charged' => $deductionAmount,
+                    'discount' => $promo['discount'],
                     'transaction' => $transaction,
                 ], 200);
             }
 
-            // ----------------------------------
-            // CASE 2: NON-LOGGED-IN USER (GATEWAY)
-            // ----------------------------------
             $metadata = [
-                'number'   => $number,
-                'network'  => $network,
+                'number' => $number,
+                'network' => $network,
                 'order_id' => $orderId,
-                'subject'  => $provider . ' Airtime Top Up',
-                'channel'  => 'airtime',
+                'subject' => $provider . ' Airtime Top Up',
+                'channel' => 'airtime',
+                'amount' => (float) $amount,
             ];
 
-            $paymentUrl = redirectToPayment($amount, $email, $metadata);
-            // $paymentUrl = gtBank($amount, $email, $metadata);
+            $payment = initializePaystackPayment((float) $amount, $email, $metadata);
+
+            if (! is_array($payment)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unable to initialize payment.',
+                ], 502);
+            }
 
             return response()->json([
                 'success' => true,
                 'message' => 'Proceed to payment gateway',
-                'payment_url' => $paymentUrl,
+                'payment_url' => $payment['authorization_url'],
+                'payment_reference' => $payment['reference'],
             ], 200);
         } catch (\Exception $e) {
             Log::error('API Airtime error: ' . $e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Server error: ' . $e->getMessage(),

@@ -66,23 +66,7 @@
 
             <!-- Primary Navigation
         ============================================= -->
-        <nav class="primary-menu navbar navbar-expand-lg">
-            <div id="header-nav" class="collapse navbar-collapse">
-                <ul class="navbar-nav">
-                    <li><a href="{{URL('/')}}">Home</a></li>
-                    <li class="dropdown"><a class="dropdown-item dropdown-toggle" href="#">Features</a>
-                        <ul class="dropdown-menu">
-                            <li><a href="{{URL('/datadial')}}">DataDial</a></li>
-                            <li><a href="{{URL('/datapin')}}">DataPin</a></li>
-                            <li><a href="{{URL('/esim')}}">E-sim</a></li>
-                        </ul>
-                    </li>
-
-                    <li><a href="{{URL('/status')}}">Status</a></li>
-                    <li class="active"><a href="{{URL('/support')}}">Support</a></li>
-                </ul>
-            </div>
-        </nav>
+        @include('partials.public-navigation')
             <!-- Primary Navigation end -->
 
             <!-- Collapse Button

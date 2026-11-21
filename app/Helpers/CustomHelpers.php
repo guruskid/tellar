@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 if (!function_exists('redirectToPayment')) {
     function redirectToPayment($amount, $email, $metadata = [])
     {
-        $url = env('PAYSTACK_PAYMENT_URL', 'https://api.paystack.co') . '/transaction/initialize';
+        $url = config('services.paystack.base_url') . '/transaction/initialize';
         $total = ($amount > 1000) ? ($amount + 100) : ($amount * 1.015);
 
         $data = [
@@ -16,13 +16,13 @@ if (!function_exists('redirectToPayment')) {
             'email' => $email,
             'currency' => 'NGN',
             'metadata' => $metadata,
-            'callback_url' => env('APP_URL') . '/payment/check',
+            'callback_url' => config('app.url') . '/payment/check',
             // 'callback_url' => url('/api/paystack/callback'),
         ];
 
         try {
             $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . env('PAYSTACK_SECRET_KEY'),
+                'Authorization' => 'Bearer ' . config('services.paystack.secret_key'),
                 'Content-Type' => 'application/json',
             ])->post($url, $data);
 
@@ -55,6 +55,53 @@ if (!function_exists('redirectToPayment')) {
     }
 }
 
+if (!function_exists('initializePaystackPayment')) {
+    /**
+     * Initialize a Paystack checkout and return both the checkout URL and the
+     * gateway reference. The reference lets the app verify and fulfil the
+     * payment even when the browser/webview does not return cleanly.
+     *
+     * @return array{authorization_url: string, reference: string|null}|null
+     */
+    function initializePaystackPayment($amount, $email, $metadata = [])
+    {
+        $url = config('services.paystack.base_url') . '/transaction/initialize';
+        $total = ($amount > 1000) ? ($amount + 100) : ($amount * 1.015);
+
+        $data = [
+            'amount' => intval($total * 100),
+            'email' => $email,
+            'currency' => 'NGN',
+            'metadata' => $metadata,
+            'callback_url' => config('app.url') . '/payment/check',
+        ];
+
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . config('services.paystack.secret_key'),
+                'Content-Type' => 'application/json',
+            ])->post($url, $data);
+
+            $responseData = $response->json();
+
+            if ($response->successful() && isset($responseData['data']['authorization_url'])) {
+                return [
+                    'authorization_url' => $responseData['data']['authorization_url'],
+                    'reference' => $responseData['data']['reference'] ?? null,
+                ];
+            }
+
+            Log::error('Paystack initialization failed', ['response' => $responseData]);
+
+            return null;
+        } catch (\Throwable $e) {
+            Log::error('Paystack initialization exception', ['error' => $e->getMessage()]);
+
+            return null;
+        }
+    }
+}
+
 if (!function_exists('verifyPaystackPayment')) {
     function verifyPaystackPayment(string $reference)
     {
@@ -65,10 +112,10 @@ if (!function_exists('verifyPaystackPayment')) {
             ];
         }
 
-        $url = env('PAYSTACK_PAYMENT_URL', 'https://api.paystack.co') . '/transaction/verify/' . $reference;
+        $url = config('services.paystack.base_url') . '/transaction/verify/' . $reference;
 
         $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . env('PAYSTACK_SECRET_KEY'),
+            'Authorization' => 'Bearer ' . config('services.paystack.secret_key'),
             'Cache-Control' => 'no-cache',
         ])->get($url);
 
@@ -107,8 +154,8 @@ if (!function_exists('verifyPaystackPayment')) {
 if (!function_exists('dataArtime')) {
     function dataArtime($dataField, $dataValue, $originalAmount, $service_id, $requestType)
     {
-        $url = env('MOBILENIG_API_KEY_URL') . 'services/';
-        $token = env('MOBILENIG_API_KEY');
+        $url = rtrim(config('services.mobilenig.base_url'), '/') . '/services/';
+        $token = config('services.mobilenig.secret_key');
         $authorization = "Bearer " . $token;
         $content_type = "application/json";
         $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdHis');
@@ -132,8 +179,8 @@ if (!function_exists('dataArtime')) {
 if (!function_exists('airtimeBalance')) {
     function airtimeBalance()
     {
-        $url = env('MOBILENIG_API_KEY_URL') . 'control/balance';
-        $token = env('MOBILENIG_API_PUBLIC_KEY');
+        $url = rtrim(config('services.mobilenig.base_url'), '/') . '/control/balance';
+        $token = config('services.mobilenig.public_key');
         $authorization = "Bearer " . $token;
         $content_type = "application/json";
 
@@ -149,8 +196,8 @@ if (!function_exists('airtimeBalance')) {
 // if (!function_exists('electricity')) {
 //     function electricity($service_id, $meternumber, $electricamount, $electricemail, $meterMobileNumber, $referenceId, $customerDetails)
 //     {
-//         $token = env('MOBILENIG_API_KEY');
-//         $url = env('MOBILENIG_API_KEY_URL');
+//         $token = config('services.mobilenig.secret_key');
+//         $url = config('services.mobilenig.base_url');
 //         $authorization = "Bearer " . $token;
 //         $content_type = "application/json";
 //         $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdHis');
@@ -178,8 +225,8 @@ if (!function_exists('airtimeBalance')) {
 // if (!function_exists('electricity_vent')) {
 //     function electricity_vent($id, $meternumber)
 //     {
-//         $token = env('MOBILENIG_API_PUBLIC_KEY');
-//         $url = env('MOBILENIG_API_KEY_URL') . 'proxy';
+//         $token = config('services.mobilenig.public_key');
+//         $url = config('services.mobilenig.base_url') . 'proxy';
 //         $authorization = "Bearer " . $token;
 //         $content_type = "application/json";
 
@@ -202,7 +249,7 @@ if (!function_exists('getelect')) {
     function getelect($meternumber, $serviceID)
     {
 
-        $url = env('VT_PASS_URL') . '/api/merchant-verify';
+        $url = config('services.vtpass.url') . '/api/merchant-verify';
 
         $requestData = [
             'billersCode' => $meternumber,
@@ -212,8 +259,8 @@ if (!function_exists('getelect')) {
 
         $response = Http::withHeaders([
             'Content-Type' => 'application/json',
-            'api-key' => env('VT_PASS_API_KEY'),
-            'secret-key' => env('VT_PASS_SECRET_KEY'),
+            'api-key' => config('services.vtpass.api_key'),
+            'secret-key' => config('services.vtpass.secret_key'),
         ])->post($url, $requestData);
 
         return $response->json();
@@ -223,7 +270,7 @@ if (!function_exists('getelect')) {
 if (!function_exists('payelect')) {
     function payelect($serviceID, $meternumber, $amount, $phone)
     {
-        $url = env('VT_PASS_URL') . '/api/pay';
+        $url = config('services.vtpass.url') . '/api/pay';
         $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdH') . '_tellar_' . Str::random(5);
 
         try {
@@ -238,8 +285,8 @@ if (!function_exists('payelect')) {
 
             $response = Http::withHeaders([
                 'Content-Type' => 'application/json',
-                'api-key' => env('VT_PASS_API_KEY'),
-                'secret-key' => env('VT_PASS_SECRET_KEY'),
+                'api-key' => config('services.vtpass.api_key'),
+                'secret-key' => config('services.vtpass.secret_key'),
             ])->timeout(30)->post($url, $requestData);
 
             return $response->json();
@@ -257,12 +304,12 @@ if (!function_exists('payelect')) {
 if (!function_exists('getBalance')) {
     function getBalance()
     {
-        $url = env('VT_PASS_URL') . '/api/balance';
+        $url = config('services.vtpass.url') . '/api/balance';
 
         $response = Http::withHeaders([
             'Content-Type' => 'application/json',
-            'api-key' => env('VT_PASS_API_KEY'),
-            'public-key' => env('VT_PASS_PUBLIC_KEY'),
+            'api-key' => config('services.vtpass.api_key'),
+            'public-key' => config('services.vtpass.public_key'),
         ])->get($url);
 
         return $response->json();
@@ -273,7 +320,7 @@ if (!function_exists('refundUser')) {
     function refundUser($trans)
     {
         $url = "https://api.paystack.co/refund"; // Paystack refund URL
-        $authorization = "Bearer " . env('PAYSTACK_SECRET_KEY');
+        $authorization = "Bearer " . config('services.paystack.secret_key');
         $contentType = "application/json";
 
         $data = [
@@ -292,13 +339,13 @@ if (!function_exists('refundUser')) {
 if (!function_exists('getDataPlans')) {
     function getDataPlans()
     {
-        $url = env('CLUBKONNECT_URL') . '/APIDatabundlePlansV2.asp';
+        $url = config('services.clubkonnect.url') . '/APIDatabundlePlansV2.asp';
 
         try {
             $response = Http::withHeaders([
                 'Content-Type' => 'application/json',
             ])->timeout(30)->get($url, [
-                'UserID' => env('CLUBKONNECT_USER_ID'),
+                'UserID' => config('services.clubkonnect.user_id'),
             ]);
 
             // Check if response is valid JSON
@@ -321,20 +368,20 @@ if (!function_exists('getDataPlans')) {
 if (!function_exists('getdata')) {
     function getdata($datanetwork, $dataplan, $datanumber)
     {
-        $url = env('CLUBKONNECT_URL') . '/APIDatabundleV1.asp';
+        $url = config('services.clubkonnect.url') . '/APIDatabundleV1.asp';
         $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdHis');
 
         try {
             $response = Http::withHeaders([
                 'Content-Type' => 'application/json',
             ])->timeout(30)->get($url, [
-                'UserID' => env('CLUBKONNECT_USER_ID'),
-                'APIKey' => env('CLUBKONNECT_API_KEY'),
+                'UserID' => config('services.clubkonnect.user_id'),
+                'APIKey' => config('services.clubkonnect.api_key'),
                 'MobileNetwork' => $datanetwork,
                 'DataPlan' => $dataplan,
                 'MobileNumber' => $datanumber,
                 'RequestID' => $transcriptId,
-                'CallBackURL' => env('APP_URL') . '/club/webhook',
+                'CallBackURL' => config('app.url') . '/club/webhook',
             ]);
 
             // Check if response is valid JSON
@@ -359,15 +406,15 @@ if (!function_exists('getDataStatus')) {
 
     function getDataStatus()
     {
-        $url = env('CLUBKONNECT_URL') . '/APIQueryV1.asp';
+        $url = config('services.clubkonnect.url') . '/APIQueryV1.asp';
 
         try {
             $response = Http::withHeaders([
                 'Content-Type' => 'application/json',
             ])->timeout(30) // Set a timeout limit (30 seconds)
                 ->get($url, [
-                    'UserID' => env('CLUBKONNECT_USER_ID'),
-                    'APIKey' => env('CLUBKONNECT_API_KEY'),
+                    'UserID' => config('services.clubkonnect.user_id'),
+                    'APIKey' => config('services.clubkonnect.api_key'),
                     'OrderID' => '6674457003',
                 ]);
 
@@ -389,7 +436,7 @@ if (!function_exists('gtBank')) {
     function gtBank($amount, $email, $metadata)
     {
         $transcriptId = Str::random(10);
-        $apiUrl = env('SQUAD_API_URL') . "/transaction/initiate";
+        $apiUrl = config('services.squad.base_url') . "/transaction/initiate";
         // $totalAmount = $amount * 1.01;
 
         $apiData = [
@@ -406,7 +453,7 @@ if (!function_exists('gtBank')) {
         ];
 
         $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . env('SQUAD_SECRET_KEY'),
+            'Authorization' => 'Bearer ' . config('services.squad.secret_key'),
             'Content-Type' => 'application/json',
         ])->post($apiUrl, $apiData);
 
@@ -422,7 +469,7 @@ if (!function_exists('gtBank')) {
 if (!function_exists('gtBankRefund')) {
     function gtBankRefund($gateref, $ref, $amount)
     {
-        $apiUrl = env('SQUAD_API_URL') . "/transaction/refund";
+        $apiUrl = config('services.squad.base_url') . "/transaction/refund";
 
         $apiData = [
             'gateway_transaction_ref' => $gateref,
@@ -433,7 +480,7 @@ if (!function_exists('gtBankRefund')) {
         ];
 
         $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . env('SQUAD_SECRET_KEY'),
+            'Authorization' => 'Bearer ' . config('services.squad.secret_key'),
             'Content-Type' => 'application/json',
         ])->post($apiUrl, $apiData);
 
@@ -449,14 +496,14 @@ if (!function_exists('gtBankRefund')) {
 if (!function_exists('gtBankTransaction')) {
     function gtBankTransaction($gateref)
     {
-        $apiUrl = env('SQUAD_API_URL') . "/transaction/verify/" . $gateref;
+        $apiUrl = config('services.squad.base_url') . "/transaction/verify/" . $gateref;
 
         $apiData = [
             'transaction_ref' => $gateref,
         ];
 
         $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . env('SQUAD_SECRET_KEY'),
+            'Authorization' => 'Bearer ' . config('services.squad.secret_key'),
             'Content-Type' => 'application/json',
         ])->get($apiUrl);
 
@@ -472,7 +519,7 @@ if (!function_exists('gtBankTransaction')) {
 if (!function_exists('getSim')) {
     function getSim()
     {
-        $url = env('SIMHARDWARE_API_URL') . '/api/get_port_info';
+        $url = config('services.simhardware.url') . '/api/get_port_info';
 
         $params = [
             'info_type' => 'type,imei,imsi,number,reg,signal', // Must be comma-separated string, not array
@@ -481,8 +528,8 @@ if (!function_exists('getSim')) {
 
         $fullUrl = $url . '?' . http_build_query($params);
 
-        $username = env('SIMHARDWARE_USERNAME');
-        $password = env('SIMHARDWARE_PASSWORD');
+        $username = config('services.simhardware.username');
+        $password = config('services.simhardware.password');
 
         try {
             $response = Http::withOptions([
@@ -513,7 +560,7 @@ if (!function_exists('getSim')) {
 if (!function_exists('sendUssd')) {
     function sendUssd($text, $ports)
     {
-        $url = env('SIMHARDWARE_API_URL') . '/api/send_ussd';
+        $url = config('services.simhardware.url') . '/api/send_ussd';
 
         $payload = [
             'text' => $text,
@@ -521,8 +568,8 @@ if (!function_exists('sendUssd')) {
             'command' => 'send'
         ];
 
-        $username = env('SIMHARDWARE_USERNAME'); // e.g., tellar
-        $password = env('SIMHARDWARE_PASSWORD'); // e.g., admin@2025
+        $username = config('services.simhardware.username'); // e.g., tellar
+        $password = config('services.simhardware.password'); // e.g., admin@2025
 
         try {
             $response = Http::withOptions([
@@ -557,10 +604,10 @@ if (!function_exists('sendUssd')) {
 if (!function_exists('getUssdReply')) {
     function getUssdReply($port)
     {
-        $url = env('SIMHARDWARE_API_URL') . '/api/query_ussd_reply';
+        $url = config('services.simhardware.url') . '/api/query_ussd_reply';
 
-        $username = env('SIMHARDWARE_USERNAME');
-        $password = env('SIMHARDWARE_PASSWORD');
+        $username = config('services.simhardware.username');
+        $password = config('services.simhardware.password');
 
         try {
             $response = Http::withOptions([
@@ -593,7 +640,7 @@ if (!function_exists('getUssdReply')) {
 if (!function_exists('endUssdSession')) {
     function endUssdSession($ports)
     {
-        $url = env('SIMHARDWARE_API_URL') . '/api/send_ussd';
+        $url = config('services.simhardware.url') . '/api/send_ussd';
 
         $payload = [
             'text' => '',
@@ -601,8 +648,8 @@ if (!function_exists('endUssdSession')) {
             'command' => 'cancel'
         ];
 
-        $username = env('SIMHARDWARE_USERNAME'); // e.g., tellar
-        $password = env('SIMHARDWARE_PASSWORD'); // e.g., admin@2025
+        $username = config('services.simhardware.username'); // e.g., tellar
+        $password = config('services.simhardware.password'); // e.g., admin@2025
 
         try {
             $response = Http::withOptions([
@@ -641,8 +688,8 @@ if (!function_exists('endUssdSession')) {
 if (!function_exists('verifyPaystackPayment')) {
     function verifyPaystackPayment($reference)
     {
-        $response = Http::withToken(env('PAYSTACK_SECRET_KEY'))
-            ->get(env('PAYSTACK_PAYMENT_URL') . '/transaction/verify/' . $reference);
+        $response = Http::withToken(config('services.paystack.secret_key'))
+            ->get(config('services.paystack.base_url') . '/transaction/verify/' . $reference);
 
         if ($response->successful()) {
             return $response->json();
@@ -659,7 +706,7 @@ if (!function_exists('verifyPaystackPayment')) {
 if (!function_exists('sendWhatsAppMessage')) {
     function sendWhatsAppMessage($to, $message)
     {
-        $url = "https://graph.facebook.com/" . env('WHATSAPP_API_VERSION') . "/" . env('WHATSAPP_PHONE_NUMBER_ID') . "/messages";
+        $url = "https://graph.facebook.com/" . config('services.whatsapp.api_version') . "/" . config('services.whatsapp.phone_number_id') . "/messages";
 
         $payload = [
             'messaging_product' => 'whatsapp',
@@ -672,7 +719,7 @@ if (!function_exists('sendWhatsAppMessage')) {
 
         try {
             $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . env('WHATSAPP_ACCESS_TOKEN'),
+                'Authorization' => 'Bearer ' . config('services.whatsapp.access_token'),
                 'Content-Type' => 'application/json',
             ])->post($url, $payload);
 
@@ -685,6 +732,67 @@ if (!function_exists('sendWhatsAppMessage')) {
         } catch (\Exception $e) {
             Log::error('WhatsApp API Exception', ['message' => $e->getMessage()]);
             return ['error' => 'Unexpected error: ' . $e->getMessage()];
+        }
+    }
+}
+
+if (!function_exists('vtpassAirtime')) {
+    /**
+     * VTpass airtime fallback, normalised to the Mobilenig response shape
+     * used by the airtime controller.
+     */
+    function vtpassAirtime($network, $phone, $amount)
+    {
+        $serviceMap = [
+            'MTN' => 'mtn',
+            'GLO' => 'glo',
+            'AIRTEL' => 'airtel',
+            '9 MOBILE' => 'etisalat',
+            '9MOBILE' => 'etisalat',
+            'ETISALAT' => 'etisalat',
+        ];
+
+        $serviceID = $serviceMap[strtoupper(trim((string) $network))] ?? null;
+        if (! $serviceID) {
+            return ['message' => 'error', 'details' => []];
+        }
+
+        $requestId = Carbon::now()->timezone('Africa/Lagos')->format('YmdH') . '_tellar_' . Str::random(5);
+
+        try {
+            $response = Http::withHeaders([
+                'Content-Type' => 'application/json',
+                'api-key' => config('services.vtpass.api_key'),
+                'secret-key' => config('services.vtpass.secret_key'),
+            ])->timeout(30)->post(rtrim(config('services.vtpass.url'), '/') . '/api/pay', [
+                'request_id' => $requestId,
+                'serviceID' => $serviceID,
+                'billersCode' => $phone,
+                'variation_code' => 'airtime',
+                'amount' => $amount,
+                'phone' => $phone,
+            ]);
+
+            $data = $response->json();
+
+            if (($data['code'] ?? null) === '000') {
+                $transaction = $data['content']['transactions'] ?? [];
+
+                return [
+                    'message' => 'success',
+                    'details' => [
+                        'status' => 'Approved',
+                        'trans_id' => $transaction['transactionId'] ?? $requestId,
+                        'details' => ['phoneNumber' => $phone],
+                    ],
+                ];
+            }
+
+            return is_array($data) ? $data : ['message' => 'error', 'details' => []];
+        } catch (\Throwable $exception) {
+            Log::error('VTpass airtime fallback failed', ['message' => $exception->getMessage()]);
+
+            return ['message' => 'error', 'details' => [], 'error' => $exception->getMessage()];
         }
     }
 }

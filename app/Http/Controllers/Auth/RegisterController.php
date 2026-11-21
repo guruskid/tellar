@@ -76,6 +76,11 @@ class RegisterController extends Controller
         return view('auth.campus');
     }
 
+    public function campusApplication()
+    {
+        return view('auth.campus-apply');
+    }
+
     public function storeCampus(Request $request)
     {
         // dd(request()->all());
@@ -128,7 +133,10 @@ class RegisterController extends Controller
             'motivation' => $request->motivation,
         ]);
 
-        return response()->json(['success' => true]);
+        return response()->json([
+            'success' => true,
+            'redirect_url' => route('success.campus'),
+        ]);
     }
 
     public function campus_Success()
@@ -190,13 +198,13 @@ class RegisterController extends Controller
     // public function createAccount($currency, $xpub, $user)
     // {
 
-    //     $url = env('TATUM_URL') . '/ledger/account';
+    //     $url = config('services.tatum.url') . '/ledger/account';
     //     $client = new Client();
 
     //     try {
     //         $response = $client->post($url, [
     //             'headers' => [
-    //                 'x-api-key' => env('TATUM_API_KEY'),
+    //                 'x-api-key' => config('services.tatum.api_key'),
     //                 'Content-Type' => 'application/json',
     //             ],
     //             'json' => [

@@ -14,7 +14,7 @@ use App\Models\Cryptowallet;
 use App\Models\Wallet;
 use App\Models\Dataprice;
 use App\Models\Electricity;
-use App\MOdels\TatumCryptoAlert;
+use App\Models\TatumCryptoAlert;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Log;
@@ -22,6 +22,7 @@ use Illuminate\Support\Str;
 use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Crypt;
 use App\Models\Slider;
+use App\Services\ServiceAvailabilityService;
 
 class Index extends Controller
 {
@@ -44,6 +45,11 @@ class Index extends Controller
         $airtimeslider = Slider::where('section', 'airtime')->where('status', 'active')->get();
         $dataslider = Slider::where('section', 'data')->where('status', 'active')->get();
         $electricslider = Slider::where('section', 'electricity')->where('status', 'active')->get();
+        $serviceAvailability = app(ServiceAvailabilityService::class)->summary();
+        $savedPurchase = session()->pull('saved_purchase');
+        if ($savedPurchase && Auth::check()) {
+            $savedPurchase['email'] = Auth::user()->email;
+        }
 
         // Check if the user is authenticated
         if (Auth::check()) {
@@ -53,13 +59,13 @@ class Index extends Controller
             // Check if the user exists and their status is active
             if ($user && $user->status === 'active') {
                 // User is active, proceed to the index view
-                return view('index', compact('dataprice', 'airtimeprice', 'electric', 'dataslider', 'airtimeslider', 'electricslider'));
+                return view('index', compact('dataprice', 'airtimeprice', 'electric', 'dataslider', 'airtimeslider', 'electricslider', 'serviceAvailability', 'savedPurchase'));
             } else {
                 return view('auth.reg-otp');
             }
         } else {
             // User is not authenticated, proceed to the index view
-            return view('index', compact('dataprice', 'airtimeprice', 'electric', 'dataslider', 'airtimeslider', 'electricslider'));
+            return view('index', compact('dataprice', 'airtimeprice', 'electric', 'dataslider', 'airtimeslider', 'electricslider', 'serviceAvailability', 'savedPurchase'));
         }
     }
 
@@ -70,7 +76,7 @@ class Index extends Controller
             $serviceId = $request->input('service_id');
 
             // Determine the price based on the user's role
-            $column = (Auth::check() && Auth::user()->role == 007) ? 'agentPrice' : 'price';
+            $column = (Auth::check() && Auth::user()->isAgent()) ? 'agentPrice' : 'price';
             $price = Dataprice::where('productCode', $productCode)->where('service_id', $serviceId)->value($column);
 
             return Response::json(['price' => $price, 'productCode' => $productCode, 'serviceId' => $serviceId]);
@@ -86,12 +92,12 @@ class Index extends Controller
 
     // public function generateDepositAddress($accountId)
     // {
-    //     $url = env('TATUM_URL') . "/offchain/account/{$accountId}/address";
+    //     $url = config('services.tatum.url') . "/offchain/account/{$accountId}/address";
 
     //     $client = new Client();
     //     $response = $client->post($url, [
     //         'headers' => [
-    //             'x-api-key' => env('TATUM_API_KEY'),
+    //             'x-api-key' => config('services.tatum.api_key'),
     //             'Content-Type' => 'application/json',
     //         ]
     //     ]);
@@ -101,19 +107,19 @@ class Index extends Controller
 
     // public function createWebhook($currency, $accountId)
     // {
-    //     $url = env('TATUM_URL') . '/subscription';
+    //     $url = config('services.tatum.url') . '/subscription';
 
     //     $client = new Client();
     //     $response = $client->post($url, [
     //         'headers' => [
-    //             'x-api-key' => env('TATUM_API_KEY'),
+    //             'x-api-key' => config('services.tatum.api_key'),
     //             'Content-Type' => 'application/json',
     //         ],
     //         'json' => [
     //             'type' => 'ACCOUNT_INCOMING_BLOCKCHAIN_TRANSACTION',
     //             'attr' => [
     //                 'id' => $accountId,
-    //                 'url' => env('APP_URL') . '/handle-transaction'
+    //                 'url' => config('app.url') . '/handle-transaction'
     //             ]
     //         ]
     //     ]);

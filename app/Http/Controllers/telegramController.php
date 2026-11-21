@@ -20,13 +20,20 @@ use App\Models\ThirdWallet;
 use Carbon\Carbon;
 use App\Mail\Mailer;
 use Illuminate\Support\Facades\Mail;
+use App\Services\BotAiService;
+use App\Models\TelegramLinkChallenge;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\DB;
+use App\Services\BotTransactionConcierge;
+use App\Models\TelegramConversation;
+use App\Models\TelegramMessage;
 
 class telegramController extends Controller
 {
     public function setWebhook()
     {
-        $telegramToken = env('TELEGRAM_BOT_TOKEN');
-        $webhookUrl = env('APP_URL') . '/chat/telegram';
+        $telegramToken = config('services.telegram.bots.Tellarngbot.token');
+        $webhookUrl = config('app.url') . '/chat/telegram';
 
         $response = Http::post("https://api.telegram.org/bot{$telegramToken}/setWebhook", [
             'url' => $webhookUrl,
@@ -55,7 +62,36 @@ class telegramController extends Controller
             $chatId     = $message->getChat()->getId();
             $identifier = $message->getChat()->getUsername();
             $username   = $identifier ?: $chatId;
-            $text       = strtolower(trim($message->getText() ?? ''));
+            $rawText    = trim($message->getText() ?? '');
+            $text       = strtolower($rawText);
+
+            if ($message->getChat()->getType() === 'private' && $rawText !== '') {
+                $linkedUser = User::where('telegram_id', (string) $chatId)->first()
+                    ?? ($identifier ? User::where('telegram_username', $identifier)->first() : null);
+                $conversation = TelegramConversation::updateOrCreate(
+                    ['chat_id' => (string) $chatId],
+                    [
+                        'username' => $identifier,
+                        'last_message_at' => now(),
+                    ]
+                );
+                if ($linkedUser && $conversation->user_id !== $linkedUser->id) {
+                    $conversation->update(['user_id' => $linkedUser->id]);
+                }
+                $messageAttributes = [
+                    'conversation_id' => $conversation->id,
+                    'direction' => 'customer',
+                    'body' => preg_match('/^\d{6}$/D', $rawText)
+                        ? '[One-time verification code omitted]'
+                        : $rawText,
+                ];
+                $updateId = $request->input('update_id');
+                if ($updateId !== null) {
+                    TelegramMessage::firstOrCreate(['telegram_update_id' => (string) $updateId], $messageAttributes);
+                } else {
+                    TelegramMessage::create($messageAttributes);
+                }
+            }
         } elseif ($callbackQuery) {
             $chatId   = $callbackQuery->getMessage()->getChat()->getId();
             $identifier = $callbackQuery->getMessage()->getChat()->getUsername();
@@ -66,7 +102,7 @@ class telegramController extends Controller
         }
 
         // ── Shared keyboard markups ───────────────────────────────────────────────
-        $buttonUrl = env('APP_URL') . '/auth/signup/';
+        $buttonUrl = config('app.url') . '/auth/signup/';
 
         $keyboard = json_encode([
             'inline_keyboard' => [[
@@ -127,7 +163,7 @@ class telegramController extends Controller
                     'text'    => view('template.telegram.first', [
                         'firstName' => ucfirst($telegramuser->fName),
                         'lastName'  => ucfirst($telegramuser->lName),
-                        'referral'  => env('APP_URL') . '/auth/signup/' . $telegramuser->referral,
+                        'referral'  => config('app.url') . '/auth/signup/' . $telegramuser->referral,
                     ])->render(),
                 ]);
             } else {
@@ -148,22 +184,38 @@ class telegramController extends Controller
         ) {
             $checkdb = User::where('email', $text)->first();
             if ($checkdb) {
-                if ($checkdb->telegram_id && $checkdb->telegram_username && $checkdb->is_telegram_verified !== null) {
+                if (!empty($checkdb->telegram_id) && (string) $checkdb->telegram_id !== (string) $chatId) {
                     Telegram::sendMessage([
                         'chat_id' => $chatId,
                         'text'    => 'This account has already been linked to another Telegram user.',
                     ]);
                 } else {
-                    $checkdb->update([
-                        'telegram_id'           => $chatId,
-                        'telegram_username'     => $username,
-                        'is_telegram_verified'  => now(),
-                    ]);
-                    Telegram::sendMessage([
-                        'chat_id' => $chatId,
-                        'text'    => view('template.telegram.link')->render(),
-                    ]);
-                    TelegramApi::where('telegram_username', $username)->delete();
+                    $rateKey = 'telegram-link:' . hash('sha256', (string) $chatId);
+                    if (RateLimiter::tooManyAttempts($rateKey, 3)) {
+                        Telegram::sendMessage(['chat_id' => $chatId, 'text' => 'Too many link-code requests. Try again in an hour.']);
+                        return response()->json(['status' => 'ok']);
+                    }
+                    RateLimiter::hit($rateKey, 3600);
+
+                    $code = (string) random_int(100000, 999999);
+                    TelegramLinkChallenge::updateOrCreate(
+                        ['chat_id' => (string) $chatId],
+                        ['user_id' => $checkdb->id, 'code_hash' => hash('sha256', $code), 'attempts' => 0, 'expires_at' => now()->addMinutes(10)]
+                    );
+                    TelegramApi::updateOrCreate(['telegram_username' => $username], ['response' => 'verify_link']);
+                    try {
+                        Mail::to($checkdb->email)->send(new Mailer([
+                            'name' => $checkdb->fName,
+                            'code' => $code,
+                        ], 'template.telegram-link-code', 'Your Tellar Telegram link code'));
+                    } catch (\Throwable $exception) {
+                        TelegramLinkChallenge::where('chat_id', (string) $chatId)->delete();
+                        TelegramApi::where('telegram_username', $username)->delete();
+                        Log::warning('Unable to send Telegram link verification code', ['exception' => $exception::class]);
+                        Telegram::sendMessage(['chat_id' => $chatId, 'text' => 'I could not send a verification code right now. Please try again later.']);
+                        return response()->json(['status' => 'ok']);
+                    }
+                    Telegram::sendMessage(['chat_id' => $chatId, 'text' => 'I sent a 6-digit verification code to your account email. Reply with the code within 10 minutes to link Telegram. Tellar will never ask you to send this code to a person.']);
                 }
             } else {
                 Telegram::sendMessage([
@@ -173,6 +225,39 @@ class telegramController extends Controller
                 ]);
                 TelegramApi::where('telegram_username', $username)->delete();
             }
+            return response()->json(['status' => 'ok']);
+        }
+
+        if ($telegramapi?->response === 'verify_link') {
+            $challenge = TelegramLinkChallenge::where('chat_id', (string) $chatId)->first();
+            if (!$challenge || $challenge->expires_at->isPast() || $challenge->attempts >= 5) {
+                TelegramLinkChallenge::where('chat_id', (string) $chatId)->delete();
+                TelegramApi::where('telegram_username', $username)->delete();
+                Telegram::sendMessage(['chat_id' => $chatId, 'text' => 'That link code has expired. Start again with *Hello* and choose Existing Account.']);
+                return response()->json(['status' => 'ok']);
+            }
+
+            if (!preg_match('/^\d{6}$/', $text) || !hash_equals($challenge->code_hash, hash('sha256', $text))) {
+                $challenge->increment('attempts');
+                Telegram::sendMessage(['chat_id' => $chatId, 'text' => 'That code is not correct. Please check your email and try again.']);
+                return response()->json(['status' => 'ok']);
+            }
+
+            DB::transaction(function () use ($challenge, $chatId, $username) {
+                $lockedChallenge = TelegramLinkChallenge::whereKey($challenge->id)->lockForUpdate()->first();
+                if (!$lockedChallenge) {
+                    return;
+                }
+                $user = User::whereKey($lockedChallenge->user_id)->lockForUpdate()->first();
+                if (!$user || $lockedChallenge->expires_at->isPast()
+                    || (!empty($user->telegram_id) && (string) $user->telegram_id !== (string) $chatId)) {
+                    return;
+                }
+                $user->update(['telegram_id' => $chatId, 'telegram_username' => $username, 'is_telegram_verified' => now()]);
+                $lockedChallenge->delete();
+            });
+            TelegramApi::where('telegram_username', $username)->delete();
+            Telegram::sendMessage(['chat_id' => $chatId, 'text' => view('template.telegram.link')->render()]);
             return response()->json(['status' => 'ok']);
         }
 
@@ -188,9 +273,12 @@ class telegramController extends Controller
 
         // ── Guard: user must exist and have said hello ────────────────────────────
         if (!$telegramuser || !$telegramapi || $telegramapi->initial_greeting !== 'hello') {
+            $reply = $telegramapi?->response === 'exist_account'
+                ? null
+                : app(BotAiService::class)->reply($rawText, 'telegram', (string) $chatId);
             Telegram::sendMessage([
                 'chat_id' => $chatId,
-                'text'    => "I'm sorry, I didn't understand. Do you want to transact? If yes, type 'Hello'.",
+                'text'    => $reply ?? "I'm sorry, I didn't understand. Do you want to transact? If yes, type 'Hello'.",
             ]);
             return response()->json(['status' => 'ok']);
         }
@@ -564,7 +652,7 @@ class telegramController extends Controller
             $service_id    = null;
             $requestType   = null;
             $walletBalance = $wallet ? $wallet->current_balance : 0;
-            $isAgent       = ($telegramuser->role == 007);
+            $isAgent       = ($telegramuser->isAgent());
 
             foreach ($networkData as $key => $data) {
                 $price      = $isAgent ? $data->agentPrice : $data->price;
@@ -611,7 +699,7 @@ class telegramController extends Controller
                 return response()->json(['status' => 'ok']);
             }
 
-            $isAgent = ($telegramuser->role == 007);
+            $isAgent = ($telegramuser->isAgent());
             $prices  = $isAgent ? $selectedData->agentPrice : $selectedData->price;
 
             TelegramApi::updateOrCreate(
@@ -676,7 +764,7 @@ class telegramController extends Controller
             $service_id    = null;
             $requestType   = null;
             $walletBalance = $wallet ? $wallet->current_balance : 0;
-            $isAgent       = ($telegramuser->role == 007);
+            $isAgent       = ($telegramuser->isAgent());
 
             foreach ($networkData as $key => $data) {
                 $price      = $isAgent ? $data->agentPrice : $data->price;
@@ -723,7 +811,7 @@ class telegramController extends Controller
                 return response()->json(['status' => 'ok']);
             }
 
-            $isAgent = ($telegramuser->role == 007);
+            $isAgent = ($telegramuser->isAgent());
             $prices  = $isAgent ? $selectedData->agentPrice : $selectedData->price;
 
             TelegramApi::updateOrCreate(
@@ -929,12 +1017,19 @@ class telegramController extends Controller
         if (
             strtolower($text) === 'confirm'
             && $telegramapi
+            && $telegramapi->response !== 'processing'
             && ($telegramapi->network || $telegramapi->productCode || $telegramapi->amount || $telegramapi->thirdnumber)
         ) {
+            // Atomically claim this conversation before asking the vendor to fulfil it.
+            $claim = TelegramApi::whereKey($telegramapi->id)->where('response', $telegramapi->response)->update(['response' => 'processing']);
+            if (!$claim) {
+                Telegram::sendMessage(['chat_id' => $chatId, 'text' => 'This purchase is already being processed. Please wait for its result.']);
+                return response()->json(['status' => 'ok']);
+            }
             // Reload api state (may have been updated above)
             $telegramapi = TelegramApi::where('telegram_username', $username)->first();
             $wallet      = Wallet::where('user_id', $telegramuser->id)->first();
-            $isAgent     = ($telegramuser->role == 007);  // FIX: == not =
+            $isAgent     = ($telegramuser->isAgent());  // FIX: == not =
 
             // ── Airtime purchase ─────────────────────────────────────────────────
             if ($telegramapi->type === 'airtime') {
@@ -1252,9 +1347,21 @@ class telegramController extends Controller
         }
 
         // ── Fallback ──────────────────────────────────────────────────────────────
+        $isIdle = $telegramapi->response === null
+            && empty($telegramapi->type)
+            && empty($telegramapi->responseChoice)
+            && empty($telegramapi->choice);
+        $reply = null;
+        if ($isIdle && $telegramuser && (string) $telegramuser->telegram_id === (string) $chatId && $telegramuser->is_telegram_verified) {
+            $reply = app(BotTransactionConcierge::class)->reply($telegramuser, $rawText);
+        }
+        if ($isIdle && $reply === null) {
+            $reply = app(BotAiService::class)->reply($rawText, 'telegram', (string) $chatId);
+        }
+
         Telegram::sendMessage([
             'chat_id' => $chatId,
-            'text'    => "I'm sorry, I didn't understand that. To transact, type 'Hello'.",
+            'text'    => $reply ?? "I'm sorry, I didn't understand that. To transact, type 'Hello'.",
         ]);
 
         return response()->json(['status' => 'ok']);

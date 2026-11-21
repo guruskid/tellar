@@ -64,16 +64,7 @@
 
                         <!-- Primary Navigation
         ============================================= -->
-                        <nav class="primary-menu navbar navbar-expand-lg">
-                            <div id="header-nav" class="collapse navbar-collapse">
-                                <ul class="navbar-nav">
-                                    <li><a href="{{URL('/')}}">Home</a></li>
-                                    <li><a href="{{URL('/datadial')}}">DataDial</a></li>
-                                    <li><a href="{{URL('/status')}}">Status</a></li>
-                                    <li><a href="{{URL('/support')}}">Support</a></li>
-                                </ul>
-                            </div>
-                        </nav>
+                        @include('partials.public-navigation')
                         <!-- Primary Navigation end -->
 
                         <!-- Collapse Button
@@ -104,7 +95,7 @@
                                                 class="fas fa-history"></i>Orders
                                             History</a></li>
                                     <li class="dropdown-divider mx-n3"></li>
-                                    <li><a class="dropdown-item" href="{{URL('/help')}}"><i
+                                    <li><a class="dropdown-item" href="{{URL('/support')}}"><i
                                                 class="fas fa-life-ring"></i>Need Help?</a></li>
                                     <li><a class="dropdown-item" href="{{ route('signout')}}"><i class="fas fa-sign-out-alt"></i>Sign Out</a></li>
                                 </ul>
@@ -125,25 +116,7 @@
                     <div class="col-lg-3">
                         <!-- Nav Link
           ============================================= -->
-                        <ul class="nav nav-pills alternate flex-lg-column mb-3 mb-lg-0">
-                            <li class="nav-item"><a class="nav-link" href="{{URL('account')}}"><span
-                                        class="me-2"><i class="fa fa-tachometer"
-                                            aria-hidden="true"></i></span>DashBoard</a></li>
-                            @if (Auth::user()->role == 2)
-                            <li class="nav-item"><a class="nav-link" href="{{URL('account/users')}}"><span
-                                        class="me-2"><i class="fas fa-user"></i></span>All Users</a></li>
-                            <li class="nav-item"><a class="nav-link active" href="{{URL('account/transactions')}}"><span
-                                        class="me-2"><i class="fas fa-user"></i></span>All Transaction</a></li>
-                            @endif
-                            <li class="nav-item"><a class="nav-link" href="{{URL('account/profile')}}"><span
-                                        class="me-2"><i class="fas fa-user"></i></span>Personal Information</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('account/favorites')}}"><span
-                                        class="me-2"><i class="fas fa-bookmark"></i></span>Favourites</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('account/history')}}"><span
-                                        class="me-2"><i class="fas fa-history"></i></span>Orders History</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('auth/signout')}}"><span
-                                        class="me-2"><i class="fas fa-sign-out-alt"></i></span>Sign Out</a></li>
-                        </ul>
+                        @include('account.partials.admin-navigation', ['active' => 'transactions'])
                         <!-- Nav Link end -->
                     </div>
                     <div class="col-lg-9">
@@ -234,9 +207,13 @@
                                                         <div class="col-6 col-lg-3 text-muted">Amount:
                                                             <span class="text-3 d-block fw-bold" id="transactionAmount{{$transaction->id}}">-</span>
                                                         </div>
+                                                        @if ((int) Auth::user()->role === 2 && in_array(strtolower($transaction->status), ['cancelled', 'canceled', 'failure', 'failed']) && (int) $transaction->failed_count !== 1)
+
                                                         <div class="col-6 col-lg-3">
                                                             <button class="btn btn-danger btn-sm px-4" onclick="refundTransaction('{{$transaction->id}}')">Refund</button>
                                                         </div>
+
+                                                        @endif
                                                     </div>
                                                     <hr>
                         
@@ -269,13 +246,7 @@
 
         <!-- Footer
   ============================================= -->
-        <footer id="footer">
-            <div class="container">
-                <div class="footer-copyright">
-                  <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
-                </div>
-              </div>
-        </footer>
+        @include('account.partials.footer')
         <!-- Footer end -->
 
     </div>

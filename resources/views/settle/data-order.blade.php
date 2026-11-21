@@ -66,16 +66,7 @@
 
                         <!-- Primary Navigation
         ============================================= -->
-                        <nav class="primary-menu navbar navbar-expand-lg">
-                            <div id="header-nav" class="collapse navbar-collapse">
-                                <ul class="navbar-nav">
-                                    <li class="active"><a href="{{URL('/')}}">Home</a></li>
-                                    <li><a href="{{URL('/datadial')}}">DataDial</a></li>
-                                    <li><a href="{{URL('/status')}}">Status</a></li>
-                                    <li><a href="{{URL('/support')}}">Support</a></li>
-                                </ul>
-                            </div>
-                        </nav>
+                        @include('partials.public-navigation')
                         <!-- Primary Navigation end -->
 
                         <!-- Collapse Button
@@ -155,24 +146,81 @@
                 <p class="col-12 text-1">Local calls free & STD calls free & Roaming Incoming & Outgoing calls free &
                   300 Local & National SMS & 1 GB 3G/4G Data & Data Validity 28 day(s) & For 3G/4G user - T&C apply</p>
               </div> --}}
+                                @php
+                                    $quote = $promoQuote ?? null;
+                                    $payable = ($quote && $quote['valid']) ? (float) $quote['payable'] : (float) $dataAmount;
+                                    $orderQuery = [
+                                        'datanumber' => $dataNumber,
+                                        'datanetwork' => $dataNetwork,
+                                        'dataservice' => $dataService,
+                                        'dataamount' => $dataAmount,
+                                        'dataemail' => $dataEmail,
+                                    ];
+                                    $payUrl = route('data-pay', [$dataNumber, $dataNetwork, $dataAmount, $dataEmail, $dataService]);
+                                    $promoQuery = ($quote && $quote['valid']) ? ['promo' => $quote['code']] : [];
+                                @endphp
                                 <div class="bg-light-4 rounded p-3">
+                                    @if ($quote && $quote['valid'])
+                                        <div class="row">
+                                            <div class="col-sm text-3 fw-600">Promo ({{ $quote['code'] }}):</div>
+                                            <div class="col-sm text-sm-end text-success fw-500">- @currency($quote['discount'])</div>
+                                        </div>
+                                    @endif
                                     <div class="row">
                                         <div class="col-sm text-3 fw-600">Payment Amount:</div>
-                                        <div class="col-sm text-sm-end text-5 fw-500">@currency($dataAmount)</div>
+                                        <div class="col-sm text-sm-end text-5 fw-500">@currency($payable)</div>
                                     </div>
                                 </div>
-                                {{-- <p class="text-center my-4"><a class="btn-link" data-bs-toggle="collapse" href="#couponCode"
-                  aria-expanded="false" aria-controls="couponCode">Apply a Coupon Code</a></p>
-              <div id="couponCode" class="bg-light-3 p-4 rounded collapse">
-                <h3 class="text-4">Coupon Code</h3>
-                <div class="input-group">
-                  <input class="form-control" placeholder="Coupon Code" aria-label="Promo Code" type="text">
-                  <button class="btn btn-secondary" type="submit">Apply</button>
-                </div>
-              </div> --}}
-                                <div class="d-grid mt-4"><a
-                                        href="{{route('data-pay', [ $dataNumber, $dataNetwork, $dataAmount, $dataEmail, $dataService])}}"
-                                        class="btn btn-primary">Make Payment</a></div>
+
+                                <p class="text-center my-4">
+                                    <a class="btn-link" data-bs-toggle="collapse" href="#couponCode"
+                                        aria-expanded="{{ $quote && $quote['code'] ? 'true' : 'false' }}" aria-controls="couponCode">Apply a promo code</a>
+                                </p>
+                                <div id="couponCode" class="bg-light-3 p-4 rounded collapse {{ $quote && $quote['code'] ? 'show' : '' }}">
+                                    <form method="GET" action="{{ route('data') }}">
+                                        @foreach ($orderQuery as $key => $value)
+                                            <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                                        @endforeach
+                                        <label class="form-label text-3" for="data-promo">Promo code</label>
+                                        <div class="input-group">
+                                            <input class="form-control" id="data-promo" name="promo"
+                                                value="{{ $quote['code'] ?? '' }}" placeholder="e.g. SAVE10" type="text"
+                                                autocomplete="off">
+                                            <button class="btn btn-secondary" type="submit">Apply</button>
+                                        </div>
+                                        @if ($quote && $quote['message'])
+                                            <div class="small mt-2 {{ $quote['valid'] ? 'text-success' : 'text-danger' }}">{{ $quote['message'] }}</div>
+                                        @endif
+                                    </form>
+                                </div>
+
+                                @if ($teamWallet && $teamWallet['status'] === 'ok')
+                                    <div class="bg-light-3 rounded p-3 mt-4">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="text-3 fw-600">Team wallet: {{ $teamWallet['team']->name }}</span>
+                                            <span class="small text-muted">@currency($teamWallet['team']->wallet_balance)</span>
+                                        </div>
+                                        <div class="d-grid">
+                                            <a href="{{ $payUrl . '?' . http_build_query(array_merge($promoQuery, ['pay_from' => 'team'])) }}"
+                                                class="btn btn-outline-primary">Pay with team wallet</a>
+                                        </div>
+                                    </div>
+                                @elseif ($teamWallet && $teamWallet['status'] === 'approval_required')
+                                    <div class="alert alert-warning small mt-4">
+                                        {{ $teamWallet['message'] }}
+                                        <div class="mt-2">
+                                            <a href="{{ $payUrl . '?' . http_build_query(array_merge($promoQuery, ['pay_from' => 'team'])) }}"
+                                                class="btn btn-sm btn-outline-primary">Request owner approval</a>
+                                        </div>
+                                    </div>
+                                @elseif ($teamWallet && in_array($teamWallet['status'], ['insufficient', 'disabled'], true))
+                                    <div class="alert alert-warning small mt-4 mb-0">{{ $teamWallet['message'] }}</div>
+                                @endif
+
+                                <div class="d-grid mt-4">
+                                    <a href="{{ $payUrl . ($promoQuery ? '?' . http_build_query($promoQuery) : '') }}"
+                                        class="btn btn-primary">Make Payment</a>
+                                </div>
                             </div>
                         </div>
                     </div>

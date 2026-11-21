@@ -1,5 +1,33 @@
 <?php
 
+use App\Http\Controllers\Airtime;
+use App\Http\Controllers\Api\V1\BillReminderController as ApiBillReminderController;
+use App\Http\Controllers\Api\V1\CatalogController as ApiCatalogController;
+use App\Http\Controllers\Api\V1\DataDialController as ApiDataDialController;
+use App\Http\Controllers\Api\V1\DataPinController as ApiDataPinController;
+use App\Http\Controllers\Api\V1\EsimController as ApiEsimController;
+use App\Http\Controllers\Api\V1\FavouriteController as ApiFavouriteController;
+use App\Http\Controllers\Api\V1\KycController as ApiKycController;
+use App\Http\Controllers\Api\V1\NotificationController as ApiNotificationController;
+use App\Http\Controllers\Api\V1\PaymentController as ApiPaymentController;
+use App\Http\Controllers\Api\V1\PriceAlertController as ApiPriceAlertController;
+use App\Http\Controllers\Api\V1\PromoController as ApiPromoController;
+use App\Http\Controllers\Api\V1\ScheduledPurchaseController as ApiScheduledPurchaseController;
+use App\Http\Controllers\Api\V1\StockAlertController as ApiStockAlertController;
+use App\Http\Controllers\Api\V1\SupportController as ApiSupportController;
+use App\Http\Controllers\Api\V1\TeamController as ApiTeamController;
+use App\Http\Controllers\Api\V1\WalletController as ApiWalletController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\LogoutApi;
+use App\Http\Controllers\Auth\OtpController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Data;
+use App\Http\Controllers\Electricity;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SliderController;
+use App\Http\Controllers\transactController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -17,34 +45,189 @@ use Illuminate\Support\Facades\Route;
 // Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 //     return $request->user();
 // });
-Route::post('auth/signup', [App\Http\Controllers\Auth\RegisterController::class, 'apiRegister']);
-Route::post('auth/signup/{referral}', [App\Http\Controllers\Auth\RegisterController::class, 'registerWithReferral']);
-Route::post('auth/signin', [App\Http\Controllers\Auth\LoginController::class, 'apiLogin']);
-Route::post('auth/forget', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'apiSendResetLinkEmail']);
-Route::post('auth/otp/verify', [App\Http\Controllers\Auth\OtpController::class, 'apiVerifyOtp']);
-Route::post('auth/reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'apiReset']);
-Route::post('auth/otp/resend', [App\Http\Controllers\Auth\OtpController::class, 'apiResendOtp']);
-Route::post('auth/otp/complete', [App\Http\Controllers\Auth\OtpController::class, 'completeRegistration']);
+Route::post('auth/signup', [RegisterController::class, 'apiRegister']);
+Route::post('auth/signup/{referral}', [RegisterController::class, 'registerWithReferral']);
+Route::post('auth/signin', [LoginController::class, 'apiLogin']);
+Route::post('auth/forget', [ForgotPasswordController::class, 'apiSendResetLinkEmail']);
+Route::post('auth/otp/verify', [OtpController::class, 'apiVerifyOtp']);
+Route::post('auth/reset', [ResetPasswordController::class, 'apiReset']);
+Route::post('auth/otp/resend', [OtpController::class, 'apiResendOtp']);
+Route::post('auth/otp/complete', [OtpController::class, 'completeRegistration']);
+Route::post('auth/two-factor/verify', [LoginController::class, 'apiTwoFactorVerify'])
+    ->middleware('throttle:10,1');
 
 // Route::get('airtimenonuser', [App\Http\Controllers\Airtime::class, 'apiAirtime']);
-Route::post('airtime', [App\Http\Controllers\Airtime::class, 'apiAirtime']);
-Route::post('data', [App\Http\Controllers\Data::class, 'apiData']);
-Route::get('dataplan', [App\Http\Controllers\Data::class, 'getDataPlans']);
-Route::post('electric', [App\Http\Controllers\Electricity::class, 'apiElectricity']);
-Route::post('electric/validate', [App\Http\Controllers\Electricity::class, 'electvent']);
-Route::get('electric/providers', [App\Http\Controllers\Electricity::class, 'getElectricityProviders']);
-Route::get('/transactions/search', [App\Http\Controllers\transactController::class, 'apiTransactions']);
-Route::get('dashboard', [App\Http\Controllers\ProfileController::class, 'apiDashboard']);
-Route::get('onboarding', [App\Http\Controllers\SliderController::class, 'getOnboardingSliders']);
+Route::post('airtime', [Airtime::class, 'apiAirtime']);
+Route::post('data', [Data::class, 'apiData']);
+Route::get('dataplan', [Data::class, 'getDataPlans']);
+Route::post('electric', [Electricity::class, 'apiElectricity']);
+Route::post('electric/validate', [Electricity::class, 'electvent']);
+Route::get('electric/providers', [Electricity::class, 'getElectricityProviders']);
+Route::get('dashboard', [ProfileController::class, 'apiDashboard']);
+Route::get('onboarding', [SliderController::class, 'getOnboardingSliders']);
 
+// eSIM catalogue and management (shared with the mobile v1 API).
+Route::get('esim/plans', [ApiCatalogController::class, 'esimPlans']);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('esims', [ApiEsimController::class, 'index']);
+    Route::post('purchases/esim/{plan}', [ApiEsimController::class, 'purchase'])
+        ->whereNumber('plan')
+        ->middleware('throttle:10,1');
+    Route::post('esims/{id}/suspend', [ApiEsimController::class, 'suspend'])
+        ->whereNumber('id');
+    Route::post('esims/{id}/resume', [ApiEsimController::class, 'resume'])
+        ->whereNumber('id');
+    Route::post('esims/{id}/renew', [ApiEsimController::class, 'renew'])
+        ->whereNumber('id');
+    Route::delete('esims/{id}', [ApiEsimController::class, 'destroy'])
+        ->whereNumber('id');
+
+    // Wallet funding.
+    Route::get('wallet', [ApiWalletController::class, 'show']);
+    Route::get('wallet/statement', [transactController::class, 'apiWalletStatement']);
+    Route::post('wallet/top-up', [ApiWalletController::class, 'topUp'])
+        ->middleware('throttle:10,1');
+
+    // Support cases.
+    Route::get('support-cases', [ApiSupportController::class, 'index']);
+    Route::get('support-cases/{id}', [ApiSupportController::class, 'show'])
+        ->whereNumber('id');
+    Route::post('support-cases', [ApiSupportController::class, 'store'])
+        ->middleware('throttle:5,1');
+
+    // Notifications.
+    Route::get('notifications', [ApiNotificationController::class, 'index']);
+    Route::post('notifications/read-all', [ApiNotificationController::class, 'markAllRead']);
+    Route::post('notifications/{id}/read', [ApiNotificationController::class, 'markRead'])
+        ->whereNumber('id');
+    Route::delete('notifications/{id}', [ApiNotificationController::class, 'destroy'])
+        ->whereNumber('id');
+
+    // KYC.
+    Route::get('kyc', [ApiKycController::class, 'show']);
+    Route::post('kyc', [ApiKycController::class, 'submit'])
+        ->middleware('throttle:5,1');
+
+    // Favourites.
+    Route::get('favourites', [ApiFavouriteController::class, 'index']);
+    Route::post('favourites', [ApiFavouriteController::class, 'store'])
+        ->middleware('throttle:20,1');
+    Route::delete('favourites/{id}', [ApiFavouriteController::class, 'destroy'])
+        ->whereNumber('id');
+
+    // Promo codes.
+    Route::get('promo', [ApiPromoController::class, 'index']);
+    Route::post('promo/quote', [ApiPromoController::class, 'quote'])
+        ->middleware('throttle:20,1');
+    Route::post('promo/redeem', [ApiPromoController::class, 'redeem'])
+        ->middleware('throttle:5,1');
+
+    // Teams.
+    Route::get('teams', [ApiTeamController::class, 'index']);
+    Route::post('teams', [ApiTeamController::class, 'store']);
+    Route::post('teams/{id}/invite', [ApiTeamController::class, 'invite'])
+        ->whereNumber('id');
+    Route::post('teams/{id}/fund', [ApiTeamController::class, 'fund'])
+        ->whereNumber('id');
+    Route::post('teams/{id}/withdraw', [ApiTeamController::class, 'withdraw'])
+        ->whereNumber('id');
+    Route::post('teams/{id}/settings', [ApiTeamController::class, 'updateSettings'])
+        ->whereNumber('id');
+    Route::post('teams/{id}/members/{memberId}', [ApiTeamController::class, 'updateMember'])
+        ->whereNumber('id')
+        ->whereNumber('memberId');
+    Route::delete('teams/{id}/members/{memberId}', [ApiTeamController::class, 'removeMember'])
+        ->whereNumber('id')
+        ->whereNumber('memberId');
+    Route::post('teams/{id}/requests/{requestId}/approve', [ApiTeamController::class, 'approveRequest'])
+        ->whereNumber('id')
+        ->whereNumber('requestId');
+    Route::post('teams/{id}/requests/{requestId}/reject', [ApiTeamController::class, 'rejectRequest'])
+        ->whereNumber('id')
+        ->whereNumber('requestId');
+});
+
+// Automation: reminders, scheduled purchases, price and stock alerts.
+Route::middleware('auth:sanctum')->prefix('automation')->group(function () {
+    Route::get('reminders', [ApiBillReminderController::class, 'index']);
+    Route::post('reminders', [ApiBillReminderController::class, 'store'])
+        ->middleware('throttle:10,1');
+    Route::put('reminders/{id}', [ApiBillReminderController::class, 'update'])
+        ->whereNumber('id');
+    Route::post('reminders/{id}/toggle', [ApiBillReminderController::class, 'toggle'])
+        ->whereNumber('id');
+    Route::delete('reminders/{id}', [ApiBillReminderController::class, 'destroy'])
+        ->whereNumber('id');
+
+    Route::get('schedules', [ApiScheduledPurchaseController::class, 'index']);
+    Route::post('schedules', [ApiScheduledPurchaseController::class, 'store'])
+        ->middleware('throttle:10,1');
+    Route::post('schedules/{id}/toggle', [ApiScheduledPurchaseController::class, 'toggle'])
+        ->whereNumber('id');
+    Route::delete('schedules/{id}', [ApiScheduledPurchaseController::class, 'destroy'])
+        ->whereNumber('id');
+
+    Route::get('price-alerts', [ApiPriceAlertController::class, 'index']);
+    Route::post('price-alerts', [ApiPriceAlertController::class, 'store'])
+        ->middleware('throttle:20,1');
+    Route::post('price-alerts/{id}/toggle', [ApiPriceAlertController::class, 'toggle'])
+        ->whereNumber('id');
+    Route::delete('price-alerts/{id}', [ApiPriceAlertController::class, 'destroy'])
+        ->whereNumber('id');
+
+    Route::get('stock-alerts', [ApiStockAlertController::class, 'index']);
+    Route::post('stock-alerts', [ApiStockAlertController::class, 'store'])
+        ->middleware('throttle:20,1');
+    Route::post('stock-alerts/{id}/toggle', [ApiStockAlertController::class, 'toggle'])
+        ->whereNumber('id');
+    Route::delete('stock-alerts/{id}', [ApiStockAlertController::class, 'destroy'])
+        ->whereNumber('id');
+});
+
+// Data PINs and DataDial.
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('data-pins/sizes', [ApiDataPinController::class, 'sizes']);
+    Route::post('data-pins/lookup', [ApiDataPinController::class, 'lookup'])
+        ->middleware('throttle:10,1');
+    Route::post('data-pins/redeem', [ApiDataPinController::class, 'redeem'])
+        ->middleware('throttle:5,1');
+    Route::get('data-pins', [ApiDataPinController::class, 'index']);
+    Route::get('data-pins/{id}', [ApiDataPinController::class, 'show'])
+        ->whereNumber('id');
+    Route::post('data-pins', [ApiDataPinController::class, 'purchase'])
+        ->middleware('throttle:10,1');
+    Route::delete('data-pins/{id}', [ApiDataPinController::class, 'destroy'])
+        ->whereNumber('id');
+
+    Route::get('data-dial', [ApiDataDialController::class, 'index']);
+    Route::post('data-dial', [ApiDataDialController::class, 'store'])
+        ->middleware('throttle:20,1');
+    Route::delete('data-dial/{id}', [ApiDataDialController::class, 'destroy'])
+        ->whereNumber('id');
+});
+
+// Public transaction lookup (order ID, reference, email, phone or meter).
+Route::get('transactions/lookup', [transactController::class, 'apiTransactionLookup'])
+    ->middleware('throttle:30,1');
+
+// Verify a gateway payment and fulfil the order.
+Route::post('payments/verify', [ApiPaymentController::class, 'verify'])
+    ->middleware('throttle:20,1');
 
 Route::group(['middleware' => 'auth:sanctum'], function () {
-    Route::post('auth/signout', [App\Http\Controllers\Auth\LogoutApi::class, 'apiLogout']);
+    Route::get('/transactions/search', [transactController::class, 'apiTransactions']);
+    Route::get('transactions/{id}', [transactController::class, 'apiTransactionDetails'])
+        ->whereNumber('id');
+    Route::post('transactions/{id}/repeat', [transactController::class, 'apiRepeatPurchase'])
+        ->whereNumber('id');
+    Route::post('auth/signout', [LogoutApi::class, 'apiLogout']);
 
-    //profile routes
-    Route::get('profile', [App\Http\Controllers\ProfileController::class, 'apiProfile']);
-    Route::post('profile/update', [App\Http\Controllers\ProfileController::class, 'apiUpdateProfile']);
-    Route::post('profile/password/change', [App\Http\Controllers\ProfileController::class, 'apiChangePassword']);
-    Route::post('profile/delete', [App\Http\Controllers\ProfileController::class, 'apiDeleteProfile']);
-    Route::post('profile/restore', [App\Http\Controllers\ProfileController::class, 'apiRestoreProfile']);
+    // profile routes
+    Route::get('profile', [ProfileController::class, 'apiProfile']);
+    Route::post('profile/update', [ProfileController::class, 'apiUpdateProfile']);
+    Route::get('settings', [ProfileController::class, 'apiSettings']);
+    Route::post('settings', [ProfileController::class, 'apiUpdateSettings']);
+    Route::post('auth/signout-all', [ProfileController::class, 'apiLogoutAll']);
+    Route::post('profile/password/change', [ProfileController::class, 'apiChangePassword']);
+    Route::post('profile/delete', [ProfileController::class, 'apiDeleteProfile']);
 });

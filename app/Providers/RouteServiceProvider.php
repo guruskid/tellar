@@ -30,6 +30,12 @@ class RouteServiceProvider extends ServiceProvider
 
         $this->routes(function () {
             Route::middleware('api')
+                ->prefix('api/v1')
+                ->name('api.v1.')
+                ->group(base_path('routes/api_v1.php'));
+
+            // Legacy endpoints stay available while older mobile builds migrate.
+            Route::middleware('api')
                 ->prefix('api')
                 ->group(base_path('routes/api.php'));
 

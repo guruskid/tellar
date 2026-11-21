@@ -14,9 +14,12 @@ class Authenticate extends Middleware
      */
     protected function redirectTo($request)
     {
-        // if (!$request->expectsJson()) {
-        //     return route('signin');
-        // }
+        if (!$request->expectsJson() && $request->hasSession()) {
+            $request->session()->flash(
+                'message',
+                'Your session has expired or you need to sign in. Log in to return to the page you were viewing.'
+            );
+        }
 
         return $request->expectsJson() ? null : route('signin');
     }

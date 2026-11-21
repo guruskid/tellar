@@ -68,23 +68,7 @@
 
                         <!-- Primary Navigation
         ============================================= -->
-                        <nav class="primary-menu navbar navbar-expand-lg">
-                            <div id="header-nav" class="collapse navbar-collapse">
-                                <ul class="navbar-nav">
-                                    <li><a href="{{URL('/')}}">Home</a></li>
-                                    <li class="dropdown active"><a class="dropdown-item dropdown-toggle" href="#">Features</a>
-                                        <ul class="dropdown-menu">
-                                            <li><a href="{{URL('/datadial')}}">DataDial</a></li>
-                                            <li><a href="{{URL('/datapin')}}">DataPin</a></li>
-                                            <li><a href="{{URL('/esim')}}">E-sim</a></li>
-                                        </ul>
-                                    </li>
-
-                                    <li><a href="{{URL('/status')}}">Status</a></li>
-                                    <li><a href="{{URL('/support')}}">Support</a></li>
-                                </ul>
-                            </div>
-                        </nav>
+                        @include('partials.public-navigation')
                         <!-- Primary Navigation end -->
 
                         <!-- Collapse Button
@@ -133,45 +117,49 @@
                         <!-- Left Column: eSIM Form -->
                         <div class="col-lg-6">
                             <div class="card bg-white shadow p-4">
-                                <form method="POST" action="">
-                                    @csrf
-                                    <div class="mb-3">
-                                        <label for="esim_country" class="form-label">Destination / Number
-                                            Country</label>
-                                        <select id="esim_country" name="country" class="form-select" required>
-                                            <option value="">-- Select Country --</option>
-                                            <option value="global">Global Bundle (190+ countries)</option>
-                                            <option value="us">US Number</option>
-                                            <option value="uk">UK Number</option>
-                                            <option value="ca">Canada Number</option>
-                                            <option value="ng">Nigeria Travel eSIM</option>
-                                            <option value="eu">Europe eSIM</option>
-                                        </select>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="esim_plan" class="form-label">Plan Type</label>
-                                        <select id="esim_plan" name="plan" class="form-select" required>
-                                            <option value="">-- Select Plan --</option>
-                                            <option value="data-only-5gb">5GB Data (Data Only)</option>
-                                            <option value="data-only-10gb">10GB Data (Data Only)</option>
-                                            <option value="combo-1gb-voice">1GB + 100 Mins + 50 SMS</option>
-                                            <option value="combo-5gb-voice">5GB + 300 Mins + 200 SMS</option>
-                                        </select>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="esim_email" class="form-label">Email for eSIM QR</label>
-                                        <input type="email" id="esim_email" name="email" class="form-control"
-                                            placeholder="you@example.com" required>
-                                    </div>
-                                    <div class="d-grid">
-                                        <button type="submit" class="btn btn-primary btn-lg">Continue to
-                                            Checkout</button>
-                                    </div>
-                                </form>
-                                <div class="text-center mt-3 small">
-                                    <a href="#faq-esim" class="text-decoration-none">Is my device eSIM-compatible?</a>
+                                    <h2 class="h4 mb-3">Available eSIM plans</h2>
+                                    @if (session('status'))
+                                        <div class="alert alert-success">{{ session('status') }}</div>
+                                    @endif
+                                    @if ($errors->any())
+                                        <div class="alert alert-danger">
+                                            <ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                                        </div>
+                                    @endif
+                                    @if (empty($plans) || $plans->isEmpty())
+                                        <p class="text-muted">No eSIM plans are available right now.</p>
+                                    @else
+                                        <div class="row g-3">
+                                            @foreach ($plans as $plan)
+                                                <div class="col-12">
+                                                    <div class="border rounded p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                                        <div>
+                                                            <h3 class="h6 mb-1">{{ $plan->name }}</h3>
+                                                            <div class="small text-muted">
+                                                                {{ $plan->country }}
+                                                                @if ($plan->data_mb > 0) &bull; {{ number_format($plan->data_mb / 1024, 2) }} GB data @endif
+                                                                @if ($plan->voice_minutes > 0) &bull; {{ $plan->voice_minutes }} mins @endif
+                                                                @if ($plan->sms_count > 0) &bull; {{ $plan->sms_count }} SMS @endif
+                                                                &bull; {{ $plan->validity_days }} days
+                                                            </div>
+                                                        </div>
+                                                        <div class="text-end">
+                                                            <div class="fw-bold mb-1">NGN {{ number_format((float) $plan->price, 2) }}</div>
+                                                            @auth
+                                                                <form method="POST" action="{{ route('esim.purchase', $plan->id) }}">
+                                                                    @csrf
+                                                                    <button type="submit" class="btn btn-primary btn-sm">Buy &amp; issue eSIM</button>
+                                                                </form>
+                                                            @else
+                                                                <a href="{{ route('signin') }}" class="btn btn-outline-primary btn-sm">Sign in to buy</a>
+                                                            @endauth
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </div>
-                            </div>
                         </div>
 
                         <!-- Right Column: eSIM Info -->

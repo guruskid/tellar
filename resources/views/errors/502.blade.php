@@ -1,0 +1,1 @@
+@include('errors.status', ['errorCode' => 502, 'errorTitle' => 'Service temporarily unavailable', 'errorDescription' => 'A service Tellar relies on returned an unexpected response. Please try again shortly.'])

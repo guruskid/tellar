@@ -13,12 +13,14 @@ class Pricedata extends Controller
         return view('index', compact('dataprice'));
     }
 
-    public function getPrice()
+    public function getPrice(Request $request)
     {
-        if (Request::ajax()) {
-            $productCode = Request::input('productCode');
-            $price = DataPrice::where('productCode', $productCode)->value('price');
-            return $price; // Return price directly
+        if ($request->ajax()) {
+            $productCode = $request->input('productCode');
+            $price = Dataprice::where('productCode', $productCode)->value('price');
+            return $price;
         }
+
+        return response()->json(['message' => 'Invalid request.'], 400);
     }
 }

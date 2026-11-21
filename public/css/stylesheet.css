@@ -2804,6 +2804,20 @@ html[dir="rtl"] .accordion.accordion-flush.arrow-end .accordion-header .accordio
     color: #0071cc;
 }
 
+.account-sidebar-nav .account-nav-section-label {
+    padding: 1.15rem 1rem 0.4rem;
+    color: #89939d;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    list-style: none;
+    text-transform: uppercase;
+}
+
+.account-sidebar-nav .account-nav-section-label:first-child {
+    padding-top: 0.25rem;
+}
+
 .nav-pills.flex-column.alternate .nav-link {
     position: relative;
 }
@@ -5388,3 +5402,16 @@ ui-widget-content .ui-state-active {
 #styles-switcher #reset-color {
     background: #0071cc;
 }
+
+.account-nav-group > summary { cursor: pointer; list-style: none; }
+.account-nav-group > summary::-webkit-details-marker { display: none; }
+.account-nav-group > summary::after { content: '▸'; float: right; transition: transform .2s ease; }
+.account-nav-group[open] > summary::after { transform: rotate(90deg); }
+
+.account-mobile-nav { white-space: nowrap; }
+.account-mobile-nav .account-nav-group { display: inline-block; vertical-align: top; margin-right: 0.5rem; }
+.account-mobile-nav .account-nav-group > summary { display: inline-block; padding: 0.35rem 0.75rem; border: 1px solid #dee2e6; border-radius: 999px; font-size: 0.8rem; }
+.account-mobile-nav .account-nav-group[open] > summary { background: #0d6efd; color: #fff; border-color: #0d6efd; }
+.account-mobile-nav .account-nav-group > ul { display: none; position: absolute; z-index: 1050; background: #fff; border: 1px solid #dee2e6; border-radius: 0.5rem; padding: 0.5rem; min-width: 220px; box-shadow: 0 0.5rem 1rem rgba(0,0,0,.15); }
+.account-mobile-nav .account-nav-group[open] > ul { display: block; }
+.account-mobile-nav .account-nav-group .nav-link { white-space: normal; }

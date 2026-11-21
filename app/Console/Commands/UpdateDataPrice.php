@@ -30,8 +30,8 @@ class UpdateDataPrice extends Command
     // {
     //     $data = Dataprice::select('id', 'productCode', 'requestType', 'originalPrice', 'service_id', 'price', 'agentPrice')->get();
 
-    //     $token = env('MOBILENIG_API_PUBLIC_KEY');
-    //     $url = env('MOBILENIG_API_KEY_URL') . '/packages';
+    //     $token = config('services.mobilenig.public_key');
+    //     $url = config('services.mobilenig.base_url') . '/packages';
     //     $authorization = "Bearer " . $token;
     //     $content_type = "application/json";
 

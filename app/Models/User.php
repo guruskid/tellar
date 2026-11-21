@@ -24,6 +24,7 @@ class User extends Authenticatable
         'lName',
         'email',
         'number',
+        'whatsappNumber',
         'status',
         'password',
         'referral',
@@ -32,7 +33,20 @@ class User extends Authenticatable
         'telegram_id',
         'telegram_username',
         'is_telegram_verified',
-        'email_verified_at'
+        'email_verified_at',
+        'marketing_unsubscribed_at',
+        'notify_email',
+        'notify_whatsapp',
+        'notify_telegram',
+        'notify_low_balance',
+        'is_reseller',
+        'two_factor_enabled',
+        'team_id',
+        'kyc_status',
+        'kyc_verified_at',
+        'kyc_expires_at',
+        'loyalty_points',
+        'admin_permissions',
     ];
 
     /**
@@ -52,6 +66,17 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'marketing_unsubscribed_at' => 'datetime',
+        'notify_email' => 'boolean',
+        'notify_whatsapp' => 'boolean',
+        'notify_telegram' => 'boolean',
+        'notify_low_balance' => 'boolean',
+        'is_reseller' => 'boolean',
+        'two_factor_enabled' => 'boolean',
+        'kyc_verified_at' => 'datetime',
+        'kyc_expires_at' => 'datetime',
+        'loyalty_points' => 'integer',
+        'admin_permissions' => 'array',
     ];
 
     protected $dates = ['deleted_at'];
@@ -59,6 +84,11 @@ class User extends Authenticatable
     public function wallet()
     {
         return $this->hasOne(Wallet::class);
+    }
+
+    public function requiresKyc(): bool
+    {
+        return in_array($this->kyc_status, ['pending', 'submitted', 'rejected'], true);
     }
 
     public function transactions()
@@ -74,5 +104,39 @@ class User extends Authenticatable
     public function dataDial()
     {
         return $this->hasMany(DataDial::class);
+    }
+
+    public function team()
+    {
+        return $this->belongsTo(Team::class);
+    }
+
+    public function appNotifications()
+    {
+        return $this->hasMany(UserNotification::class);
+    }
+
+    public function unreadNotifications()
+    {
+        return $this->appNotifications()->whereNull('read_at');
+    }
+
+    public function isAgent(): bool
+    {
+        return (int) $this->role === 7 || (bool) $this->is_reseller;
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        if ((int) $this->role !== 2) {
+            return false;
+        }
+
+        $permissions = $this->admin_permissions;
+        if (! is_array($permissions) || $permissions === []) {
+            return true;
+        }
+
+        return in_array('*', $permissions, true) || in_array($permission, $permissions, true);
     }
 }

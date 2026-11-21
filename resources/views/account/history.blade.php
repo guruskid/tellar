@@ -5,9 +5,10 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no">
-    <link href="{{URL('/images/favicon.png')}}" rel="icon" />
-    <title>History - Recharge & Bill Payment</title>
-    <meta name="description" content="Tellar - Recharge & Bill Payment">
+    <link href="{{ URL('/images/favicon.png') }}" rel="icon" />
+    <title>Orders History - Tellar</title>
+    <meta name="description" content="Tellar - Recharge &amp; Bill Payment">
+
     <!-- Web Fonts
 ============================================= -->
     <link
@@ -20,8 +21,25 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css"
         integrity="sha512-KfkfwYDsLkIlwQp6LFnl8zNdLGxu9YAA1QvwINks4PhcElQSvqcyVLLD9aMhXd13uQjoXtEKNosOWaZqXgel0g=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" type="text/css" href="{{URL('vendor/owl.carousel/assets/owl.carousel.min.css')}}" />
+    <link rel="stylesheet" type="text/css" href="{{ URL('vendor/owl.carousel/assets/owl.carousel.min.css') }}" />
     <link rel="stylesheet" type="text/css" href="{{ URL('css/stylesheet.css') }}" />
+    <style>
+        .history-hero { background: linear-gradient(120deg, #102b55, #2254a2); color: #fff; }
+        .history-hero h1 { color: #fff !important; }
+        .history-hero .text-muted { color: rgba(255,255,255,.76) !important; }
+        .history-mark { width: 3rem; height: 3rem; display: inline-flex; align-items: center; justify-content: center; border-radius: .75rem; background: rgba(255,255,255,.14); color: #fff; }
+        .history-panel { border: 1px solid #e6ebf2; }
+        .history-tabs { gap: .35rem; border-bottom: 1px solid #e5eaf0; }
+        .history-tabs .nav-link { border: 0; border-radius: .5rem .5rem 0 0; color: #586579; white-space: nowrap; }
+        .history-tabs .nav-link.active { color: #185e9e; background: #edf4fb; box-shadow: inset 0 -3px #2878c7; font-weight: 600; }
+        .history-table { min-width: 650px; }
+        .history-table thead th { color: #687386; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+        .history-table tbody tr:last-child td { border-bottom: 0; }
+        .history-id { font-family: monospace; }
+        @media (max-width: 575.98px) {
+            .history-tabs { flex-wrap: nowrap; overflow-x: auto; }
+        }
+    </style>
 </head>
 
 <body>
@@ -40,7 +58,35 @@
     </div>
     <!-- Preloader End -->
 
-    <!-- Document Wrapper   
+    @php
+        // Work with a plain collection whether the controller passes a paginator or a collection.
+        $rows = $transactions instanceof \Illuminate\Pagination\AbstractPaginator
+            ? collect($transactions->items())
+            : collect($transactions);
+
+        // Each tab: label + a rule that decides which transactions belong to it.
+        // Matching on the end of the type name means every network is included (MTN, Airtel, GLO, 9 Mobile, ...).
+        $tabs = [
+            'first'   => ['label' => 'All',             'filter' => fn ($t) => true],
+            'data'    => ['label' => 'Data Top Up',     'filter' => fn ($t) => \Illuminate\Support\Str::endsWith((string) $t->type, 'Data Top Up')],
+            'airtime' => ['label' => 'Airtime Top Up',  'filter' => fn ($t) => \Illuminate\Support\Str::endsWith((string) $t->type, 'Airtime Top Up')],
+            'wallet'  => ['label' => 'Wallet Top Up',   'filter' => fn ($t) => (string) $t->type === 'Wallet Top Up'],
+        ];
+
+        // Maps a status to a colour + readable label.
+        $statusMeta = function ($status) {
+            $s = strtolower((string) $status);
+            if (in_array($s, ['success', 'successful', 'approved', 'completed'], true)) {
+                return ['success', 'Successful'];
+            }
+            if (in_array($s, ['pending', 'processing'], true)) {
+                return ['info', ucfirst($s)];
+            }
+            return ['danger', $s === '' ? 'Failed' : ucfirst($s)];
+        };
+    @endphp
+
+    <!-- Document Wrapper
 ============================================= -->
     <div id="main-wrapper">
 
@@ -51,58 +97,49 @@
                 <div class="header-row">
                     <div class="header-column justify-content-start">
 
-                        <!-- Logo
-        ============================================= -->
-                        <div class="logo me-2 me-lg-3"> <a href="{{ URL('/')}}"><img src="{{URL('images/logo.png')}}"
-                                    alt="Tellar" width="120" /></a></div>
+                        <!-- Logo -->
+                        <div class="logo me-2 me-lg-3">
+                            <a href="{{ URL('/') }}"><img src="{{ URL('images/logo.png') }}" alt="Tellar"
+                                    width="120" /></a>
+                        </div>
                         <!-- Logo end -->
 
                     </div>
                     <div class="header-column justify-content-end">
 
-                        <!-- Primary Navigation
-        ============================================= -->
-                        <nav class="primary-menu navbar navbar-expand-lg">
-                            <div id="header-nav" class="collapse navbar-collapse">
-                                <ul class="navbar-nav">
-                                    <li><a href="{{URL('/')}}">Home</a></li>
-                                    <li><a href="{{URL('/datadial')}}">DataDial</a></li>
-                                    <li><a href="{{URL('/status')}}">Status</a></li>
-                                    <li><a href="{{URL('/support')}}">Support</a></li>
-                                </ul>
-                            </div>
-                        </nav>
+                        <!-- Primary Navigation -->
+                        @include('partials.public-navigation')
                         <!-- Primary Navigation end -->
 
-                        <!-- Collapse Button
-    =============================== -->
+                        <!-- Collapse Button -->
                         <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                             data-bs-target="#header-nav">
-                            <span></span> <span></span> <span></span> </button>
+                            <span></span> <span></span> <span></span>
+                        </button>
                         <div class="vr mx-2 h-25 my-auto"></div>
-                        <!-- Login Signup
-    =============================== -->
+
+                        <!-- Login Signup -->
                         <nav class="login-signup navbar navbar-expand">
                             <ul class="navbar-nav">
-                                <li class="profile dropdown active"><a class="pe-0 dropdown-toggle" href="#"
-                                        title="My Profile"><span class="d-none d-sm-inline-block">My Profile</span>
-                                        <span class="user-icon ms-sm-2"><i class="fas fa-user"></i></span></a>
+                                <li class="profile dropdown active">
+                                    <a class="pe-0 dropdown-toggle" href="#" title="My Profile">
+                                        <span class="d-none d-sm-inline-block">My Profile</span>
+                                        <span class="user-icon ms-sm-2"><i class="fas fa-user"></i></span>
+                                    </a>
                                     <ul class="dropdown-menu">
-                                        <li class="text-center text-3 py-2">Hi, {{ucfirst(Auth::user()->fName)}}
-                                            {{ucfirst(Auth::user()->lName)}}</li>
+                                        <li class="text-center text-3 py-2">Hi, {{ ucfirst(Auth::user()->fName) }}
+                                            {{ ucfirst(Auth::user()->lName) }}</li>
                                         <li class="dropdown-divider mx-n3"></li>
-                                        <li><a class="dropdown-item" href="{{URL('account-profile')}}"><i
-                                                    class="fas fa-user"></i>Personal Information</a>
-                                        </li>
-                                        <li><a class="dropdown-item" href="{{URL('account/favorites')}}"><i
+                                        <li><a class="dropdown-item" href="{{ URL('account/profile') }}"><i
+                                                    class="fas fa-user"></i>Personal Information</a></li>
+                                        <li><a class="dropdown-item" href="{{ URL('account/favorites') }}"><i
                                                     class="fas fa-bookmark"></i>Favourites</a></li>
-                                        <li><a class="dropdown-item" href="{{URL('account/history')}}"><i
-                                                    class="fas fa-history"></i>Orders
-                                                History</a></li>
+                                        <li><a class="dropdown-item" href="{{ URL('account/history') }}"><i
+                                                    class="fas fa-history"></i>Orders History</a></li>
                                         <li class="dropdown-divider mx-n3"></li>
-                                        <li><a class="dropdown-item" href="{{URL('/help')}}"><i
+                                        <li><a class="dropdown-item" href="{{ route('support') }}"><i
                                                     class="fas fa-life-ring"></i>Need Help?</a></li>
-                                        <li><a class="dropdown-item" href="{{ route('signout')}}"><i
+                                        <li><a class="dropdown-item" href="{{ route('signout') }}"><i
                                                     class="fas fa-sign-out-alt"></i>Sign Out</a></li>
                                     </ul>
                                 </li>
@@ -120,242 +157,118 @@
             <div class="container mt-4">
                 <div class="row">
                     <div class="col-lg-3">
-                        <!-- Nav Link
-          ============================================= -->
-                        <ul class="nav nav-pills alternate flex-lg-column mb-3 mb-lg-0">
-                            <li class="nav-item"><a class="nav-link" href="{{URL('account')}}"><span class="me-2"><i
-                                            class="fa fa-tachometer" aria-hidden="true"></i></span>DashBoard</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('account/profile')}}"><span
-                                        class="me-2"><i class="fas fa-user"></i></span>Personal Information</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('account/favorites')}}"><span
-                                        class="me-2"><i class="fas fa-bookmark"></i></span>Favourites</a></li>
-                            <li class="nav-item"><a class="nav-link active" href="{{URL('account/history')}}"><span
-                                        class="me-2"><i class="fas fa-history"></i></span>Orders History</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{URL('auth/signout')}}"><span
-                                        class="me-2"><i class="fas fa-sign-out-alt"></i></span>Sign Out</a></li>
-                        </ul>
+                        <!-- Nav Link -->
+                        @include('account.partials.admin-navigation', ['active' => 'history'])
                         <!-- Nav Link end -->
                     </div>
+
                     <div class="col-lg-9">
-                        <div class="bg-white shadow-md rounded p-4">
-                            <!-- Orders History
-          ============================================= -->
-                            <h4 class="mb-4">Orders History</h4>
-                            <hr class="mx-n4">
-                            <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
-                                <li class="nav-item"> <a class="nav-link active" id="first-tab" data-bs-toggle="tab"
-                                        href="#first" role="tab" aria-controls="first" aria-selected="true">All</a>
-                                </li>
-                                <li class="nav-item"> <a class="nav-link" id="data-tab" data-bs-toggle="tab"
-                                        href="#data" role="tab" aria-controls="data" aria-selected="false">Data Top
-                                        Up</a> </li>
-                                <li class="nav-item"> <a class="nav-link" id="airtime-tab" data-bs-toggle="tab"
-                                        href="#airtime" role="tab" aria-controls="airtime" aria-selected="false">Airtime
-                                        Top Up</a>
-                                </li>
-                                <li class="nav-item"> <a class="nav-link" id="wallet-tab" data-bs-toggle="tab"
-                                        href="#wallet" role="tab" aria-controls="wallet" aria-selected="false">Wallet
-                                        Top Up</a>
-                                </li>
-                            </ul>
-                            <div class="tab-content my-3" id="myTabContent">
-                                <div class="tab-pane fade show active" id="first" role="tabpanel"
-                                    aria-labelledby="first-tab">
-                                    <div class="table-responsive-md">
-                                        <table class="table table-hover border">
-                                            <thead>
-                                                <tr>
-                                                    <th class="text-center">Date</th>
-                                                    <th class="text-center">Transaction ID</th>
-                                                    <th class="text-center">Type</th>
-                                                    <th class="text-center">Amount</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @if ($transactions->count() > 0)
-                                                @foreach($transactions as $index => $transaction)
-                                                <tr>
-                                                    <td class="text-center">{{$transaction->created_at}}</td>
-                                                    <td class="text-center">{{ $transaction->order_id}}</td>
-                                                    <td class="text-center">{{ $transaction->type}}</td>
-                                                    @if($transaction->status == 'success' || $transaction->status ==
-                                                    'Approved')
-                                                    <td class="text-success align-middle text-center">
-                                                        @currency($transaction->amount)</td>
-                                                    @elseif($transaction->status == 'pending' || $transaction->status ==
-                                                    'Processing')
-                                                    <td class="text-info align-middle text-center">
-                                                        @currency($transaction->amount)</td>
-                                                    @else
-                                                    <td class="text-danger align-middle text-center">
-                                                        @currency($transaction->amount)</td>
-                                                    @endif
-                                                </tr>
-                                                @endforeach
-                                                @endif
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <div class="text-center pt-3"><a href="#"
-                                            class="btn btn-outline-primary shadow-none">View More</a>
-                                    </div>
-                                </div>
-                                <div class="tab-pane fade" id="data" role="tabpanel" aria-labelledby="data-tab">
-                                    <div class="table-responsive-md">
-                                        <table class="table table-hover border">
-                                            <thead>
-                                                <tr>
-                                                    <th class="text-center">Date</th>
-                                                    <th class="text-center">Transaction ID</th>
-                                                    <th class="text-center">Type</th>
-                                                    <th class="text-center">Amount</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @if ($transactions->count() > 0)
-                                                @foreach($transactions as $index => $transaction)
-                                                @php
-                                                $allowedTypes = ['MTN Data Top Up', 'GLO Data Top Up', '9 Mobile Data
-                                                Top Up'];
-                                                @endphp
-                                                @if (in_array($transaction->type, $allowedTypes))
-                                                <tr>
-                                                    <td class="text-center">{{ $transaction->created_at }}</td>
-                                                    <td class="text-center">{{ $transaction->order_id }}</td>
-                                                    <td class="text-center">{{ $transaction->type }}</td>
-                                                    <td class="text-center align-middle">
-                                                        @if($transaction->status == 'success' || $transaction->status ==
-                                                        'Approved')
-                                                        <span
-                                                            class="text-success">@currency($transaction->amount)</span>
-                                                        @elseif($transaction->status == 'pending' ||
-                                                        $transaction->status == 'Processing')
-                                                        <span class="text-info">@currency($transaction->amount)</span>
-                                                        @else
-                                                        <span class="text-danger">@currency($transaction->amount)</span>
-                                                        @endif
-                                                    </td>
-                                                </tr>
-                                                @endif
-                                                @endforeach
-                                                @endif
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                                <div class="tab-pane fade" id="airtime" role="tabpanel" aria-labelledby="airtime-tab">
-                                    <div class="table-responsive-md">
-                                        <table class="table table-hover border">
-                                            <thead>
-                                                <tr>
-                                                    <th class="text-center">Date</th>
-                                                    <th class="text-center">Transaction ID</th>
-                                                    <th class="text-center">Type</th>
-                                                    <th class="text-center">Amount</th>
-                                                </tr>
-                                            </thead>
-                                            @if ($transactions->count() > 0)
-                                                @foreach($transactions as $index => $transaction)
-                                                @php
-                                                $allowedTypes = ['MTN Airtime Top Up', 'GLO Airtime Top Up', '9 Mobile Airtime
-                                                Top Up'];
-                                                @endphp
-                                                @if (in_array($transaction->type, $allowedTypes))
-                                                <tr>
-                                                    <td class="text-center">{{ $transaction->created_at }}</td>
-                                                    <td class="text-center">{{ $transaction->order_id }}</td>
-                                                    <td class="text-center">{{ $transaction->type }}</td>
-                                                    <td class="text-center align-middle">
-                                                        @if($transaction->status == 'success' || $transaction->status ==
-                                                        'Approved')
-                                                        <span
-                                                            class="text-success">@currency($transaction->amount)</span>
-                                                        @elseif($transaction->status == 'pending' ||
-                                                        $transaction->status == 'Processing')
-                                                        <span class="text-info">@currency($transaction->amount)</span>
-                                                        @else
-                                                        <span class="text-danger">@currency($transaction->amount)</span>
-                                                        @endif
-                                                    </td>
-                                                </tr>
-                                                @endif
-                                                @endforeach
-                                                @endif
-                                        </table>
-                                    </div>
-                                </div>
-                                <div class="tab-pane fade" id="wallet" role="tabpanel" aria-labelledby="wallet-tab">
-                                    <div class="table-responsive-md">
-                                        <table class="table table-hover border">
-                                            <thead>
-                                                <tr>
-                                                    <th class="text-center">Date</th>
-                                                    <th class="text-center">Transaction ID</th>
-                                                    <th class="text-center">Type</th>
-                                                    <th class="text-center">Amount</th>
-                                                </tr>
-                                            </thead>
-                                            @if ($transactions->count() > 0)
-                                                @foreach($transactions as $index => $transaction)
-                                                @php
-                                                $allowedTypes = ['Wallet Top Up'];
-                                                @endphp
-                                                @if (in_array($transaction->type, $allowedTypes))
-                                                <tr>
-                                                    <td class="text-center">{{ $transaction->created_at }}</td>
-                                                    <td class="text-center">{{ $transaction->order_id }}</td>
-                                                    <td class="text-center">{{ $transaction->type }}</td>
-                                                    <td class="text-center align-middle">
-                                                        @if($transaction->status == 'success' || $transaction->status ==
-                                                        'Approved')
-                                                        <span
-                                                            class="text-success">@currency($transaction->amount)</span>
-                                                        @elseif($transaction->status == 'pending' ||
-                                                        $transaction->status == 'Processing')
-                                                        <span class="text-info">@currency($transaction->amount)</span>
-                                                        @else
-                                                        <span class="text-danger">@currency($transaction->amount)</span>
-                                                        @endif
-                                                    </td>
-                                                </tr>
-                                                @endif
-                                                @endforeach
-                                                @endif
-                                        </table>
-                                    </div>
+                        <div class="history-hero shadow-md rounded p-4 p-md-5 mb-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="history-mark"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></span>
+                                <div>
+                                    <h1 class="h2 mb-1">Orders history</h1>
+                                    <p class="text-muted mb-0">Review your past purchases and wallet top-ups.</p>
                                 </div>
                             </div>
-                            <!-- Orders History end -->
+                        </div>
+
+                        <div class="history-panel bg-white shadow-md rounded p-3 p-md-4">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <div>
+                                    <h2 class="h5 mb-1">Transactions</h2>
+                                    <p class="small text-muted mb-0">Filter by service to find a past transaction.</p>
+                                </div>
+                                <span class="badge bg-light text-dark">{{ $transactions instanceof \Illuminate\Pagination\AbstractPaginator ? number_format($transactions->total()) : number_format($rows->count()) }} total</span>
+                            </div>
+
+                            <ul class="nav nav-tabs history-tabs mb-3" id="myTab" role="tablist">
+                                @foreach ($tabs as $id => $tab)
+                                    <li class="nav-item">
+                                        <a class="nav-link {{ $loop->first ? 'active' : '' }}" id="{{ $id }}-tab"
+                                            data-bs-toggle="tab" href="#{{ $id }}" role="tab"
+                                            aria-controls="{{ $id }}"
+                                            aria-selected="{{ $loop->first ? 'true' : 'false' }}">
+                                            {{ $tab['label'] }}
+                                            <span class="badge {{ $loop->first ? 'bg-primary' : 'bg-secondary' }} ms-1">{{ number_format($rows->filter($tab['filter'])->count()) }}</span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+
+                            <div class="tab-content my-3" id="myTabContent">
+                                @foreach ($tabs as $id => $tab)
+                                    @php $tabRows = $rows->filter($tab['filter']); @endphp
+                                    <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="{{ $id }}"
+                                        role="tabpanel" aria-labelledby="{{ $id }}-tab">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover align-middle history-table mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Date</th>
+                                                        <th>Transaction ID</th>
+                                                        <th>Service</th>
+                                                        <th class="text-end">Amount</th>
+                                                        <th>Status</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @forelse ($tabRows as $transaction)
+                                                        @php [$color, $label] = $statusMeta($transaction->status); @endphp
+                                                        <tr>
+                                                            <td class="text-nowrap">
+                                                                <div>{{ \Carbon\Carbon::parse($transaction->created_at)->format('d M Y') }}</div>
+                                                                <small class="text-muted">{{ \Carbon\Carbon::parse($transaction->created_at)->format('h:i A') }}</small>
+                                                            </td>
+                                                            <td class="history-id text-break">{{ $transaction->order_id ?: '—' }}</td>
+                                                            <td>{{ $transaction->type }}</td>
+                                                            <td class="text-end text-nowrap fw-semibold">@currency($transaction->amount)</td>
+                                                            <td><span class="badge bg-{{ $color }}">{{ $label }}</span></td>
+                                                        </tr>
+                                                    @empty
+                                                        <tr>
+                                                            <td colspan="5" class="text-center text-muted py-5">
+                                                                <i class="fas fa-receipt fa-2x d-block mb-3" aria-hidden="true"></i>
+                                                                <span class="fw-semibold d-block text-dark">No transactions found</span>
+                                                                There are no transactions in this category yet.
+                                                            </td>
+                                                        </tr>
+                                                    @endforelse
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            @if ($transactions instanceof \Illuminate\Pagination\AbstractPaginator && $transactions->hasPages())
+                                <div class="border-top mt-3 pt-3">{{ $transactions->links() }}</div>
+                            @endif
                         </div>
                     </div>
                 </div>
             </div>
-            <!-- Content end -->
-
-            <!-- Footer
-  ============================================= -->
-            <footer id="footer">
-                <div class="container">
-                    <div class="footer-copyright">
-                        <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
-                    </div>
-                </div>
-            </footer>
-            <!-- Footer end -->
-
         </div>
-        <!-- Document Wrapper end -->
+        <!-- Content end -->
 
-        <!-- Back to Top
+        <!-- Footer
+  ============================================= -->
+        @include('account.partials.footer')
+        <!-- Footer end -->
+
+    </div>
+    <!-- Document Wrapper end -->
+
+    <!-- Back to Top
 ============================================= -->
-        <a id="back-to-top" data-bs-toggle="tooltip" title="Back to Top" href="javascript:void(0)"><i
-                class="fa fa-chevron-up"></i></a>
+    <a id="back-to-top" data-bs-toggle="tooltip" title="Back to Top" href="javascript:void(0)"><i
+            class="fa fa-chevron-up"></i></a>
 
-        <!-- Script -->
-        <script src="{{URL('vendor/jquery/jquery.min.js')}}"></script>
-        <script src="{{URL('vendor/bootstrap/js/bootstrap.bundle.min.js')}}"></script>
-        <script src="{{URL('vendor/owl.carousel/owl.carousel.min.js')}}"></script>
-        <script src="{{URL('js/theme.js')}}"></script>
+    <!-- Script -->
+    <script src="{{ URL('vendor/jquery/jquery.min.js') }}"></script>
+    <script src="{{ URL('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ URL('vendor/owl.carousel/owl.carousel.min.js') }}"></script>
+    <script src="{{ URL('js/theme.js') }}"></script>
 </body>
 
 </html>

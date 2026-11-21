@@ -64,16 +64,7 @@
 
             <!-- Primary Navigation
         ============================================= -->
-        <nav class="primary-menu navbar navbar-expand-lg">
-            <div id="header-nav" class="collapse navbar-collapse">
-              <ul class="navbar-nav">
-                <li><a href="{{URL('/')}}">Home</a></li>
-                <li><a href="{{URL('/datadial')}}">DataDial</a></li>
-                <li ><a href="{{URL('/status')}}">Status</a></li>
-                <li><a href="{{URL('/support')}}">Support</a></li>
-              </ul>
-            </div>
-          </nav>
+        @include('partials.public-navigation')
             <!-- Primary Navigation end -->
 
             <!-- Collapse Button
@@ -113,7 +104,10 @@
     <div id="content">
       <div class="container pt-5 pb-4">
         <div class="row">
-          <div class="col-md-9 col-lg-7 col-xl-6 mx-auto">
+          <aside class="col-lg-3 mb-4">
+            @include('account.partials.admin-navigation', ['active' => 'whatsapp'])
+          </aside>
+          <div class="col-lg-9">
             <div class="bg-white shadow-md rounded p-3 pt-sm-4 pb-sm-5 px-sm-5">
               @if (Session::has('success'))
                   <div class="alert alert-success">
@@ -153,13 +147,7 @@
 
     <!-- Footer
   ============================================= -->
-    <footer id="footer">
-      <div class="container">
-        <div class="footer-copyright">
-          <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
-        </div>
-      </div>
-    </footer>
+    @include('account.partials.footer')
     <!-- Footer end -->
 
   </div>

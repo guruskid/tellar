@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Profile;
+use App\Models\Slider;
+use App\Models\Transaction;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use App\Models\User;
-use App\Models\Transaction;
 use Laravel\Sanctum\PersonalAccessToken;
-use Carbon\Carbon;
-use App\Models\Slider;
 
 class ProfileController extends Controller
 {
@@ -17,7 +15,7 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        if (!$user) {
+        if (! $user) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized access',
@@ -34,7 +32,7 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        if (!$user) {
+        if (! $user) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized access',
@@ -42,9 +40,9 @@ class ProfileController extends Controller
         }
 
         $request->validate([
-            'number' => 'nullable|string|max:20|unique:users,number,' . $user->id,
-            'whatsapp' => 'nullable|string|max:20|unique:users,whatsapp,' . $user->id,
-            'telegram' => 'nullable|string|max:50|unique:users,telegram,' . $user->id,
+            'number' => 'nullable|string|max:20|unique:users,number,'.$user->id,
+            'whatsapp' => 'nullable|string|max:20|unique:users,whatsappNumber,'.$user->id,
+            'telegram' => 'nullable|string|max:50|unique:users,telegram_username,'.$user->id,
         ], [
             'number.string' => 'Phone number must be a string',
             'number.max' => 'Phone number must not exceed 20 characters',
@@ -57,7 +55,11 @@ class ProfileController extends Controller
             'telegram.unique' => 'Telegram handle is already taken',
         ]);
 
-        $user->update($request->only(['number', 'whatsapp', 'telegram'], ['updated_at' => now()]));
+        $user->update(array_filter([
+            'number' => $request->input('number'),
+            'whatsappNumber' => $request->input('whatsapp'),
+            'telegram_username' => $request->input('telegram'),
+        ], static fn ($value) => $value !== null));
 
         return response()->json([
             'success' => true,
@@ -70,7 +72,7 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        if (!$user) {
+        if (! $user) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized access',
@@ -78,6 +80,7 @@ class ProfileController extends Controller
         }
 
         $request->validate([
+            'current_password' => 'required|string',
             'new_password' => 'required|string|min:6|same:new_password_confirm',
             'new_password_confirm' => 'required|string|min:6|same:new_password',
         ], [
@@ -91,7 +94,7 @@ class ProfileController extends Controller
             'new_password_confirm.same' => 'New password confirmation does not match new password',
         ]);
 
-        if (!Hash::check($request->input('current_password'), $user->password)) {
+        if (! Hash::check($request->input('current_password'), $user->password)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Current password is incorrect',
@@ -105,7 +108,7 @@ class ProfileController extends Controller
             ], 422);
         }
 
-        $user->update(['password' => Hash::make($request->input('new_password'))], ['updated_at' => now()]);
+        $user->update(['password' => Hash::make($request->input('new_password'))]);
 
         return response()->json([
             'success' => true,
@@ -117,7 +120,7 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        if (!$user) {
+        if (! $user) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized access',
@@ -125,30 +128,12 @@ class ProfileController extends Controller
         }
 
         $user->update(['status' => 'inactive']);
+        $user->tokens()->delete();
         $user->delete();
 
         return response()->json([
             'success' => true,
-            'message' => 'Profile deleted successfully',
-        ], 200);
-    }
-
-    public function apiRestoreProfile($id)
-    {
-        $user = User::withTrashed()->find($id);
-
-        if (!$user) {
-            return response()->json([
-                'success' => false,
-                'message' => 'User not found',
-            ], 404);
-        }
-
-        $user->restore();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Profile restored successfully',
+            'message' => 'Your account has been deleted. You can no longer sign in with these details.',
         ], 200);
     }
 
@@ -181,7 +166,7 @@ class ProfileController extends Controller
             ->get()
             ->map(function ($slider) {
                 return [
-                    'image' => asset('storage/' . $slider->image),
+                    'image' => asset('storage/'.$slider->image),
                 ];
             });
 
@@ -198,10 +183,10 @@ class ProfileController extends Controller
             $dashboardData = [
                 'greeting' => "{$greeting},",
                 'user' => [
-                    'name' => trim(ucfirst($user->fName) . ' ' . ucfirst($user->lName)),
+                    'name' => trim(ucfirst($user->fName).' '.ucfirst($user->lName)),
                     'email' => $user->email,
                     'status' => $user->status,
-                    'referral_code' => $user->referral_code,
+                    'referral_code' => $user->referral,
                 ],
                 'wallet' => [
                     'balance' => $walletBalance,
@@ -217,15 +202,25 @@ class ProfileController extends Controller
             ], 200);
         }
 
-        // If user is NOT logged in (guest)
-        $randomTransactions = Transaction::select('id', 'order_id', 'type', 'amount', 'status', 'created_at')
-            ->inRandomOrder()
+        // If user is NOT logged in (guest): show a small, anonymised live feed.
+        // Never expose order IDs, references, emails or customer details.
+        $randomTransactions = Transaction::select('type', 'amount', 'status', 'created_at')
+            ->whereIn('status', [
+                'success',
+                'successful',
+                'approved',
+                'delivered',
+                'pending',
+                'processing',
+            ])
+            ->latest()
+            ->take(10)
             ->get();
 
         $dashboardData = [
             'greeting' => "{$greeting},",
             'user' => [
-                'name' => 'My Boss 👑'
+                'name' => 'My Boss 👑',
             ],
             'wallet' => [
                 'balance' => null,
@@ -239,5 +234,90 @@ class ProfileController extends Controller
             'message' => 'Guest dashboard data retrieved successfully',
             'data' => $dashboardData,
         ], 200);
+    }
+
+    public function apiSettings(Request $request)
+    {
+        $user = $request->user();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Settings retrieved successfully',
+            'data' => $this->settingsPayload($user),
+        ]);
+    }
+
+    public function apiUpdateSettings(Request $request)
+    {
+        $user = $request->user();
+
+        $data = $request->validate([
+            'notify_email' => ['nullable', 'boolean'],
+            'notify_whatsapp' => ['nullable', 'boolean'],
+            'notify_telegram' => ['nullable', 'boolean'],
+            'notify_low_balance' => ['nullable', 'boolean'],
+            'two_factor_enabled' => ['nullable', 'boolean'],
+        ]);
+
+        if ($request->has('two_factor_enabled')
+            && (bool) $request->boolean('two_factor_enabled') !== (bool) $user->two_factor_enabled) {
+            $request->validate(['current_password' => ['required', 'string']]);
+
+            if (! Hash::check((string) $request->input('current_password'), $user->password)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Your current password is incorrect.',
+                ], 422);
+            }
+        }
+
+        $updates = [];
+
+        foreach ([
+            'notify_email',
+            'notify_whatsapp',
+            'notify_telegram',
+            'notify_low_balance',
+        ] as $key) {
+            if ($request->has($key)) {
+                $updates[$key] = $request->boolean($key);
+            }
+        }
+
+        if ($request->has('two_factor_enabled')) {
+            $updates['two_factor_enabled'] = $request->boolean('two_factor_enabled');
+        }
+
+        if ($updates !== []) {
+            $user->update($updates);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Settings updated successfully',
+            'data' => $this->settingsPayload($user->fresh()),
+        ]);
+    }
+
+    public function apiLogoutAll(Request $request)
+    {
+        $request->user()->tokens()->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Signed out of all devices',
+        ]);
+    }
+
+    private function settingsPayload($user): array
+    {
+        return [
+            'notify_email' => (bool) $user->notify_email,
+            'notify_whatsapp' => (bool) $user->notify_whatsapp,
+            'notify_telegram' => (bool) $user->notify_telegram,
+            'notify_low_balance' => (bool) $user->notify_low_balance,
+            'two_factor_enabled' => (bool) $user->two_factor_enabled,
+            'kyc_status' => $user->kyc_status ?: 'unverified',
+        ];
     }
 }

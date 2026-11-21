@@ -22,14 +22,270 @@
         crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" type="text/css" href="{{ URL('css/stylesheet.css') }}" />
     <style>
-        /* Hide the registration form initially */
-        #registration-form {
-            display: none;
+        .campus-page {
+            background: #fff;
+            color: #182b49;
         }
+
+        .campus-page #header {
+            position: relative;
+            top: auto;
+            left: auto;
+            z-index: 1;
+            width: 100%;
+            padding: 1.25rem 0 0 !important;
+            background: transparent;
+        }
+
+        .campus-page #header > .container {
+            padding: 0.65rem 1.5rem;
+            border: 1px solid #e8edf5;
+            border-radius: 1rem;
+            background: #fff;
+            box-shadow: 0 8px 26px rgba(20, 42, 75, 0.07);
+        }
+
+        .campus-page #header .header-row {
+            min-height: 3.5rem;
+        }
+
+        .campus-page .social-icons {
+            margin-bottom: 0;
+        }
+
+        .campus-intro {
+            padding: clamp(3.5rem, 8vw, 6.5rem) 0;
+            background:
+                radial-gradient(ellipse at 92% 10%, rgba(198, 222, 248, 0.5), transparent 34%),
+                linear-gradient(135deg, #f7f9fd 0%, #edf4fb 100%);
+        }
+
+        .campus-intro-copy {
+            max-width: 580px;
+        }
+
+        .campus-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            color: #2563a8;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+        }
+
+        .campus-eyebrow::before {
+            width: 1.5rem;
+            height: 2px;
+            background: #2a78c5;
+            content: "";
+        }
+
+        .campus-intro h1 {
+            max-width: 540px;
+            color: #142a49;
+            font-size: clamp(2.4rem, 5vw, 4rem);
+            font-weight: 700;
+            line-height: 1.08;
+        }
+
+        .campus-intro h1 span {
+            color: #2874bd;
+        }
+
+        .campus-intro-copy > p {
+            max-width: 520px;
+            color: #5b6b82;
+            font-size: 1.08rem;
+            line-height: 1.75;
+        }
+
+        .campus-photo-wrap {
+            position: relative;
+            padding: 0 0 1.5rem 1.5rem;
+        }
+
+        .campus-photo-wrap::before {
+            position: absolute;
+            top: -1rem;
+            right: -0.5rem;
+            width: 45%;
+            height: 45%;
+            border-top: 2px solid rgba(42, 120, 197, 0.3);
+            border-right: 2px solid rgba(42, 120, 197, 0.3);
+            border-radius: 0 1.5rem 0 0;
+            content: "";
+        }
+
+        .campus-photo {
+            position: relative;
+            min-height: 410px;
+            overflow: hidden;
+            border-radius: 1.25rem 1.25rem 4.5rem 1.25rem;
+            background: #dce7f3 url('{{ URL('images/campus.jpg') }}') no-repeat center / cover;
+            box-shadow: 0 24px 60px rgba(20, 42, 75, 0.18);
+        }
+
+        .campus-photo::after {
+            position: absolute;
+            inset: 45% 0 0;
+            background: linear-gradient(180deg, transparent, rgba(13, 35, 62, 0.55));
+            content: "";
+        }
+
+        .campus-photo-note {
+            position: absolute;
+            z-index: 1;
+            right: 1.5rem;
+            bottom: 1.5rem;
+            left: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 1rem 1.15rem;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 0.9rem;
+            background: rgba(255, 255, 255, 0.94);
+            box-shadow: 0 12px 30px rgba(13, 35, 62, 0.16);
+        }
+
+        .campus-photo-note i {
+            display: grid;
+            width: 2.75rem;
+            height: 2.75rem;
+            flex: 0 0 auto;
+            place-items: center;
+            border-radius: 50%;
+            background: #e8f2fc;
+            color: #2672bd;
+        }
+
+        .campus-photo-note strong,
+        .campus-photo-note span {
+            display: block;
+        }
+
+        .campus-photo-note strong {
+            color: #182b49;
+            font-size: 0.95rem;
+        }
+
+        .campus-photo-note > div > span {
+            color: #66758a;
+            font-size: 0.85rem;
+        }
+
+        .campus-photo-note i + div {
+            flex: 1;
+        }
+
+        .campus-photo-note > span {
+            color: #2672bd;
+            font-size: 1.2rem;
+        }
+
+        .campus-benefits {
+            position: relative;
+            padding: clamp(3rem, 6vw, 5rem) 0;
+        }
+
+        .campus-benefits-heading {
+            max-width: 520px;
+            margin-bottom: 2rem;
+        }
+
+        .campus-benefit {
+            height: 100%;
+            padding: 1.35rem;
+            border: 1px solid #e8edf5;
+            border-radius: 0.9rem;
+            background: #fff;
+            transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+        }
+
+        .campus-benefit:hover {
+            transform: translateY(-3px);
+            border-color: #cbdced;
+            box-shadow: 0 12px 28px rgba(20, 42, 75, 0.08);
+        }
+
+        .campus-benefit-icon {
+            display: grid;
+            width: 2.8rem;
+            height: 2.8rem;
+            margin-bottom: 1.15rem;
+            place-items: center;
+            border-radius: 0.8rem;
+            background: #edf5fd;
+            color: #2672bd;
+            font-size: 1.1rem;
+        }
+
+        .campus-benefit h3 {
+            color: #182b49;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .campus-benefit p {
+            margin-bottom: 0;
+            color: #66758a;
+            font-size: 0.92rem;
+        }
+
+        .campus-intro .campus-apply-button {
+            box-shadow: 0 8px 18px rgba(38, 114, 189, 0.23);
+        }
+
+        .campus-intro .campus-apply-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 11px 22px rgba(38, 114, 189, 0.28);
+        }
+
+        @media (max-width: 767.98px) {
+            .campus-page #header {
+                padding: 0.75rem 0 0 !important;
+            }
+
+            .campus-page #header > .container {
+                padding: 0.5rem 1rem;
+            }
+
+            .campus-page #header .logo img {
+                width: 105px;
+            }
+
+            .campus-intro {
+                padding: 3rem 0;
+            }
+
+            .campus-photo-wrap {
+                padding-left: 0.75rem;
+            }
+
+            .campus-photo {
+                min-height: 280px;
+            }
+
+            .campus-photo-note {
+                right: 1rem;
+                bottom: 1rem;
+                left: 1.5rem;
+                padding: 0.8rem;
+            }
+        }
+
+        .campus-page .campus-apply-button {
+            min-height: 48px;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+        }
+
     </style>
 </head>
 
-<body>
+<body class="campus-page">
 
     <!-- Preloader -->
     <div id="preloader">
@@ -72,234 +328,81 @@
         <!-- Header End -->
 
         <!-- Main Content -->
-        <section class="d-flex flex-column min-vh-100 bg-white">
-            <div class="container my-auto py-5">
-                <div class="row g-4 mt-5">
-                    <div class="col-lg-6">
-                        <div class="hero-wrap section h-100 p-5 rounded">
-                            <div class="hero-mask rounded opacity-7 bg-secondary"></div>
-                            <div class="hero-bg rounded" style="background: url('{{ URL('images/campus.jpg') }}') no-repeat center center / cover;"></div>
-                            <div class="hero-content">
-                                <h2 class="text-6 text-white mb-3">Why Become a Tellar Campus Ambassador?</h2>
-                                <p class="text-light mb-4">The Tellar Campus Ambassador program is your opportunity to develop leadership skills, earn extra income, and represent a leading fintech company offering airtime top-ups, data bundles, and bill payment services on your campus.</p>
-                                <h2 class="text-6 text-white mb-3">What You’ll Do</h2>
-                                <p class="text-light">As a Tellar Ambassador, you'll introduce your peers to the convenience of using Tellar for all their recharge and bill payment needs. You’ll also help organize events, distribute promotional materials, and grow the Tellar brand on your campus.</p>
-                                <p class="text-light mb-0">Join our network of empowered students who are leading the way in digital financial services across campuses nationwide.</p>
+        <main class="d-flex flex-column min-vh-100">
+            <section class="campus-intro">
+                <div class="container">
+                    <div class="row align-items-center g-5">
+                        <div class="col-lg-6">
+                            <div class="campus-intro-copy">
+                                <span class="campus-eyebrow text-uppercase">Tellar Campus Ambassador Program</span>
+                                <h1 class="mt-3 mb-4">Bring more to <span>your campus.</span></h1>
+                                <p class="mb-4">Help students discover easy airtime, data, and bill payments with Tellar. Lead campus activities, earn commission, and gain experience that goes beyond the classroom.</p>
+                                <a href="{{ route('campus.apply') }}" class="btn btn-primary campus-apply-button">
+                                    Apply to become an ambassador <i class="fas fa-arrow-right ms-2" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="campus-photo-wrap">
+                                <div class="campus-photo" role="img" aria-label="Students on a university campus"></div>
+                                <div class="campus-photo-note">
+                                    <i class="fas fa-star" aria-hidden="true"></i>
+                                    <div>
+                                        <strong>Make your mark</strong>
+                                        <span>Bring Tellar to your community</span>
+                                    </div>
+                                    <span aria-hidden="true">&rarr;</span>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    
-                    <!-- Benefits Section -->
-                    <div class="col-lg-6">
-                        <h2 class="text-8 mb-4">Benefits of Becoming a Tellar Ambassador</h2>
-                        <div class="featured-box style-1">
-                            <div class="featured-box-icon text-primary"> <i class="far fa-check-circle"></i> </div>
-                            <h3>Develop Leadership Skills</h3>
-                            <p>Build your leadership and communication skills while representing Tellar.</p>
+                </div>
+            </section>
+
+            <section class="campus-benefits">
+                <div class="container">
+                    <div class="campus-benefits-heading">
+                        <span class="campus-eyebrow text-uppercase">Why join</span>
+                        <h2 class="text-8 mt-2 mb-3">A role that grows with you.</h2>
+                        <p class="text-muted mb-0">Build skills, relationships, and opportunities while studying.</p>
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="campus-benefit">
+                                <span class="campus-benefit-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></span>
+                                <h3>Lead and learn</h3>
+                                <p>Grow your leadership and communication skills through real campus experience.</p>
+                            </div>
                         </div>
-                        <div class="featured-box style-1">
-                            <div class="featured-box-icon text-primary"> <i class="far fa-check-circle"></i> </div>
-                            <h3>Earn Commission</h3>
-                            <p>Receive commission on each transaction performed by your referrals who use Tellar for airtime, data, or bill payments.</p>
-                        </div>                        
-                        <div class="featured-box style-1">
-                            <div class="featured-box-icon text-primary"> <i class="far fa-check-circle"></i> </div>
-                            <h3>Exclusive Tellar Merchandise</h3>
-                            <p>Enjoy branded Tellar merchandise as a part of our ambassador rewards.</p>
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="campus-benefit">
+                                <span class="campus-benefit-icon"><i class="fas fa-coins" aria-hidden="true"></i></span>
+                                <h3>Earn commission</h3>
+                                <p>Receive commission from transactions made by your Tellar referrals.</p>
+                            </div>
                         </div>
-                        <div class="featured-box style-1">
-                            <div class="featured-box-icon text-primary"> <i class="far fa-check-circle"></i> </div>
-                            <h3>Networking Opportunities</h3>
-                            <p>Join a network of like-minded student ambassadors from different campuses across the country.</p>
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="campus-benefit">
+                                <span class="campus-benefit-icon"><i class="fas fa-users" aria-hidden="true"></i></span>
+                                <h3>Meet your network</h3>
+                                <p>Connect with student ambassadors and enjoy Tellar merchandise.</p>
+                            </div>
                         </div>
-                        <div class="featured-box style-1">
-                            <div class="featured-box-icon text-primary"> <i class="far fa-check-circle"></i> </div>
-                            <h3>Flexible Schedule</h3>
-                            <p>Manage your ambassadorship responsibilities around your academic schedule.</p>
-                        </div>
-                        <div class="featured-box style-1">
-                            <div class="featured-box-icon text-primary"> <i class="far fa-check-circle"></i> </div>
-                            <h3>Internship Opportunity</h3>
-                            <p>Get a chance to be considered for internship opportunities at Tellar, gaining real-world fintech experience.</p>
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="campus-benefit">
+                                <span class="campus-benefit-icon"><i class="fas fa-briefcase" aria-hidden="true"></i></span>
+                                <h3>Explore opportunities</h3>
+                                <p>Work around your studies and be considered for internship opportunities.</p>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- Registration Button -->
-            <div class="container text-center mb-5">
-                <button id="show-form" class="btn btn-success">I Want to Be a Tellar Campus Ambassador!</button>
-            </div>
-
-            <!-- Registration Form Section -->
-            <div class="container py-5" id="registration-form">
-                <h2 class="text-8 text-center mb-4">Register to Become a Tellar Campus Ambassador</h2>
-                <form action="" method="POST" class="row g-3" enctype="multipart/form-data" id="campusForm">
-                    @csrf
-                    <div class="col-md-6">
-                        <label for="first_name" class="form-label">First Name</label>
-                        <input type="text" class="form-control" id="first_name" name="first_name" placeholder="First Name">
-                        <span class="text-danger" id="first_name-error"></span>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="last_name" class="form-label">Last Name</label>
-                        <input type="text" class="form-control" id="last_name" name="last_name" placeholder="Last Name">
-                        <span class="text-danger" id="last_name-error"></span>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="email" class="form-label">Email</label>
-                        <input type="email" class="form-control" id="email" name="email" placeholder="Email Address">
-                        <span class="text-danger" id="email-error"></span>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="phone" class="form-label">Whatsapp Number</label>
-                        <input type="tel" class="form-control" id="phone" name="phone" placeholder="Whatsapp Number">
-                        <span class="text-danger" id="phone-error"></span>
-                    </div>
-                    <div class="col-md-6 mb-5">
-                        <label for="university" class="form-label">University/Polytechnic/College</label>
-                        <select class="form-select" id="university" name="university">
-                            <option value="">Select your institution</option>
-                            <optgroup label="Universities">
-                                <option value="Abia State University">Abia State University</option>
-                                <option value="Abubakar Tafawa Balewa University">Abubakar Tafawa Balewa University</option>
-                                <option value="Adamawa State University">Adamawa State University</option>
-                                <option value="Ahmadu Bello University">Ahmadu Bello University</option>
-                                <option value="Akwa Ibom State University">Akwa Ibom State University</option>
-                                <option value="Ambrose Alli University">Ambrose Alli University</option>
-                                <option value="Babcock University">Babcock University</option>
-                                <option value="Bauchi State University">Bauchi State University</option>
-                                <option value="Benue State University">Benue State University</option>
-                                <option value="Benson Idahosa University">Benson Idahosa University</option>
-                                <option value="Chukwuemeka Odumegwu Ojukwu University">Chukwuemeka Odumegwu Ojukwu University</option>
-                                <option value="Covenant University">Covenant University</option>
-                                <option value="Delta State University, Abraka">Delta State University, Abraka</option>
-                                <option value="Delta State University of Science and Technology, Ozoro">Delta State University of Science and Technology, Ozoro</option>
-                                <option value="Ebonyi State University">Ebonyi State University</option>
-                                <option value="Edo State University">Edo State University</option>
-                                <option value="Ekiti State University">Ekiti State University</option>
-                                <option value="Enugu State University of Science and Technology">Enugu State University of Science and Technology</option>
-                                <option value="Federal University of Agriculture, Abeokuta">Federal University of Agriculture, Abeokuta</option>
-                                <option value="Federal University of Technology Akure">Federal University of Technology Akure</option>
-                                <option value="Federal University of Technology Minna">Federal University of Technology Minna</option>
-                                <option value="Federal University of Technology Owerri">Federal University of Technology Owerri</option>
-                                <option value="Federal University Otuoke">Federal University Otuoke</option>
-                                <option value="Federal University Oye-Ekiti">Federal University Oye-Ekiti</option>
-                                <option value="Gombe State University">Gombe State University</option>
-                                <option value="Ignatius Ajuru University of Education">Ignatius Ajuru University of Education</option>
-                                <option value="Imo State University">Imo State University</option>
-                                <option value="Kaduna State University">Kaduna State University</option>
-                                <option value="Kebbi State University of Science and Technology">Kebbi State University of Science and Technology</option>
-                                <option value="Lagos State University of Science and Technology">Lagos State University of Science and Technology</option>
-                                <option value="Madonna University">Madonna University</option>
-                                <option value="Michael Okpara University of Agriculture, Umudike">Michael Okpara University of Agriculture, Umudike</option>
-                                <option value="Nasarawa State University">Nasarawa State University</option>
-                                <option value="National Open University of Nigeria">National Open University of Nigeria</option>
-                                <option value="Niger Delta University">Niger Delta University</option>
-                                <option value="Nnamdi Azikiwe University">Nnamdi Azikiwe University</option>
-                                <option value="Obafemi Awolowo University">Obafemi Awolowo University</option>
-                                <option value="Osun State University">Osun State University</option>
-                                <option value="PAMO University of Medical Sciences">PAMO University of Medical Sciences</option>
-                                <option value="Plateau State University">Plateau State University</option>
-                                <option value="Rivers State University">Rivers State University</option>
-                                <option value="University of Abuja">University of Abuja</option>
-                                <option value="University of Agriculture, Makurdi">University of Agriculture, Makurdi</option>
-                                <option value="University of Benin">University of Benin</option>
-                                <option value="University of Calabar">University of Calabar</option>
-                                <option value="University of Cross River State">University of Cross River State</option>
-                                <option value="University of Delta, Agbor">University of Delta, Agbor</option>
-                                <option value="University of Ibadan">University of Ibadan</option>
-                                <option value="University of Ilorin">University of Ilorin</option>
-                                <option value="University of Jos">University of Jos</option>
-                                <option value="University of Lagos">University of Lagos</option>
-                                <option value="University of Maiduguri">University of Maiduguri</option>
-                                <option value="University of Nigeria, Nsukka">University of Nigeria, Nsukka</option>
-                                <option value="University of Port Harcourt">University of Port Harcourt</option>
-                                <option value="University of Uyo">University of Uyo</option>
-                            </optgroup>
-                            
-                            <optgroup label="Polytechnics">
-                                <option value="Abia State Polytechnic">Abia State Polytechnic</option>
-                                <option value="Adamawa State Polytechnic">Adamawa State Polytechnic</option>
-                                <option value="Akanu Ibiam Federal Polytechnic">Akanu Ibiam Federal Polytechnic</option>
-                                <option value="Akwa Ibom State Polytechnic">Akwa Ibom State Polytechnic</option>
-                                <option value="Anambra State polytechnic, Mgbakwu">Anambra State polytechnic, Mgbakwu</option>
-                                <option value="Auchi Polytechnic">Auchi Polytechnic</option>
-                                <option value="Benue State Polytechnic">Benue State Polytechnic</option>
-                                <option value="Captain Elechi Amadi Polytechnic">Captain Elechi Amadi Polytechnic</option>
-                                <option value="Delta State Polytechnic">Delta State Polytechnic</option>
-                                <option value="Eastern Polytechnic">Eastern Polytechnic</option>
-                                <option value="Enugu State Polytechnic">Enugu State Polytechnic</option>
-                                <option value="Federal Polytechnic, Ado-Ekiti">Federal Polytechnic, Ado-Ekiti</option>
-                                <option value="Federal Polytechnic, Birnin-Kebbi">Federal Polytechnic, Birnin-Kebbi</option>
-                                <option value="Federal Polytechnic, Nekede">Federal Polytechnic, Nekede</option>
-                                <option value="Federal Polytechnic, Oko">Federal Polytechnic, Oko</option>
-                                <option value="Heritage Polytechnic">Heritage Polytechnic</option>
-                                <option value="Imo State Polytechnic">Imo State Polytechnic</option>
-                                <option value="Institute of Management and Technology, Enugu">Institute of Management and Technology, Enugu</option>
-                                <option value="Kaduna Polytechnic">Kaduna Polytechnic</option>
-                                <option value="Kano State Polytechnic">Kano State Polytechnic</option>
-                                <option value="Kebbi State Polytechnic">Kebbi State Polytechnic</option>
-                                <option value="Kenule Beeson Saro-Wiwa Polytechnic">Kenule Beeson Saro-Wiwa Polytechnic</option>
-                                <option value="Lagos State University of Science and Technology">Lagos State University of Science and Technology</option>
-                                <option value="Yaba College of Technology">Yaba College of Technology</option>
-                            </optgroup>
-                            
-                            <optgroup label="College of Education">
-                                <option value="Akwa Ibom State College of Education">Akwa Ibom State College of Education</option>
-                                <option value="Federal College of Education, Oyo">Federal College of Education, Oyo</option>
-                                <option value="Federal College of Education, Iwo">Federal College of Education, Iwo</option>
-                                <option value="Federal College of Education, Abeokuta">Federal College of Education, Abeokuta</option>
-                                <option value="Federal College of Education, Omoku">Federal College of Education, Omoku</option>
-                                <option value="Alvan Ikoku Federal College of Education">Alvan Ikoku Federal College of Education</option>
-                                <option value="Federal College of Education, Yola">Federal College of Education, Yola</option>
-                                <option value="Abia State College of Education">Abia State College of Education</option>
-                                <option value="College of Education, Warri">College of Education, Warri</option>
-                                <option value="Ebonyi State College of Education">Ebonyi State College of Education</option>
-                                <option value="Imo State College of Education">Imo State College of Education</option>
-                            </optgroup>
-                        </select>
-                        <span class="text-danger" id="university-error"></span>
-                    </div>
-                    <div class="col-md-6 mb-5">
-                        <label for="year_of_study" class="form-label">Year of Study</label>
-                        <select class="form-select" id="year_of_study" name="year_of_study">
-                            <option value="">Select your year of study</option>
-                            <option value="1st Year">1st Year</option>
-                            <option value="2nd Year">2nd Year</option>
-                            <option value="3rd Year">3rd Year</option>
-                            <option value="4th Year">4th Year</option>
-                            <option value="5th Year">5th Year</option>
-                            <option value="6th Year">6th Year</option>
-                        </select>
-                        <span class="text-danger" id="year_of_study-error"></span>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="matriculation_number" class="form-label">Matriculation Number</label>
-                        <input type="text" class="form-control" id="matriculation_number" name="matriculation_number" placeholder=" Matriculation Number ">
-                        <span class="text-danger" id="matriculation_number-error"></span>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="student_id" class="form-label">Upload Student ID (Optional)</label>
-                        <input type="file" class="form-control" id="student_id" name="student_id">
-                    </div>
-                    <div class="col-12">
-                        <label for="motivation" class="form-label">Why do you want to be an ambassador?</label>
-                        <textarea class="form-control" id="motivation" name="motivation" rows="4" placeholder="What motivates you to represent us as an Ambassador?"></textarea>
-                        <span class="text-danger" id="motivation-error"></span>
-                    </div>
-                    <div class="col-12 mt-3 text-center">
-                        <button type="submit" class="btn btn-primary" id="submitCampusForm">Submit Application</button>
-                    </div>
-                </form>
-            </div>
-            
-            
+            </section>
 
             <div class="container-fluid shadow bg-white py-2">
                 <p class="text-center text-muted mb-0">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
             </div>
-        </section>
+        </main>
     </div>
 
     <!-- Back to Top -->
@@ -311,101 +414,9 @@
     <script src="{{ URL('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ URL('js/theme.js') }}"></script>
     <script>
-
-        $(document).ready(function () {
+        $(function () {
             $('[data-bs-toggle="tooltip"]').tooltip();
-
-            // Show the registration form when the button is clicked
-            $('#show-form').on('click', function () {
-                $('#registration-form').toggle(); // Show or hide the form
-                $(this).text($(this).text() === "I Want to Be a Tellar Campus Ambassador!" ? "Not Interested" : "I Want to Be a Tellar Campus Ambassador!"); // Toggle button text
-            });
-
-            $('#campusForm').on('submit', function (e) {
-                e.preventDefault(); // Prevent the form from submitting normally
-
-                let formData = new FormData(this); // Capture the form data including file uploads
-
-                $.ajax({
-                    type: 'POST',
-                    url: '/campus', // Make sure the route matches your Laravel route
-                    data: formData,
-                    processData: false,
-                    contentType: false,
-                    success: function (response) {
-                        // Handle success (e.g., show a success message or redirect)
-                        // alert('Form submitted successfully');
-                        if (response.status === 'success') {
-                            window.location.href = response.redirect_url;
-                        }
-                    },
-                    error: function (response) {
-                        // Clear previous error messages
-                        $('.text-danger').text(''); // Clears all previous errors
-
-                        // Display validation errors
-                        let errors = response.responseJSON.errors;
-                        if (errors.first_name) {
-                            $('#first_name-error').text(errors.first_name[0]);
-                            $('#first_name').addClass('is-invalid');
-                        } else {
-                            $('#first_name').removeClass('is-invalid');
-                            $('#first_name-error').text('');
-                        }
-                        if (errors.last_name) {
-                            $('#last_name-error').text(errors.last_name[0]);
-                            $('#last_name').addClass('is-invalid');
-                        } else {
-                            $('#last_name').removeClass('is-invalid');
-                            $('#last_name-error').text('');
-                        }
-                        if (errors.email) {
-                            $('#email-error').text(errors.email[0]);
-                            $('#email').addClass('is-invalid');
-                        } else {
-                            $('#email').removeClass('is-invalid');
-                            $('#email-error').text('');
-                        }
-                        if (errors.phone) {
-                            $('#phone-error').text(errors.phone[0]);
-                            $('#phone').addClass('is-invalid');
-                        } else {
-                            $('#phone').removeClass('is-invalid');
-                            $('#phone-error').text('');
-                        }
-                        if (errors.university) {
-                            $('#university-error').text(errors.university[0]);
-                            $('#university').addClass('is-invalid');
-                        } else {
-                            $('#university').removeClass('is-invalid');
-                            $('#university-error').text('');
-                        }
-                        if (errors.year_of_study) {
-                            $('#year_of_study-error').text(errors.year_of_study[0]);
-                            $('#year_of_study').addClass('is-invalid');
-                        } else {
-                            $('#year_of_study').removeClass('is-invalid');
-                            $('#year_of_study-error').text('');
-                        }
-                        if (errors.matriculation_number) {
-                            $('#matriculation_number-error').text(errors.matriculation_number[0]);
-                            $('#matriculation_number').addClass('is-invalid');
-                        } else {
-                            $('#matriculation_number').removeClass('is-invalid');
-                            $('#matriculation_number-error').text('');
-                        }
-                        if (errors.motivation) {
-                            $('#motivation-error').text(errors.motivation[0]);
-                            $('#motivation').addClass('is-invalid');
-                        } else {
-                            $('#motivation').removeClass('is-invalid');
-                            $('#motivation-error').text('');
-                        }
-                    }
-                });
-            });
         });
-
     </script>
 </body>
 

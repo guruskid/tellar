@@ -54,7 +54,11 @@ return [
     |
     */
 
-    'url' => env('APP_URL', 'http://localhost'),
+    'url' => (function () {
+        $appUrl = env('APP_URL', 'http://localhost');
+
+        return preg_match('#^https?://#i', $appUrl) ? $appUrl : 'http://' . $appUrl;
+    })(),
 
     'asset_url' => env('ASSET_URL'),
 

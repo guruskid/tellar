@@ -68,23 +68,7 @@
 
                         <!-- Primary Navigation
         ============================================= -->
-                        <nav class="primary-menu navbar navbar-expand-lg">
-                            <div id="header-nav" class="collapse navbar-collapse">
-                                <ul class="navbar-nav">
-                                    <li><a href="{{URL('/')}}">Home</a></li>
-                                    <li class="dropdown active"><a class="dropdown-item dropdown-toggle" href="#">Features</a>
-                                        <ul class="dropdown-menu">
-                                            <li><a href="{{URL('/datadial')}}">DataDial</a></li>
-                                            <li><a href="{{URL('/datapin')}}">DataPin</a></li>
-                                            <li><a href="{{URL('/esim')}}">E-sim</a></li>
-                                        </ul>
-                                    </li>
-
-                                    <li><a href="{{URL('/status')}}">Status</a></li>
-                                    <li><a href="{{URL('/support')}}">Support</a></li>
-                                </ul>
-                            </div>
-                        </nav>
+                        @include('partials.public-navigation')
                         <!-- Primary Navigation end -->
 
                         <!-- Collapse Button
@@ -134,33 +118,48 @@
                                 <div class="position-relative px-4 pt-4 pb-5 bg-dark bg-opacity-75 rounded">
                                     <h2 class="text-white mb-4">Redeem a DataPin</h2>
                                     <div id="data-amount" class="alert alert-info mb-3">
-                                        This DataPin holds <strong><span id="gb-size">10 GB</span></strong> of data.
+                                        This DataPin holds <strong>{{ $pin->datasize }}</strong> of data ({{ $pin->redemption_count }} of {{ $pin->max_redemptions }} used).
                                     </div>
-                                    <form method="POST" action="">
-                                        @csrf
+                                    <div class="alert alert-secondary mb-3">
+                                        Expires in: <strong id="countdown">—</strong>
+                                    </div>
 
-                                        <!-- Phone Number -->
+                                    @if (session('status'))
+                                        <div class="alert alert-success">{{ session('status') }}</div>
+                                    @endif
+                                    @if ($errors->any())
+                                        <div class="alert alert-danger">
+                                            <ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                                        </div>
+                                    @endif
+
+                                    <div class="mb-3 text-white small">
+                                        <div><strong>Created by:</strong> {{ trim((ucfirst($pin->user?->fName ?? "") ?? "").' '.(ucfirst($pin->user?->lName ?? "") ?? "")) ?: ($pin->user?->email ?: 'Unknown') }}</div>
+                                        <div><strong>Redemptions left:</strong> {{ $pin->remainingRedemptions() }}</div>
+                                        <div><strong>Expires:</strong> {{ $pin->expires_at?->format('M d, Y H:i') ?: '—' }}</div>
+                                    </div>
+
+                                    <form method="POST" action="{{ route('datapin.redeem') }}">
+                                        @csrf
+                                        <input type="hidden" name="token" value="{{ $token }}">
                                         <div class="mb-3">
                                             <label for="phone" class="form-label text-white">Your Phone Number</label>
                                             <input type="tel" class="form-control" id="phone" name="phone"
-                                                placeholder="e.g. 08012345678" required>
+                                                value="{{ old('phone') }}" placeholder="e.g. 08012345678" required>
                                         </div>
 
-                                        <!-- Network Selection -->
-                                        <div class="mb-3">
+                                        <div class="mb-3" id="network-wrap" style="display:none;">
                                             <label for="network" class="form-label text-white">Select Network</label>
                                             <select class="form-select" id="network" name="network" required>
                                                 <option value="">-- Select --</option>
-                                                <option value="MTN">MTN</option>
-                                                <option value="GLO">GLO</option>
-                                                <option value="Airtel">Airtel</option>
-                                                <option value="9mobile">9mobile</option>
+                                                @foreach ($networks as $network)
+                                                    <option value="{{ $network }}" @selected(old('network') === $network)>{{ $network }}</option>
+                                                @endforeach
                                             </select>
                                         </div>
 
-                                        <!-- Submit -->
-                                        <div class="d-grid">
-                                            <button type="submit" class="btn btn-primary">Redeem Now</button>
+                                        <div id="submit-wrap" style="display:none;">
+                                            <button type="submit" class="btn btn-primary w-100">Redeem Now</button>
                                         </div>
                                     </form>
                                 </div>
@@ -233,6 +232,39 @@
     <script src="{{URL('vendor/bootstrap/js/bootstrap.bundle.min.js')}}"></script>
     <script src="{{URL('vendor/owl.carousel/owl.carousel.min.js')}}"></script>
     <script src="{{URL('js/theme.js')}}"></script>
+    <script>
+        (function () {
+            var phone = document.getElementById('phone');
+            var networkWrap = document.getElementById('network-wrap');
+            var submitWrap = document.getElementById('submit-wrap');
+            var net = document.getElementById('network');
+            function toggle() {
+                var ok = phone && phone.value.trim().length >= 10;
+                if (networkWrap) networkWrap.style.display = ok ? '' : 'none';
+                var netVal = net ? net.value : '';
+                if (submitWrap) submitWrap.style.display = (ok && netVal) ? '' : 'none';
+            }
+            if (phone) phone.addEventListener('input', toggle);
+            if (net) net.addEventListener('change', toggle);
+            toggle();
+
+            var expiry = new Date('{{ $pin->expires_at?->toIso8601String() }}').getTime();
+            var cd = document.getElementById('countdown');
+            function updateCountdown() {
+                if (!cd || !expiry) { if (cd) cd.textContent = '\u2014'; return; }
+                var now = new Date().getTime();
+                var diff = expiry - now;
+                if (diff <= 0) { cd.textContent = 'Expired'; return; }
+                var d = Math.floor(diff / (1000*60*60*24));
+                var h = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+                var m = Math.floor((diff % (1000*60*60)) / (1000*60));
+                var sec = Math.floor((diff % (1000*60)) / 1000);
+                cd.textContent = d + 'd ' + h + 'h ' + m + 'm ' + sec + 's';
+            }
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        })();
+    </script>
 </body>
 
 </html>

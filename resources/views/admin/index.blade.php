@@ -65,15 +65,7 @@
 
                         <!-- Primary Navigation
         ============================================= -->
-                        <nav class="primary-menu navbar navbar-expand-lg">
-                            <div id="header-nav" class="collapse navbar-collapse">
-                                <ul class="navbar-nav">
-                                    <li><a href="{{URL('/')}}">Home</a></li>
-                                    <li><a href="{{URL('/status')}}">Status</a></li>
-                                    <li><a href="{{URL('/support')}}">Support</a></li>
-                                </ul>
-                            </div>
-                        </nav>
+                        @include('partials.public-navigation')
                         <!-- Primary Navigation end -->
 
                         <!-- Collapse Button
@@ -167,7 +159,7 @@
                                 <div class="col-6">
                                     <h6>Your Referral Link</h6>
                                     <div class="d-flex">
-                                        <input id="referral_link_input" type="text" class="form-control form-control-solid me-3 flex-grow-1" readonly  name="search" value="{{env('APP_URL').'/auth/signup/'.Auth::user()->referral}}"/>
+                                        <input id="referral_link_input" type="text" class="form-control form-control-solid me-3 flex-grow-1" readonly  name="search" value="{{config('app.url').'/auth/signup/'.Auth::user()->referral}}"/>
                     
                                         <button id="referral_link_copy_btn" class="btn btn-primary fw-bolder flex-shrink-0" data-clipboard-target="#referral_link_input" ><i class="fas fa-clipboard"></i></button>
                                     </div>
@@ -260,46 +252,43 @@
                                     <thead>
                                         <tr class="text-muted">
                                             <th>#</th>
-                                            <th>Transction ID</th>
+                                            <th>Transaction ID</th>
                                             <th>Service</th>
                                             <th>Amount</th>
+                                            <th>Status</th>
                                             <th>Date & Time</th>
                                         </tr>
                                     </thead>
                                     @if ($transactions->count() > 0)
-                                    @foreach($transactions as $index => $transaction)
                                     <tbody>
+                                    @foreach($transactions as $index => $transaction)
+                                        @php
+                                            $status = strtolower(trim((string) $transaction->status));
+                                            $statusColor = in_array($status, ['success', 'successful', 'approved', 'completed', 'delivered'], true)
+                                                ? 'success'
+                                                : (in_array($status, ['pending', 'processing'], true)
+                                                    ? 'info'
+                                                    : (in_array($status, ['failed', 'failure', 'cancelled', 'canceled'], true)
+                                                        ? 'danger'
+                                                        : ($status === 'refunded' ? 'secondary' : 'light text-dark border')));
+                                            $statusLabel = $status === '' ? 'Unknown' : ucfirst($status);
+                                        @endphp
                                         <tr>
-                                            <th scope="row">{{$index+1}}</th>
-                                            @if ($transaction->status == 'success' || $transaction->status ==
-                                            'Approved')
-                                            <td class="text-success">{{$transaction->order_id}}</td>
-                                            <td class="text-success">{{$transaction->type}}</td>
-                                            <td class="align-middle text-success">@currency($transaction->amount)</td>
-                                            <td class="align-middle text-success">
+                                            <th scope="row">{{ $index + 1 }}</th>
+                                            <td>{{ $transaction->order_id }}</td>
+                                            <td>{{ $transaction->type }}</td>
+                                            <td class="align-middle">@currency($transaction->amount)</td>
+                                            <td><span class="badge rounded-pill bg-{{ $statusColor }}">{{ $statusLabel }}</span></td>
+                                            <td class="align-middle">
                                                 {{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}
                                             </td>
-                                            @elseif($transaction->status == 'pending' || $transaction->status ==
-                                            'Processing')
-                                            <td class="text-info">{{$transaction->order_id}}</td>
-                                            <td class="text-info">{{$transaction->type}}</td>
-                                            <td class="align-middle text-info">@currency($transaction->amount)</td>
-                                            <td class="align-middle text-info">
-                                                {{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}
-                                            </td>
-                                            @else
-                                            <td class="text-danger">{{$transaction->order_id}}</td>
-                                            <td class="text-danger">{{$transaction->type}}</td>
-                                            <td class="align-middle text-danger">@currency($transaction->amount)</td>
-                                            <td class="align-middle text-danger">
-                                                {{ \Carbon\Carbon::parse($transaction->created_at)->diffForHumans() }}
-                                            </td>
-                                            @endif
                                         </tr>
-                                    </tbody>
                                     @endforeach
+                                    </tbody>
                                     @else
-                                    <td colspan="6" class="text-muted text-5 text-center">No Transactions found!</td>
+                                    <tr>
+                                        <td colspan="6" class="text-muted text-5 text-center">No Transactions found!</td>
+                                    </tr>
                                     @endif
                                 </table>
                             </div>
@@ -312,13 +301,7 @@
 
             <!-- Footer
   ============================================= -->
-            <footer id="footer">
-                <div class="container">
-                    <div class="footer-copyright">
-                        <p class="copyright-text">Copyright © 2020 - {{ now()->year }}. All Rights Reserved.</p>
-                    </div>
-                </div>
-            </footer>
+            @include('account.partials.footer')
             <!-- Footer end -->
 
         </div>

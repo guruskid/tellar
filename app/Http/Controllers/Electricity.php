@@ -2,17 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Electricity as Elect;
-use App\Models\Transaction;
-use App\Models\ThirdWallet;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Mail;
+use App\Exceptions\ProviderUnavailableException;
 use App\Mail\Mailer;
+use App\Models\Electricity as Elect;
+use App\Models\ThirdWallet;
+use App\Models\Transaction;
+use App\Services\CheckoutPromoService;
+use App\Services\OperationalEventRecorder;
+use App\Services\ProviderHealthService;
+use App\Services\TeamWalletService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class Electricity extends Controller
@@ -22,365 +27,547 @@ class Electricity extends Controller
         $meternumber = $request->input('meternumber');
         $serviceId = $request->input('service_id');
 
-        // Assuming you have a function or logic to fetch the electricity vent details
-        // $vent = electricity_vent($serviceId, $meternumber);
         $vent = getelect($meternumber, $serviceId);
 
         if ($vent) {
             return response()->json([
                 'success' => true,
-                'data' => $vent
-            ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid meter number or service ID'
+                'data' => $vent,
             ]);
         }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Invalid meter number or service ID',
+        ]);
     }
 
     public function processElectricity($electricselect, $meternumber, $electricamount, $meterMobileNumber, $electricemail, $meterid)
     {
+        if (Auth::check() && Auth::user()->requiresKyc()) {
+            return redirect()->to(route('account.profile').'#kyc')->with('error', 'Complete your KYC before transacting.');
+        }
+
         try {
             if (session()->has('electricity_top_up_processed')) {
                 session()->forget('electricity_top_up_processed');
+
                 return redirect()->route('home');
             }
 
             $electricity = Elect::where('provider', $electricselect)->first();
-            if (!$electricity) {
-                return view('settle.servicesdown'); // Provider not found
+            if (! $electricity) {
+                return view('settle.servicesdown');
             }
 
             $provider = $electricity->service_id;
+            $gross = (float) $electricamount;
+            $service = 'electricity';
 
-            if (Auth::check()) {
-                $user = Auth::user();
-
-                // Ensure user's wallet exists
-                $wallet = $user->wallet;
-                if (!$wallet) {
-                    return view('settle.servicesdown'); // Custom view for missing wallet
-                }
-
-                // Check if wallet has sufficient balance
-                if ($wallet->current_balance < $electricamount) {
-                    return view('settle.insufficient'); // Insufficient funds
-                }
-
-                session()->put('electricity_top_up_processed', true);
-
-                $service_id = $electricity->service_id;
-                $transcriptId = Str::random(10);
-
-                $electric = payelect($service_id, $meternumber, $electricamount, $meterMobileNumber);
-
-                // Validate API response
-                if (!is_array($electric) || !isset($electric['code'], $electric['content'])) {
-                    return view('settle.servicesdown'); // Custom API error view
-                }
-
-                $transactionData = $electric['content']['transactions'] ?? null;
-                if (!isset($electric['code'], $transactionData['status'], $transactionData['transactionId'])) {
-                    return view('settle.servicesdown'); // Custom API error view
-                }
-
-                // Prepare transaction data for database
-                $eletricdb = [
-                    'user_id' => $user->id,
-                    'order_id' => $transcriptId,
-                    'email' => $electricemail,
-                    'status' => $transactionData['status'],
-                    'amount' => $electricamount,
-                    'channel' => 'web',
-                    'type' => $electricselect . ' Electricity Top Up',
-                    'reference' => $transactionData['transactionId'],
-                    'customer' => $electric['customerNumber'] ?? $transactionData['unique_element'],
-                    'paid_at' => now(),
-                ];
-
-                Transaction::create($eletricdb);
-
-                $vtpass = getBalance();
-                ThirdWallet::query()->update([
-                    'electricity' => $vtpass['contents']['balance'],
-                    'electricity_date' => Carbon::now(),
-                ]);
-
-                $mailData = [
-                    'transact' => $eletricdb['order_id'],
-                    'provider' => $eletricdb['type'],
-                    'token' => $electric['token'] ?? 'N/A',
-                    'amount' => $electricamount,
-                    'date' => $transactionData['transaction_date']['date'] ?? now(),
-                ];
-
-                if ($electric['code'] == '000' && $transactionData['status'] == 'delivered') {
-                    $wallet->decrement('current_balance', $electricamount);
-                    Mail::to($electricemail)->send(new Mailer($mailData, 'template.electricity', $electricselect . ' Electricity Top Up Successful'));
-                    session()->forget('electricity_top_up_processed');
-                    return view('settle.electricity-payment-success', compact('mailData', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
-                } elseif ($electric['code'] == '099' && $transactionData['status'] == 'pending') {
-                    $wallet->decrement('current_balance', $electricamount);
-                    Mail::to($electricemail)->send(new Mailer($mailData, 'template.electricity', $electricselect . ' Electricity Top Up Processing'));
-                    session()->forget('electricity_top_up_processed');
-                    return view('settle.electricity-payment-process', compact('mailData', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
-                } else {
-                    // $wallet->increment('current_balance', $electricamount); // Refund
-                    session()->forget('electricity_top_up_processed');
-                    Mail::to($electricemail)->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
-                    return view('settle.electricity-payment-fail', compact('mailData', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
-                }
-            } else {
-                // Handle unauthenticated user
+            if (! Auth::check()) {
                 $metadata = [
                     'meternumber' => $meternumber,
                     'provider' => $provider,
                     'order_id' => Str::random(10),
-                    'subject' => $electricity->provider . ' ' . "Electricity Top Up",
+                    'subject' => $electricity->provider.' Electricity Top Up',
                     'channel' => 'electricity',
                     'meter_email' => $electricemail,
                     'mobile' => $meterMobileNumber,
                     'meterid' => base64_decode($meterid),
                 ];
-                return redirectToPayment($electricamount, $electricemail, $metadata);
-                // return redirect(gtBank($electricamount, $electricemail, $metadata));
+
+                return redirectToPayment($gross, $electricemail, $metadata);
             }
+
+            $user = Auth::user();
+            $promo = app(CheckoutPromoService::class)->quote(request()->query('promo'), $user, $service, $gross);
+            if (request()->filled('promo') && ! $promo['valid']) {
+                return redirect()->back()->withErrors(['promo' => $promo['message']]);
+            }
+
+            $payable = $promo['valid'] ? (float) $promo['payable'] : $gross;
+            $payFromTeam = request()->query('pay_from') === 'team';
+            $teamContext = $payFromTeam
+                ? app(TeamWalletService::class)->evaluate($user, $payable, $service)
+                : null;
+
+            if ($payFromTeam) {
+                if ($teamContext['status'] === TeamWalletService::STATUS_APPROVAL) {
+                    $walletRequest = app(TeamWalletService::class)->createApprovalRequest(
+                        $user,
+                        $teamContext['team'],
+                        $service,
+                        $payable,
+                        $teamContext['message']
+                    );
+
+                    return view('settle.service-notice', [
+                        'noticeTitle' => 'Approval required',
+                        'noticeMessage' => $teamContext['message'].' The team owner has been notified.',
+                        'noticeDetails' => [
+                            'Request' => '#'.$walletRequest->id,
+                            'Amount' => 'NGN '.number_format($payable, 2),
+                        ],
+                        'backUrl' => url('/electricity?'.http_build_query(request()->except(['pay_from', 'promo']))),
+                        'backLabel' => 'Back to order',
+                    ]);
+                }
+
+                if ($teamContext['status'] !== TeamWalletService::STATUS_OK) {
+                    return view('settle.service-notice', [
+                        'noticeTitle' => 'Team wallet unavailable',
+                        'noticeMessage' => $teamContext['message'],
+                        'noticeDetails' => [],
+                        'backUrl' => url('/electricity?'.http_build_query(request()->except(['pay_from', 'promo']))),
+                        'backLabel' => 'Back to order',
+                    ]);
+                }
+            } else {
+                $wallet = $user->wallet;
+                if (! $wallet) {
+                    return view('settle.servicesdown');
+                }
+                if ((float) $wallet->current_balance < $payable) {
+                    return view('settle.insufficient');
+                }
+            }
+
+            session()->put('electricity_top_up_processed', true);
+
+            $service_id = $electricity->service_id;
+            $transcriptId = Str::random(10);
+            $health = app(ProviderHealthService::class);
+            $failover = config('tellar.provider_failover.electricity', []);
+            $primaryProvider = $failover['primary'] ?? 'vtpass';
+
+            $electric = $health->run(
+                $primaryProvider,
+                $service,
+                fn () => payelect($service_id, $meternumber, $gross, $meterMobileNumber),
+                $failover['fallback'] ?? null
+            );
+
+            if (! is_array($electric) || ! isset($electric['code'], $electric['content'])) {
+                $health->recordFailure($primaryProvider, $service, 'Invalid electricity response');
+
+                return view('settle.servicesdown');
+            }
+
+            $transactionData = $electric['content']['transactions'] ?? null;
+            if (! isset($electric['code'], $transactionData['status'], $transactionData['transactionId'])) {
+                $health->recordFailure($primaryProvider, $service, 'Incomplete electricity response');
+
+                return view('settle.servicesdown');
+            }
+
+            $resultStatus = $this->electricityResultStatus($electric, $transactionData);
+            $transaction = Transaction::create([
+                'user_id' => $user->id,
+                'team_id' => $teamContext['team']->id ?? null,
+                'order_id' => $transcriptId,
+                'email' => $electricemail,
+                'status' => $resultStatus,
+                'amount' => $gross,
+                'discount_amount' => $promo['discount'],
+                'promo_code' => $promo['valid'] ? $promo['code'] : null,
+                'channel' => $payFromTeam ? 'team' : 'web',
+                'type' => $electricselect.' Electricity Top Up',
+                'reference' => $transactionData['transactionId'],
+                'customer' => $electric['customerNumber'] ?? $transactionData['unique_element'] ?? $meternumber,
+                'paid_at' => now(),
+            ]);
+
+            try {
+                $vtpass = getBalance();
+                if (isset($vtpass['contents']['balance'])) {
+                    ThirdWallet::query()->update([
+                        'electricity' => $vtpass['contents']['balance'],
+                        'electricity_date' => Carbon::now(),
+                    ]);
+                }
+            } catch (\Throwable $exception) {
+                Log::warning('Could not refresh VTpass balance', ['message' => $exception->getMessage()]);
+            }
+
+            $mailData = [
+                'transact' => $transcriptId,
+                'provider' => $transaction->type,
+                'token' => $electric['token'] ?? 'N/A',
+                'amount' => $gross,
+                'date' => $transactionData['transaction_date']['date'] ?? now(),
+            ];
+
+            $successful = $resultStatus === 'delivered';
+            $processing = $resultStatus === 'pending';
+
+            if ($successful || $processing) {
+                if ($teamContext && $teamContext['status'] === TeamWalletService::STATUS_OK) {
+                    try {
+                        app(TeamWalletService::class)->debit(
+                            $teamContext['team'],
+                            $user,
+                            $payable,
+                            $electricselect.' Electricity Top Up',
+                            $transcriptId,
+                            ['service' => $service]
+                        );
+                    } catch (\Throwable $exception) {
+                        app(OperationalEventRecorder::class)->record(
+                            'team.debit_failed',
+                            'Electricity was delivered but the team wallet could not be charged.',
+                            [
+                                'transaction_id' => $transaction->id,
+                                'order_id' => $transcriptId,
+                                'amount' => $payable,
+                                'error' => $exception->getMessage(),
+                            ],
+                            'critical',
+                            $user->id
+                        );
+                    }
+                } else {
+                    $user->wallet->decrement('current_balance', $payable);
+                }
+
+                if ($promo['valid']) {
+                    try {
+                        app(CheckoutPromoService::class)->consume(
+                            $promo['promo'],
+                            $user,
+                            $service,
+                            $gross,
+                            $promo['discount'],
+                            $transaction,
+                            $transcriptId
+                        );
+                    } catch (\Throwable $exception) {
+                        app(OperationalEventRecorder::class)->record(
+                            'promo.consume_failed',
+                            'A promo discount was applied but could not be recorded.',
+                            ['order_id' => $transcriptId, 'code' => $promo['code'], 'error' => $exception->getMessage()],
+                            'warning',
+                            $user->id
+                        );
+                    }
+                }
+
+                Mail::to($electricemail)->send(new Mailer(
+                    $mailData,
+                    'template.electricity',
+                    $electricselect.' Electricity Top Up '.($successful ? 'Successful' : 'Processing')
+                ));
+
+                session()->forget('electricity_top_up_processed');
+
+                return $successful
+                    ? view('settle.electricity-payment-success', compact('mailData', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'))
+                    : view('settle.electricity-payment-process', compact('mailData', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
+            }
+
+            session()->forget('electricity_top_up_processed');
+            $health->recordFailure(
+                $primaryProvider,
+                $service,
+                'Provider returned status '.($transactionData['status'] ?? 'unknown')
+            );
+            Mail::to($electricemail)->send(new Mailer(null, 'template.servicesdown', 'Services Down'));
+
+            return view('settle.electricity-payment-fail', compact('mailData', 'electricamount', 'transcriptId', 'meterMobileNumber', 'electricselect'));
+        } catch (ProviderUnavailableException $exception) {
+            session()->forget('electricity_top_up_processed');
+            Log::warning('Electricity provider unavailable: '.$exception->getMessage());
+
+            return view('settle.service-notice', [
+                'noticeTitle' => 'Service temporarily unavailable',
+                'noticeMessage' => 'The electricity provider is not responding right now. No money was taken from your wallet. Please try again in a few minutes.',
+                'noticeDetails' => [],
+                'backUrl' => url('/electricity'),
+                'backLabel' => 'Try again',
+            ]);
         } catch (\Exception $e) {
-            Log::error('Electricity processing error: ' . $e->getMessage());
+            session()->forget('electricity_top_up_processed');
+            Log::error('Electricity processing error: '.$e->getMessage());
+
             return view('settle.servicesdown');
         }
+    }
+
+    public function getElectricityProviders()
+    {
+        $providers = Elect::query()
+            ->select('provider', 'service_id', 'region')
+            ->orderBy('provider')
+            ->get()
+            ->map(function (Elect $item) {
+                return [
+                    'provider' => $item->provider,
+                    'service_id' => $item->service_id,
+                    'region' => $item->region,
+                ];
+            })
+            ->values();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Electricity providers retrieved successfully',
+            'data' => $providers,
+        ]);
     }
 
     public function apiElectricity(Request $request)
     {
         try {
+            $validated = $request->validate([
+                'meternumber' => 'required|string|max:64',
+                'provider' => 'required|string|max:100',
+                'amount' => 'required|numeric|min:1',
+                'mobile' => 'required|string|max:32',
+                'email' => 'required|email',
+                'promo' => 'nullable|string|max:40',
+                'pay_from_team' => 'nullable|boolean',
+            ]);
 
-            // ======================================
-            // 1. VALIDATE INPUT
-            // ======================================
-            $meternumber = $request->input('meternumber');
-            $electricselect = $request->input('provider');
-            $electricamount = $request->input('amount');
-            $meterMobileNumber = $request->input('mobile');
-            $electricemail = $request->input('email');
-            $meterid = $request->input('meterid');
+            $meternumber = $validated['meternumber'];
+            $electricselect = $validated['provider'];
+            $electricamount = (float) $validated['amount'];
+            $meterMobileNumber = $validated['mobile'];
+            $electricemail = $validated['email'];
 
-
-            // ======================================
-            // 2. CONFIRM SERVICE EXISTS
-            // ======================================
-            $electricity = Elect::where('service_id', $electricselect)->first();
-            $provider = $electricity->provider;
-
-            if (!$electricity) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Service currently unavailable.'
-                ], 503);
+            $electricity = Elect::where('provider', $electricselect)->first();
+            if (! $electricity) {
+                return response()->json(['success' => false, 'message' => 'Service temporarily unavailable'], 503);
             }
 
-
-            // ======================================
-            // 3. AUTHENTICATION (Token or Session)
-            // ======================================
+            $token = $request->bearerToken();
             $user = null;
-
-            // Bearer token via Laravel Sanctum
-            if ($request->bearerToken()) {
-                $accessToken = PersonalAccessToken::findToken($request->bearerToken());
+            if ($token) {
+                $accessToken = PersonalAccessToken::findToken($token);
                 if ($accessToken) {
                     $user = $accessToken->tokenable;
                 }
             }
 
-            // If normal Laravel login
-            if (!$user && Auth::check()) {
-                $user = Auth::user();
+            if (! $user) {
+                $metadata = [
+                    'meternumber' => $meternumber,
+                    'provider' => $electricity->service_id,
+                    'order_id' => Str::upper(Str::random(10)),
+                    'subject' => $electricity->provider.' Electricity Top Up',
+                    'channel' => 'electricity',
+                    'meter_email' => $electricemail,
+                    'mobile' => $meterMobileNumber,
+                    'meterid' => $meternumber,
+                    'amount' => $electricamount,
+                ];
+
+                $payment = initializePaystackPayment($electricamount, $electricemail, $metadata);
+
+                if (! is_array($payment)) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Unable to initialize payment.',
+                    ], 502);
+                }
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Proceed to payment gateway',
+                    'payment_url' => $payment['authorization_url'],
+                    'payment_reference' => $payment['reference'],
+                ]);
             }
 
+            if ($user->requiresKyc()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Complete your KYC before transacting.',
+                    'kyc_required' => true,
+                    'redirect' => url('/account/profile#kyc'),
+                ], 403);
+            }
 
-            // ======================================
-            // 4. AUTHENTICATED USER → WALLET FLOW
-            // ======================================
-            if ($user) {
+            $promo = app(CheckoutPromoService::class)->quote(
+                $request->input('promo'),
+                $user,
+                'electricity',
+                $electricamount
+            );
 
+            if ($request->filled('promo') && ! $promo['valid']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $promo['message'],
+                ], 422);
+            }
+
+            $payable = $promo['valid'] ? (float) $promo['payable'] : $electricamount;
+            $payFromTeam = $request->boolean('pay_from_team');
+            $teamContext = null;
+
+            if ($payFromTeam) {
+                $teamContext = app(TeamWalletService::class)->evaluate($user, $payable, 'electricity');
+
+                if ($teamContext['status'] === TeamWalletService::STATUS_APPROVAL) {
+                    $walletRequest = app(TeamWalletService::class)->createApprovalRequest(
+                        $user,
+                        $teamContext['team'],
+                        'electricity',
+                        $payable,
+                        $teamContext['message']
+                    );
+
+                    return response()->json([
+                        'success' => true,
+                        'approval_required' => true,
+                        'message' => $teamContext['message'].' The team owner has been notified.',
+                        'request_id' => $walletRequest->id,
+                    ]);
+                }
+
+                if ($teamContext['status'] !== TeamWalletService::STATUS_OK) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $teamContext['message'],
+                    ], 422);
+                }
+            } else {
                 $wallet = $user->wallet;
-
-                if (!$wallet) {
+                if (! $wallet) {
                     return response()->json(['success' => false, 'message' => 'Wallet not found'], 404);
                 }
 
-                if ($wallet->current_balance < $electricamount) {
-                    return response()->json(['success' => false, 'message' => 'Insufficient wallet balance'], 402);
+                if ((float) $wallet->current_balance < $payable) {
+                    return response()->json(['success' => false, 'message' => 'Insufficient wallet balance'], 400);
                 }
-
-                $orderId = Str::random(10);
-
-                // Call VTpass or Vendor
-                $electric = payelect($electricselect, $meternumber, $electricamount, $meterMobileNumber);
-
-                if (!isset($electric['code'])) {
-                    return response()->json(['success' => false, 'message' => 'Invalid vendor response'], 502);
-                }
-
-                $transaction = $electric['content']['transactions'] ?? null;
-
-                if (!$transaction || !isset($transaction['status'], $transaction['transactionId'])) {
-                    return response()->json(['success' => false, 'message' => 'Incomplete vendor response'], 502);
-                }
-
-                // Save transaction
-                $saveData = [
-                    'user_id'   => $user->id,
-                    'order_id'  => $orderId,
-                    'email'     => $electricemail,
-                    'status'    => $transaction['status'],
-                    'amount'    => $electricamount,
-                    'channel'   => 'App',
-                    'type'      => $provider . ' Electricity Top Up',
-                    'reference' => $transaction['transactionId'],
-                    'customer'  => $electric['customerNumber'] ?? ($transaction['unique_element'] ?? ''),
-                    'paid_at'   => now(),
-                ];
-
-                Transaction::create($saveData);
-
-                // Update vendor wallet
-                $vtpass = getBalance();
-                ThirdWallet::query()->update([
-                    'electricity'      => $vtpass['contents']['balance'] ?? 0,
-                    'electricity_date' => now(),
-                ]);
-
-                // Email payload
-                $mailData = [
-                    'transact' => $orderId,
-                    'provider' => $saveData['type'],
-                    'token'    => $electric['token'] ?? 'N/A',
-                    'amount'   => $electricamount,
-                    'date'     => $transaction['transaction_date']['date'] ?? now(),
-                ];
-
-
-                // ======================================
-                // SUCCESS
-                // ======================================
-                if ($electric['code'] == '000' && $transaction['status'] == 'delivered') {
-
-                    $wallet->decrement('current_balance', $electricamount);
-
-                    Mail::to($electricemail)
-                        ->send(new Mailer($mailData, 'template.electricity', $saveData['type'] . ' Successful'));
-
-                    return response()->json([
-                        'success' => true,
-                        'message' => 'Electricity top-up successful',
-                        'data' => [
-                            'transaction' => $mailData,
-                            'reference'   => $orderId,
-                        ]
-                    ], 200);
-                }
-
-
-                // ======================================
-                // PENDING
-                // ======================================
-                if ($electric['code'] == '099' && $transaction['status'] == 'pending') {
-
-                    $wallet->decrement('current_balance', $electricamount);
-
-                    Mail::to($electricemail)
-                        ->send(new Mailer($mailData, 'template.electricity', $saveData['type'] . ' Processing'));
-
-                    return response()->json([
-                        'success' => true,
-                        'message' => 'Electricity top-up is processing',
-                        'data' => [
-                            'transaction' => $mailData,
-                            'reference'   => $orderId,
-                        ]
-                    ], 200);
-                }
-
-
-                // ======================================
-                // FAILED
-                // ======================================
-                Mail::to($electricemail)->send(new Mailer(
-                    null,
-                    'template.servicesdown',
-                    'Services Down'
-                ));
-
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Electricity top-up failed',
-                    'data' => [
-                        'transaction' => $mailData,
-                        'reference'   => $orderId,
-                    ]
-                ], 400);
             }
 
+            $electric = payelect($electricity->service_id, $meternumber, $electricamount, $meterMobileNumber);
+            if (! is_array($electric) || ! isset(
+                $electric['code'],
+                $electric['content']['transactions']['status'],
+                $electric['content']['transactions']['transactionId']
+            )) {
+                return response()->json(['success' => false, 'message' => 'Third-party service failed'], 502);
+            }
 
-            // ======================================
-            // 5. UNAUTHENTICATED → REDIRECT TO PAYMENT
-            // ======================================
-            $metadata = [
-                'meternumber' => $meternumber,
-                'provider'    => $electricselect,
-                'order_id'    => Str::random(10),
-                'subject'     => $provider . ' Electricity Top Up',
-                'channel'     => 'electricity',
-                'meter_email' => $electricemail,
-                'mobile'      => $meterMobileNumber,
-                'meterid'     => $meterid,
-            ];
+            $transactionData = $electric['content']['transactions'];
+            $resultStatus = $this->electricityResultStatus($electric, $transactionData);
+            $transaction = DB::transaction(function () use (
+                $user,
+                $electricemail,
+                $resultStatus,
+                $electricamount,
+                $electricselect,
+                $transactionData,
+                $electric,
+                $meternumber,
+                $teamContext,
+                $payFromTeam,
+                $promo,
+                $payable
+            ) {
+                $transaction = Transaction::create([
+                    'user_id' => $user->id,
+                    'team_id' => $teamContext['team']->id ?? null,
+                    'order_id' => Str::random(10),
+                    'email' => $electricemail,
+                    'status' => $resultStatus,
+                    'amount' => $electricamount,
+                    'discount_amount' => $promo['discount'],
+                    'promo_code' => $promo['valid'] ? $promo['code'] : null,
+                    'channel' => $payFromTeam ? 'team' : 'App',
+                    'type' => $electricselect.' Electricity Top Up',
+                    'reference' => $transactionData['transactionId'],
+                    'customer' => $electric['customerNumber'] ?? $transactionData['unique_element'] ?? $meternumber,
+                    'paid_at' => now(),
+                ]);
 
-            $paymentUrl = redirectToPayment($electricamount, $electricemail, $metadata);
+                if (in_array($resultStatus, ['delivered', 'pending'], true)) {
+                    if ($payFromTeam && $teamContext) {
+                        app(TeamWalletService::class)->debit(
+                            $teamContext['team'],
+                            $user,
+                            $payable,
+                            $electricselect.' Electricity Top Up',
+                            $transaction->order_id,
+                            ['service' => 'electricity']
+                        );
+                    } else {
+                        $user->wallet->decrement('current_balance', $payable);
+                    }
+                }
 
-            if (!$paymentUrl) {
+                return $transaction;
+            });
+
+            if ($promo['valid'] && in_array($resultStatus, ['delivered', 'pending'], true)) {
+                try {
+                    app(CheckoutPromoService::class)->consume(
+                        $promo['promo'],
+                        $user,
+                        'electricity',
+                        $electricamount,
+                        $promo['discount'],
+                        $transaction,
+                        $transaction->order_id
+                    );
+                } catch (\Throwable $exception) {
+                    Log::warning('Electricity promo consume failed', [
+                        'order_id' => $transaction->order_id,
+                        'error' => $exception->getMessage(),
+                    ]);
+                }
+            }
+
+            if ($resultStatus === 'pending') {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Electricity purchase is processing',
+                    'status' => $resultStatus,
+                    'provider_status' => $transactionData['status'],
+                    'transaction' => $transaction,
+                ], 202);
+            }
+
+            if ($resultStatus === 'failed') {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Unable to initialize payment'
-                ], 400);
+                    'message' => 'Electricity purchase failed',
+                    'status' => $resultStatus,
+                    'provider_status' => $transactionData['status'],
+                    'transaction' => $transaction,
+                ], 422);
             }
 
             return response()->json([
                 'success' => true,
-                'message' => 'Proceed to payment gateway',
-                'payment_url' => $paymentUrl
-            ], 200);
-        } catch (\Throwable $e) {
+                'message' => 'Electricity purchase completed',
+                'status' => $resultStatus,
+                'provider_status' => $transactionData['status'],
+                'charged' => $payable,
+                'discount' => $promo['discount'],
+                'transaction' => $transaction,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('API Electricity error: '.$e->getMessage());
 
-            return response()->json([
-                'success' => false,
-                'message' => 'Server error: ' . $e->getMessage(),
-            ], 500);
+            return response()->json(['success' => false, 'message' => 'Server error: '.$e->getMessage()], 500);
         }
     }
 
-
-    public function getElectricityProviders()
+    private function electricityResultStatus(array $electric, array $transactionData): string
     {
-        $providers = Elect::select([
-            'provider',
-            'service_id',
-            'region',
-        ])->get(); // <-- Fetch the data
+        $code = (string) ($electric['code'] ?? '');
+        $status = strtolower(trim((string) ($transactionData['status'] ?? '')));
 
-        $formattedProviders = $providers->map(function ($provider) {
-            return [
-                'provider' => $provider->service_id,
-                'plan' => $provider->provider . ($provider->region ? ' (' . $provider->region . ')' : '')
-            ];
-        });
+        if ($code === '000' && $status === 'delivered') {
+            return 'delivered';
+        }
 
-        return response()->json([
-            'success' => true,
-            'data' => $formattedProviders
-        ]);
+        if ($code === '099' && $status === 'pending') {
+            return 'pending';
+        }
+
+        return 'failed';
     }
 }
