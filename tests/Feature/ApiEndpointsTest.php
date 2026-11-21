@@ -460,6 +460,75 @@ class ApiEndpointsTest extends TestCase
             ->assertJsonPath('data.active', true);
     }
 
+    public function test_signup_otp_payloads_from_old_and_new_clients_are_accepted(): void
+    {
+        Mail::fake();
+
+        $user = User::factory()->create([
+            'status' => 'inactive',
+            'email_verified_at' => null,
+        ]);
+
+        // Legacy payloads stored the user id as a plain integer.
+        $legacyPayload = Crypt::encryptString(json_encode([
+            'id' => $user->id,
+            'otp' => '123456',
+            'otp_time' => now()->addMinutes(10)->toDateTimeString(),
+        ]));
+
+        $this->postJson('/api/auth/otp/verify', [
+            'otp' => '123456',
+            'payload' => $legacyPayload,
+        ])->assertOk()
+            ->assertJsonPath('success', true);
+
+        $this->postJson('/api/auth/otp/complete', [
+            'reset_token' => $legacyPayload,
+        ])->assertOk()
+            ->assertJsonPath('success', true);
+
+        $this->assertSame('active', $user->fresh()->status);
+        $this->assertNotNull($user->fresh()->email_verified_at);
+
+        // New payloads encrypt the id.
+        $newPayload = Crypt::encryptString(json_encode([
+            'id' => Crypt::encryptString((string) $user->id),
+            'otp' => '654321',
+            'otp_time' => now()->addMinutes(10)->toDateTimeString(),
+        ]));
+
+        $this->postJson('/api/auth/otp/verify', [
+            'otp' => '654321',
+            'payload' => $newPayload,
+        ])->assertOk()
+            ->assertJsonPath('success', true);
+    }
+
+    public function test_resending_a_signup_otp_returns_a_rotated_payload(): void
+    {
+        Mail::fake();
+
+        $user = User::factory()->create([
+            'status' => 'inactive',
+            'email_verified_at' => null,
+        ]);
+
+        $payload = Crypt::encryptString(json_encode([
+            'id' => $user->id,
+            'otp' => '123456',
+            'otp_time' => now()->addMinutes(10)->toDateTimeString(),
+        ]));
+
+        $response = $this->postJson('/api/auth/otp/resend', [
+            'payload' => $payload,
+        ])->assertOk()
+            ->assertJsonPath('success', true);
+
+        $newPayload = $response->json('payload');
+        $this->assertIsString($newPayload);
+        $this->assertNotSame($payload, $newPayload);
+    }
+
     public function test_guests_can_search_public_transactions_by_order_email_or_phone(): void
     {
         Transaction::create([

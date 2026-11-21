@@ -3,22 +3,21 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Providers\RouteServiceProvider;
-use App\Models\User;
-use App\Models\Campus;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Session;
 use App\Mail\Mailer;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Foundation\Auth\RegistersUsers;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Validator;
-use App\Models\Custodial;
-use GuzzleHttp\Client;
+use App\Models\Campus;
 use App\Models\CryptoVa;
+use App\Models\Custodial;
+use App\Models\User;
+use App\Providers\RouteServiceProvider;
+use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
+use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Validator;
 
 class RegisterController extends Controller
 {
@@ -192,7 +191,7 @@ class RegisterController extends Controller
      * Create a new user instance after a valid registration.
      *
      * @param  array  $data
-     * @return \App\Models\User
+     * @return User
      */
 
     // public function createAccount($currency, $xpub, $user)
@@ -312,7 +311,7 @@ class RegisterController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'errors' => $validator->errors()
+                'errors' => $validator->errors(),
             ], 422);
         }
 
@@ -323,19 +322,18 @@ class RegisterController extends Controller
         $otp_time = now()->addMinutes(15);
 
         $payload = Crypt::encryptString(json_encode([
-            'id' => $user->id,
+            'id' => Crypt::encryptString((string) $user->id),
             'otp' => $otp,
-            'otp_time' => $otp_time
+            'otp_time' => $otp_time,
         ]));
 
         return response()->json([
             'success' => true,
             'message' => 'User registered successfully',
             'user' => $user,
-            'payload' => $payload
+            'payload' => $payload,
         ], 201);
     }
-
 
     /**
      * API Registration with referral.
@@ -350,7 +348,7 @@ class RegisterController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'errors' => $validator->errors()
+                'errors' => $validator->errors(),
             ], 422);
         }
 
@@ -360,16 +358,16 @@ class RegisterController extends Controller
         $otp_time = now()->addMinutes(15);
 
         $payload = Crypt::encryptString(json_encode([
-            'id' => $user->id,
+            'id' => Crypt::encryptString((string) $user->id),
             'otp' => $otp,
-            'otp_time' => $otp_time
+            'otp_time' => $otp_time,
         ]));
 
         return response()->json([
             'success' => true,
             'message' => 'User registered with referral',
             'user' => $user,
-            'payload' => $payload
+            'payload' => $payload,
         ], 201);
     }
 }

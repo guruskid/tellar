@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Session;
+use App\Mail\Mailer;
+use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
-use Carbon\Carbon;
-use App\Models\User;
-use App\Mail\Mailer;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 
 class OtpController extends Controller
@@ -28,7 +28,7 @@ class OtpController extends Controller
     public function showOtpform($id)
     {
         // return view('auth.otp')->with('id', $id);
-        if (!$id) {
+        if (! $id) {
             return redirect()->back();
         } else {
             return view('auth.otp')->with('id', $id);
@@ -50,7 +50,7 @@ class OtpController extends Controller
 
         if ($otp == $request->otp) {
             if ($otp_time > now()) {
-                return redirect('auth/reset/' . $request->id)->with('success', 'OTP verified successfully');
+                return redirect('auth/reset/'.$request->id)->with('success', 'OTP verified successfully');
             } else {
                 return redirect('forget')->with('error', 'OTP has expired, please try again');
             }
@@ -62,13 +62,22 @@ class OtpController extends Controller
     public function apiVerifyOtp(Request $request)
     {
         $request->validate([
-            'otp'     => 'required|numeric|digits:6',
+            'otp' => 'required|numeric|digits:6',
             'payload' => 'required|string',
         ]);
 
         try {
             $payload = json_decode(Crypt::decryptString($request->payload), true);
-            $id = Crypt::decryptString($payload['id']);
+
+            if (! is_array($payload)) {
+                throw new \RuntimeException('Invalid payload');
+            }
+
+            $id = $this->userIdFromPayload($payload);
+
+            if (! $id) {
+                throw new \RuntimeException('Invalid user id');
+            }
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -78,7 +87,7 @@ class OtpController extends Controller
 
         // ✅ Check if user exists
         $user = User::find($id);
-        if (!$user) {
+        if (! $user) {
             return response()->json([
                 'success' => false,
                 'message' => 'User not found',
@@ -86,12 +95,14 @@ class OtpController extends Controller
         }
 
         // Validate OTP
-        if ($payload['otp'] == $request->otp) {
+        if ((string) $payload['otp'] === (string) $request->otp) {
             if (Carbon::parse($payload['otp_time'])->isFuture()) {
                 return response()->json([
-                    'success'     => true,
-                    'message'     => 'OTP verified successfully',
-                    'reset_token' => $payload['id'], // safe to use for password reset
+                    'success' => true,
+                    'message' => 'OTP verified successfully',
+                    // Pass the original signed payload so the client can
+                    // complete signup without re-building the token.
+                    'reset_token' => $request->payload,
                 ], 200);
             }
 
@@ -116,7 +127,16 @@ class OtpController extends Controller
         try {
             // 🔐 Decode the existing payload
             $payload = json_decode(Crypt::decryptString($request->payload), true);
-            $id = Crypt::decryptString($payload['id']);
+
+            if (! is_array($payload)) {
+                throw new \RuntimeException('Invalid payload');
+            }
+
+            $id = $this->userIdFromPayload($payload);
+
+            if (! $id) {
+                throw new \RuntimeException('Invalid user id');
+            }
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -126,7 +146,7 @@ class OtpController extends Controller
 
         // ✅ Find the user
         $user = User::find($id);
-        if (!$user) {
+        if (! $user) {
             return response()->json([
                 'success' => false,
                 'message' => 'User not found',
@@ -139,7 +159,7 @@ class OtpController extends Controller
 
         // 🔐 Create new payload
         $newPayload = Crypt::encryptString(json_encode([
-            'id' => Crypt::encryptString($user->id),
+            'id' => Crypt::encryptString((string) $user->id),
             'otp' => $otp,
             'otp_time' => $otpExpiry,
         ]));
@@ -176,8 +196,19 @@ class OtpController extends Controller
 
         try {
             // 🔐 Decrypt the user ID from the token
-            $payload = json_decode(Crypt::decryptString($request->reset_token), true);
-            $userId = Crypt::decryptString($payload['id']);
+            $decrypted = Crypt::decryptString($request->reset_token);
+            $payload = json_decode($decrypted, true);
+
+            if (is_array($payload)) {
+                $userId = $this->userIdFromPayload($payload);
+            } else {
+                // Older clients sent an encrypted id instead of the payload.
+                $userId = is_numeric($decrypted) ? (int) $decrypted : null;
+            }
+
+            if (! $userId) {
+                throw new \RuntimeException('Invalid user id');
+            }
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -187,7 +218,7 @@ class OtpController extends Controller
 
         $user = User::find($userId);
 
-        if (!$user) {
+        if (! $user) {
             return response()->json([
                 'success' => false,
                 'message' => 'User not found',
@@ -209,5 +240,26 @@ class OtpController extends Controller
             'message' => 'Account activated successfully',
             'user' => $user,
         ], 200);
+    }
+
+    /**
+     * Accept both payload formats: an encrypted id (current API) and a plain
+     * numeric id (payloads issued by older app releases).
+     */
+    private function userIdFromPayload(array $payload): ?int
+    {
+        $raw = $payload['id'] ?? null;
+
+        if ($raw === null || $raw === '') {
+            return null;
+        }
+
+        try {
+            $decrypted = Crypt::decryptString((string) $raw);
+
+            return is_numeric($decrypted) ? (int) $decrypted : null;
+        } catch (\Throwable $exception) {
+            return is_numeric($raw) ? (int) $raw : null;
+        }
     }
 }
