@@ -4,11 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\Account;
 use App\Models\Airtimeprice;
+use App\Models\BillReminder;
 use App\Models\DataPin;
 use App\Models\Dataprice;
 use App\Models\Electricity;
 use App\Models\PriceAlert;
 use App\Models\PromoCode;
+use App\Models\ScheduledPurchase;
+use App\Models\StockAlert;
 use App\Models\Team;
 use App\Models\TeamMember;
 use App\Models\Transaction;
@@ -612,6 +615,127 @@ class ApiEndpointsTest extends TestCase
         $this->withToken($token)->getJson('/api/whatsapp')
             ->assertOk()
             ->assertJsonPath('data.connected', true);
+    }
+
+    public function test_account_deletion_closes_automation_vouchers_and_teams(): void
+    {
+        [$owner, $ownerToken] = $this->createUserWithWallet();
+        [$member] = $this->createUserWithWallet();
+
+        $create = $this->withToken($ownerToken)
+            ->postJson('/api/teams', ['name' => 'Delete Team'])
+            ->assertCreated();
+        $teamId = $create->json('data.id');
+
+        $this->withToken($ownerToken)
+            ->postJson("/api/teams/$teamId/invite", ['email' => $member->email])
+            ->assertOk();
+
+        DataPin::create([
+            'user_id' => $owner->id,
+            'token_hash' => hash('sha256', 'DELETE1234'),
+            'code_suffix' => '1234',
+            'encrypted_code' => Crypt::encryptString('DELETE1234'),
+            'datasize' => '1GB',
+            'datasize_key' => '1GB',
+            'price' => 285,
+            'max_redemptions' => 1,
+            'redemption_count' => 0,
+            'status' => 'unused',
+            'purchase_order_id' => 'PIN-DELETE',
+            'expires_at' => now()->addMonth(),
+        ]);
+
+        $schedule = ScheduledPurchase::create([
+            'user_id' => $owner->id,
+            'type' => 'airtime',
+            'payload' => ['amount' => 500, 'number' => '08031234567'],
+            'frequency' => 'weekly',
+            'next_run_at' => now()->addDay(),
+            'status' => 'active',
+        ]);
+
+        $reminder = BillReminder::create([
+            'user_id' => $owner->id,
+            'service' => 'airtime',
+            'label' => 'Line',
+            'recipient' => '08031234567',
+            'frequency' => 'monthly',
+            'delivery_channel' => 'email',
+            'remind_at' => now()->addDay(),
+            'active' => true,
+        ]);
+
+        $priceAlert = PriceAlert::create([
+            'user_id' => $owner->id,
+            'network' => 'MTN',
+            'threshold_price' => 250,
+            'active' => true,
+        ]);
+
+        $stockAlert = StockAlert::create([
+            'user_id' => $owner->id,
+            'network' => 'MTN',
+            'active' => true,
+        ]);
+
+        $this->withToken($ownerToken)
+            ->postJson('/api/profile/delete')
+            ->assertOk();
+
+        $this->assertSoftDeleted('users', ['id' => $owner->id]);
+        $this->assertSame(0, $owner->tokens()->count());
+        $this->assertDatabaseHas('data_pins', [
+            'user_id' => $owner->id,
+            'status' => 'cancelled',
+        ]);
+        $this->assertSame('cancelled', $schedule->fresh()->status);
+        $this->assertFalse((bool) $reminder->fresh()->active);
+        $this->assertFalse((bool) $priceAlert->fresh()->active);
+        $this->assertFalse((bool) $stockAlert->fresh()->active);
+
+        $team = Team::find($teamId);
+        $this->assertNotNull($team);
+        $this->assertSame($member->id, $team->owner_id);
+
+        $ownership = TeamMember::where('team_id', $teamId)
+            ->where('user_id', $member->id)
+            ->first();
+        $this->assertSame('owner', $ownership->role);
+        $this->assertFalse(
+            TeamMember::where('team_id', $teamId)
+                ->where('user_id', $owner->id)
+                ->exists()
+        );
+    }
+
+    public function test_loyalty_points_can_be_redeemed_for_wallet_credit(): void
+    {
+        [$user, $token] = $this->createUserWithWallet();
+        $user->forceFill(['loyalty_points' => 500])->save();
+
+        $this->withToken($token)
+            ->getJson('/api/loyalty')
+            ->assertOk()
+            ->assertJsonPath('data.points', 500);
+
+        $this->withToken($token)
+            ->postJson('/api/loyalty/redeem', ['points' => 150])
+            ->assertStatus(422);
+
+        $this->withToken($token)
+            ->postJson('/api/loyalty/redeem', ['points' => 200])
+            ->assertOk()
+            ->assertJsonPath('data.points', 300)
+            ->assertJsonPath('data.balance', 10200);
+
+        $this->assertSame(300, (int) $user->fresh()->loyalty_points);
+        $this->assertSame(10200.0, (float) $user->wallet->fresh()->current_balance);
+        $this->assertDatabaseHas('transactions', [
+            'user_id' => $user->id,
+            'channel' => 'loyalty',
+            'amount' => 200,
+        ]);
     }
 
     public function test_guests_can_search_public_transactions_by_order_email_or_phone(): void

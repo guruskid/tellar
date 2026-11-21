@@ -762,12 +762,13 @@ class transactController extends Controller
         $validated = $request->validate([
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date'],
+            'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:200'],
         ]);
 
         $user = $request->user();
 
-        $transactions = Transaction::query()
+        $base = Transaction::query()
             ->where(function ($query) use ($user) {
                 $query->where('user_id', $user->id);
                 if (! empty($user->email)) {
@@ -775,10 +776,16 @@ class transactController extends Controller
                 }
             })
             ->when($validated['from'] ?? null, fn ($query, $from) => $query->whereDate('created_at', '>=', $from))
-            ->when($validated['to'] ?? null, fn ($query, $to) => $query->whereDate('created_at', '<=', $to))
+            ->when($validated['to'] ?? null, fn ($query, $to) => $query->whereDate('created_at', '<=', $to));
+
+        $perPage = max(1, min(100, (int) ($validated['per_page'] ?? 30)));
+        $page = max(1, (int) ($validated['page'] ?? 1));
+
+        $paginator = (clone $base)
             ->latest('created_at')
-            ->limit((int) ($validated['per_page'] ?? 100))
-            ->get()
+            ->paginate($perPage, ['*'], 'page', $page);
+
+        $transactions = collect($paginator->items())
             ->map(function (Transaction $transaction) {
                 $type = strtolower((string) $transaction->type);
                 $credit = str_contains($type, 'wallet top up')
@@ -803,13 +810,34 @@ class transactController extends Controller
             })
             ->values();
 
-        $creditTotal = $transactions->where('direction', 'credit')->sum('amount');
-        $debitTotal = $transactions->where('direction', 'debit')->sum('amount');
+        // Summary covers the whole filtered range, not just the current page.
+        $all = (clone $base)->get(['type', 'amount']);
+        $creditTotal = 0.0;
+        $debitTotal = 0.0;
+
+        foreach ($all as $transaction) {
+            $type = strtolower((string) $transaction->type);
+            $credit = str_contains($type, 'wallet top up')
+                || str_contains($type, 'refund')
+                || str_contains($type, 'bonus')
+                || str_contains($type, 'cashback')
+                || str_contains($type, 'earning')
+                || str_contains($type, 'referral')
+                || str_contains($type, 'credit');
+
+            if ($credit) {
+                $creditTotal += (float) $transaction->amount;
+            } else {
+                $debitTotal += (float) $transaction->amount;
+            }
+        }
 
         return response()->json([
             'success' => true,
             'message' => 'Wallet statement retrieved successfully',
-            'count' => $transactions->count(),
+            'count' => $paginator->total(),
+            'page' => $paginator->currentPage(),
+            'per_page' => $paginator->perPage(),
             'summary' => [
                 'credits' => (float) $creditTotal,
                 'debits' => (float) $debitTotal,
@@ -832,11 +860,14 @@ class transactController extends Controller
             ->first();
     }
 
-    public function apiTransactions(Request $request)    {
+    public function apiTransactions(Request $request)
+    {
         $request->validate(
             [
                 'transid' => 'nullable|string',
                 'query' => 'nullable|string',
+                'page' => 'nullable|integer|min:1',
+                'limit' => 'nullable|integer|min:1|max:100',
             ],
             [
                 'transid.string' => 'Transaction ID must be a string.',
@@ -856,15 +887,20 @@ class transactController extends Controller
             });
         }
 
-        $result = $transactions->select('id', 'order_id', 'type', 'amount', 'status', 'created_at')
+        $perPage = max(1, min(100, (int) $request->input('limit', 20)));
+        $page = max(1, (int) $request->input('page', 1));
+
+        $paginator = $transactions
+            ->select('id', 'order_id', 'type', 'amount', 'status', 'created_at')
             ->latest()
-            ->limit(100)
-            ->get();
+            ->paginate($perPage, ['*'], 'page', $page);
 
         return response()->json([
             'success' => true,
-            'count' => $result->count(),
-            'transactions' => $result,
+            'count' => $paginator->total(),
+            'page' => $paginator->currentPage(),
+            'per_page' => $paginator->perPage(),
+            'transactions' => $paginator->items(),
         ]);
     }
 

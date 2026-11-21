@@ -3,10 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
+use App\Models\BillReminder;
+use App\Models\DataPin;
+use App\Models\Esim;
+use App\Models\PriceAlert;
+use App\Models\ScheduledPurchase;
 use App\Models\Slider;
+use App\Models\StockAlert;
+use App\Models\Team;
+use App\Models\TeamMember;
+use App\Models\TeamWalletRequest;
 use App\Models\Transaction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -129,12 +139,61 @@ class ProfileController extends Controller
         }
 
         $user->update(['status' => 'inactive']);
-        $user->tokens()->delete();
-        $user->delete();
+
+        DB::transaction(function () use ($user) {
+            // Remove devices and vouchers that could still be used.
+            Esim::where('user_id', $user->id)->delete();
+            DataPin::where('user_id', $user->id)
+                ->where('status', 'unused')
+                ->update(['status' => 'cancelled']);
+
+            // Stop anything that would run after deletion.
+            ScheduledPurchase::where('user_id', $user->id)
+                ->where('status', 'active')
+                ->update(['status' => 'cancelled']);
+            BillReminder::where('user_id', $user->id)->update(['active' => false]);
+            PriceAlert::where('user_id', $user->id)->update(['active' => false]);
+            StockAlert::where('user_id', $user->id)->update(['active' => false]);
+
+            TeamWalletRequest::where('user_id', $user->id)
+                ->where('status', 'pending')
+                ->update([
+                    'status' => 'rejected',
+                    'note' => 'Account deleted',
+                ]);
+
+            // Leave shared teams cleanly: hand ownership to the oldest member,
+            // or remove the team when nobody else remains.
+            TeamMember::where('user_id', $user->id)->delete();
+
+            Team::where('owner_id', $user->id)->get()->each(function (Team $team) use ($user) {
+                $nextOwner = TeamMember::where('team_id', $team->id)
+                    ->where('user_id', '!=', $user->id)
+                    ->orderBy('id')
+                    ->first();
+
+                if ($nextOwner) {
+                    $team->update(['owner_id' => $nextOwner->user_id]);
+                    $nextOwner->update([
+                        'role' => 'owner',
+                        'can_spend' => true,
+                        'use_shared_wallet' => true,
+                    ]);
+                    $nextOwner->user?->forceFill(['team_id' => $team->id])->save();
+                } else {
+                    TeamWalletRequest::where('team_id', $team->id)->delete();
+                    $team->delete();
+                }
+            });
+
+            $user->forceFill(['team_id' => null])->save();
+            $user->tokens()->delete();
+            $user->delete();
+        });
 
         return response()->json([
             'success' => true,
-            'message' => 'Your account has been deleted. You can no longer sign in with these details.',
+            'message' => 'Your account has been deleted. Your active eSIMs, unused DataPins, schedules and alerts have been closed.',
         ], 200);
     }
 

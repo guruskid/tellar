@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\DataPinController as ApiDataPinController;
 use App\Http\Controllers\Api\V1\EsimController as ApiEsimController;
 use App\Http\Controllers\Api\V1\FavouriteController as ApiFavouriteController;
 use App\Http\Controllers\Api\V1\KycController as ApiKycController;
+use App\Http\Controllers\Api\V1\LoyaltyController as ApiLoyaltyController;
 use App\Http\Controllers\Api\V1\NotificationController as ApiNotificationController;
 use App\Http\Controllers\Api\V1\PaymentController as ApiPaymentController;
 use App\Http\Controllers\Api\V1\PriceAlertController as ApiPriceAlertController;
@@ -131,6 +132,11 @@ Route::middleware('auth:sanctum')->group(function () {
         ->middleware('throttle:20,1');
     Route::post('promo/redeem', [ApiPromoController::class, 'redeem'])
         ->middleware('throttle:5,1');
+
+    // Loyalty points.
+    Route::get('loyalty', [ApiLoyaltyController::class, 'index']);
+    Route::post('loyalty/redeem', [ApiLoyaltyController::class, 'redeem'])
+        ->middleware('throttle:10,1');
 
     // Teams.
     Route::get('teams', [ApiTeamController::class, 'index']);
