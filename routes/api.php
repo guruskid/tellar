@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\ScheduledPurchaseController as ApiScheduledPurch
 use App\Http\Controllers\Api\V1\StockAlertController as ApiStockAlertController;
 use App\Http\Controllers\Api\V1\SupportController as ApiSupportController;
 use App\Http\Controllers\Api\V1\TeamController as ApiTeamController;
+use App\Http\Controllers\Api\V1\VirtualAccountController as ApiVirtualAccountController;
 use App\Http\Controllers\Api\V1\WalletController as ApiWalletController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
@@ -85,6 +86,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // Wallet funding.
     Route::get('wallet', [ApiWalletController::class, 'show']);
     Route::get('wallet/statement', [transactController::class, 'apiWalletStatement']);
+    Route::get('virtual-account', [ApiVirtualAccountController::class, 'show']);
+    Route::post('virtual-account', [ApiVirtualAccountController::class, 'store'])
+        ->middleware('throttle:3,1');
     Route::post('wallet/top-up', [ApiWalletController::class, 'topUp'])
         ->middleware('throttle:10,1');
 

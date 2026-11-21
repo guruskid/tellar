@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Account;
 use App\Models\Airtimeprice;
 use App\Models\DataPin;
 use App\Models\Dataprice;
@@ -527,6 +528,53 @@ class ApiEndpointsTest extends TestCase
         $newPayload = $response->json('payload');
         $this->assertIsString($newPayload);
         $this->assertNotSame($payload, $newPayload);
+    }
+
+    public function test_virtual_account_is_created_once_and_reused(): void
+    {
+        [$user, $token] = $this->createUserWithWallet();
+
+        $this->withToken($token)
+            ->getJson('/api/virtual-account')
+            ->assertOk()
+            ->assertJsonPath('data', null);
+
+        Http::fake([
+            '*/customer' => Http::response([
+                'status' => true,
+                'data' => [
+                    'customer_code' => 'CUS_TEST',
+                    'phone' => $user->number,
+                ],
+            ], 200),
+            '*/dedicated_account' => Http::response([
+                'status' => true,
+                'data' => [
+                    'account_number' => '1234567890',
+                    'account_name' => 'Test User',
+                    'bank' => ['name' => 'Test Bank'],
+                ],
+            ], 200),
+        ]);
+
+        $this->withToken($token)
+            ->postJson('/api/virtual-account')
+            ->assertStatus(201)
+            ->assertJsonPath('data.account_number', '1234567890')
+            ->assertJsonPath('data.bank_name', 'Test Bank');
+
+        $this->assertDatabaseHas('accounts', [
+            'user_id' => $user->id,
+            'account_number' => '1234567890',
+        ]);
+
+        // A second call returns the saved account without hitting Paystack.
+        Http::fake();
+
+        $this->withToken($token)
+            ->postJson('/api/virtual-account')
+            ->assertOk()
+            ->assertJsonPath('data.account_number', '1234567890');
     }
 
     public function test_guests_can_search_public_transactions_by_order_email_or_phone(): void

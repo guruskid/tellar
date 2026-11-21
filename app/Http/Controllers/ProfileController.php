@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Account;
 use App\Models\Slider;
 use App\Models\Transaction;
 use Carbon\Carbon;
@@ -173,6 +174,7 @@ class ProfileController extends Controller
         // If user is logged in
         if ($user) {
             $walletBalance = $user->wallet->current_balance ?? 0;
+            $virtualAccount = Account::where('user_id', $user->id)->first();
 
             $recentTransactions = $user->transactions()
                 ->select('id', 'order_id', 'type', 'amount', 'status', 'created_at')
@@ -190,6 +192,11 @@ class ProfileController extends Controller
                 ],
                 'wallet' => [
                     'balance' => $walletBalance,
+                    'virtual_account' => $virtualAccount ? [
+                        'bank_name' => $virtualAccount->bank_name,
+                        'account_number' => $virtualAccount->account_number,
+                        'account_name' => $virtualAccount->account_name,
+                    ] : null,
                 ],
                 'sliders' => $sliders,
                 'transactions' => $recentTransactions,
