@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BroadcastCampaign;
+use App\Models\BroadcastContactList;
 use App\Models\BroadcastRecipient;
 use App\Models\BroadcastTemplate;
 use App\Services\BroadcastService;
@@ -12,9 +13,7 @@ use Illuminate\Support\Str;
 
 class BroadcastController extends Controller
 {
-    public function __construct(private BroadcastService $service)
-    {
-    }
+    public function __construct(private BroadcastService $service) {}
 
     public function index()
     {
@@ -27,7 +26,7 @@ class BroadcastController extends Controller
             ->limit(50)
             ->get();
 
-        $contactLists = \App\Models\BroadcastContactList::latest()->get();
+        $contactLists = BroadcastContactList::latest()->get();
 
         return view('account.admin-broadcasts', [
             'templates' => $templates,
@@ -44,7 +43,7 @@ class BroadcastController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120', 'not_regex:/[\r\n]/'],
-            'channel' => ['required', 'in:email,whatsapp,telegram'],
+            'channel' => ['required', 'in:email,whatsapp,telegram,in_app'],
             'template_id' => ['nullable', 'integer', 'exists:broadcast_templates,id'],
             'subject' => ['nullable', 'string', 'max:255'],
             'body' => ['nullable', 'string', 'max:20000'],
@@ -63,9 +62,13 @@ class BroadcastController extends Controller
             return back()->withErrors(['body' => 'Write a message or choose a template.'])->withInput();
         }
 
+        if ($data['channel'] === 'in_app' && $data['audience'] === 'uploaded') {
+            return back()->withErrors(['contact_list_id' => 'In-app broadcasts need Tellar accounts; choose a database audience instead.'])->withInput();
+        }
+
         if ($request->hasFile('contacts_file')) {
             $file = $request->file('contacts_file');
-            $path = $file->storeAs('broadcasts', Str::uuid() . '.' . $file->getClientOriginalExtension());
+            $path = $file->storeAs('broadcasts', Str::uuid().'.'.$file->getClientOriginalExtension());
             $data['contacts_file'] = $path;
         }
 
@@ -85,7 +88,7 @@ class BroadcastController extends Controller
         $this->adminOnly();
 
         $data = $request->validate([
-            'channel' => ['required', 'in:email,whatsapp,telegram'],
+            'channel' => ['required', 'in:email,whatsapp,telegram,in_app'],
             'subject' => ['nullable', 'string', 'max:255'],
             'body' => ['required', 'string', 'max:20000'],
         ]);
@@ -105,7 +108,7 @@ class BroadcastController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120', 'not_regex:/[\r\n]/'],
-            'channel' => ['required', 'in:email,whatsapp,telegram'],
+            'channel' => ['required', 'in:email,whatsapp,telegram,in_app'],
             'subject' => ['nullable', 'string', 'max:255'],
             'body' => ['required', 'string', 'max:20000'],
             'active' => ['nullable', 'boolean'],

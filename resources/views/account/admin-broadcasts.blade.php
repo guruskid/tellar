@@ -259,6 +259,7 @@
                                     <option value="email" @selected(old('channel') === 'email')>Email</option>
                                     <option value="whatsapp" @selected(old('channel') === 'whatsapp')>WhatsApp</option>
                                     <option value="telegram" @selected(old('channel') === 'telegram')>Telegram</option>
+                                    <option value="in_app" @selected(old('channel') === 'in_app')>In-app / Push</option>
                                 </select>
                             </div>
                             <div class="col-md-6">
@@ -347,6 +348,7 @@
                                 <option value="email" @selected($formKey === 'test' && old('channel') === 'email')>Email</option>
                                 <option value="whatsapp" @selected($formKey === 'test' && old('channel') === 'whatsapp')>WhatsApp</option>
                                 <option value="telegram" @selected($formKey === 'test' && old('channel') === 'telegram')>Telegram</option>
+                                <option value="in_app" @selected($formKey === 'test' && old('channel') === 'in_app')>In-app / Push</option>
                             </select>
                         </div>
                         <div class="mb-3">
@@ -400,6 +402,7 @@
                                 <option value="email" @selected($formKey === 'template' && old('channel') === 'email')>Email</option>
                                 <option value="whatsapp" @selected($formKey === 'template' && old('channel') === 'whatsapp')>WhatsApp</option>
                                 <option value="telegram" @selected($formKey === 'template' && old('channel') === 'telegram')>Telegram</option>
+                                <option value="in_app" @selected($formKey === 'template' && old('channel') === 'in_app')>In-app / Push</option>
                             </select>
                         </div>
                         <div class="mb-3">

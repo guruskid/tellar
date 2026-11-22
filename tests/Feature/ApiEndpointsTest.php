@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Account;
 use App\Models\Airtimeprice;
 use App\Models\BillReminder;
+use App\Models\BroadcastCampaign;
 use App\Models\DataPin;
 use App\Models\Dataprice;
 use App\Models\DeviceToken;
@@ -19,6 +20,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Models\Wallet;
+use App\Services\BroadcastService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
@@ -779,6 +781,38 @@ class ApiEndpointsTest extends TestCase
         $this->withToken($token)->getJson('/api/notifications')
             ->assertOk()
             ->assertJsonPath('data.0.route', 'transaction/123');
+    }
+
+    public function test_admin_can_send_an_in_app_broadcast(): void
+    {
+        $admin = User::factory()->create(['role' => 2, 'status' => 'active']);
+        $target = User::factory()->create(['role' => 1, 'status' => 'active']);
+
+        $service = app(BroadcastService::class);
+        $campaign = $service->createCampaign([
+            'name' => 'Push test',
+            'channel' => 'in_app',
+            'subject' => 'Tellar update',
+            'body' => 'A new feature is available.',
+            'audience' => 'all_contacts',
+            'batch_size' => 10,
+            'delay_min_ms' => 0,
+            'delay_max_ms' => 0,
+        ], $admin);
+
+        $recipient = BroadcastCampaign::find($campaign->id)
+            ->recipients()
+            ->where('user_id', $target->id)
+            ->first();
+
+        $this->assertNotNull($recipient);
+        $this->assertTrue($service->sendOne($campaign, $recipient));
+
+        $this->assertDatabaseHas('user_notifications', [
+            'user_id' => $target->id,
+            'type' => 'broadcast',
+            'title' => 'Tellar update',
+        ]);
     }
 
     public function test_guests_can_search_public_transactions_by_order_email_or_phone(): void

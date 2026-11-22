@@ -4,19 +4,17 @@ namespace App\Services;
 
 use App\Mail\Mailer;
 use App\Models\BroadcastCampaign;
+use App\Models\BroadcastContactList;
 use App\Models\BroadcastRecipient;
 use App\Models\BroadcastTemplate;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Str;
-use Telegram\Bot\Laravel\Facades\Telegram;
 
 class BroadcastService
 {
-    public const CHANNELS = ['email', 'whatsapp', 'telegram'];
+    public const CHANNELS = ['email', 'whatsapp', 'telegram', 'in_app'];
 
     public function channelConfig(string $channel): array
     {
@@ -29,6 +27,7 @@ class BroadcastService
         foreach (self::CHANNELS as $channel) {
             $out[$channel] = $this->channelConfig($channel);
         }
+
         return $out;
     }
 
@@ -66,7 +65,7 @@ class BroadcastService
         }
 
         if (str_starts_with($digits, '0') && strlen($digits) === 11) {
-            $digits = config('tellar.broadcast.country_code', '234') . substr($digits, 1);
+            $digits = config('tellar.broadcast.country_code', '234').substr($digits, 1);
         }
 
         return $digits;
@@ -89,10 +88,12 @@ class BroadcastService
         } elseif ($channel === 'telegram') {
             $query->whereNotNull('telegram_id')
                 ->where('notify_telegram', true);
+        } elseif ($channel === 'in_app') {
+            $query->where('notify_push', true);
         }
 
         if ($audience === 'customers') {
-            $query->whereHas('transactions', fn($q) => $q->whereIn('status', ['successful', 'delivered', 'pending']));
+            $query->whereHas('transactions', fn ($q) => $q->whereIn('status', ['successful', 'delivered', 'pending']));
         } elseif ($audience === 'new_users') {
             $query->where('created_at', '>=', now()->subDays(30));
         } elseif ($audience === 'resellers') {
@@ -136,7 +137,7 @@ class BroadcastService
         $contactListId = $data['contact_list_id'] ?? null;
 
         if ($isUpload && $contactListId) {
-            $list = \App\Models\BroadcastContactList::where('channel', $channel)->findOrFail($contactListId);
+            $list = BroadcastContactList::where('channel', $channel)->findOrFail($contactListId);
             $contactsFile = $list->file_path;
         }
 
@@ -145,8 +146,8 @@ class BroadcastService
         }
 
         if ($isUpload && $contactsFile && ! $contactListId) {
-            $list = \App\Models\BroadcastContactList::create([
-                'name' => $data['contact_list_name'] ?? ($data['name'] . ' list'),
+            $list = BroadcastContactList::create([
+                'name' => $data['contact_list_name'] ?? ($data['name'].' list'),
                 'channel' => $channel,
                 'file_path' => $contactsFile,
                 'total_recipients' => 0,
@@ -237,25 +238,28 @@ class BroadcastService
         $filePath = $campaign->contacts_file;
 
         if (! $filePath && $campaign->contact_list_id) {
-            $list = \App\Models\BroadcastContactList::find($campaign->contact_list_id);
+            $list = BroadcastContactList::find($campaign->contact_list_id);
             $filePath = $list?->file_path;
         }
 
         if (! $filePath) {
             $campaign->update(['status' => 'failed', 'last_error' => 'No contact file is attached to this broadcast.']);
+
             return;
         }
 
-        $path = storage_path('app/' . ltrim($filePath, '/'));
+        $path = storage_path('app/'.ltrim($filePath, '/'));
 
         if (! is_file($path)) {
             $campaign->update(['status' => 'failed', 'last_error' => 'Uploaded contact file is missing.']);
+
             return;
         }
 
         $handle = fopen($path, 'r');
         if (! $handle) {
             $campaign->update(['status' => 'failed', 'last_error' => 'Unable to read the uploaded file.']);
+
             return;
         }
 
@@ -263,16 +267,18 @@ class BroadcastService
         if (! is_array($header)) {
             fclose($handle);
             $campaign->update(['status' => 'failed', 'last_error' => 'The uploaded file is empty.']);
+
             return;
         }
 
-        $header = array_map(fn($value) => strtolower(trim((string) $value)), $header);
+        $header = array_map(fn ($value) => strtolower(trim((string) $value)), $header);
         $destinationColumn = $this->importDestinationColumn($campaign->channel, $header);
         $nameColumn = $this->importNameColumn($header);
 
         if ($destinationColumn === null) {
             fclose($handle);
             $campaign->update(['status' => 'failed', 'last_error' => 'No destination column found. Use email, phone/number, or telegram_id/chat_id.']);
+
             return;
         }
 
@@ -330,7 +336,7 @@ class BroadcastService
         ]);
 
         if ($campaign->contact_list_id) {
-            \App\Models\BroadcastContactList::whereKey($campaign->contact_list_id)->update([
+            BroadcastContactList::whereKey($campaign->contact_list_id)->update([
                 'total_recipients' => BroadcastRecipient::where('campaign_id', $campaign->id)->count(),
             ]);
         }
@@ -382,6 +388,10 @@ class BroadcastService
             return $this->normalizeDestination('telegram', $user->telegram_id);
         }
 
+        if ($channel === 'in_app') {
+            return (string) $user->id;
+        }
+
         return null;
     }
 
@@ -391,7 +401,7 @@ class BroadcastService
         $firstName = 'there';
 
         if ($user) {
-            $name = trim($user->fName . ' ' . $user->lName);
+            $name = trim($user->fName.' '.$user->lName);
             $firstName = trim($user->fName);
         } elseif ($recipient && $recipient->name) {
             $name = $recipient->name;
@@ -412,9 +422,9 @@ class BroadcastService
             $values['unsubscribe_url'] = URL::temporarySignedRoute('email.unsubscribe', now()->addYears(5), ['id' => $user->id]);
         }
 
-        $render = fn(string $content) => preg_replace_callback(
+        $render = fn (string $content) => preg_replace_callback(
             '/\{\{\s*([a-z_]+)\s*\}\}/',
-            fn($match) => $values[$match[1]] ?? '',
+            fn ($match) => $values[$match[1]] ?? '',
             $content
         );
 
@@ -422,9 +432,9 @@ class BroadcastService
         $body = $render($campaign->body);
 
         if ($campaign->channel === 'email' && ! empty($values['unsubscribe_url'])) {
-            $body .= "\n\n--\nUnsubscribe: " . $values['unsubscribe_url'];
+            $body .= "\n\n--\nUnsubscribe: ".$values['unsubscribe_url'];
         } elseif (in_array($campaign->channel, ['whatsapp', 'telegram'], true)) {
-            $body .= "\n\nManage preferences: " . $values['preferences_url'];
+            $body .= "\n\nManage preferences: ".$values['preferences_url'];
         }
 
         return ['subject' => $subject, 'body' => $body];
@@ -439,7 +449,7 @@ class BroadcastService
 
         if ($campaign->channel === 'email') {
             Mail::to($recipient->destination)->send(new Mailer([
-                'name' => $user ? trim($user->fName . ' ' . $user->lName) : 'there',
+                'name' => $user ? trim($user->fName.' '.$user->lName) : 'there',
                 'subject' => $subject,
                 'body' => $body,
             ], 'template.admin-email', $subject !== '' ? $subject : ($campaign->name ?: 'Tellar update')));
@@ -455,7 +465,7 @@ class BroadcastService
             $result = sendWhatsAppMessage($recipient->destination, $body);
 
             if (is_array($result) && isset($result['error'])) {
-                throw new \RuntimeException('WhatsApp gateway did not accept the message: ' . $result['error']);
+                throw new \RuntimeException('WhatsApp gateway did not accept the message: '.$result['error']);
             }
 
             return true;
@@ -474,13 +484,30 @@ class BroadcastService
             ]);
 
             if (! $response->successful() || ($response->json('ok') !== true)) {
-                throw new \RuntimeException('Telegram API error: ' . $response->body());
+                throw new \RuntimeException('Telegram API error: '.$response->body());
             }
 
             return true;
         }
 
-        throw new \RuntimeException('Unsupported channel: ' . $campaign->channel);
+        if ($campaign->channel === 'in_app') {
+            if (! $user) {
+                throw new \RuntimeException('This recipient has no Tellar account for an in-app notification.');
+            }
+
+            app(NotificationService::class)->send(
+                $user,
+                'broadcast',
+                $subject !== '' ? $subject : ($campaign->name ?: 'Tellar update'),
+                $body,
+                url('/account/notifications'),
+                ['in_app']
+            );
+
+            return true;
+        }
+
+        throw new \RuntimeException('Unsupported channel: '.$campaign->channel);
     }
 
     public function sendTest(string $channel, string $subject, string $body, User $admin): bool
@@ -500,7 +527,7 @@ class BroadcastService
 
         $destination = $this->destinationFor($channel, $admin);
         if (! $destination) {
-            throw new \RuntimeException('Your account does not have a valid destination for ' . $channel . '.');
+            throw new \RuntimeException('Your account does not have a valid destination for '.$channel.'.');
         }
 
         $recipient = new BroadcastRecipient([

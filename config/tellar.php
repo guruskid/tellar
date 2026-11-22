@@ -90,6 +90,13 @@ return [
                 'delay_max_ms' => (int) env('BROADCAST_TELEGRAM_DELAY_MAX', 2000),
                 'daily_limit' => (int) env('BROADCAST_TELEGRAM_DAILY_LIMIT', 20000),
             ],
+            'in_app' => [
+                'label' => 'In-app / Push',
+                'batch_size' => (int) env('BROADCAST_PUSH_BATCH', 500),
+                'delay_min_ms' => (int) env('BROADCAST_PUSH_DELAY_MIN', 0),
+                'delay_max_ms' => (int) env('BROADCAST_PUSH_DELAY_MAX', 50),
+                'daily_limit' => (int) env('BROADCAST_PUSH_DAILY_LIMIT', 0),
+            ],
         ],
     ],
 ];
