@@ -299,6 +299,10 @@ Route::middleware('auth')->group(function () {
         Route::get('account/kyc/admin', [App\Http\Controllers\KycController::class, 'adminIndex'])->name('admin.kyc');
         Route::post('account/kyc/{id}/review', [App\Http\Controllers\KycController::class, 'review'])->whereNumber('id')->middleware('recent.password')->name('admin.kyc.review');
         Route::get('account/broadcasts', [App\Http\Controllers\BroadcastController::class, 'index'])->name('admin.broadcasts');
+        Route::get('account/announcements', [App\Http\Controllers\AnnouncementAdminController::class, 'index'])->name('admin.announcements');
+        Route::post('account/announcements', [App\Http\Controllers\AnnouncementAdminController::class, 'store'])->name('admin.announcements.store');
+        Route::post('account/announcements/{id}/toggle', [App\Http\Controllers\AnnouncementAdminController::class, 'toggle'])->whereNumber('id')->name('admin.announcements.toggle');
+        Route::delete('account/announcements/{id}', [App\Http\Controllers\AnnouncementAdminController::class, 'destroy'])->whereNumber('id')->name('admin.announcements.destroy');
         Route::post('account/broadcasts', [App\Http\Controllers\BroadcastController::class, 'store'])->middleware('recent.password')->name('admin.broadcasts.store');
         Route::post('account/broadcasts/test', [App\Http\Controllers\BroadcastController::class, 'test'])->name('admin.broadcasts.test');
         Route::post('account/broadcasts/templates', [App\Http\Controllers\BroadcastController::class, 'storeTemplate'])->name('admin.broadcasts.templates.store');

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Airtime;
+use App\Http\Controllers\Api\V1\AnnouncementController as ApiAnnouncementController;
 use App\Http\Controllers\Api\V1\BillReminderController as ApiBillReminderController;
 use App\Http\Controllers\Api\V1\CatalogController as ApiCatalogController;
 use App\Http\Controllers\Api\V1\DataDialController as ApiDataDialController;
@@ -229,6 +230,10 @@ Route::middleware('auth:sanctum')->group(function () {
 // Public transaction lookup (order ID, reference, email, phone or meter).
 Route::get('transactions/lookup', [transactController::class, 'apiTransactionLookup'])
     ->middleware('throttle:30,1');
+
+// Latest active admin announcement shown when the app opens.
+Route::get('announcements/active', [ApiAnnouncementController::class, 'active'])
+    ->middleware('throttle:60,1');
 
 // Verify a gateway payment and fulfil the order.
 Route::post('payments/verify', [ApiPaymentController::class, 'verify'])

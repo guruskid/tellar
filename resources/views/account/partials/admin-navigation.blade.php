@@ -181,6 +181,11 @@
                 <span class="me-2"><i class="fas fa-bullhorn" aria-hidden="true"></i></span>Broadcast Center
             </a>
         </li>
+        <li class="nav-item">
+            <a class="nav-link {{ $active === 'announcements' ? 'active' : '' }}" href="{{ route('admin.announcements') }}">
+                <span class="me-2"><i class="fas fa-newspaper" aria-hidden="true"></i></span>Announcements
+            </a>
+        </li>
     @endif
 
     <li class="account-nav-section-label">Help &amp; support</li>
