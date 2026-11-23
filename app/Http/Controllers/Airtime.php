@@ -381,7 +381,8 @@ class Airtime extends Controller
                 if (! isset($airtimedata['message']) || ! isset($airtimedata['details']['status'])) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Third-party service failed',
+                        'message' => 'Service temporarily unavailable. You have not been charged.',
+                        'code' => 'service_unavailable',
                     ], 502);
                 }
 

@@ -447,7 +447,11 @@ class Electricity extends Controller
                 $electric['content']['transactions']['status'],
                 $electric['content']['transactions']['transactionId']
             )) {
-                return response()->json(['success' => false, 'message' => 'Third-party service failed'], 502);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Service temporarily unavailable. You have not been charged.',
+                    'code' => 'service_unavailable',
+                ], 502);
             }
 
             $transactionData = $electric['content']['transactions'];

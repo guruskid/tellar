@@ -483,7 +483,8 @@ class Data extends Controller
 
                 return response()->json([
                     'success' => false,
-                    'message' => 'Third-party service failed',
+                    'message' => 'Service temporarily unavailable. You have not been charged.',
+                    'code' => 'service_unavailable',
                 ], 502);
             }
 
