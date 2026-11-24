@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\Mailer;
 use App\Models\Account;
 use App\Models\Airtimeprice;
 use App\Models\BillReminder;
@@ -466,6 +467,39 @@ class ApiEndpointsTest extends TestCase
             ->postJson('/api/automation/price-alerts/'.$alert->id.'/toggle')
             ->assertOk()
             ->assertJsonPath('data.active', true);
+    }
+
+    public function test_signup_email_and_payload_use_the_same_otp(): void
+    {
+        Mail::fake();
+
+        $response = $this->postJson('/api/auth/signup', [
+            'fName' => 'Ada',
+            'lName' => 'Okafor',
+            'email' => 'ada.otp@example.com',
+            'number' => '08031239876',
+            'password' => 'Secret123!',
+            'confirmPassword' => 'Secret123!',
+        ]);
+
+        $response->assertCreated();
+
+        $emailedOtp = null;
+        Mail::assertSent(Mailer::class, function (Mailer $mail) use (&$emailedOtp) {
+            $emailedOtp = $mail->mailData['OTP'] ?? null;
+
+            return $emailedOtp !== null;
+        });
+
+        $payload = $response->json('payload');
+        $decoded = json_decode(Crypt::decryptString($payload), true);
+
+        $this->assertSame((string) $emailedOtp, (string) $decoded['otp']);
+
+        $this->postJson('/api/auth/otp/verify', [
+            'otp' => (string) $emailedOtp,
+            'payload' => $payload,
+        ])->assertOk()->assertJsonPath('success', true);
     }
 
     public function test_signup_otp_payloads_from_old_and_new_clients_are_accepted(): void

@@ -30,7 +30,9 @@ class WhatsAppController extends Controller
     public function start(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'number' => ['required', 'string', 'min:10', 'max:15'],
+            'number' => ['required', 'digits:11'],
+        ], [
+            'number.digits' => 'Enter an 11-digit WhatsApp number.',
         ]);
 
         $number = $this->normalizeNumber($data['number']);

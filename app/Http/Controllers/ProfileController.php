@@ -14,6 +14,7 @@ use App\Models\Team;
 use App\Models\TeamMember;
 use App\Models\TeamWalletRequest;
 use App\Models\Transaction;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,7 +53,7 @@ class ProfileController extends Controller
 
         $request->validate([
             'number' => 'nullable|string|max:20|unique:users,number,'.$user->id,
-            'whatsapp' => 'nullable|string|max:20|unique:users,whatsappNumber,'.$user->id,
+            'whatsapp' => 'nullable|digits:11',
             'telegram' => 'nullable|string|max:50|unique:users,telegram_username,'.$user->id,
             'date_of_birth' => 'nullable|date|before_or_equal:today|after:1900-01-01',
         ], [
@@ -60,6 +61,7 @@ class ProfileController extends Controller
             'number.max' => 'Phone number must not exceed 20 characters',
             'number.unique' => 'Phone number is already taken',
             'whatsapp.string' => 'WhatsApp number must be a string',
+            'whatsapp.digits' => 'WhatsApp number must be 11 digits',
             'whatsapp.max' => 'WhatsApp number must not exceed 20 characters',
             'whatsapp.unique' => 'WhatsApp number is already taken',
             'telegram.string' => 'Telegram handle must be a string',
@@ -67,9 +69,27 @@ class ProfileController extends Controller
             'telegram.unique' => 'Telegram handle is already taken',
         ]);
 
+        $whatsapp = $request->input('whatsapp');
+        $whatsappNumber = null;
+        if ($whatsapp !== null && $whatsapp !== '') {
+            $digits = preg_replace('/\D+/', '', (string) $whatsapp);
+            $whatsappNumber = str_starts_with($digits, '0')
+                ? '234'.substr($digits, 1)
+                : $digits;
+
+            if (User::where('whatsappNumber', $whatsappNumber)
+                ->where('id', '!=', $user->id)
+                ->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'WhatsApp number is already taken',
+                ], 422);
+            }
+        }
+
         $user->update(array_filter([
             'number' => $request->input('number'),
-            'whatsappNumber' => $request->input('whatsapp'),
+            'whatsappNumber' => $whatsappNumber,
             'telegram_username' => $request->input('telegram'),
             'date_of_birth' => $request->input('date_of_birth'),
         ], static fn ($value) => $value !== null));

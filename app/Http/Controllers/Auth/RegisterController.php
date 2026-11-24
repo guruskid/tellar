@@ -34,6 +34,10 @@ class RegisterController extends Controller
 
     use RegistersUsers;
 
+    private ?int $registrationOtp = null;
+
+    private mixed $registrationOtpTime = null;
+
     /**
      * Where to redirect users after registration.
      *
@@ -284,8 +288,12 @@ class RegisterController extends Controller
 
         // Generate OTP
         $otp = rand(123456, 999999);
+        $otpTime = now()->addMinutes(15);
+        $this->registrationOtp = $otp;
+        $this->registrationOtpTime = $otpTime;
+
         Session::put('otp', $otp);
-        Session::put('otp_time', now()->addMinutes(15));
+        Session::put('otp_time', $otpTime);
         Session::put('email', $mailData['email']);
 
         $Data = [
@@ -317,9 +325,16 @@ class RegisterController extends Controller
 
         $user = $this->create($request->all());
 
-        // build payload here (NOT inside create)
-        $otp = rand(123456, 999999);
-        $otp_time = now()->addMinutes(15);
+        // Reuse the OTP that was generated and emailed by create().
+        $otp = $this->registrationOtp;
+        $otp_time = $this->registrationOtpTime;
+
+        if ($otp === null || $otp_time === null) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Could not create a verification code. Please try again.',
+            ], 500);
+        }
 
         $payload = Crypt::encryptString(json_encode([
             'id' => Crypt::encryptString((string) $user->id),
@@ -354,8 +369,16 @@ class RegisterController extends Controller
 
         $user = $this->create($data);
 
-        $otp = rand(123456, 999999);
-        $otp_time = now()->addMinutes(15);
+        // Reuse the OTP that was generated and emailed by create().
+        $otp = $this->registrationOtp;
+        $otp_time = $this->registrationOtpTime;
+
+        if ($otp === null || $otp_time === null) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Could not create a verification code. Please try again.',
+            ], 500);
+        }
 
         $payload = Crypt::encryptString(json_encode([
             'id' => Crypt::encryptString((string) $user->id),

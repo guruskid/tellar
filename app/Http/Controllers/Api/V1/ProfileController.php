@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\UserResource;
+use App\Models\User;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class ProfileController extends Controller
             'first_name' => ['sometimes', 'string', 'max:50', 'regex:/^[a-zA-Z\s\'-]+$/u'],
             'last_name' => ['sometimes', 'string', 'max:50', 'regex:/^[a-zA-Z\s\'-]+$/u'],
             'phone' => ['sometimes', 'digits:11', Rule::unique('users', 'number')->ignore($user->id)],
-            'whatsapp_number' => ['sometimes', 'nullable', 'string', 'max:32', Rule::unique('users', 'whatsappNumber')->ignore($user->id)],
+            'whatsapp_number' => ['sometimes', 'nullable', 'digits:11'],
             'telegram_username' => ['sometimes', 'nullable', 'string', 'max:50', Rule::unique('users', 'telegram_username')->ignore($user->id)],
             'notify_email' => ['sometimes', 'boolean'],
             'notify_whatsapp' => ['sometimes', 'boolean'],
@@ -44,7 +45,6 @@ class ProfileController extends Controller
             'first_name' => 'fName',
             'last_name' => 'lName',
             'phone' => 'number',
-            'whatsapp_number' => 'whatsappNumber',
             'telegram_username' => 'telegram_username',
             'notify_email' => 'notify_email',
             'notify_whatsapp' => 'notify_whatsapp',
@@ -52,6 +52,26 @@ class ProfileController extends Controller
             'notify_low_balance' => 'notify_low_balance',
             'date_of_birth' => 'date_of_birth',
         ];
+
+        if (array_key_exists('whatsapp_number', $data)) {
+            $digits = preg_replace('/\D+/', '', (string) $data['whatsapp_number']);
+            $number = str_starts_with($digits, '0')
+                ? '234'.substr($digits, 1)
+                : $digits;
+
+            if (User::where('whatsappNumber', $number)
+                ->where('id', '!=', $user->id)
+                ->exists()) {
+                return ApiResponse::error(
+                    'This WhatsApp number is already linked to another account.',
+                    422,
+                    [],
+                    'whatsapp_number_taken'
+                );
+            }
+
+            $attributes['whatsappNumber'] = $number;
+        }
 
         foreach ($map as $input => $column) {
             if (array_key_exists($input, $data)) {
