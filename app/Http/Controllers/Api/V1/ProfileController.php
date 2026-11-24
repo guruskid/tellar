@@ -36,6 +36,7 @@ class ProfileController extends Controller
             'notify_telegram' => ['sometimes', 'boolean'],
             'notify_low_balance' => ['sometimes', 'boolean'],
             'marketing_opt_out' => ['sometimes', 'boolean'],
+            'date_of_birth' => ['sometimes', 'nullable', 'date', 'before_or_equal:today', 'after:1900-01-01'],
         ]);
 
         $attributes = [];
@@ -49,6 +50,7 @@ class ProfileController extends Controller
             'notify_whatsapp' => 'notify_whatsapp',
             'notify_telegram' => 'notify_telegram',
             'notify_low_balance' => 'notify_low_balance',
+            'date_of_birth' => 'date_of_birth',
         ];
 
         foreach ($map as $input => $column) {

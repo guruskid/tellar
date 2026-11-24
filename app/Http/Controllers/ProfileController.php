@@ -54,6 +54,7 @@ class ProfileController extends Controller
             'number' => 'nullable|string|max:20|unique:users,number,'.$user->id,
             'whatsapp' => 'nullable|string|max:20|unique:users,whatsappNumber,'.$user->id,
             'telegram' => 'nullable|string|max:50|unique:users,telegram_username,'.$user->id,
+            'date_of_birth' => 'nullable|date|before_or_equal:today|after:1900-01-01',
         ], [
             'number.string' => 'Phone number must be a string',
             'number.max' => 'Phone number must not exceed 20 characters',
@@ -70,6 +71,7 @@ class ProfileController extends Controller
             'number' => $request->input('number'),
             'whatsappNumber' => $request->input('whatsapp'),
             'telegram_username' => $request->input('telegram'),
+            'date_of_birth' => $request->input('date_of_birth'),
         ], static fn ($value) => $value !== null));
 
         return response()->json([

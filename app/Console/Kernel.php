@@ -10,7 +10,6 @@ class Kernel extends ConsoleKernel
     /**
      * Define the application's command schedule.
      *
-     * @param  \Illuminate\Console\Scheduling\Schedule  $schedule
      * @return void
      */
     protected function schedule(Schedule $schedule)
@@ -38,7 +37,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('app:send-low-balance-alerts')->hourly()->withoutOverlapping();
         $schedule->command('app:escalate-support-cases')->hourly()->withoutOverlapping();
         $schedule->command('app:send-datapin-expiry-reminders')->dailyAt('08:00')->withoutOverlapping();
-    $schedule->command('datapins:expire')->hourly()->withoutOverlapping();
+        $schedule->command('app:send-birthday-greetings')->dailyAt('08:05')->withoutOverlapping();
+        $schedule->command('datapins:expire')->hourly()->withoutOverlapping();
         // $schedule->command('app:refarral-code')->everyMinute();
     }
 
@@ -49,7 +49,7 @@ class Kernel extends ConsoleKernel
      */
     protected function commands()
     {
-        $this->load(__DIR__ . '/Commands');
+        $this->load(__DIR__.'/Commands');
 
         require base_path('routes/console.php');
     }

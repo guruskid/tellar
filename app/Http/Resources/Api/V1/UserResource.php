@@ -33,6 +33,8 @@ class UserResource extends JsonResource
             'referral_count' => (int) ($this->referral_count ?? 0),
             'loyalty_points' => (int) ($this->loyalty_points ?? 0),
             'team_id' => $this->team_id,
+            'date_of_birth' => $this->date_of_birth?->toDateString(),
+            'transaction_pin_set' => (bool) $this->transaction_pin_set,
             'notification_preferences' => [
                 'email' => (bool) $this->notify_email,
                 'whatsapp' => (bool) $this->notify_whatsapp,

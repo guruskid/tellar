@@ -55,6 +55,11 @@ return [
 
     'low_balance_threshold' => (int) env('LOW_BALANCE_THRESHOLD', 500),
 
+    'birthday' => [
+        'gift_amount' => (int) env('BIRTHDAY_GIFT_AMOUNT', 1000),
+        'min_account_age_days' => (int) env('BIRTHDAY_MIN_ACCOUNT_AGE_DAYS', 365),
+    ],
+
     'support_first_response_hours' => (int) env('SUPPORT_FIRST_RESPONSE_HOURS', 24),
 
     'broadcast' => [

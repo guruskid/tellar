@@ -48,6 +48,7 @@ class User extends Authenticatable
         'kyc_expires_at',
         'loyalty_points',
         'admin_permissions',
+        'date_of_birth',
     ];
 
     /**
@@ -85,6 +86,8 @@ class User extends Authenticatable
         'loyalty_points' => 'integer',
         'admin_permissions' => 'array',
         'transaction_pin_set_at' => 'datetime',
+        'date_of_birth' => 'date',
+        'birthday_greeting_sent_at' => 'datetime',
     ];
 
     protected $dates = ['deleted_at'];
