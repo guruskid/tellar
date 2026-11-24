@@ -18,7 +18,7 @@ class ElectricityApiStatusTest extends TestCase
         [$user, $token] = $this->createUserWithWallet();
         $this->fakeProviderResponse('000', 'delivered');
 
-        $response = $this->withToken($token)->postJson('/api/electric', $this->validPayload());
+        $response = $this->transactAs($user, $token)->postJson('/api/electric', $this->validPayload());
 
         $response->assertOk()
             ->assertJsonPath('success', true)
@@ -32,7 +32,7 @@ class ElectricityApiStatusTest extends TestCase
         [$user, $token] = $this->createUserWithWallet();
         $this->fakeProviderResponse('099', 'pending');
 
-        $response = $this->withToken($token)->postJson('/api/electric', $this->validPayload());
+        $response = $this->transactAs($user, $token)->postJson('/api/electric', $this->validPayload());
 
         $response->assertStatus(202)
             ->assertJsonPath('success', true)
@@ -46,7 +46,7 @@ class ElectricityApiStatusTest extends TestCase
         [$user, $token] = $this->createUserWithWallet();
         $this->fakeProviderResponse('001', 'failed');
 
-        $response = $this->withToken($token)->postJson('/api/electric', $this->validPayload());
+        $response = $this->transactAs($user, $token)->postJson('/api/electric', $this->validPayload());
 
         $response->assertStatus(422)
             ->assertJsonPath('success', false)

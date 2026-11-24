@@ -253,7 +253,7 @@ class ApiEndpointsTest extends TestCase
             ], 200),
         ]);
 
-        $this->withToken($token)->postJson('/api/airtime', [
+        $this->transactAs($user, $token)->postJson('/api/airtime', [
             'number' => '08031234567',
             'network' => 'mtn',
             'amount' => 500,
@@ -289,7 +289,7 @@ class ApiEndpointsTest extends TestCase
             ->postJson("/api/teams/$teamId/invite", ['email' => $member->email])
             ->assertOk();
 
-        $this->withToken($ownerToken)
+        $this->transactAs($owner, $ownerToken)
             ->postJson("/api/teams/$teamId/fund", ['amount' => 2000])
             ->assertOk();
 
@@ -306,7 +306,7 @@ class ApiEndpointsTest extends TestCase
             ], 200),
         ]);
 
-        $this->withToken($memberToken)->postJson('/api/airtime', [
+        $this->transactAs($member, $memberToken)->postJson('/api/airtime', [
             'number' => '08031234567',
             'network' => 'mtn',
             'amount' => 500,
@@ -888,7 +888,7 @@ class ApiEndpointsTest extends TestCase
             ]),
         ]);
 
-        $response = $this->withToken($token)->postJson('/api/data', [
+        $response = $this->transactAs($user, $token)->postJson('/api/data', [
             'number' => '08031234567',
             'network' => 'MTN',
             'productCode' => 'mtn-1gb',
@@ -906,9 +906,9 @@ class ApiEndpointsTest extends TestCase
 
     public function test_data_purchase_requires_a_known_plan(): void
     {
-        [, $token] = $this->createUserWithWallet();
+        [$user, $token] = $this->createUserWithWallet();
 
-        $this->withToken($token)->postJson('/api/data', [
+        $this->transactAs($user, $token)->postJson('/api/data', [
             'number' => '08031234567',
             'productCode' => 'missing-plan',
             'email' => 'customer@example.com',

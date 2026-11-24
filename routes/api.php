@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\ScheduledPurchaseController as ApiScheduledPurch
 use App\Http\Controllers\Api\V1\StockAlertController as ApiStockAlertController;
 use App\Http\Controllers\Api\V1\SupportController as ApiSupportController;
 use App\Http\Controllers\Api\V1\TeamController as ApiTeamController;
+use App\Http\Controllers\Api\V1\TransactionPinController as ApiTransactionPinController;
 use App\Http\Controllers\Api\V1\VirtualAccountController as ApiVirtualAccountController;
 use App\Http\Controllers\Api\V1\WalletController as ApiWalletController;
 use App\Http\Controllers\Api\V1\WhatsAppController as ApiWhatsAppController;
@@ -62,10 +63,10 @@ Route::post('auth/two-factor/verify', [LoginController::class, 'apiTwoFactorVeri
     ->middleware('throttle:10,1');
 
 // Route::get('airtimenonuser', [App\Http\Controllers\Airtime::class, 'apiAirtime']);
-Route::post('airtime', [Airtime::class, 'apiAirtime']);
-Route::post('data', [Data::class, 'apiData']);
+Route::post('airtime', [Airtime::class, 'apiAirtime'])->middleware('transaction.pin');
+Route::post('data', [Data::class, 'apiData'])->middleware('transaction.pin');
 Route::get('dataplan', [Data::class, 'getDataPlans']);
-Route::post('electric', [Electricity::class, 'apiElectricity']);
+Route::post('electric', [Electricity::class, 'apiElectricity'])->middleware('transaction.pin');
 Route::post('electric/validate', [Electricity::class, 'electvent']);
 Route::get('electric/providers', [Electricity::class, 'getElectricityProviders']);
 Route::get('dashboard', [ProfileController::class, 'apiDashboard']);
@@ -77,13 +78,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('esims', [ApiEsimController::class, 'index']);
     Route::post('purchases/esim/{plan}', [ApiEsimController::class, 'purchase'])
         ->whereNumber('plan')
-        ->middleware('throttle:10,1');
+        ->middleware(['throttle:10,1', 'transaction.pin']);
     Route::post('esims/{id}/suspend', [ApiEsimController::class, 'suspend'])
         ->whereNumber('id');
     Route::post('esims/{id}/resume', [ApiEsimController::class, 'resume'])
         ->whereNumber('id');
     Route::post('esims/{id}/renew', [ApiEsimController::class, 'renew'])
-        ->whereNumber('id');
+        ->whereNumber('id')
+        ->middleware('transaction.pin');
     Route::delete('esims/{id}', [ApiEsimController::class, 'destroy'])
         ->whereNumber('id');
 
@@ -99,6 +101,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('whatsapp/verify', [ApiWhatsAppController::class, 'verify'])
         ->middleware('throttle:10,1');
     Route::post('wallet/top-up', [ApiWalletController::class, 'topUp'])
+        ->middleware('throttle:10,1');
+
+    // Transaction PIN used to approve purchases and transfers.
+    Route::get('transaction-pin', [ApiTransactionPinController::class, 'status']);
+    Route::post('transaction-pin', [ApiTransactionPinController::class, 'store'])
+        ->middleware('throttle:10,1');
+    Route::post('transaction-pin/verify', [ApiTransactionPinController::class, 'verify'])
         ->middleware('throttle:10,1');
 
     // Support cases.
@@ -149,9 +158,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('teams/{id}/invite', [ApiTeamController::class, 'invite'])
         ->whereNumber('id');
     Route::post('teams/{id}/fund', [ApiTeamController::class, 'fund'])
-        ->whereNumber('id');
+        ->whereNumber('id')
+        ->middleware('transaction.pin');
     Route::post('teams/{id}/withdraw', [ApiTeamController::class, 'withdraw'])
-        ->whereNumber('id');
+        ->whereNumber('id')
+        ->middleware('transaction.pin');
     Route::post('teams/{id}/settings', [ApiTeamController::class, 'updateSettings'])
         ->whereNumber('id');
     Route::post('teams/{id}/members/{memberId}', [ApiTeamController::class, 'updateMember'])
@@ -162,7 +173,8 @@ Route::middleware('auth:sanctum')->group(function () {
         ->whereNumber('memberId');
     Route::post('teams/{id}/requests/{requestId}/approve', [ApiTeamController::class, 'approveRequest'])
         ->whereNumber('id')
-        ->whereNumber('requestId');
+        ->whereNumber('requestId')
+        ->middleware('transaction.pin');
     Route::post('teams/{id}/requests/{requestId}/reject', [ApiTeamController::class, 'rejectRequest'])
         ->whereNumber('id')
         ->whereNumber('requestId');
@@ -211,12 +223,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('data-pins/lookup', [ApiDataPinController::class, 'lookup'])
         ->middleware('throttle:10,1');
     Route::post('data-pins/redeem', [ApiDataPinController::class, 'redeem'])
-        ->middleware('throttle:5,1');
+        ->middleware(['throttle:5,1', 'transaction.pin']);
     Route::get('data-pins', [ApiDataPinController::class, 'index']);
     Route::get('data-pins/{id}', [ApiDataPinController::class, 'show'])
         ->whereNumber('id');
     Route::post('data-pins', [ApiDataPinController::class, 'purchase'])
-        ->middleware('throttle:10,1');
+        ->middleware(['throttle:10,1', 'transaction.pin']);
     Route::delete('data-pins/{id}', [ApiDataPinController::class, 'destroy'])
         ->whereNumber('id');
 

@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\PurchaseController;
 use App\Http\Controllers\Api\V1\SupportController;
 use App\Http\Controllers\Api\V1\TransactionController;
+use App\Http\Controllers\Api\V1\TransactionPinController;
 use App\Http\Controllers\Api\V1\WalletController;
 use Illuminate\Support\Facades\Route;
 
@@ -71,6 +72,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    // Transaction PIN used to approve purchases and transfers.
+    Route::get('transaction-pin', [TransactionPinController::class, 'status'])->name('transaction-pin.status');
+    Route::post('transaction-pin', [TransactionPinController::class, 'store'])->middleware('throttle:10,1')->name('transaction-pin.store');
+    Route::post('transaction-pin/verify', [TransactionPinController::class, 'verify'])->middleware('throttle:10,1')->name('transaction-pin.verify');
+
     // Wallet and ledger.
     Route::get('wallet', [WalletController::class, 'show'])->name('wallet.show');
     Route::get('wallet/statement', [WalletController::class, 'statement'])->name('wallet.statement');
@@ -83,13 +89,13 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Purchases.
     Route::post('purchases/airtime', [PurchaseController::class, 'airtime'])
-        ->middleware('throttle:20,1')->name('purchases.airtime');
+        ->middleware(['throttle:20,1', 'transaction.pin'])->name('purchases.airtime');
     Route::post('purchases/data', [PurchaseController::class, 'data'])
-        ->middleware('throttle:20,1')->name('purchases.data');
+        ->middleware(['throttle:20,1', 'transaction.pin'])->name('purchases.data');
     Route::post('purchases/electricity', [PurchaseController::class, 'electricity'])
-        ->middleware('throttle:20,1')->name('purchases.electricity');
+        ->middleware(['throttle:20,1', 'transaction.pin'])->name('purchases.electricity');
     Route::post('purchases/esim/{plan}', [EsimController::class, 'purchase'])
-        ->whereNumber('plan')->middleware('throttle:10,1')->name('purchases.esim');
+        ->whereNumber('plan')->middleware(['throttle:10,1', 'transaction.pin'])->name('purchases.esim');
 
     // Notifications.
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
@@ -116,7 +122,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('esims/{id}', [EsimController::class, 'show'])->whereNumber('id')->name('esims.show');
     Route::post('esims/{id}/suspend', [EsimController::class, 'suspend'])->whereNumber('id')->name('esims.suspend');
     Route::post('esims/{id}/resume', [EsimController::class, 'resume'])->whereNumber('id')->name('esims.resume');
-    Route::post('esims/{id}/renew', [EsimController::class, 'renew'])->whereNumber('id')->name('esims.renew');
+    Route::post('esims/{id}/renew', [EsimController::class, 'renew'])->whereNumber('id')->middleware('transaction.pin')->name('esims.renew');
 
     // Developer access.
     Route::get('api-tokens', [ApiAccessController::class, 'tokens'])->name('api-tokens.index');

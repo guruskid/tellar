@@ -58,6 +58,11 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'transaction_pin_hash',
+    ];
+
+    protected $appends = [
+        'transaction_pin_set',
     ];
 
     /**
@@ -79,9 +84,15 @@ class User extends Authenticatable
         'kyc_expires_at' => 'datetime',
         'loyalty_points' => 'integer',
         'admin_permissions' => 'array',
+        'transaction_pin_set_at' => 'datetime',
     ];
 
     protected $dates = ['deleted_at'];
+
+    public function getTransactionPinSetAttribute(): bool
+    {
+        return ! empty($this->transaction_pin_hash);
+    }
 
     public function wallet()
     {

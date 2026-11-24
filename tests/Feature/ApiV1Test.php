@@ -500,7 +500,7 @@ class ApiV1Test extends TestCase
             ]),
         ]);
 
-        $this->withToken($token)->postJson('/api/v1/purchases/data', [
+        $this->transactAs($user, $token)->postJson('/api/v1/purchases/data', [
             'phone' => '08031234567',
             'plan_id' => $plan->id,
             'network' => 'MTN',
@@ -530,7 +530,7 @@ class ApiV1Test extends TestCase
             ]),
         ]);
 
-        $this->withToken($token)->postJson('/api/v1/purchases/airtime', [
+        $this->transactAs($user, $token)->postJson('/api/v1/purchases/airtime', [
             'phone' => '08031234567',
             'network' => 'mtn',
             'amount' => 1000,
@@ -559,7 +559,7 @@ class ApiV1Test extends TestCase
             '*' => Http::response(['statuscode' => '200', 'orderid' => 'FAILED-1']),
         ]);
 
-        $this->withToken($token)->postJson('/api/v1/purchases/data', [
+        $this->transactAs($user, $token)->postJson('/api/v1/purchases/data', [
             'phone' => '08031234567',
             'plan_id' => $plan->id,
         ])->assertStatus(422)
@@ -584,7 +584,7 @@ class ApiV1Test extends TestCase
             'validity' => '30 Days',
         ]);
 
-        $this->withToken($token)->postJson('/api/v1/purchases/data', [
+        $this->transactAs($user, $token)->postJson('/api/v1/purchases/data', [
             'phone' => '08031234567',
             'plan_id' => $plan->id,
         ])->assertStatus(402)
@@ -606,7 +606,7 @@ class ApiV1Test extends TestCase
             'active' => true,
         ]);
 
-        $purchase = $this->withToken($token)->postJson('/api/v1/purchases/esim/'.$plan->id)
+        $purchase = $this->transactAs($user, $token)->postJson('/api/v1/purchases/esim/'.$plan->id)
             ->assertCreated()
             ->assertJsonPath('data.status', 'active');
 
