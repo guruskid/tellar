@@ -170,11 +170,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                {{-- <div class="form-check text-3 my-4">
-                                    <input id="agree" name="agree" class="form-check-input" type="checkbox">
-                                    <label class="form-check-label text-2" for="agree">I agree to the <a
-                                            href="#">Terms</a> and <a href="#">Privacy Policy</a>.</label>
-                                </div> --}}
+                                {{-- <p class="text-2 text-center mb-0">By signing up, you agree to Tellar's Terms and Privacy Policy.</p> --}}
                                 <div class="d-grid my-4">
                                     <button class="btn btn-primary" type="submit">Sign Up</button>
                                 </div>

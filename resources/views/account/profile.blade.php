@@ -255,7 +255,7 @@
                                             <div class="profile-aside bg-light-2 rounded p-4">
                                                 <h3 class="h6 mb-2"><i class="fas fa-shield-halved text-primary me-1" aria-hidden="true"></i>Your privacy</h3>
                                                 <p class="small mb-0">We will not sell or distribute your contact information.
-                                                    Read our <a href="#">Privacy Policy</a>.</p>
+                                                    Read our <a href="{{ url('/privacy') }}">Privacy Policy</a>.</p>
                                                 <hr>
                                                 <h3 class="h6 mb-2">Need help?</h3>
                                                 <p class="small mb-0">For billing enquiries, contact our <a
@@ -355,7 +355,7 @@
                                             <div class="bg-light-2 rounded p-4">
                                                 <h3 class="text-4 mb-2">We value your Privacy</h3>
                                                 <p class="mb-0">We will not sell or distribute your contact information.
-                                                    Read our <a href="#">Privacy Policy</a>.</p>
+                                                    Read our <a href="{{ url('/privacy') }}">Privacy Policy</a>.</p>
                                                 <hr class="mx-n4">
                                                 <h3 class="text-4 mb-3">Billing Enquiries</h3>
                                                 <p class="mb-0">Do not hesitate to reach our <a
