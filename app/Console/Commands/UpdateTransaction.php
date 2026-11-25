@@ -68,8 +68,14 @@ class UpdateTransaction extends Command
 
         $type = ['MTN Airtime Top Up', 'GLO Airtime Top Up', 'Airtel Airtime Top Up', '9 Mobile Airtime Top Up'];
 
-        $transactions = Transaction::select('id', 'status', 'reference', 'user_id', 'type', 'amount', 'failed_count', 'updated_at', 'processing_notified_at')
-            ->whereIn('type', $type)
+        $transactions = Transaction::select('id', 'status', 'reference', 'user_id', 'type', 'channel', 'amount', 'failed_count', 'updated_at', 'processing_notified_at')
+            ->where(function ($query) use ($type) {
+                $query->whereIn('type', $type)
+                    ->orWhere(function ($scheduled) {
+                        $scheduled->where('channel', 'scheduled')
+                            ->where('type', 'Airtime Top Up (Scheduled)');
+                    });
+            })
             ->where('status', 'Processing')
             ->get();
 
@@ -126,6 +132,54 @@ class UpdateTransaction extends Command
                 ]);
             }
         }
+
+        $this->reconcileScheduledElectricity();
+    }
+
+    private function reconcileScheduledElectricity(): void
+    {
+        $transactions = Transaction::where('channel', 'scheduled')
+            ->where('type', 'Electricity Top Up (Scheduled)')
+            ->where('status', 'Processing')
+            ->whereNotNull('reference')
+            ->get();
+
+        foreach ($transactions as $transaction) {
+            try {
+                $baseUrl = rtrim((string) config('services.vtpass.url'), '/');
+                $response = Http::withHeaders([
+                    'Content-Type' => 'application/json',
+                    'api-key' => config('services.vtpass.api_key'),
+                    'secret-key' => config('services.vtpass.secret_key'),
+                ])->connectTimeout(4)->timeout(10)->post($baseUrl . '/api/requery', [
+                    'request_id' => $transaction->reference,
+                ]);
+                $response->throw();
+
+                $data = $response->json();
+                if (! is_array($data)) {
+                    continue;
+                }
+
+                $code = (string) ($data['code'] ?? '');
+                $providerTransaction = $data['content']['transactions'] ?? [];
+                $providerStatus = strtolower(trim((string) ($providerTransaction['status'] ?? '')));
+
+                if ($code === '000' && $providerStatus === 'delivered') {
+                    $transaction->update([
+                        'status' => 'delivered',
+                        'tracking' => $providerTransaction['transactionId'] ?? $transaction->tracking,
+                    ]);
+                } elseif (in_array($code, ['016', '040', '091'], true)) {
+                    $this->handleFailedTransaction($transaction, User::with('wallet')->find($transaction->user_id));
+                }
+            } catch (\Throwable $exception) {
+                Log::warning('Scheduled electricity requery failed', [
+                    'transaction_id' => $transaction->id,
+                    'exception' => $exception::class,
+                ]);
+            }
+        }
     }
 
     private function handleFailedTransaction($transaction, $user)
@@ -137,7 +191,9 @@ class UpdateTransaction extends Command
 
         $refund = DB::transaction(function () use ($transaction, $user) {
             $lockedTransaction = Transaction::whereKey($transaction->id)->lockForUpdate()->first();
-            if (!$lockedTransaction || (int) $lockedTransaction->failed_count === 1) {
+            if (! $lockedTransaction
+                || (int) $lockedTransaction->failed_count >= 1
+                || strcasecmp((string) $lockedTransaction->status, 'Processing') !== 0) {
                 return null;
             }
 

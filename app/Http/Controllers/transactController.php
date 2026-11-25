@@ -284,7 +284,7 @@ class transactController extends Controller
 
                                 if (! $data || ! isset($data['statuscode'])) {
                                     if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
-                                        Log::error('Transaction failed due to timeout: ', $data);
+                                        Log::error('Transaction failed due to timeout', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
 
                                         // Mark transaction as failed due to timeout
                                         $transactionData['status'] = 'failure';
@@ -320,7 +320,7 @@ class transactController extends Controller
                                         return view('settle.servicesdown');
                                     }
 
-                                    Log::error('Data transaction failed: ', $data);
+                                    Log::error('Data transaction failed', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
                                     $transactionData['status'] = 'failure';
                                 } elseif ($data['statuscode'] == '100') {
                                     $transactionData['status'] = 'Processing';
@@ -470,10 +470,10 @@ class transactController extends Controller
                                 $electricAmount = (float) ($transactionDetails['requested_amount'] ?? $transactionData['amount']);
                                 $electricitydata = payelect($transactionDetails['provider'], $transactionDetails['meternumber'], $electricAmount, $transactionDetails['mobile']);
 
-                                if (isset($electricitydata['code']) && $electricitydata['code'] == '000' && is_array($electricitydata['content']) && isset($electricitydata['content']['transactions']['status'])) {
+                                if (isset($electricitydata['code']) && in_array((string) $electricitydata['code'], ['000', '099'], true) && is_array($electricitydata['content'] ?? null) && isset($electricitydata['content']['transactions']['status'])) {
                                     if ($electricitydata['code'] == '000' && $electricitydata['content']['transactions']['status']) {
                                         $transactionData['status'] = 'Approved';
-                                    } elseif ($electricitydata['code'] == '099' && ['content']['transactions']['status']) {
+                                    } elseif ((string) $electricitydata['code'] === '099') {
                                         $transactionData['status'] = 'Processing';
                                     } else {
                                         $transactionData['status'] = 'failure';
@@ -544,9 +544,11 @@ class transactController extends Controller
                 } else {
                     // Handle duplicate transactions
                     $existingPayment = Transaction::where('order_id', $order_id)->first();
-                    if ($existingPayment->status == 'failed') {
+                    $existingStatus = strtolower(trim((string) ($existingPayment?->status ?? '')));
+                    if (in_array($existingStatus, ['failed', 'failure', 'cancelled', 'canceled', 'refunded', 'reversed'], true)) {
                         return view('settle.payment-failure', compact('transactionDetails'));
-                    } elseif ($existingPayment->status == 'pending') {
+                    } elseif (in_array($existingStatus, ['pending', 'processing', 'initiated', 'onhold', 'on hold'], true)
+                        || ! in_array($existingStatus, ['success', 'successful', 'approved', 'completed', 'delivered'], true)) {
                         return view('settle.payment-pending', compact('transactionDetails'));
                     } else {
                         return view('settle.payment-success', compact('transactionDetails'));
@@ -617,8 +619,8 @@ class transactController extends Controller
         $request->validate(
             ['transid' => 'required|string|max:190'],
             [
-                'transid.required' => 'Transaction ID, email, phone or meter number is required',
-                'transid.string' => 'Transaction ID, email, phone or meter number is required',
+                'transid.required' => 'Transaction ID or reference is required',
+                'transid.string' => 'Transaction ID or reference is required',
             ]
         );
 
@@ -649,9 +651,7 @@ class transactController extends Controller
         $transactions = Transaction::query()
             ->where(function ($builder) use ($query) {
                 $builder->where('order_id', $query)
-                    ->orWhere('reference', $query)
-                    ->orWhere('email', $query)
-                    ->orWhere('customer', $query);
+                    ->orWhere('reference', $query);
             })
             ->latest('created_at')
             ->limit(100)
@@ -946,18 +946,30 @@ class transactController extends Controller
             $paystackSecretKey = config('services.paystack.secret_key'); // Make sure to set your secret key in config/services.php
 
             // Validate event to avoid timing attack
-            if ($request->header('X-Paystack-Signature') !== hash_hmac('sha512', $input, $paystackSecretKey)) {
+            $signature = (string) $request->header('X-Paystack-Signature', '');
+            if (! is_string($paystackSecretKey) || $paystackSecretKey === ''
+                || ! hash_equals(hash_hmac('sha512', $input, $paystackSecretKey), $signature)) {
                 return response()->json(['message' => 'Invalid signature'], 403);
             }
 
             // Parse event (which is JSON string) as object
             $event = json_decode($input);
+            if (! is_object($event)) {
+                return response()->json(['message' => 'Invalid webhook payload'], 400);
+            }
 
             // Check if the event type is 'charge.success'
-            if ($event->event === 'charge.success') {
+            if (($event->event ?? null) === 'charge.success') {
                 // Perform actions specific to 'charge.success' event
                 // For example, you can retrieve information about the payment
-                $payload = $event->data;
+                $payload = $event->data ?? null;
+
+                if (! is_object($payload)
+                    || ! is_numeric($payload->amount ?? null)
+                    || empty($payload->reference)
+                    || ($payload->status ?? null) !== 'success') {
+                    return response()->json(['message' => 'Invalid payment event'], 400);
+                }
 
                 $transactionDetails = [
                     'order_id' => $payload->metadata->order_id ?? null,
@@ -1093,7 +1105,7 @@ class transactController extends Controller
 
                                 if (! $data || ! isset($data['statuscode'])) {
                                     if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
-                                        Log::error('Transaction failed due to timeout: ', $data);
+                                        Log::error('Transaction failed due to timeout', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
 
                                         // Mark transaction as failed due to timeout
                                         $transactionData['status'] = 'failure';
@@ -1115,7 +1127,7 @@ class transactController extends Controller
                                         return view('settle.servicesdown');
                                     }
 
-                                    Log::error('Data transaction failed: ', $data);
+                                    Log::error('Data transaction failed', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
                                     $transactionData['status'] = 'failure';
                                 } elseif ($data['statuscode'] == '100') {
                                     $transactionData['status'] = 'Processing';
@@ -1244,10 +1256,10 @@ class transactController extends Controller
                                 $electricAmount = (float) ($transactionDetails['requested_amount'] ?? $transactionData['amount']);
                                 $electricitydata = payelect($transactionDetails['provider'], $transactionDetails['meternumber'], $electricAmount, $transactionDetails['mobile']);
 
-                                if (isset($electricitydata['code']) && $electricitydata['code'] == '000' && is_array($electricitydata['content']) && isset($electricitydata['content']['transactions']['status'])) {
+                                if (isset($electricitydata['code']) && in_array((string) $electricitydata['code'], ['000', '099'], true) && is_array($electricitydata['content'] ?? null) && isset($electricitydata['content']['transactions']['status'])) {
                                     if ($electricitydata['code'] == '000' && $electricitydata['content']['transactions']['status']) {
                                         $transactionData['status'] = 'Approved';
-                                    } elseif ($electricitydata['code'] == '099' && ['content']['transactions']['status']) {
+                                    } elseif ((string) $electricitydata['code'] === '099') {
                                         $transactionData['status'] = 'Processing';
                                     } else {
                                         $transactionData['status'] = 'failure';
@@ -1399,7 +1411,7 @@ class transactController extends Controller
 
                             if (! $data || ! isset($data['statuscode'])) {
                                 if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
-                                    Log::error('Transaction failed due to timeout: ', $data);
+                                    Log::error('Transaction failed due to timeout', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
 
                                     // Mark transaction as failed due to timeout
                                     $transactionData['status'] = 'failure';
@@ -1421,7 +1433,7 @@ class transactController extends Controller
                                     return view('settle.servicesdown');
                                 }
 
-                                Log::error('Data transaction failed: ', $data);
+                                Log::error('Data transaction failed', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
                                 $transactionData['status'] = 'failure';
                             } elseif ($data['statuscode'] == '100') {
                                 $transactionData['status'] = 'Processing';
@@ -1542,10 +1554,10 @@ class transactController extends Controller
                                 $electricAmount = (float) ($transactionDetails['requested_amount'] ?? $transactionData['amount']);
                                 $electricitydata = payelect($transactionDetails['provider'], $transactionDetails['meternumber'], $electricAmount, $transactionDetails['mobile']);
 
-                                if (isset($electricitydata['code']) && $electricitydata['code'] == '000' && is_array($electricitydata['content']) && isset($electricitydata['content']['transactions']['status'])) {
+                                if (isset($electricitydata['code']) && in_array((string) $electricitydata['code'], ['000', '099'], true) && is_array($electricitydata['content'] ?? null) && isset($electricitydata['content']['transactions']['status'])) {
                                     if ($electricitydata['code'] == '000' && $electricitydata['content']['transactions']['status']) {
                                         $transactionData['status'] = 'Approved';
-                                    } elseif ($electricitydata['code'] == '099' && ['content']['transactions']['status']) {
+                                    } elseif ((string) $electricitydata['code'] === '099') {
                                         $transactionData['status'] = 'Processing';
                                     } else {
                                         $transactionData['status'] = 'failure';
@@ -1845,6 +1857,19 @@ class transactController extends Controller
 
     public function callHandle(Request $request)
     {
+        $callbackToken = (string) config('africastalking.voice_callback_token', '');
+        $providedToken = (string) ($request->query('token') ?? $request->header('X-Callback-Token', ''));
+
+        if ($callbackToken === '') {
+            Log::critical('Africa\'s Talking voice callback token is not configured');
+
+            return response('Voice callback is not configured', 503);
+        }
+
+        if (! hash_equals($callbackToken, $providedToken)) {
+            return response('Unauthorized', 403);
+        }
+
         $sessionId = $request->input('sessionId');
         $callerNumber = $request->input('callerNumber');
         $callDestination = $request->input('destinationNumber');
@@ -2049,10 +2074,10 @@ class transactController extends Controller
     {
         // Validate input data
         $validated = $request->validate([
-            'statuscode' => 'required|string',
-            'orderid' => 'required|string',
-            'requestid' => 'required|string',
-            'orderstatus' => 'required|string',
+            'statuscode' => 'required|string|max:32',
+            'orderid' => 'required|string|max:100',
+            'requestid' => 'required|string|max:100',
+            'orderstatus' => 'required|string|max:64',
         ]);
 
         // Extract data from the request
@@ -2070,81 +2095,47 @@ class transactController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Transaction not found'], 404);
         }
 
-        // Define constants for status codes and order statuses
-        $STATUS_COMPLETED = 'ORDER_COMPLETED';
-        $STATUS_ONHOLD = 'ORDER_ONHOLD';
-        $ORDER_REFUNDED = 'ORDER_REFUNDED';
-        $ORDER_CANCELLED = 'ORDER_CANCELLED';
-        $SUCCESS_CODE = '522';
+        // Callbacks are not signed, so verify the order and final state directly
+        // with ClubKonnect before changing our transaction record.
+        $providerTransaction = getDataStatus($orderId);
+        if (! is_array($providerTransaction)) {
+            return response()->json(['status' => 'verification_pending'], 503);
+        }
 
-        // Handle order status using if-else statements
-        if ($statusCode === $SUCCESS_CODE) {
-            if ($orderStatus === $STATUS_COMPLETED) {
-                $transaction->update([
-                    'status' => 'Approved',
-                    'reference' => $requestId,
-                ]);
-            } elseif ($orderStatus === $STATUS_ONHOLD) {
-                $transaction->update([
-                    'status' => 'Cancelled',
-                    'reference' => $requestId,
-                ]);
-            } elseif ($orderStatus == $ORDER_CANCELLED) {
-                $transaction->update([
-                    'status' => 'Cancelled',
-                    'reference' => $requestId,
-                ]);
-            } else {
-                Log::info("Unhandled order status: {$orderStatus} for order ID: {$orderId}");
-            }
+        $providerOrderId = (string) ($providerTransaction['orderid'] ?? $providerTransaction['ORDER_ID'] ?? '');
+        if (strcasecmp($providerOrderId, $orderId) !== 0) {
+            Log::warning('ClubKonnect callback could not be verified', [
+                'transaction_id' => $transaction->id,
+                'provider_status' => $providerTransaction['status'] ?? null,
+            ]);
+
+            return response()->json(['status' => 'verification_pending'], 503);
+        }
+
+        $verifiedStatus = strtoupper(trim((string) ($providerTransaction['status'] ?? '')));
+        if ($verifiedStatus === 'ORDER_COMPLETED') {
+            $transaction->update([
+                'status' => 'Approved',
+                'reference' => $requestId,
+            ]);
+        } elseif ($verifiedStatus === 'ORDER_ONHOLD') {
+            $transaction->update([
+                'status' => 'Processing',
+                'reference' => $requestId,
+            ]);
+        } elseif (in_array($verifiedStatus, ['ORDER_CANCELLED', 'ORDER_REFUNDED'], true)) {
+            $transaction->update([
+                'status' => 'Cancelled',
+                'reference' => $requestId,
+            ]);
         } else {
-            Log::info("Unexpected status code: {$statusCode} for order ID: {$orderId}");
+            Log::info('ClubKonnect returned a non-final transaction status', [
+                'transaction_id' => $transaction->id,
+                'provider_status' => $verifiedStatus ?: 'unknown',
+            ]);
         }
 
         return response()->json(['status' => 'success']);
-    }
-
-    public function getdata()
-    {
-        $network = '01';
-        $plan = '750.01';
-        // $plan = '1499.93';
-        $number = '08160406308';
-        // $number = '08083774611';
-        // $number = '08109166321';
-        $data = getdata($network, $plan, $number);
-
-        dd($data);
-
-        // if (!empty($data) && isset($data['statuscode']) && $data['statuscode'] == '100') {
-        //     $orderid = $data['orderid'];
-        //     $status    = $data['status'];
-        //     $mobilenumber = $data['mobilenumber'];
-        //     // Log the successful API response
-        //     $datadb = [
-        //         'user_id' => $user->id,
-        //         'order_id' => $transcriptId,
-        //         'email' => $dataEmail,
-        //         'status' => 'Processing',
-        //         'amount' => $dataAmount,
-        //         'channel' => 'web',
-        //         'type' => $datasize . ' ' . $provider . ' Data Top Up',
-        //         'reference' => $orderid,
-        //         'customer' => $mobilenumber,
-        //         'paid_at' => now(),
-        //     ];
-        //     Log::info('API response:', $data);
-        // } else {
-        //     // Log the error for debugging
-        //     Log::error('Failed to fetch data. Response:', $data);
-        // }
-    }
-
-    public function getDataPlans()
-    {
-        $data = getDataPlans();
-
-        dd($data);
     }
 
     public function dataDial(Request $request)
@@ -2196,44 +2187,65 @@ class transactController extends Controller
     public function gtBankHandle(Request $request)
     {
         try {
-            $reference = $request->query('reference');
-
-            // Debugging: Check if reference is properly retrieved
-            if (! $reference) {
-                Log::warning('Transaction reference missing in request.');
-
-                return response()->json(['error' => 'Transaction reference missing'], 400);
-            }
+            $validated = $request->validate([
+                'reference' => 'required|string|max:190',
+            ]);
+            $reference = trim($validated['reference']);
 
             // Verify the transaction with Squad API
-            $verificationUrl = config('services.squad.base_url').'/transaction/verify/'.$reference;
+            $verificationUrl = config('services.squad.base_url').'/transaction/verify/'.rawurlencode($reference);
             $verificationResponse = Http::withToken(config('services.squad.secret_key'))->get($verificationUrl);
             $transactionDatas = $verificationResponse->json();
+            $verifiedData = is_array($transactionDatas) ? ($transactionDatas['data'] ?? null) : null;
+            $verifiedAmountMinor = is_array($verifiedData)
+                ? ($verifiedData['merchant_amount'] ?? $verifiedData['transaction_amount'] ?? $verifiedData['amount'] ?? null)
+                : null;
+            $verificationMatches = $verificationResponse->successful()
+                && is_array($transactionDatas)
+                && (int) ($transactionDatas['status'] ?? 0) === 200
+                && ($transactionDatas['success'] ?? false) === true
+                && is_array($verifiedData)
+                && hash_equals($reference, (string) ($verifiedData['transaction_ref'] ?? ''))
+                && is_numeric($verifiedAmountMinor)
+                && (float) $verifiedAmountMinor > 0;
+
+            if ($verificationMatches
+                && strtolower(trim((string) ($verifiedData['transaction_status'] ?? ''))) === 'pending') {
+                $transactionDetails = [
+                    'order_id' => $verifiedData['meta']['extra']['order_id'] ?? null,
+                    'subject' => $verifiedData['meta']['extra']['subject'] ?? 'Payment Pending',
+                    'transaction_date' => $verifiedData['created_at'] ?? now(),
+                    'amount' => (float) $verifiedAmountMinor / 100,
+                ];
+
+                return view('settle.payment-pending', compact('transactionDetails'));
+            }
 
             // Log response for debugging
             // Log::info('Squad Transaction Verification Response:', $transactionDatas);
 
-            if (isset($transactionDatas['status']) && strtolower($transactionDatas['message']) === 'success') {
+            if ($verificationMatches
+                && strtolower(trim((string) ($verifiedData['transaction_status'] ?? ''))) === 'success') {
 
                 $transactionDetails = [
-                    'order_id' => $transactionDatas['data']['meta']['extra']['order_id'] ?? null,
-                    'subject' => $transactionDatas['data']['meta']['extra']['subject'] ?? null,
-                    'transaction_date' => $transactionDatas['data']['created_at'] ?? null,
-                    'amount' => $transactionDatas['data']['merchant_amount'] / 100 ?? null,
-                    'status' => $transactionDatas['message'] ?? null,
-                    'network' => $transactionDatas['data']['meta']['extra']['network'] ?? null,
-                    'service' => $transactionDatas['data']['meta']['extra']['service_id'] ?? null,
-                    'email' => $transactionDatas['data']['email'] ?? null,
-                    'number' => $transactionDatas['data']['meta']['extra']['number'] ?? null,
-                    'reference' => $transactionDatas['data']['transaction_ref'] ?? null,
-                    'customer_code' => $transactionDatas['data']['gateway_transaction_ref'] ?? null,
-                    'pay_channel' => $transactionDatas['data']['transaction_type'] ?? null,
-                    'channel' => $transactionDatas['data']['meta']['extra']['channel'] ?? null,
-                    'meternumber' => $transactionDatas['data']['meta']['extra']['meternumber'] ?? null,
-                    'provider' => $transactionDatas['data']['meta']['extra']['provider'] ?? null,
-                    'mobile' => $transactionDatas['data']['meta']['extra']['mobile'] ?? null,
-                    'meterid' => $transactionDatas['data']['meta']['extra']['meterid'] ?? null,
-                    'meter_email' => $transactionDatas['data']['meta']['extra']['meter_email'] ?? null,
+                    'order_id' => $verifiedData['meta']['extra']['order_id'] ?? null,
+                    'subject' => $verifiedData['meta']['extra']['subject'] ?? null,
+                    'transaction_date' => $verifiedData['created_at'] ?? null,
+                    'amount' => (float) $verifiedAmountMinor / 100,
+                    'status' => $verifiedData['transaction_status'],
+                    'network' => $verifiedData['meta']['extra']['network'] ?? null,
+                    'service' => $verifiedData['meta']['extra']['service_id'] ?? null,
+                    'email' => $verifiedData['email'] ?? null,
+                    'number' => $verifiedData['meta']['extra']['number'] ?? null,
+                    'reference' => $verifiedData['transaction_ref'],
+                    'customer_code' => $verifiedData['gateway_transaction_ref'] ?? null,
+                    'pay_channel' => $verifiedData['transaction_type'] ?? null,
+                    'channel' => $verifiedData['meta']['extra']['channel'] ?? null,
+                    'meternumber' => $verifiedData['meta']['extra']['meternumber'] ?? null,
+                    'provider' => $verifiedData['meta']['extra']['provider'] ?? null,
+                    'mobile' => $verifiedData['meta']['extra']['mobile'] ?? null,
+                    'meterid' => $verifiedData['meta']['extra']['meterid'] ?? null,
+                    'meter_email' => $verifiedData['meta']['extra']['meter_email'] ?? null,
                 ];
 
                 $order_id = $transactionDetails['order_id'];
@@ -2257,7 +2269,6 @@ class transactController extends Controller
                         'number' => $transactionDetails['number'],
                     ];
 
-                    Log::info($transactionData);
                     $metadataChannel = $transactionDetails['channel'];
 
                     if ($metadataChannel == 'wallet') {
@@ -2290,7 +2301,6 @@ class transactController extends Controller
                         return view('settle.payment-success', compact('transactionDetails'));
                     } elseif ($metadataChannel == 'airtime') {
 
-                        Log::info('I dey Airtime Section');
                         // Airtime top-up
                         $airtime = Airtimeprice::where('service_id', $transactionDetails['network'])->first();
 
@@ -2394,7 +2404,7 @@ class transactController extends Controller
 
                             if (! $data || ! isset($data['statuscode'])) {
                                 if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
-                                    Log::error('Transaction failed due to timeout: ', $data);
+                                    Log::error('Transaction failed due to timeout', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
 
                                     // Mark transaction as failed due to timeout
                                     $transactionData['status'] = 'failure';
@@ -2416,7 +2426,7 @@ class transactController extends Controller
                                     return view('settle.servicesdown');
                                 }
 
-                                Log::error('Data transaction failed: ', $data);
+                                Log::error('Data transaction failed', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
                                 $transactionData['status'] = 'failure';
                             } elseif ($data['statuscode'] == '100') {
                                 $transactionData['status'] = 'Processing';
@@ -2478,10 +2488,10 @@ class transactController extends Controller
 
                             $electricitydata = payelect($transactionDetails['provider'], $transactionDetails['meternumber'], $transactionData['amount'], $transactionDetails['mobile']);
 
-                            if (isset($electricitydata['code']) && $electricitydata['code'] == '000' && is_array($electricitydata['content']) && isset($electricitydata['content']['transactions']['status'])) {
+                            if (isset($electricitydata['code']) && in_array((string) $electricitydata['code'], ['000', '099'], true) && is_array($electricitydata['content'] ?? null) && isset($electricitydata['content']['transactions']['status'])) {
                                 if ($electricitydata['code'] == '000' && $electricitydata['content']['transactions']['status']) {
                                     $transactionData['status'] = 'Approved';
-                                } elseif ($electricitydata['code'] == '099' && ['content']['transactions']['status']) {
+                                } elseif ((string) $electricitydata['code'] === '099') {
                                     $transactionData['status'] = 'Processing';
                                 } else {
                                     $transactionData['status'] = 'failure';
@@ -2566,8 +2576,19 @@ class transactController extends Controller
 
                 // return view('settle.payment-success', compact('transactionDetails'));
             } else {
-                // Payment failed
-                return view('settle.payment-failure', compact('transactionDatas'));
+                // A rejected or incomplete verification must not expose provider data
+                // or render the payment result without the view's expected fields.
+                $transactionDetails = [
+                    'status' => 'failed',
+                    'reference' => $reference,
+                    'amount' => 0,
+                    'order_id' => null,
+                    'subject' => 'Payment Failed',
+                    'transaction_date' => now(),
+                    'email' => null,
+                ];
+
+                return view('settle.payment-failure', compact('transactionDetails'));
             }
         } catch (\Exception $e) {
             Log::error('Error in gtBankHandle: '.$e->getMessage());
@@ -2583,21 +2604,32 @@ class transactController extends Controller
             $whatsAppService = app(WhatsAppService::class);
 
             $input = $request->getContent();
+            $secretKey = (string) config('services.squad.secret_key', '');
+            $signature = strtoupper(trim((string) $request->header('x-squad-encrypted-body', '')));
 
-            if ($request->header('x-squad-encrypted-body') !== strtoupper(hash_hmac('sha512', $input, config('services.squad.secret_key')))) {
+            if ($secretKey === ''
+                || ! hash_equals(strtoupper(hash_hmac('sha512', $input, $secretKey)), $signature)) {
                 return response()->json(['error' => 'Invalid signature'], 403);
             }
 
             // Parse event (which is JSON string) as object
             $event = json_decode($input);
+            if (! is_object($event)) {
+                return response()->json(['error' => 'Invalid webhook payload'], 400);
+            }
 
-            Log::info($event);
+            Log::info('Squad webhook received', ['event' => $event->Event ?? 'unknown']);
 
             // Check if the event type is 'charge.success'
-            if ($event->Event === 'charge_successful') {
+            if (($event->Event ?? null) === 'charge_successful') {
                 // Perform actions specific to 'charge.success' event
                 // For example, you can retrieve information about the payment
-                $payload = $event->Body;
+                $payload = $event->Body ?? null;
+                if (! is_object($payload)
+                    || ! is_numeric($payload->amount ?? null)
+                    || empty($payload->transaction_ref)) {
+                    return response()->json(['error' => 'Invalid payment event'], 400);
+                }
 
                 $transactionDetails = [
                     'order_id' => $payload->meta->extra->order_id ?? null,
@@ -2735,7 +2767,7 @@ class transactController extends Controller
 
                                 if (! $data || ! isset($data['statuscode'])) {
                                     if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
-                                        Log::error('Transaction failed due to timeout: ', $data);
+                                        Log::error('Transaction failed due to timeout', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
 
                                         // Mark transaction as failed due to timeout
                                         $transactionData['status'] = 'failure';
@@ -2757,7 +2789,7 @@ class transactController extends Controller
                                         return view('settle.servicesdown');
                                     }
 
-                                    Log::error('Data transaction failed: ', $data);
+                                    Log::error('Data transaction failed', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
                                     $transactionData['status'] = 'failure';
                                 } elseif ($data['statuscode'] == '100') {
                                     $transactionData['status'] = 'Processing';
@@ -2886,10 +2918,10 @@ class transactController extends Controller
                                 $electricAmount = (float) ($transactionDetails['requested_amount'] ?? $transactionData['amount']);
                                 $electricitydata = payelect($transactionDetails['provider'], $transactionDetails['meternumber'], $electricAmount, $transactionDetails['mobile']);
 
-                                if (isset($electricitydata['code']) && $electricitydata['code'] == '000' && is_array($electricitydata['content']) && isset($electricitydata['content']['transactions']['status'])) {
+                                if (isset($electricitydata['code']) && in_array((string) $electricitydata['code'], ['000', '099'], true) && is_array($electricitydata['content'] ?? null) && isset($electricitydata['content']['transactions']['status'])) {
                                     if ($electricitydata['code'] == '000' && $electricitydata['content']['transactions']['status']) {
                                         $transactionData['status'] = 'Approved';
-                                    } elseif ($electricitydata['code'] == '099' && ['content']['transactions']['status']) {
+                                    } elseif ((string) $electricitydata['code'] === '099') {
                                         $transactionData['status'] = 'Processing';
                                     } else {
                                         $transactionData['status'] = 'failure';
@@ -3041,7 +3073,7 @@ class transactController extends Controller
 
                             if (! $data || ! isset($data['statuscode'])) {
                                 if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
-                                    Log::error('Transaction failed due to timeout: ', $data);
+                                    Log::error('Transaction failed due to timeout', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
 
                                     // Mark transaction as failed due to timeout
                                     $transactionData['status'] = 'failure';
@@ -3063,7 +3095,7 @@ class transactController extends Controller
                                     return view('settle.servicesdown');
                                 }
 
-                                Log::error('Data transaction failed: ', $data);
+                                Log::error('Data transaction failed', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
                                 $transactionData['status'] = 'failure';
                             } elseif ($data['statuscode'] == '100') {
                                 $transactionData['status'] = 'Processing';
@@ -3184,10 +3216,10 @@ class transactController extends Controller
                                 $electricAmount = (float) ($transactionDetails['requested_amount'] ?? $transactionData['amount']);
                                 $electricitydata = payelect($transactionDetails['provider'], $transactionDetails['meternumber'], $electricAmount, $transactionDetails['mobile']);
 
-                                if (isset($electricitydata['code']) && $electricitydata['code'] == '000' && is_array($electricitydata['content']) && isset($electricitydata['content']['transactions']['status'])) {
+                                if (isset($electricitydata['code']) && in_array((string) $electricitydata['code'], ['000', '099'], true) && is_array($electricitydata['content'] ?? null) && isset($electricitydata['content']['transactions']['status'])) {
                                     if ($electricitydata['code'] == '000' && $electricitydata['content']['transactions']['status']) {
                                         $transactionData['status'] = 'Approved';
-                                    } elseif ($electricitydata['code'] == '099' && ['content']['transactions']['status']) {
+                                    } elseif ((string) $electricitydata['code'] === '099') {
                                         $transactionData['status'] = 'Processing';
                                     } else {
                                         $transactionData['status'] = 'failure';
@@ -3340,7 +3372,7 @@ class transactController extends Controller
 
                             if (! $data || ! isset($data['statuscode'])) {
                                 if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
-                                    Log::error('Transaction failed due to timeout: ', $data);
+                                    Log::error('Transaction failed due to timeout', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
 
                                     // Mark transaction as failed due to timeout
                                     $transactionData['status'] = 'failure';
@@ -3362,7 +3394,7 @@ class transactController extends Controller
                                     return view('settle.servicesdown');
                                 }
 
-                                Log::error('Data transaction failed: ', $data);
+                                Log::error('Data transaction failed', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
                                 $transactionData['status'] = 'failure';
                             } elseif ($data['statuscode'] == '100') {
                                 $transactionData['status'] = 'Processing';
@@ -3483,10 +3515,10 @@ class transactController extends Controller
                                 $electricAmount = (float) ($transactionDetails['requested_amount'] ?? $transactionData['amount']);
                                 $electricitydata = payelect($transactionDetails['provider'], $transactionDetails['meternumber'], $electricAmount, $transactionDetails['mobile']);
 
-                                if (isset($electricitydata['code']) && $electricitydata['code'] == '000' && is_array($electricitydata['content']) && isset($electricitydata['content']['transactions']['status'])) {
+                                if (isset($electricitydata['code']) && in_array((string) $electricitydata['code'], ['000', '099'], true) && is_array($electricitydata['content'] ?? null) && isset($electricitydata['content']['transactions']['status'])) {
                                     if ($electricitydata['code'] == '000' && $electricitydata['content']['transactions']['status']) {
                                         $transactionData['status'] = 'Approved';
-                                    } elseif ($electricitydata['code'] == '099' && ['content']['transactions']['status']) {
+                                    } elseif ((string) $electricitydata['code'] === '099') {
                                         $transactionData['status'] = 'Processing';
                                     } else {
                                         $transactionData['status'] = 'failure';
@@ -3639,7 +3671,7 @@ class transactController extends Controller
 
                             if (! $data || ! isset($data['statuscode'])) {
                                 if (isset($data['error']) && str_contains($data['error'], 'cURL error 28')) {
-                                    Log::error('Transaction failed due to timeout: ', $data);
+                                    Log::error('Transaction failed due to timeout', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
 
                                     // Mark transaction as failed due to timeout
                                     $transactionData['status'] = 'failure';
@@ -3661,7 +3693,7 @@ class transactController extends Controller
                                     return view('settle.servicesdown');
                                 }
 
-                                Log::error('Data transaction failed: ', $data);
+                                Log::error('Data transaction failed', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
                                 $transactionData['status'] = 'failure';
                             } elseif ($data['statuscode'] == '100') {
                                 $transactionData['status'] = 'Processing';
@@ -3782,10 +3814,10 @@ class transactController extends Controller
                                 $electricAmount = (float) ($transactionDetails['requested_amount'] ?? $transactionData['amount']);
                                 $electricitydata = payelect($transactionDetails['provider'], $transactionDetails['meternumber'], $electricAmount, $transactionDetails['mobile']);
 
-                                if (isset($electricitydata['code']) && $electricitydata['code'] == '000' && is_array($electricitydata['content']) && isset($electricitydata['content']['transactions']['status'])) {
+                                if (isset($electricitydata['code']) && in_array((string) $electricitydata['code'], ['000', '099'], true) && is_array($electricitydata['content'] ?? null) && isset($electricitydata['content']['transactions']['status'])) {
                                     if ($electricitydata['code'] == '000' && $electricitydata['content']['transactions']['status']) {
                                         $transactionData['status'] = 'Approved';
-                                    } elseif ($electricitydata['code'] == '099' && ['content']['transactions']['status']) {
+                                    } elseif ((string) $electricitydata['code'] === '099') {
                                         $transactionData['status'] = 'Processing';
                                     } else {
                                         $transactionData['status'] = 'failure';
@@ -4038,8 +4070,6 @@ class transactController extends Controller
             'gemini-2.5-pro',          // More capable if needed
         ];
 
-        $lastError = null;
-
         foreach ($models as $model) {
             try {
                 $response = Http::withHeaders([
@@ -4064,18 +4094,14 @@ class transactController extends Controller
                     return [
                         'status' => 'success',
                         'model_used' => $model,
-                        'api_key_prefix' => substr($apiKey, 0, 10).'...',
                         'response' => $response->json(),
                         'status_code' => $response->status(),
                     ];
                 }
 
-                $lastError = $response->json();
-
                 // Log but continue to next model
                 Log::warning("Model {$model} failed", [
                     'status' => $response->status(),
-                    'body' => $response->body(),
                 ]);
 
                 // If it's a 503, wait briefly
@@ -4085,8 +4111,7 @@ class transactController extends Controller
                     continue;
                 }
             } catch (\Exception $e) {
-                $lastError = ['error' => $e->getMessage()];
-                Log::warning("Model {$model} exception: ".$e->getMessage());
+                Log::warning("Model {$model} request failed", ['exception' => $e::class]);
 
                 continue;
             }
@@ -4095,7 +4120,6 @@ class transactController extends Controller
         return [
             'status' => 'error',
             'message' => 'All models are currently unavailable',
-            'last_error' => $lastError,
             'status_code' => 503,
         ];
     }

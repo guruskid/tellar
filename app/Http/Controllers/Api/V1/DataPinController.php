@@ -240,9 +240,7 @@ class DataPinController extends Controller
             'network' => ['required', 'string', 'max:40'],
         ]);
 
-        $pin = DataPin::where('token_hash', hash('sha256', $validated['pin']))
-            ->lockForUpdate()
-            ->first();
+        $pin = DataPin::where('token_hash', hash('sha256', $validated['pin']))->first();
 
         if (! $pin || ! $pin->isRedeemable()) {
             return ApiResponse::error(
@@ -312,13 +310,34 @@ class DataPinController extends Controller
             }
         }
 
-        $pin->update([
-            'status' => 'processing',
-            'redeemed_phone' => $validated['phone'],
-            'redeemed_network' => $validated['network'],
-            'redeemed_price' => $chosenPrice,
-            'redemption_order_id' => Str::upper(Str::random(12)),
-        ]);
+        $pin = DB::transaction(function () use ($pin, $validated, $chosenPrice) {
+            $lockedPin = DataPin::whereKey($pin->id)->lockForUpdate()->first();
+
+            if (! $lockedPin || ! $lockedPin->isRedeemable()
+                || $lockedPin->remainingRedemptions() <= 0
+                || $lockedPin->hasRedeemedPhone($validated['phone'])) {
+                return null;
+            }
+
+            $lockedPin->update([
+                'status' => 'processing',
+                'redeemed_phone' => $validated['phone'],
+                'redeemed_network' => $validated['network'],
+                'redeemed_price' => $chosenPrice,
+                'redemption_order_id' => Str::upper(Str::random(12)),
+            ]);
+
+            return $lockedPin->fresh();
+        });
+
+        if (! $pin) {
+            return ApiResponse::error(
+                'This DataPin is already being redeemed or is no longer available.',
+                422,
+                [],
+                'datapin_not_available'
+            );
+        }
 
         $pin->refresh();
 
@@ -335,8 +354,6 @@ class DataPinController extends Controller
                     'Data delivered successfully to '.$validated['phone'].'.'
                 );
             }
-
-            $pin->update(['status' => 'unused']);
 
             Log::warning('DataPin redemption provider did not confirm delivery', [
                 'pin_id' => $pin->id,
@@ -372,7 +389,45 @@ class DataPinController extends Controller
             return ApiResponse::error('DataPin not found.', 404, [], 'datapin_not_found');
         }
 
-        if ($pin->status !== 'unused' || $pin->redemption_count > 0) {
+        $refund = (int) $pin->price * (int) $pin->max_redemptions;
+
+        $deleted = DB::transaction(function () use ($pin, $refund, $request) {
+            $lockedPin = DataPin::whereKey($pin->id)->lockForUpdate()->first();
+
+            if (! $lockedPin || (int) $lockedPin->user_id !== (int) $request->user()->id
+                || $lockedPin->status !== 'unused' || (int) $lockedPin->redemption_count > 0) {
+                return false;
+            }
+
+            if ($refund > 0) {
+                $wallet = Wallet::where('user_id', $lockedPin->user_id)->lockForUpdate()->first();
+
+                if (! $wallet) {
+                    return false;
+                }
+
+                $wallet->increment('current_balance', $refund);
+
+                Transaction::create([
+                    'user_id' => $lockedPin->user_id,
+                    'order_id' => 'DPDEL-'.Str::upper(Str::random(8)),
+                    'email' => $lockedPin->user?->email ?? '',
+                    'status' => 'success',
+                    'amount' => $refund,
+                    'channel' => 'datapin',
+                    'type' => 'DataPin deletion refund',
+                    'reference' => $lockedPin->purchase_order_id,
+                    'customer' => 'DataPin refund',
+                    'paid_at' => now(),
+                ]);
+            }
+
+            $lockedPin->delete();
+
+            return true;
+        });
+
+        if (! $deleted) {
             return ApiResponse::error(
                 'Only unused DataPins can be deleted.',
                 422,
@@ -380,33 +435,6 @@ class DataPinController extends Controller
                 'datapin_not_deletable'
             );
         }
-
-        $refund = (int) $pin->price * (int) $pin->max_redemptions;
-
-        DB::transaction(function () use ($pin, $refund) {
-            if ($refund > 0) {
-                $wallet = Wallet::where('user_id', $pin->user_id)->lockForUpdate()->first();
-
-                if ($wallet) {
-                    $wallet->increment('current_balance', $refund);
-
-                    Transaction::create([
-                        'user_id' => $pin->user_id,
-                        'order_id' => 'DPDEL-'.Str::upper(Str::random(8)),
-                        'email' => $pin->user?->email ?? '',
-                        'status' => 'success',
-                        'amount' => $refund,
-                        'channel' => 'datapin',
-                        'type' => 'DataPin deletion refund',
-                        'reference' => $pin->purchase_order_id,
-                        'customer' => 'DataPin refund',
-                        'paid_at' => now(),
-                    ]);
-                }
-            }
-
-            $pin->delete();
-        });
 
         return ApiResponse::message('DataPin deleted and refunded successfully.');
     }

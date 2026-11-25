@@ -254,7 +254,10 @@
                                         <h3 class="h5 mb-1">Set up your deposit account</h3>
                                         <p class="mb-0">Generate a unique account number to fund your Tellar wallet by bank transfer.</p>
                                     </div>
-                                    <a href="{{ route('unique') }}" class="btn btn-primary flex-shrink-0">Generate Account</a>
+                                    <form method="POST" action="{{ route('unique') }}">
+                                        @csrf
+                                        <button type="submit" class="btn btn-primary flex-shrink-0">Generate Account</button>
+                                    </form>
                                 </div>
                             @endunless
 

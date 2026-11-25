@@ -98,19 +98,29 @@ Route::get('/campus-success', function () {
 })->name('success.campus');
 
 // Sign Out Route...
-Route::any('auth/signout', [App\Http\Controllers\Auth\LoginController::class, 'logout'])->name('signout');
+Route::get('auth/signout', function () {
+    return view('auth.signout');
+})->middleware('auth')->name('signout');
+Route::post('auth/signout', [App\Http\Controllers\Auth\LoginController::class, 'logout'])
+    ->middleware('auth')
+    ->name('signout.store');
 
 // give me forget password route and view
 Route::get('auth/forget', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'showLinkRequestForm'])->middleware('guest');
-Route::post('auth/forget', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'sendResetLinkEmail'])->name('forget');
+Route::post('auth/forget', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'sendResetLinkEmail'])->middleware('throttle:6,1')->name('forget');
 
 // give me otp route and view
 Route::get('auth/otp/{id}', [App\Http\Controllers\Auth\OtpController::class, 'showOtpForm'])->middleware('guest');
-Route::post('auth/otp', [App\Http\Controllers\Auth\OtpController::class, 'verifyOtp'])->name('otp');
+Route::post('auth/otp', [App\Http\Controllers\Auth\OtpController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('otp');
 
 // give me reset password route and view
 Route::get('auth/reset/{id}', [App\Http\Controllers\Auth\ResetPasswordController::class, 'showResetForm'])->middleware('guest');
-Route::post('auth/reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('reset');
+Route::post('auth/reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->middleware('throttle:6,1')->name('reset');
+
+// Email verification relies on the session OTP, not an authenticated session.
+Route::get('auth/verify', [App\Http\Controllers\Index::class, 'viewOtp'])->middleware('guest')->name('viewing');
+Route::post('auth/verify', [App\Http\Controllers\Index::class, 'otpReg'])->middleware('throttle:10,1')->name('verify');
+Route::post('auth/resend', [App\Http\Controllers\Index::class, 'resendOTP'])->middleware(['guest', 'throttle:6,1'])->name('resend');
 
 // Transaction Status Details
 Route::get('/status', [App\Http\Controllers\transactController::class, 'showStatus'])->name('status');
@@ -136,7 +146,7 @@ Route::post('/payment/webhook', [App\Http\Controllers\transactController::class,
 Route::any('/payment/squad/', [App\Http\Controllers\transactController::class, 'gtBankHandle']);
 Route::any('/payment/gtbank/', [App\Http\Controllers\transactController::class, 'gtwebHandle']);
 Route::post('/chat/whatsapp', [App\Http\Controllers\whatsappController::class, 'whatsAppHandle']);
-Route::any('/call/webhook', [App\Http\Controllers\transactController::class, 'callHandle']);
+Route::post('/call/webhook', [App\Http\Controllers\transactController::class, 'callHandle']);
 Route::any('/club/webhook', [App\Http\Controllers\transactController::class, 'clubHandle']);
 Route::post('/chat/telegram', [App\Http\Controllers\telegramController::class, 'webhook']);
 // Route::get('/webchat', [App\Http\Controllers\transactController::class, 'whatsApp']);
@@ -158,15 +168,15 @@ Route::post('/whatsapp/webhook', [App\Http\Controllers\whatsappController::class
 
 // airtime route and view
 Route::get('airtime', [App\Http\Controllers\transactController::class, 'showOrder'])->name('airtime')->defaults('type', 'airtime');
-Route::any('airtime-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\Airtime::class, 'processAirtime'])->name('pay');
+Route::post('airtime-pay/{number}/{network}/{amount}/{email}', [App\Http\Controllers\Airtime::class, 'processAirtime'])->middleware('throttle:20,1')->name('pay');
 
 // data route and view
 Route::get('data', [App\Http\Controllers\transactController::class, 'showOrder'])->name('data')->defaults('type', 'data');
-Route::any('data-pay/{number}/{network}/{amount}/{email}/{services}', [App\Http\Controllers\Data::class, 'processData'])->name('data-pay');
+Route::post('data-pay/{number}/{network}/{amount}/{email}/{services}', [App\Http\Controllers\Data::class, 'processData'])->middleware('throttle:20,1')->name('data-pay');
 
 // Electricity route and view
 Route::get('electricity', [App\Http\Controllers\transactController::class, 'showOrder'])->name('electricity')->defaults('type', 'electricity');
-Route::any('electricity-pay/{electricselect}/{meternumber}/{electricamount}/{meterMobileNumber}/{electricemail}/{meterid}/', [App\Http\Controllers\Electricity::class, 'processElectricity'])->name('electricity-pay');
+Route::post('electricity-pay/{electricselect}/{meternumber}/{electricamount}/{meterMobileNumber}/{electricemail}/{meterid}/', [App\Http\Controllers\Electricity::class, 'processElectricity'])->middleware('throttle:10,1')->name('electricity-pay');
 Route::get('/electvent', [App\Http\Controllers\Electricity::class, 'electvent']);
 
 // Route::any('/sim', [App\Http\Controllers\transactController::class, 'sim']);
@@ -257,18 +267,16 @@ Route::middleware('auth')->group(function () {
     Route::get('account/favorites/{id}/use', [App\Http\Controllers\SavedRecipientController::class, 'use'])->name('account.favorites.use');
     Route::delete('account/favorites/{id}', [App\Http\Controllers\SavedRecipientController::class, 'destroy'])->name('account.favorites.destroy');
     Route::get('account/support-cases', [App\Http\Controllers\SupportCaseController::class, 'index'])->name('account.support-cases');
-    Route::get('account/reminders/{id}/purchase', [App\Http\Controllers\BillReminderController::class, 'purchase'])->name('account.reminders.purchase');
+    Route::post('account/reminders/{id}/purchase', [App\Http\Controllers\BillReminderController::class, 'purchase'])->name('account.reminders.purchase');
     Route::get('account/history', [App\Http\Controllers\accountController::class, 'accountHistory']);
 
     Route::get('account/insufficient', [App\Http\Controllers\transactController::class, 'insufficient'])->name('insufficient');
     Route::post('account/insufficient-fund', [App\Http\Controllers\transactController::class, 'insufficientFund'])->name('insufficient-fund');
 
-    Route::get('account/unique-account', [App\Http\Controllers\accountController::class, 'uniqueAccount'])->name('unique');
+    Route::post('account/unique-account', [App\Http\Controllers\accountController::class, 'uniqueAccount'])
+        ->middleware('throttle:3,1')
+        ->name('unique');
     // Route::post('account/top-up-wallet', [App\Http\Controllers\transactController::class, 'topUpWallet'])->name('top-up-wallet');
-
-    Route::get('auth/verify', [App\Http\Controllers\Index::class, 'viewOtp'])->name('viewing');
-    Route::post('auth/verify', [App\Http\Controllers\Index::class, 'otpReg'])->name('verify');
-    Route::get('auth/resend', [App\Http\Controllers\Index::class, 'resendOTP'])->name('resend');
 
     Route::get('account/whatsapp', [App\Http\Controllers\accountController::class, 'whatsapp'])->name('whatsapp');
     Route::post('account/whatsapp', [App\Http\Controllers\transactController::class, 'AppHandle'])->name('whatsappcheck');
@@ -276,15 +284,22 @@ Route::middleware('auth')->group(function () {
     Route::get('account/whatsapp-otp', [App\Http\Controllers\accountController::class, 'whatsappOtp']);
     Route::post('account/whatsapp-otp', [App\Http\Controllers\accountController::class, 'whatsappOtpHandle'])->name('whatsapp-otp');
 
-    Route::any('refund/{reference}', [App\Http\Controllers\transactController::class, 'refundTransaction'])->middleware('admin')->name('refund');
+    Route::post('refund/{reference}', [App\Http\Controllers\transactController::class, 'refundTransaction'])
+        ->middleware(['admin', 'recent.password', 'throttle:5,1'])
+        ->name('refund');
 
-    Route::any('account/xmas', [App\Http\Controllers\transactController::class, 'xmas'])->name('mas');
+    Route::post('account/xmas', [App\Http\Controllers\transactController::class, 'xmas'])
+        ->middleware(['admin', 'recent.password', 'throttle:1,1'])
+        ->name('mas');
     Route::get('account/datadial', [App\Http\Controllers\accountController::class, 'accountDatadial'])->name('account.datadial');
     Route::post('account/datadial', [App\Http\Controllers\transactController::class, 'dataDial'])->name('account.datadial.store');
     Route::delete('/account/datadial/{id}', [App\Http\Controllers\transactController::class, 'dataDialDelete'])->whereNumber('id')->name('account.datadial.destroy');
 
     //slider management for admin
     Route::middleware('admin')->group(function () {
+        Route::post('account/telegram/webhook/register', [App\Http\Controllers\telegramController::class, 'setWebhook'])
+            ->middleware(['recent.password', 'throttle:3,1'])
+            ->name('admin.telegram.webhook.register');
         Route::get('account/emails', [App\Http\Controllers\EmailAdminController::class, 'index'])->name('admin.emails');
         Route::post('account/emails/sync', [App\Http\Controllers\EmailAdminController::class, 'syncMailbox'])->name('admin.emails.sync');
         Route::get('account/emails/{id}', [App\Http\Controllers\EmailAdminController::class, 'show'])->whereNumber('id')->name('admin.emails.show');

@@ -178,7 +178,10 @@
                                         </td>
                                         <td class="reminder-actions">
                                             <div class="d-flex flex-wrap gap-1">
-                                                <a class="btn btn-sm btn-primary" href="{{ route('account.reminders.purchase', $reminder->id) }}"><i class="fas fa-cart-shopping me-1" aria-hidden="true"></i>Buy now</a>
+                                                <form method="POST" action="{{ route('account.reminders.purchase', $reminder->id) }}">
+                                                    @csrf
+                                                    <button class="btn btn-sm btn-primary" type="submit"><i class="fas fa-cart-shopping me-1" aria-hidden="true"></i>Buy now</button>
+                                                </form>
                                             {{-- Pause / Resume --}}
                                             @unless ($finishedOnce)
                                                 <form method="POST" action="{{ route('account.reminders.toggle', $reminder->id) }}">

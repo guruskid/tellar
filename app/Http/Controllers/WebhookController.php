@@ -6,6 +6,7 @@ use App\Models\Webhook;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 class WebhookController extends Controller
 {
@@ -21,6 +22,12 @@ class WebhookController extends Controller
             'events' => ['nullable', 'array'],
             'events.*' => ['string', 'max:80'],
         ]);
+
+        try {
+            app(\App\Services\WebhookUrlGuard::class)->resolvePublicDestination($data['url']);
+        } catch (InvalidArgumentException $exception) {
+            return back()->withErrors(['url' => $exception->getMessage()])->withInput();
+        }
 
         Webhook::create([
             'user_id' => Auth::id(),

@@ -169,18 +169,19 @@
 
                             <div class="row">
                                 <!-- Account Balance Column -->
-                                @if (!Auth::user()->account == Auth::user()->email)
+                                @unless (Auth::user()->account)
                                 <div class="row justify-content-center">
                                     <div class="col-lg-8 text-center">
                                         <h2 class="text-6 mb-4">Unique Account Number</h2>
                                         <p>Deposit or transfer funds into your unique Tellar account number for instant
                                             wallet top up. </p>
-                                        <a href="{{ route('unique') }}" class="btn btn-primary mt-3 mb-3">Generate
-                                            Unique
-                                            Account</a>
+                                        <form method="POST" action="{{ route('unique') }}">
+                                            @csrf
+                                            <button type="submit" class="btn btn-primary mt-3 mb-3">Generate Unique Account</button>
+                                        </form>
                                     </div>
                                 </div>
-                                @endif
+                                @endunless
 
                                 <div class="col-md-12 col-sm-12 p-3">
                                     <div class="row">

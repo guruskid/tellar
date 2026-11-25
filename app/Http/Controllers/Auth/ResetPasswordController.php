@@ -8,6 +8,9 @@ use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Session;
+use Carbon\Carbon;
 // use App\Providers\RouteServiceProvider;
 // use Illuminate\Foundation\Auth\ResetsPasswords;
 
@@ -35,6 +38,18 @@ class ResetPasswordController extends Controller
 
     public function showResetForm($id)
     {
+        try {
+            $userId = (int) Crypt::decryptString($id);
+        } catch (\Throwable) {
+            return redirect()->route('forget')->with('error', 'This reset request is invalid. Please request a new code.');
+        }
+
+        if ($userId !== (int) Session::get('password_reset_user_id')
+            || ! Session::get('password_reset_expires_at')
+            || now()->greaterThan(Session::get('password_reset_expires_at'))) {
+            return redirect()->route('forget')->with('error', 'Your password reset verification has expired. Please request a new code.');
+        }
+
         return view('auth.reset')->with('id', $id);
     }
 
@@ -54,13 +69,35 @@ class ResetPasswordController extends Controller
             'passwordConfirm.same' => 'Confirm Password does not match',
         ]);
 
-        $user = User::find(Crypt::decryptString($request->id));
+        try {
+            $userId = (int) Crypt::decryptString((string) $request->input('id'));
+        } catch (\Throwable) {
+            return redirect()->route('forget')->with('error', 'This reset request is invalid. Please request a new code.');
+        }
 
-        if ($user && Hash::check($request->input('password'), $user->password)) {
+        if ($userId !== (int) Session::get('password_reset_user_id')
+            || ! Session::get('password_reset_expires_at')
+            || now()->greaterThan(Session::get('password_reset_expires_at'))) {
+            return redirect()->route('forget')->with('error', 'Your password reset verification has expired. Please request a new code.');
+        }
+
+        $user = User::find($userId);
+
+        if (! $user) {
+            Session::forget(['password_reset_user_id', 'password_reset_expires_at']);
+
+            return redirect()->route('forget')->with('error', 'This account is no longer available.');
+        }
+
+        if (Hash::check($request->input('password'), $user->password)) {
             return redirect()->back()->with('error', 'New password cannot be the same as old password');
         } else {
             $user->password = Hash::make($request->input('password'));
             $user->save();
+
+            $user->tokens()->delete();
+            Session::forget(['password_reset_user_id', 'password_reset_expires_at']);
+
             return redirect()->route('signin')->with('success', 'Password reset successfully');
         }
     }
@@ -83,15 +120,18 @@ class ResetPasswordController extends Controller
         ]);
 
         try {
-            // Decrypt the token to get user id
-            $userId = Crypt::decryptString($request->reset_token);
-            $payload = json_decode($userId, true);
+            $payload = json_decode(Crypt::decryptString($request->reset_token), true);
 
-            if (!$payload || !isset($payload['id'])) {
+            if (! is_array($payload)
+                || ($payload['purpose'] ?? null) !== 'reset_password'
+                || empty($payload['id'])
+                || empty($payload['completion_id'])
+                || empty($payload['expires_at'])
+                || Carbon::parse($payload['expires_at'])->isPast()) {
                 throw new \Exception('Invalid payload format');
             }
 
-            $Id = Crypt::decryptString($payload['id']);
+            $userId = Crypt::decryptString($payload['id']);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -99,7 +139,7 @@ class ResetPasswordController extends Controller
             ], 400);
         }
 
-        $user = User::find($Id);
+        $user = User::find($userId);
 
 
         if (!$user) {
@@ -107,6 +147,16 @@ class ResetPasswordController extends Controller
                 'success' => false,
                 'message' => 'User not found',
             ], 404);
+        }
+
+        $completion = Cache::get('otp_completion:'.$payload['completion_id']);
+        if (! is_array($completion)
+            || (int) ($completion['user_id'] ?? 0) !== (int) $user->id
+            || ($completion['purpose'] ?? null) !== 'reset_password') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid or expired reset token',
+            ], 400);
         }
 
         // Check if new password is same as old password
@@ -117,7 +167,19 @@ class ResetPasswordController extends Controller
             ], 422);
         }
 
+        if (! Cache::add(
+            'otp_completion_used:'.$payload['completion_id'],
+            true,
+            Carbon::parse($payload['expires_at'])
+        )) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid or expired reset token',
+            ], 400);
+        }
+
         $user->update(['password' => Hash::make($request->password)], ['updated_at' => now()]);
+        $user->tokens()->delete();
 
         return response()->json([
             'success' => true,

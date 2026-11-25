@@ -14,6 +14,7 @@ use GuzzleHttp\Exception\RequestException;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
@@ -72,6 +73,16 @@ class RegisterController extends Controller
 
         // If the referral code is not valid, proceed with normal registration
         return view('auth.signup');
+    }
+
+    protected function registered(Request $request, $user)
+    {
+        Auth::logout();
+
+        return redirect()->route('viewing')->with(
+            'success',
+            'A verification code has been sent to your email. Enter it to activate your account.'
+        );
     }
 
     public function campus()
@@ -155,10 +166,20 @@ class RegisterController extends Controller
      */
     protected function validator(array $mailData)
     {
+        $mailData['email'] = isset($mailData['email']) && is_string($mailData['email'])
+            ? strtolower(trim($mailData['email']))
+            : ($mailData['email'] ?? null);
+        $mailData['number'] = isset($mailData['number']) && is_string($mailData['number'])
+            ? trim($mailData['number'])
+            : ($mailData['number'] ?? null);
+        $mailData['referral_code'] = isset($mailData['referral_code']) && is_string($mailData['referral_code'])
+            ? strtoupper(trim($mailData['referral_code']))
+            : ($mailData['referral_code'] ?? null);
+
         return Validator::make($mailData, [
             'fName' => ['required', 'string', 'max:15', 'regex:/^[a-zA-Z]+$/u'],
             'lName' => ['required', 'string', 'max:15', 'regex:/^[a-zA-Z]+$/u'],
-            'email' => ['required', 'email', 'max:30', 'unique:users'],
+            'email' => ['required', 'email', 'max:191', 'unique:users,email'],
             'number' => ['required', 'digits:11', 'unique:users'],
             'password' => ['required', 'min:8', 'same:confirmPassword'],
             'confirmPassword' => ['required', 'min:8', 'same:password'],
@@ -235,8 +256,12 @@ class RegisterController extends Controller
     // }
     protected function create(array $mailData)
     {
+        $mailData['email'] = strtolower(trim($mailData['email']));
+        $mailData['number'] = trim($mailData['number']);
         // $referralCode = isset($mailData['referral_code']) ? $mailData['referral_code'] : null;
-        $referralCode = $mailData['referral_code'] ?? null;
+        $referralCode = isset($mailData['referral_code'])
+            ? strtoupper(trim($mailData['referral_code']))
+            : null;
 
         // Create the user
         $user = User::create([
@@ -295,6 +320,8 @@ class RegisterController extends Controller
         Session::put('otp', $otp);
         Session::put('otp_time', $otpTime);
         Session::put('email', $mailData['email']);
+        Session::put('otp_user_id', $user->id);
+        Session::put('otp_purpose', 'email_verification');
 
         $Data = [
             'OTP' => $otp,
@@ -340,6 +367,7 @@ class RegisterController extends Controller
             'id' => Crypt::encryptString((string) $user->id),
             'otp' => $otp,
             'otp_time' => $otp_time,
+            'purpose' => 'registration',
         ]));
 
         return response()->json([
@@ -384,6 +412,7 @@ class RegisterController extends Controller
             'id' => Crypt::encryptString((string) $user->id),
             'otp' => $otp,
             'otp_time' => $otp_time,
+            'purpose' => 'registration',
         ]));
 
         return response()->json([

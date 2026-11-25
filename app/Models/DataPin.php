@@ -47,7 +47,7 @@ class DataPin extends Model
 
     public function isRedeemable(): bool
     {
-        return in_array($this->status, ['unused', 'processing'], true)
+        return $this->status === 'unused'
             && (! $this->expires_at || $this->expires_at->isFuture());
     }
 }

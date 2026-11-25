@@ -86,6 +86,7 @@ return [
 
     'whatsapp' => [
         'verify_token' => env('WHATSAPP_VERIFY_TOKEN'),
+        'app_secret' => env('WHATSAPP_APP_SECRET'),
         'api_key' => env('WHATSAPP_API_KEY'),
         'api_url' => env('WHATSAPP_API_URL'),
         'sender' => env('WHATSAPP_API_SENDER'),
@@ -99,6 +100,7 @@ return [
         'bots' => [
             'Tellarngbot' => [
                 'token' => env('TELEGRAM_BOT_TOKEN'),
+                'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
             ],
         ],
 

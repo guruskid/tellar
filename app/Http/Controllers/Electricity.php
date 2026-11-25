@@ -42,7 +42,7 @@ class Electricity extends Controller
         ]);
     }
 
-    public function processElectricity($electricselect, $meternumber, $electricamount, $meterMobileNumber, $electricemail, $meterid)
+    public function processElectricity(Request $request, $electricselect, $meternumber, $electricamount, $meterMobileNumber, $electricemail, $meterid)
     {
         if (Auth::check() && Auth::user()->requiresKyc()) {
             return redirect()->to(route('account.profile').'#kyc')->with('error', 'Complete your KYC before transacting.');
@@ -80,13 +80,13 @@ class Electricity extends Controller
             }
 
             $user = Auth::user();
-            $promo = app(CheckoutPromoService::class)->quote(request()->query('promo'), $user, $service, $gross);
-            if (request()->filled('promo') && ! $promo['valid']) {
+            $promo = app(CheckoutPromoService::class)->quote($request->input('promo'), $user, $service, $gross);
+            if ($request->filled('promo') && ! $promo['valid']) {
                 return redirect()->back()->withErrors(['promo' => $promo['message']]);
             }
 
             $payable = $promo['valid'] ? (float) $promo['payable'] : $gross;
-            $payFromTeam = request()->query('pay_from') === 'team';
+            $payFromTeam = $request->input('pay_from') === 'team';
             $teamContext = $payFromTeam
                 ? app(TeamWalletService::class)->evaluate($user, $payable, $service)
                 : null;
@@ -108,7 +108,7 @@ class Electricity extends Controller
                             'Request' => '#'.$walletRequest->id,
                             'Amount' => 'NGN '.number_format($payable, 2),
                         ],
-                        'backUrl' => url('/electricity?'.http_build_query(request()->except(['pay_from', 'promo']))),
+                        'backUrl' => url('/electricity?'.http_build_query($request->except(['pay_from', 'promo']))),
                         'backLabel' => 'Back to order',
                     ]);
                 }
@@ -118,7 +118,7 @@ class Electricity extends Controller
                         'noticeTitle' => 'Team wallet unavailable',
                         'noticeMessage' => $teamContext['message'],
                         'noticeDetails' => [],
-                        'backUrl' => url('/electricity?'.http_build_query(request()->except(['pay_from', 'promo']))),
+                        'backUrl' => url('/electricity?'.http_build_query($request->except(['pay_from', 'promo']))),
                         'backLabel' => 'Back to order',
                     ]);
                 }

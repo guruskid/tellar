@@ -7,6 +7,7 @@ use App\Mail\Mailer;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
@@ -47,10 +48,29 @@ class OtpController extends Controller
 
         $otp = Session::get('otp');
         $otp_time = Session::get('otp_time');
+        $purpose = Session::get('otp_purpose');
 
         if ($otp == $request->otp) {
             if ($otp_time > now()) {
-                return redirect('auth/reset/'.$request->id)->with('success', 'OTP verified successfully');
+                if ($purpose === 'reset_password') {
+                    try {
+                        $requestedUserId = Crypt::decryptString((string) $request->input('id'));
+                    } catch (\Throwable) {
+                        return redirect()->back()->with('error', 'This reset request is invalid. Please request a new code.');
+                    }
+
+                    if ((int) $requestedUserId !== (int) Session::get('otp_user_id')) {
+                        return redirect()->back()->with('error', 'This code does not match the account. Please request a new code.');
+                    }
+
+                    Session::put('password_reset_user_id', (int) $requestedUserId);
+                    Session::put('password_reset_expires_at', now()->addMinutes(5));
+                    Session::forget(['otp', 'otp_time', 'otp_user_id', 'otp_purpose']);
+
+                    return redirect('auth/reset/'.$request->id)->with('success', 'OTP verified successfully');
+                }
+
+                return redirect()->back()->with('error', 'This code cannot be used for password reset.');
             } else {
                 return redirect('forget')->with('error', 'OTP has expired, please try again');
             }
@@ -75,7 +95,7 @@ class OtpController extends Controller
 
             $id = $this->userIdFromPayload($payload);
 
-            if (! $id) {
+            if ($id === null) {
                 throw new \RuntimeException('Invalid user id');
             }
         } catch (\Exception $e) {
@@ -85,24 +105,52 @@ class OtpController extends Controller
             ], 400);
         }
 
-        // ✅ Check if user exists
-        $user = User::find($id);
-        if (! $user) {
-            return response()->json([
-                'success' => false,
-                'message' => 'User not found',
-            ], 404);
-        }
-
         // Validate OTP
-        if ((string) $payload['otp'] === (string) $request->otp) {
-            if (Carbon::parse($payload['otp_time'])->isFuture()) {
+        if ((string) ($payload['otp'] ?? '') === (string) $request->otp) {
+            $otpExpiresAt = ! empty($payload['otp_time'])
+                ? Carbon::parse($payload['otp_time'])
+                : null;
+
+            if ($otpExpiresAt && $otpExpiresAt->isFuture()) {
+                // Avoid revealing whether a user exists until the code matches.
+                $user = User::find($id);
+                if (! $user) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'User not found',
+                    ], 404);
+                }
+
+                $otpKey = 'verified_otp_payload:'.hash('sha256', $request->payload);
+                if (! Cache::add($otpKey, true, $otpExpiresAt)) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'This code has already been used. Request a new code.',
+                    ], 422);
+                }
+
+                $requestedPurpose = $payload['purpose']
+                    ?? (($user->email_verified_at !== null && $user->status === 'active') ? 'reset_password' : 'registration');
+                $purpose = $requestedPurpose === 'reset_password'
+                    ? 'reset_password'
+                    : 'complete_registration';
+                $completionId = Str::random(48);
+                $expiresAt = now()->addMinutes(5);
+                Cache::put('otp_completion:'.$completionId, [
+                    'user_id' => $id,
+                    'purpose' => $purpose,
+                ], $expiresAt);
+                $completionToken = Crypt::encryptString(json_encode([
+                    'id' => Crypt::encryptString((string) $id),
+                    'purpose' => $purpose,
+                    'completion_id' => $completionId,
+                    'expires_at' => $expiresAt->toIso8601String(),
+                ]));
+
                 return response()->json([
                     'success' => true,
                     'message' => 'OTP verified successfully',
-                    // Pass the original signed payload so the client can
-                    // complete signup without re-building the token.
-                    'reset_token' => $request->payload,
+                    'reset_token' => $completionToken,
                 ], 200);
             }
 
@@ -134,7 +182,7 @@ class OtpController extends Controller
 
             $id = $this->userIdFromPayload($payload);
 
-            if (! $id) {
+            if ($id === null) {
                 throw new \RuntimeException('Invalid user id');
             }
         } catch (\Exception $e) {
@@ -144,13 +192,10 @@ class OtpController extends Controller
             ], 400);
         }
 
-        // ✅ Find the user
+        $purpose = ($payload['purpose'] ?? null) === 'reset_password' ? 'reset_password' : 'registration';
         $user = User::find($id);
         if (! $user) {
-            return response()->json([
-                'success' => false,
-                'message' => 'User not found',
-            ], 404);
+            return $this->fakeResendOtpResponse($purpose);
         }
 
         // 🔢 Generate new OTP
@@ -158,11 +203,12 @@ class OtpController extends Controller
         $otpExpiry = Carbon::now()->addMinutes(10);
 
         // 🔐 Create new payload
-        $newPayload = Crypt::encryptString(json_encode([
-            'id' => Crypt::encryptString((string) $user->id),
+        $newPayload = $this->encryptOpaqueOtpPayload([
+            'id' => Crypt::encryptString(str_pad((string) $user->id, 20, '0', STR_PAD_LEFT)),
             'otp' => $otp,
-            'otp_time' => $otpExpiry,
-        ]));
+            'otp_time' => $otpExpiry->toIso8601String(),
+            'purpose' => $purpose,
+        ]);
 
         // 📧 Send OTP to user’s email
         try {
@@ -174,16 +220,18 @@ class OtpController extends Controller
             ];
 
             Mail::to($user->email)->send(new Mailer($mailData, 'template.otp', 'OTP (One Time Password)'));
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to send OTP email',
-            ], 500);
+        } catch (\Throwable $exception) {
+            Log::error('API OTP resend failed', [
+                'user_id' => $user->id,
+                'exception' => $exception::class,
+            ]);
+
+            return $this->fakeResendOtpResponse($purpose);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'A new OTP has been sent to your email.',
+            'message' => 'A new verification code has been sent if the account is eligible.',
             'payload' => $newPayload,
         ], 200);
     }
@@ -199,13 +247,15 @@ class OtpController extends Controller
             $decrypted = Crypt::decryptString($request->reset_token);
             $payload = json_decode($decrypted, true);
 
-            if (is_array($payload)) {
-                $userId = $this->userIdFromPayload($payload);
-            } else {
-                // Older clients sent an encrypted id instead of the payload.
-                $userId = is_numeric($decrypted) ? (int) $decrypted : null;
+            if (! is_array($payload)
+                || ($payload['purpose'] ?? null) !== 'complete_registration'
+                || empty($payload['completion_id'])
+                || empty($payload['expires_at'])
+                || Carbon::parse($payload['expires_at'])->isPast()) {
+                throw new \RuntimeException('Invalid user id');
             }
 
+            $userId = $this->userIdFromPayload($payload);
             if (! $userId) {
                 throw new \RuntimeException('Invalid user id');
             }
@@ -224,6 +274,37 @@ class OtpController extends Controller
                 'message' => 'User not found',
             ], 404);
         }
+
+        // Consume the proof before activating so it cannot be replayed.
+        $completionId = $payload['completion_id'];
+        if (! Cache::add(
+            'otp_completion_used:'.$completionId,
+            true,
+            Carbon::parse($payload['expires_at'])
+        )) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid or expired token',
+            ], 400);
+        }
+
+        $completion = Cache::get('otp_completion:'.$completionId);
+        if (! is_array($completion)
+            || (int) ($completion['user_id'] ?? 0) !== (int) $user->id
+            || ($completion['purpose'] ?? null) !== 'complete_registration') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid or expired token',
+            ], 400);
+        }
+
+        if ($user->email_verified_at !== null && $user->status === 'active') {
+            return response()->json([
+                'success' => false,
+                'message' => 'This account is already active',
+            ], 409);
+        }
+
         do {
             $referralCode = strtoupper(Str::random(6));
         } while (User::where('referral', $referralCode)->exists());
@@ -261,5 +342,30 @@ class OtpController extends Controller
         } catch (\Throwable $exception) {
             return is_numeric($raw) ? (int) $raw : null;
         }
+    }
+
+    private function fakeResendOtpResponse(string $purpose)
+    {
+        $payload = $this->encryptOpaqueOtpPayload([
+            'id' => Crypt::encryptString(str_pad('0', 20, '0', STR_PAD_LEFT)),
+            'otp' => (string) random_int(1000000, 9999999),
+            'otp_time' => now()->addMinutes(10)->toIso8601String(),
+            'purpose' => $purpose,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'A new verification code has been sent if the account is eligible.',
+            'payload' => $payload,
+        ]);
+    }
+
+    private function encryptOpaqueOtpPayload(array $payload): string
+    {
+        $payload['padding'] = '';
+        $baseLength = strlen(json_encode($payload));
+        $payload['padding'] = str_repeat('x', max(0, 512 - $baseLength));
+
+        return Crypt::encryptString(json_encode($payload));
     }
 }

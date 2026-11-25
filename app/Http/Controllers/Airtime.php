@@ -21,7 +21,7 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 class Airtime extends Controller
 {
-    public function processAirtime($number, $network, $amount, $email)
+    public function processAirtime(Request $request, $number, $network, $amount, $email)
     {
         if (Auth::check() && Auth::user()->requiresKyc()) {
             return redirect()->to(route('account.profile') . '#kyc')->with('error', 'Complete your KYC before transacting.');
@@ -57,13 +57,13 @@ class Airtime extends Controller
             }
 
             $user = Auth::user();
-            $promo = app(CheckoutPromoService::class)->quote(request()->query('promo'), $user, $service, $gross);
-            if (request()->filled('promo') && ! $promo['valid']) {
+            $promo = app(CheckoutPromoService::class)->quote($request->input('promo'), $user, $service, $gross);
+            if ($request->filled('promo') && ! $promo['valid']) {
                 return redirect()->back()->withErrors(['promo' => $promo['message']]);
             }
 
             $payable = $promo['valid'] ? (float) $promo['payable'] : $gross;
-            $payFromTeam = request()->query('pay_from') === 'team';
+            $payFromTeam = $request->input('pay_from') === 'team';
             $teamContext = $payFromTeam
                 ? app(TeamWalletService::class)->evaluate($user, $payable, $service)
                 : null;
@@ -85,7 +85,7 @@ class Airtime extends Controller
                             'Request' => '#' . $walletRequest->id,
                             'Amount' => 'NGN ' . number_format($payable, 2),
                         ],
-                        'backUrl' => url('/airtime?' . http_build_query(request()->except(['pay_from', 'promo']))),
+                        'backUrl' => url('/airtime?' . http_build_query($request->except(['pay_from', 'promo']))),
                         'backLabel' => 'Back to order',
                     ]);
                 }
@@ -95,7 +95,7 @@ class Airtime extends Controller
                         'noticeTitle' => 'Team wallet unavailable',
                         'noticeMessage' => $teamContext['message'],
                         'noticeDetails' => [],
-                        'backUrl' => url('/airtime?' . http_build_query(request()->except(['pay_from', 'promo']))),
+                        'backUrl' => url('/airtime?' . http_build_query($request->except(['pay_from', 'promo']))),
                         'backLabel' => 'Back to order',
                     ]);
                 }
@@ -124,7 +124,7 @@ class Airtime extends Controller
                 fn () => vtpassAirtime($provider, $number, $gross)
             );
 
-            Log::info('Airtime API response: ' . json_encode($airtimedata));
+            Log::info('Airtime provider response received', ['status' => $airtimedata['details']['status'] ?? null]);
 
             if (! isset($airtimedata['details']['status'])) {
                 $health->recordFailure($primaryProvider, $service, 'Invalid airtime response');
@@ -376,7 +376,7 @@ class Airtime extends Controller
                 }
 
                 $airtimedata = dataArtime('phoneNumber', $number, $gross, $service_id, $service_type);
-                Log::info('Airtime API response: ' . json_encode($airtimedata));
+                Log::info('Airtime provider response received', ['status' => $airtimedata['details']['status'] ?? null]);
 
                 if (! isset($airtimedata['message']) || ! isset($airtimedata['details']['status'])) {
                     return response()->json([

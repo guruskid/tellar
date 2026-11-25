@@ -128,7 +128,7 @@
               <form action="{{ Route('reset') }}" class="form-border" method="post">
                 @csrf
                 <div class="mb-3">
-                  <input type="hidden" name="id" value="{{$id}}}">
+                  <input type="hidden" name="id" value="{{ $id }}">
                   <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" id="password"
                     placeholder="Password">
                     <span class="text-danger">{{$errors->first('password')}}</span>

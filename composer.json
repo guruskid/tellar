@@ -5,7 +5,7 @@
     "keywords": ["framework", "laravel"],
     "license": "MIT",
     "require": {
-        "php": "^8.1.10",
+        "php": "^8.3",
         "africastalking/africastalking": "^3.0",
         "anhskohbo/no-captcha": "^3.7",
         "guzzlehttp/guzzle": "^7.2",
@@ -34,6 +34,10 @@
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
         },
+        "exclude-from-classmap": [
+            "app/Http/Controllers/telegramController copy.php",
+            "app/Http/Controllers/whatsappController copy.php"
+        ],
         "files": [
             "app/Helpers/CustomHelpers.php"
         ]

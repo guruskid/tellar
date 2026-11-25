@@ -130,129 +130,119 @@ class Index extends Controller
     public function otpReg(Request $request)
     {
         $request->validate([
-            'otp' => 'required|numeric',
+            'otp' => 'required|digits:6',
         ], [
             'otp.required' => 'OTP is required',
-            'otp.numeric' => 'OTP must be a number',
+            'otp.digits' => 'OTP must be 6 digits',
         ]);
 
-        $enteredOTP = $request->input('otp');
-        $storedOTP = Session::get('otp');
-        $storeTime = Session::get('otp_time');
+        if (Session::get('otp_purpose') !== 'email_verification'
+            || ! Session::get('otp_user_id')
+            || ! Session::get('email')) {
+            return redirect()->route('signup')->with('error', 'Request a new verification code to continue.');
+        }
 
-        // Check if OTP is correct
-        if ($enteredOTP == $storedOTP) {
-            if ($storeTime > now()) {
-                $userEmail = Session::get('email');
-                // Update user's status and set email_verified_at
-                User::where('email', $userEmail)->update([
-                    'status' => 'active',
-                    'email_verified_at' => now(),
-                    'referral' => Str::random(6),
-                ]);
+        $user = User::whereKey(Session::get('otp_user_id'))
+            ->where('email', Session::get('email'))
+            ->first();
+        if (! $user) {
+            Session::forget(['otp', 'otp_time', 'email', 'otp_user_id', 'otp_purpose']);
 
-                // $cryptoVA = CryptoVa::where('user_id', Auth::user()->id)->first();
+            return redirect()->route('signup')->with('error', 'This account is no longer available.');
+        }
 
-                // $BTC = $this->generateDepositAddress($cryptoVA->BTC_identityId);
-                // $ETH = $this->generateDepositAddress($cryptoVA->ETH_identityId);
-                // $USDT = $this->generateDepositAddress($cryptoVA->USDT_identityId);
-                // $BNB = $this->generateDepositAddress($cryptoVA->BNB_identityId);
-
-                // Cryptowallet::create([
-                //     'user_id' => Auth::user()->id,
-                //     'BTC' => $BTC['address'],
-                //     'BTC_derivationKey' => $BTC['derivationKey'],
-                //     'ETH' => $ETH['address'],
-                //     'ETH_derivationKey' => $ETH['derivationKey'],
-                //     'USDT' => $USDT['address'],
-                //     'USDT_derivationKey' => $USDT['derivationKey'],
-                //     'BNB' => $BNB['address'],
-                //     'BNB_derivationKey' => $BNB['derivationKey'],
-                // ]);
-
-                // $BTCNotification = $this->createWebhook('BTC', $cryptoVA->BTC_identityId);
-                // $ETHNotification = $this->createWebhook('ETH', $cryptoVA->ETH_identityId);
-                // $USDTNotification = $this->createWebhook('USDT', $cryptoVA->USDT_identityId);
-                // $BNBNotification = $this->createWebhook('BNB', $cryptoVA->BNB_identityId);
-
-                // TatumCryptoAlert::create([
-                //     'user_id' => Auth::user()->id,
-                //     'BTC_notification_id' => $BTCNotification['id'],
-                //     'ETH_notification_id' => $ETHNotification['id'],
-                //     'USDT_notification_id' => $USDTNotification['id'],
-                //     'BNB_notification_id' => $BNBNotification['id'],
-                // ]);
-
-
-                // Check if the user already has a wallet
-                $user = User::where('email', $userEmail)->first();
-                $wallet = $user->wallet;
-
-                // If the user doesn't have a wallet, create a new one
-                if (!$wallet) {
-                    $wallet = new Wallet();
-                    $wallet->user_id = $user->id;
-                    $wallet->current_balance = 0;
-                    $wallet->previous_balance = 0;
-                    $wallet->first_deposit = 0;
-                    $wallet->last_deposit = 0;
-                    $wallet->last_withdrawal = 0;
-                    $wallet->total_deposits = 0;
-                    $wallet->total_withdrawals = 0;
-                    $wallet->total_earnings = 0;
-                    $wallet->total_balance = 0;
-                    $wallet->save();
-                }
-
-                // Clear OTP session
-                $request->session()->forget('otp');
-                $request->session()->forget('otp_time');
-
-                // Redirect to dashboard or wherever you want
-                return redirect()->route('home');
-            } else {
-                // Regenerate OTP and send it to the user's email
-                $otp = rand(123456, 999999);
-                Session::put('otp', $otp);
-                Session::put('otp_time', now()->addMinutes(15));
-
-                $userEmail = Session::get('email');
-                Session::put('email', $userEmail);
-
-                // $mailData['OTP'] = $otp;
-
-                $mailData = [
-                    'OTP' => $otp,
-                ];
-
-                Mail::to($userEmail)->send(new Mailer($mailData, 'template.otp', 'OTP (One Time Password)'));
-
-                return redirect()->back()->with('error', 'OTP has expired. A new one has been sent to your email.');
-            }
-        } else {
-            // Redirect back with error message
+        if ((string) Session::get('otp') !== (string) $request->input('otp')) {
             return redirect()->back()->with('error', 'Invalid OTP. Please try again.');
         }
+
+        if (! Session::get('otp_time') || now()->greaterThan(Session::get('otp_time'))) {
+            try {
+                $this->sendEmailVerificationCode($user);
+            } catch (\Throwable $exception) {
+                Log::error('Expired web verification code could not be resent', [
+                    'user_id' => $user->id,
+                    'exception' => $exception::class,
+                ]);
+
+                return redirect()->back()->with('error', 'Your code expired and we could not send another one. Please try again.');
+            }
+
+            return redirect()->back()->with('error', 'OTP has expired. A new one has been sent to your email.');
+        }
+
+        if ($user->email_verified_at === null || $user->status !== 'active') {
+            do {
+                $referral = strtoupper(Str::random(6));
+            } while (User::where('referral', $referral)->exists());
+
+            $user->forceFill([
+                'status' => 'active',
+                'email_verified_at' => now(),
+                'referral' => $user->referral ?: $referral,
+            ])->save();
+        }
+
+        Wallet::firstOrCreate(['user_id' => $user->id], [
+            'current_balance' => 0,
+            'previous_balance' => 0,
+            'first_deposit' => 0,
+            'last_deposit' => 0,
+            'last_withdrawal' => 0,
+            'total_deposits' => 0,
+            'total_withdrawals' => 0,
+            'total_earnings' => 0,
+            'total_balance' => 0,
+        ]);
+
+        Session::forget(['otp', 'otp_time', 'email', 'otp_user_id', 'otp_purpose']);
+
+        return redirect()->route('signin')->with('success', 'Account activated. Sign in to continue.');
     }
 
     public function resendOTP(Request $request)
     {
-        // Regenerate OTP and send it to the user's email
-        $otp = rand(123456, 999999);
-        Session::put('otp', $otp);
-        Session::put('otp_time', now()->addMinutes(15));
+        if (Session::get('otp_purpose') !== 'email_verification') {
+            return redirect()->route('signup')->with('error', 'Start verification before requesting a new code.');
+        }
 
-        $userEmail = Auth::user()->email;
-        Session::put('email', $userEmail);
+        $user = User::whereKey(Session::get('otp_user_id'))
+            ->where('email', Session::get('email'))
+            ->first();
+        if (! $user || ($user->status === 'active' && $user->email_verified_at !== null)) {
+            return redirect()->route('signin')->with('info', 'This account is already active. Sign in to continue.');
+        }
 
-        // $mailData['OTP'] = $otp;
-        $mailData = [
+        try {
+            $this->sendEmailVerificationCode($user);
+        } catch (\Throwable $exception) {
+            Log::error('Web email verification resend failed', [
+                'user_id' => $user->id,
+                'exception' => $exception::class,
+            ]);
+
+            return redirect()->back()->with('error', 'We could not send your verification code. Please try again.');
+        }
+
+        return redirect()->back()->with('success', 'A new verification code has been sent to your email.');
+    }
+
+    private function sendEmailVerificationCode(User $user): void
+    {
+        $otp = (string) random_int(100000, 999999);
+        $expiresAt = now()->addMinutes(15);
+
+        Session::put([
+            'otp' => $otp,
+            'otp_time' => $expiresAt,
+            'email' => $user->email,
+            'otp_user_id' => $user->id,
+            'otp_purpose' => 'email_verification',
+        ]);
+
+        Mail::to($user->email)->send(new Mailer([
             'OTP' => $otp,
-            'fName' => Auth::user()->fName,
-            'lName' => Auth::user()->lName,
-        ];
-        Mail::to($userEmail)->send(new Mailer($mailData, 'template.otp', 'OTP (One Time Password)'));
-
-        return redirect()->back()->with('success', 'OTP requested. A new one has been sent to your email.');
+            'fName' => $user->fName,
+            'lName' => $user->lName,
+        ], 'template.otp', 'Your Tellar verification code'));
     }
 }

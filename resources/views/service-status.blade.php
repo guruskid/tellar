@@ -16,7 +16,7 @@
     <p class="text-muted">Live provider health for Tellar services.</p>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
-            <thead><tr><th>Provider</th><th>Service</th><th>Status</th><th>Last success</th><th>Last error</th></tr></thead>
+            <thead><tr><th>Provider</th><th>Service</th><th>Status</th><th>Last success</th><th>Details</th></tr></thead>
             <tbody>
             @forelse ($statuses as $status)
                 @php
@@ -32,7 +32,9 @@
                     <td>{{ $status->service }}</td>
                     <td><span class="badge bg-{{ $badge }}">{{ ucfirst($status->status) }}</span></td>
                     <td>{{ $status->last_success_at?->format('M d, Y H:i') ?: '—' }}</td>
-                    <td class="small text-muted">{{ $status->last_error ?: '—' }}</td>
+                    <td class="small text-muted">
+                        {{ $status->status === 'healthy' ? 'Operating normally' : 'The provider reported a service issue.' }}
+                    </td>
                 </tr>
             @empty
                 <tr><td colspan="5" class="text-center text-muted py-4">No provider health records yet.</td></tr>

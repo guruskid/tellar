@@ -42,6 +42,20 @@ class whatsappController extends Controller
 
     public function whatsAppHandle(Request $request)
     {
+        $appSecret = (string) config('services.whatsapp.app_secret', '');
+        $signature = (string) $request->header('X-Hub-Signature-256', '');
+
+        if ($appSecret === '') {
+            Log::critical('WhatsApp webhook app secret is not configured');
+
+            return response()->json(['status' => 'webhook_not_configured'], 503);
+        }
+
+        $expectedSignature = 'sha256='.hash_hmac('sha256', $request->getContent(), $appSecret);
+        if (! hash_equals($expectedSignature, $signature)) {
+            return response()->json(['status' => 'invalid_signature'], 403);
+        }
+
         $value = $request->input('entry.0.changes.0.value');
 
         if (!$value || !isset($value['messages'][0])) {

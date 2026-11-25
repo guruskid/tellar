@@ -51,23 +51,23 @@ use Illuminate\Support\Facades\Route;
 // Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 //     return $request->user();
 // });
-Route::post('auth/signup', [RegisterController::class, 'apiRegister']);
-Route::post('auth/signup/{referral}', [RegisterController::class, 'registerWithReferral']);
-Route::post('auth/signin', [LoginController::class, 'apiLogin']);
-Route::post('auth/forget', [ForgotPasswordController::class, 'apiSendResetLinkEmail']);
-Route::post('auth/otp/verify', [OtpController::class, 'apiVerifyOtp']);
-Route::post('auth/reset', [ResetPasswordController::class, 'apiReset']);
-Route::post('auth/otp/resend', [OtpController::class, 'apiResendOtp']);
-Route::post('auth/otp/complete', [OtpController::class, 'completeRegistration']);
+Route::post('auth/signup', [RegisterController::class, 'apiRegister'])->middleware('throttle:6,1');
+Route::post('auth/signup/{referral}', [RegisterController::class, 'registerWithReferral'])->middleware('throttle:6,1');
+Route::post('auth/signin', [LoginController::class, 'apiLogin'])->middleware('throttle:10,1');
+Route::post('auth/forget', [ForgotPasswordController::class, 'apiSendResetLinkEmail'])->middleware('throttle:6,1');
+Route::post('auth/otp/verify', [OtpController::class, 'apiVerifyOtp'])->middleware('throttle:10,1');
+Route::post('auth/reset', [ResetPasswordController::class, 'apiReset'])->middleware('throttle:6,1');
+Route::post('auth/otp/resend', [OtpController::class, 'apiResendOtp'])->middleware('throttle:6,1');
+Route::post('auth/otp/complete', [OtpController::class, 'completeRegistration'])->middleware('throttle:6,1');
 Route::post('auth/two-factor/verify', [LoginController::class, 'apiTwoFactorVerify'])
     ->middleware('throttle:10,1');
 
 // Route::get('airtimenonuser', [App\Http\Controllers\Airtime::class, 'apiAirtime']);
-Route::post('airtime', [Airtime::class, 'apiAirtime'])->middleware('transaction.pin');
-Route::post('data', [Data::class, 'apiData'])->middleware('transaction.pin');
+Route::post('airtime', [Airtime::class, 'apiAirtime'])->middleware(['throttle:20,1', 'transaction.pin']);
+Route::post('data', [Data::class, 'apiData'])->middleware(['throttle:20,1', 'transaction.pin']);
 Route::get('dataplan', [Data::class, 'getDataPlans']);
-Route::post('electric', [Electricity::class, 'apiElectricity'])->middleware('transaction.pin');
-Route::post('electric/validate', [Electricity::class, 'electvent']);
+Route::post('electric', [Electricity::class, 'apiElectricity'])->middleware(['throttle:10,1', 'transaction.pin']);
+Route::post('electric/validate', [Electricity::class, 'electvent'])->middleware('throttle:20,1');
 Route::get('electric/providers', [Electricity::class, 'getElectricityProviders']);
 Route::get('dashboard', [ProfileController::class, 'apiDashboard']);
 Route::get('onboarding', [SliderController::class, 'getOnboardingSliders']);
@@ -239,7 +239,7 @@ Route::middleware('auth:sanctum')->group(function () {
         ->whereNumber('id');
 });
 
-// Public transaction lookup (order ID, reference, email, phone or meter).
+// Public transaction lookup by transaction ID or provider reference only.
 Route::get('transactions/lookup', [transactController::class, 'apiTransactionLookup'])
     ->middleware('throttle:30,1');
 

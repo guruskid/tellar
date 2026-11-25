@@ -268,10 +268,10 @@ if (!function_exists('getelect')) {
 }
 
 if (!function_exists('payelect')) {
-    function payelect($serviceID, $meternumber, $amount, $phone)
+    function payelect($serviceID, $meternumber, $amount, $phone, $requestId = null)
     {
         $url = config('services.vtpass.url') . '/api/pay';
-        $transcriptId = Carbon::now()->timezone('Africa/Lagos')->format('YmdH') . '_tellar_' . Str::random(5);
+        $transcriptId = $requestId ?: Carbon::now()->timezone('Africa/Lagos')->format('YmdH') . '_tellar_' . Str::random(5);
 
         try {
             $requestData = [
@@ -404,8 +404,13 @@ if (!function_exists('getdata')) {
 
 if (!function_exists('getDataStatus')) {
 
-    function getDataStatus()
+    function getDataStatus(string $orderId)
     {
+        $orderId = trim($orderId);
+        if ($orderId === '') {
+            return ['error' => 'Order ID is required'];
+        }
+
         $url = config('services.clubkonnect.url') . '/APIQueryV1.asp';
 
         try {
@@ -415,7 +420,7 @@ if (!function_exists('getDataStatus')) {
                 ->get($url, [
                     'UserID' => config('services.clubkonnect.user_id'),
                     'APIKey' => config('services.clubkonnect.api_key'),
-                    'OrderID' => '6674457003',
+                    'OrderID' => $orderId,
                 ]);
 
             // If response is successful, return JSON

@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no">
     <link href="{{ URL('/images/favicon.png') }}" rel="icon" />
     <title>Transaction Status - Tellar</title>
-    <meta name="description" content="Check the status of a Tellar airtime, data, electricity or wallet transaction using the transaction ID, email, phone or meter number.">
+    <meta name="description" content="Check the status of a Tellar transaction using its transaction ID or reference.">
 
     <!-- Web Fonts
 ============================================= -->
@@ -255,8 +255,8 @@
                                 <span>Transaction lookup</span>
                             </div>
                             <h1 class="status-page-title">Transaction status</h1>
-                            <p class="status-page-copy">Check a Tellar transaction using the transaction ID, email,
-                                phone or meter number. No account is required.</p>
+                            <p class="status-page-copy">Check a Tellar transaction using its transaction ID or reference.
+                                Contact details are kept private.</p>
                         </div>
                         <a class="btn btn-sm btn-outline-primary no-print" href="{{ route('status') }}">
                             <i class="fas fa-wave-square me-1" aria-hidden="true"></i>Service health
@@ -267,17 +267,16 @@
                         <div class="row align-items-center g-4">
                             <div class="col-lg-5">
                                 <h2 id="transaction-lookup-title" class="mb-2">Check a transaction</h2>
-                                <p class="mb-0">Enter the transaction ID, the email used at checkout, or the phone /
-                                    meter number for the purchase.</p>
+                                <p class="mb-0">Enter the transaction ID or provider reference shown on your receipt.
+                                    Recipient and email details stay private.</p>
                             </div>
                             <div class="col-lg-7">
                                 <form method="GET" action="{{ route('search') }}" role="search">
-                                    <label for="transaction-id" class="form-label fw-semibold">Transaction ID, email,
-                                        phone or meter</label>
+                                    <label for="transaction-id" class="form-label fw-semibold">Transaction ID or reference</label>
                                     <div class="input-group">
                                         <input type="search" class="form-control" name="transid" id="transaction-id"
                                             value="{{ $query ?? request('transid') }}"
-                                            placeholder="e.g. TXN123456, you@example.com, 0803..."
+                                            placeholder="e.g. TXN123456 or provider reference"
                                             autocomplete="off" required aria-describedby="transaction-lookup-error">
                                         <button class="btn btn-primary px-4" type="submit"><i
                                                 class="fas fa-magnifying-glass me-2"
@@ -352,7 +351,7 @@
                                         </div>
                                         <div>
                                             <dt>Email</dt>
-                                            <dd>{{ $transaction->email ?: 'Not available' }}</dd>
+                                            <dd>Private</dd>
                                         </div>
                                         <div>
                                             <dt>Provider reference</dt>
@@ -407,8 +406,8 @@
                                 <span class="status-empty-icon" aria-hidden="true"><i
                                         class="fas fa-magnifying-glass"></i></span>
                                 <h3>No transaction found</h3>
-                                <p>We could not find a transaction for “{{ $query }}”. Check the ID, email, phone or
-                                    meter number and try again, or contact support if the payment was recent.</p>
+                                <p>We could not find a transaction for “{{ $query }}”. Check the transaction ID or
+                                    provider reference and try again, or contact support if the payment was recent.</p>
                                 <a class="btn btn-sm btn-primary mt-3" href="{{ route('support') }}">Contact
                                     support</a>
                             </div>

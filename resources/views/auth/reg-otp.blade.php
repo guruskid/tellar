@@ -127,7 +127,12 @@
                   <button class="btn btn-primary" type="submit">Verify</button>
                 </div>
               </form>
-              <p class="text-2 text-center">Not received your code? <a class="btn-link" href="{{route('resend')}}">Resend code</a></p>
+              <div class="text-2 text-center">Not received your code?
+                <form class="d-inline" method="POST" action="{{ route('resend') }}">
+                  @csrf
+                  <button class="btn btn-link p-0 align-baseline" type="submit">Resend code</button>
+                </form>
+              </div>
               {{-- <p class="text-2 text-center mb-0"><a class="btn-link" href="#">Call me</a></p> --}}
             </div>
           </div>

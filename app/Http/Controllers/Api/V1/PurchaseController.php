@@ -72,11 +72,13 @@ class PurchaseController extends Controller
             return $this->failAndRefund($transaction, $charged, 'The provider did not respond. Your wallet has been refunded.');
         }
 
-        $providerStatus = strtolower((string) ($provider['details']['status'] ?? ''));
-        $successful = ($provider['message'] ?? null) === 'success'
-            && in_array($providerStatus, ['success', 'successful', 'delivered', 'completed'], true);
+        $providerStatus = strtolower(trim((string) ($provider['details']['status'] ?? '')));
+        $acceptedStatuses = ['approved', 'processing', 'success', 'successful', 'delivered', 'completed'];
+        $accepted = is_array($provider)
+            && strtolower((string) ($provider['message'] ?? '')) === 'success'
+            && in_array($providerStatus, $acceptedStatuses, true);
 
-        if (! $successful) {
+        if (! $accepted) {
             $this->refund($transaction, $charged);
 
             $transaction->forceFill([
@@ -93,15 +95,16 @@ class PurchaseController extends Controller
             );
         }
 
+        $isProcessing = $providerStatus === 'processing';
         $transaction->forceFill([
-            'status' => 'successful',
+            'status' => $isProcessing ? 'Processing' : 'successful',
             'reference' => $provider['details']['trans_id'] ?? null,
         ])->save();
 
         return ApiResponse::success([
             'transaction' => new TransactionResource($transaction->fresh()),
             'wallet' => $this->walletPayload($user),
-        ], 'Airtime purchase successful');
+        ], $isProcessing ? 'Airtime purchase is processing' : 'Airtime purchase successful', $isProcessing ? 202 : 200);
     }
 
     public function data(Request $request): JsonResponse

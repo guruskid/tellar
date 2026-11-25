@@ -33,10 +33,17 @@ class telegramController extends Controller
     public function setWebhook()
     {
         $telegramToken = config('services.telegram.bots.Tellarngbot.token');
+        $webhookSecret = (string) config('services.telegram.bots.Tellarngbot.webhook_secret', '');
+
+        if (! preg_match('/^[A-Za-z0-9_-]{1,256}$/', $webhookSecret)) {
+            return response()->json(['status' => 'Webhook secret is not configured correctly'], 503);
+        }
+
         $webhookUrl = config('app.url') . '/chat/telegram';
 
         $response = Http::post("https://api.telegram.org/bot{$telegramToken}/setWebhook", [
             'url' => $webhookUrl,
+            'secret_token' => $webhookSecret,
         ]);
 
         if ($response->successful()) {
@@ -48,6 +55,18 @@ class telegramController extends Controller
 
     public function webhook(Request $request)
     {
+        $webhookSecret = (string) config('services.telegram.bots.Tellarngbot.webhook_secret', '');
+        if (! preg_match('/^[A-Za-z0-9_-]{1,256}$/', $webhookSecret)) {
+            Log::critical('Telegram webhook secret is not configured correctly');
+
+            return response()->json(['status' => 'webhook_not_configured'], 503);
+        }
+
+        $providedSecret = (string) $request->header('X-Telegram-Bot-Api-Secret-Token', '');
+        if (! hash_equals($webhookSecret, $providedSecret)) {
+            return response()->json(['status' => 'unauthorized'], 403);
+        }
+
         $update = Telegram::commandsHandler(true);
 
         if (!$update) {

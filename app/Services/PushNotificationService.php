@@ -35,8 +35,7 @@ class PushNotificationService
         }
 
         $projectId = $credentials['project_id']
-            ?? config('services.firebase.project_id')
-            ?? env('FIREBASE_PROJECT_ID');
+            ?? config('services.firebase.project_id');
 
         if (empty($projectId)) {
             return;
@@ -94,7 +93,7 @@ class PushNotificationService
 
     private function credentials(): ?array
     {
-        $path = config('services.firebase.credentials') ?: env('FIREBASE_CREDENTIALS');
+        $path = config('services.firebase.credentials');
 
         if (empty($path) || ! is_readable($path)) {
             return null;

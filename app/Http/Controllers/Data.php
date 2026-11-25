@@ -23,7 +23,7 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 class Data extends Controller
 {
-    public function processData($dataNumber, $dataNetwork, $dataAmount, $dataEmail, $dataService)
+    public function processData(Request $request, $dataNumber, $dataNetwork, $dataAmount, $dataEmail, $dataService)
     {
         if (Auth::check() && Auth::user()->requiresKyc()) {
             return redirect()->to(route('account.profile').'#kyc')->with('error', 'Complete your KYC before transacting.');
@@ -68,13 +68,13 @@ class Data extends Controller
             }
 
             $user = Auth::user();
-            $promo = app(CheckoutPromoService::class)->quote(request()->query('promo'), $user, $service, $gross);
-            if (request()->filled('promo') && ! $promo['valid']) {
+            $promo = app(CheckoutPromoService::class)->quote($request->input('promo'), $user, $service, $gross);
+            if ($request->filled('promo') && ! $promo['valid']) {
                 return redirect()->back()->withErrors(['promo' => $promo['message']]);
             }
 
             $payable = $promo['valid'] ? (float) $promo['payable'] : $gross;
-            $payFromTeam = request()->query('pay_from') === 'team';
+            $payFromTeam = $request->input('pay_from') === 'team';
             $teamContext = $payFromTeam
                 ? app(TeamWalletService::class)->evaluate($user, $payable, $service)
                 : null;
@@ -96,7 +96,7 @@ class Data extends Controller
                             'Request' => '#'.$walletRequest->id,
                             'Amount' => 'NGN '.number_format($payable, 2),
                         ],
-                        'backUrl' => url('/data?'.http_build_query(request()->except(['pay_from', 'promo']))),
+                        'backUrl' => url('/data?'.http_build_query($request->except(['pay_from', 'promo']))),
                         'backLabel' => 'Back to order',
                     ]);
                 }
@@ -106,7 +106,7 @@ class Data extends Controller
                         'noticeTitle' => 'Team wallet unavailable',
                         'noticeMessage' => $teamContext['message'],
                         'noticeDetails' => [],
-                        'backUrl' => url('/data?'.http_build_query(request()->except(['pay_from', 'promo']))),
+                        'backUrl' => url('/data?'.http_build_query($request->except(['pay_from', 'promo']))),
                         'backLabel' => 'Back to order',
                     ]);
                 }
@@ -137,7 +137,7 @@ class Data extends Controller
             );
 
             if (empty($data) || ! isset($data['statuscode'])) {
-                Log::error('Invalid response structure from Data:', $data ?? []);
+                Log::error('Invalid response structure from data provider');
                 $health->recordFailure($primaryProvider, $service, 'Invalid data response');
 
                 return view('settle.servicesdown');
@@ -233,7 +233,7 @@ class Data extends Controller
             }
 
             session()->forget('data_top_up_processed');
-            Log::info('API response:', $data);
+            Log::info('Data provider returned an unsuccessful status', ['provider_status' => is_array($data) ? ($data['statuscode'] ?? null) : null]);
 
             $health->recordFailure(
                 $primaryProvider,

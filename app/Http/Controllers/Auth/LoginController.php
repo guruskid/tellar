@@ -13,7 +13,9 @@ use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 
 class LoginController extends Controller
@@ -71,7 +73,9 @@ class LoginController extends Controller
     protected function attemptLogin(Request $request)
     {
         $account = trim($request->input('account', ''));
-        $field = filter_var($account, FILTER_VALIDATE_EMAIL) ? 'email' : 'number';
+        $isEmail = filter_var($account, FILTER_VALIDATE_EMAIL) !== false;
+        $field = $isEmail ? 'email' : 'number';
+        $account = $isEmail ? strtolower($account) : $account;
 
         return $this->guard()->attempt([
             $field => $account,
@@ -98,6 +102,36 @@ class LoginController extends Controller
             $request->session()->regenerateToken();
 
             return redirect()->route('signin')->with('error', 'Unauthorized access.');
+        }
+
+        if ($user->status !== 'active' || $user->email_verified_at === null) {
+            $code = random_int(100000, 999999);
+            Session::put([
+                'otp' => $code,
+                'otp_time' => now()->addMinutes(15),
+                'email' => $user->email,
+                'otp_user_id' => $user->id,
+                'otp_purpose' => 'email_verification',
+            ]);
+            $this->guard()->logout();
+
+            try {
+                Mail::to($user->email)->send(new Mailer([
+                    'OTP' => $code,
+                    'fName' => $user->fName,
+                    'lName' => $user->lName,
+                ], 'template.otp', 'Your Tellar verification code'));
+            } catch (\Throwable $exception) {
+                Session::forget(['otp', 'otp_time', 'email', 'otp_user_id', 'otp_purpose']);
+                Log::error('Web email verification email failed', [
+                    'user_id' => $user->id,
+                    'exception' => $exception::class,
+                ]);
+
+                return redirect()->route('signin')->with('error', 'We could not send your verification code. Please try again.');
+            }
+
+            return redirect()->route('viewing')->with('success', 'A verification code has been sent to your email.');
         }
 
         if ($user->two_factor_enabled) {
@@ -145,14 +179,18 @@ class LoginController extends Controller
     public function apiLogin(Request $request)
     {
         $request->validate([
-            'account' => 'required|string',
+            'account' => 'required|string|max:191',
             'password' => 'required|string',
         ]);
 
+        $account = trim($request->input('account'));
+        $isEmail = filter_var($account, FILTER_VALIDATE_EMAIL) !== false;
+        $account = $isEmail ? strtolower($account) : $account;
+
         // Try email or phone number
-        $credentials = filter_var($request->account, FILTER_VALIDATE_EMAIL)
-            ? ['email' => $request->account, 'password' => $request->password]
-            : ['number' => $request->account, 'password' => $request->password];
+        $credentials = $isEmail
+            ? ['email' => $account, 'password' => $request->password]
+            : ['number' => $account, 'password' => $request->password];
 
         if (! auth()->attempt($credentials)) {
             return response()->json([
@@ -176,6 +214,7 @@ class LoginController extends Controller
                 'id' => Crypt::encryptString($user->id),
                 'otp' => $otp,
                 'otp_time' => now()->addMinutes(10)->toDateTimeString(),
+                'purpose' => 'registration',
             ];
 
             $encryptedPayload = Crypt::encryptString(json_encode($payload));

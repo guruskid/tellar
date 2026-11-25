@@ -40,6 +40,17 @@ class WebhookDispatcher
                 continue;
             }
 
+            try {
+                $destination = app(WebhookUrlGuard::class)->resolvePublicDestination($webhook->url);
+            } catch (\Throwable $exception) {
+                Log::warning('Webhook delivery blocked for a non-public destination', [
+                    'webhook_id' => $webhook->id,
+                    'exception' => $exception::class,
+                ]);
+
+                continue;
+            }
+
             $delivery = \App\Models\WebhookDelivery::create([
                 'webhook_id' => $webhook->id,
                 'event' => 'transaction.status_changed',
@@ -57,19 +68,23 @@ class WebhookDispatcher
             while ($attempts < 3 && ! $delivered) {
                 $attempts++;
                 try {
-                    $response = Http::timeout(5)->withHeaders(array_filter([
-                        'Content-Type' => 'application/json',
-                        'X-Tellar-Signature' => $signature,
-                    ]))->post($webhook->url, $payload);
+                    $response = Http::timeout(5)
+                        ->withoutRedirecting()
+                        ->withOptions(['curl' => [CURLOPT_RESOLVE => [$destination['curl_resolve']]]])
+                        ->withHeaders(array_filter([
+                            'Content-Type' => 'application/json',
+                            'X-Tellar-Signature' => $signature,
+                        ]))
+                        ->post($webhook->url, $payload);
 
                     $statusCode = $response->getStatusCode();
                     if ($response->successful()) {
                         $delivered = true;
                     } else {
-                        $lastError = $response->body();
+                        $lastError = 'Webhook endpoint returned HTTP '.$statusCode.'.';
                     }
                 } catch (\Throwable $exception) {
-                    $lastError = $exception->getMessage();
+                    $lastError = 'Webhook request failed ('.$exception::class.').';
                 }
 
                 if (! $delivered) {
@@ -90,8 +105,8 @@ class WebhookDispatcher
             } else {
                 Log::warning('Webhook delivery failed', [
                     'webhook_id' => $webhook->id,
-                    'url' => $webhook->url,
-                    'message' => $lastError,
+                    'status_code' => $statusCode,
+                    'error' => $lastError,
                 ]);
             }
         }

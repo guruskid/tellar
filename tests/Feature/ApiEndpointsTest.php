@@ -502,7 +502,7 @@ class ApiEndpointsTest extends TestCase
         ])->assertOk()->assertJsonPath('success', true);
     }
 
-    public function test_signup_otp_payloads_from_old_and_new_clients_are_accepted(): void
+    public function test_signup_otp_payloads_from_old_and_new_clients_are_accepted_but_completion_requires_verified_token(): void
     {
         Mail::fake();
 
@@ -518,7 +518,7 @@ class ApiEndpointsTest extends TestCase
             'otp_time' => now()->addMinutes(10)->toDateTimeString(),
         ]));
 
-        $this->postJson('/api/auth/otp/verify', [
+        $verified = $this->postJson('/api/auth/otp/verify', [
             'otp' => '123456',
             'payload' => $legacyPayload,
         ])->assertOk()
@@ -526,6 +526,12 @@ class ApiEndpointsTest extends TestCase
 
         $this->postJson('/api/auth/otp/complete', [
             'reset_token' => $legacyPayload,
+        ])->assertStatus(400);
+
+        $this->assertSame('inactive', $user->fresh()->status);
+
+        $this->postJson('/api/auth/otp/complete', [
+            'reset_token' => $verified->json('reset_token'),
         ])->assertOk()
             ->assertJsonPath('success', true);
 
@@ -544,6 +550,82 @@ class ApiEndpointsTest extends TestCase
             'payload' => $newPayload,
         ])->assertOk()
             ->assertJsonPath('success', true);
+    }
+
+    public function test_api_password_reset_requires_verified_single_use_otp_token(): void
+    {
+        Mail::fake();
+
+        $user = User::factory()->create([
+            'email' => 'reset.otp@example.com',
+            'status' => 'active',
+            'email_verified_at' => now(),
+            'password' => Hash::make('OldSecret123!'),
+        ]);
+        $user->createToken('existing-device');
+
+        $start = $this->postJson('/api/auth/forget', ['account' => $user->email])
+            ->assertOk();
+        $payload = $start->json('payload');
+        $otp = null;
+        Mail::assertSent(Mailer::class, function (Mailer $mail) use (&$otp) {
+            $otp = $mail->mailData['OTP'] ?? null;
+
+            return $otp !== null;
+        });
+
+        $this->postJson('/api/auth/reset', [
+            'reset_token' => $payload,
+            'password' => 'NewSecret456!',
+            'passwordConfirm' => 'NewSecret456!',
+        ])->assertStatus(400);
+
+        $verified = $this->postJson('/api/auth/otp/verify', [
+            'payload' => $payload,
+            'otp' => (string) $otp,
+        ])->assertOk();
+
+        $completionToken = $verified->json('reset_token');
+        $this->postJson('/api/auth/reset', [
+            'reset_token' => $completionToken,
+            'password' => 'NewSecret456!',
+            'passwordConfirm' => 'NewSecret456!',
+        ])->assertOk();
+
+        $this->postJson('/api/auth/reset', [
+            'reset_token' => $completionToken,
+            'password' => 'AnotherSecret789!',
+            'passwordConfirm' => 'AnotherSecret789!',
+        ])->assertStatus(400);
+
+        $this->assertTrue(Hash::check('NewSecret456!', $user->fresh()->password));
+        $this->assertSame(0, $user->tokens()->count());
+    }
+
+    public function test_legacy_forgot_password_uses_the_same_response_for_known_and_unknown_accounts(): void
+    {
+        Mail::fake();
+        User::factory()->create([
+            'email' => 'known.reset@example.com',
+            'status' => 'active',
+            'email_verified_at' => now(),
+        ]);
+
+        $known = $this->postJson('/api/auth/forget', ['account' => 'known.reset@example.com']);
+        $unknown = $this->postJson('/api/auth/forget', ['account' => 'missing.reset@example.com']);
+
+        $known->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('message', $unknown->json('message'))
+            ->assertJsonStructure(['payload']);
+        $unknown->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonStructure(['payload']);
+        $this->assertSame(strlen($known->json('payload')), strlen($unknown->json('payload')));
+
+        $fakePayload = json_decode(Crypt::decryptString($unknown->json('payload')), true);
+        $this->assertSame(0, (int) Crypt::decryptString($fakePayload['id']));
+        $this->assertSame(7, strlen((string) $fakePayload['otp']));
     }
 
     public function test_resending_a_signup_otp_returns_a_rotated_payload(): void
@@ -849,7 +931,7 @@ class ApiEndpointsTest extends TestCase
         ]);
     }
 
-    public function test_guests_can_search_public_transactions_by_order_email_or_phone(): void
+    public function test_public_transaction_lookup_requires_order_id_or_reference(): void
     {
         Transaction::create([
             'user_id' => 0,
@@ -863,11 +945,17 @@ class ApiEndpointsTest extends TestCase
             'paid_at' => now(),
         ]);
 
-        foreach (['GUEST-ORDER', 'guest@example.com', '08031234567', 'GUEST-REF'] as $term) {
+        foreach (['GUEST-ORDER', 'GUEST-REF'] as $term) {
             $this->getJson('/api/transactions/lookup?query='.urlencode($term))
                 ->assertOk()
                 ->assertJsonPath('count', 1)
                 ->assertJsonPath('transactions.0.order_id', 'GUEST-ORDER');
+        }
+
+        foreach (['guest@example.com', '08031234567'] as $privateTerm) {
+            $this->getJson('/api/transactions/lookup?query='.urlencode($privateTerm))
+                ->assertOk()
+                ->assertJsonPath('count', 0);
         }
 
         $this->getJson('/api/transactions/lookup')->assertStatus(422);

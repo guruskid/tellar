@@ -69,18 +69,14 @@ class WhatsAppService
                 // Handle response
                 if ($response->successful()) {
                     // Success
-                    $responseData = $response->json();
-                    // Log::info("WhatsApp message sent successfully" . json_encode($responseData));
-                    // Process $responseData here
                 } else {
                     // Failure
                     $errorCode = $response->status();
-                    $errorMessage = $response->body();
-                    Log::error("Failed to send WhatsApp message. Error code: $errorCode, Error message: $errorMessage");
+                    Log::error('Failed to send WhatsApp message', ['status' => $errorCode]);
                     // Handle error
                 }
             } catch (\Exception $e) {
-                Log::error("Exception occurred while sending WhatsApp message" . $e->getMessage());
+                Log::error('Exception occurred while sending WhatsApp message', ['exception' => $e::class]);
                 // Handle exception
             }
         }
@@ -107,17 +103,14 @@ class WhatsAppService
 
                 if (! $response->successful()) {
                     \Illuminate\Support\Facades\Log::error('Failed to send WhatsApp message', [
-                        'number' => $target,
                         'status' => $response->status(),
-                        'body' => $response->body(),
                     ]);
 
                     return false;
                 }
             } catch (\Throwable $exception) {
                 \Illuminate\Support\Facades\Log::error('Exception while sending WhatsApp message', [
-                    'number' => $target,
-                    'message' => $exception->getMessage(),
+                    'exception' => $exception::class,
                 ]);
 
                 return false;

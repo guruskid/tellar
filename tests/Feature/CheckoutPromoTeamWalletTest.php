@@ -38,6 +38,33 @@ class CheckoutPromoTeamWalletTest extends TestCase
         ]);
     }
 
+    public function test_checkout_actions_cannot_be_triggered_with_get_requests(): void
+    {
+        $this->get(route('pay', [
+            'number' => '08031234567',
+            'network' => 'mtn-airtime',
+            'amount' => 500,
+            'email' => 'guest@example.com',
+        ]))->assertMethodNotAllowed();
+
+        $this->get(route('data-pay', [
+            'number' => '08031234567',
+            'network' => 'mtn-plan',
+            'amount' => 500,
+            'email' => 'guest@example.com',
+            'services' => 'mtn',
+        ]))->assertMethodNotAllowed();
+
+        $this->get(route('electricity-pay', [
+            'electricselect' => 'provider',
+            'meternumber' => '1234567890',
+            'electricamount' => 500,
+            'meterMobileNumber' => '08031234567',
+            'electricemail' => 'guest@example.com',
+            'meterid' => base64_encode('meter'),
+        ]))->assertMethodNotAllowed();
+    }
+
     public function test_order_page_applies_checkout_promo_and_offers_team_wallet(): void
     {
         $owner = User::factory()->create(['role' => 1, 'status' => 1]);
@@ -170,7 +197,7 @@ class CheckoutPromoTeamWalletTest extends TestCase
             'created_by' => $owner->id,
         ]);
 
-        $this->actingAs($owner)->get(route('pay', [
+        $this->actingAs($owner)->post(route('pay', [
             'number' => '08031234567',
             'network' => 'mtn-airtime',
             'amount' => 500,
@@ -278,7 +305,7 @@ class CheckoutPromoTeamWalletTest extends TestCase
             'service_type' => 'airtime',
         ]);
 
-        $this->actingAs($member)->get(route('pay', [
+        $this->actingAs($member)->post(route('pay', [
             'number' => '08031234567',
             'network' => 'mtn-airtime',
             'amount' => 500,

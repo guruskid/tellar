@@ -38,34 +38,44 @@ class DataPinController extends Controller
     {
         abort_unless(Auth::check() && (int) $pin->user_id === (int) Auth::id(), 403);
 
-        if ($pin->status !== 'unused' || $pin->redemption_count > 0) {
-            return back()->withErrors(['pin' => 'Only unused DataPins can be deleted.']);
-        }
+        $deleted = DB::transaction(function () use ($pin) {
+            $lockedPin = DataPin::whereKey($pin->id)->lockForUpdate()->first();
 
-        $refund = (int) $pin->price * (int) $pin->max_redemptions - (int) $pin->redemptions->sum('price');
-        // since unused, all redemptions are 0, so refund = price * max_redemptions
-        $refund = (int) $pin->price * (int) $pin->max_redemptions;
+            if (! $lockedPin || (int) $lockedPin->user_id !== (int) Auth::id()
+                || $lockedPin->status !== 'unused' || (int) $lockedPin->redemption_count > 0) {
+                return false;
+            }
 
-        if ($refund > 0 && $pin->user_id) {
-            $wallet = Wallet::where('user_id', $pin->user_id)->lockForUpdate()->first();
-            if ($wallet) {
+            $refund = (int) $lockedPin->price * (int) $lockedPin->max_redemptions;
+            if ($refund > 0 && $lockedPin->user_id) {
+                $wallet = Wallet::where('user_id', $lockedPin->user_id)->lockForUpdate()->first();
+                if (! $wallet) {
+                    return false;
+                }
+
                 $wallet->increment('current_balance', $refund);
                 Transaction::create([
-                    'user_id' => $pin->user_id,
+                    'user_id' => $lockedPin->user_id,
                     'order_id' => 'DPDEL-' . Str::upper(Str::random(8)),
-                    'email' => $pin->user?->email ?? '',
+                    'email' => $lockedPin->user?->email ?? '',
                     'status' => 'success',
                     'amount' => $refund,
                     'channel' => 'datapin',
                     'type' => 'DataPin deletion refund',
-                    'reference' => $pin->purchase_order_id,
+                    'reference' => $lockedPin->purchase_order_id,
                     'customer' => 'DataPin refund',
                     'paid_at' => now(),
                 ]);
             }
-        }
 
-        $pin->delete();
+            $lockedPin->delete();
+
+            return true;
+        });
+
+        if (! $deleted) {
+            return back()->withErrors(['pin' => 'Only unused DataPins can be deleted.']);
+        }
 
         return redirect()->route('account.datapin')->with('status', 'DataPin deleted and refunded successfully.');
     }
@@ -204,9 +214,9 @@ class DataPinController extends Controller
             return redirect()->route('datapin')->withErrors(['pin' => 'This DataPin link is invalid or has expired.']);
         }
 
-        $pin = DataPin::whereKey($pinId)->lockForUpdate()->first();
+        $pin = DataPin::find($pinId);
 
-        if (! $pin || ($pin->status !== 'unused' && $pin->status !== 'processing') || ($pin->expires_at && $pin->expires_at->isPast())) {
+        if (! $pin || $pin->status !== 'unused' || ($pin->expires_at && $pin->expires_at->isPast())) {
             return redirect()->route('datapin')->withErrors(['pin' => 'This DataPin is invalid, expired, or has already been used.']);
         }
 
@@ -241,17 +251,32 @@ class DataPinController extends Controller
             }
         }
 
-        DB::transaction(function () use ($pin, $validated, $chosenPrice) {
-            $pin->update([
+        $pin = DB::transaction(function () use ($pin, $validated, $chosenPrice) {
+            $lockedPin = DataPin::whereKey($pin->id)->lockForUpdate()->first();
+
+            // Recheck under the lock: another request may have reserved or redeemed this PIN.
+            if (! $lockedPin || $lockedPin->status !== 'unused'
+                || ($lockedPin->expires_at && $lockedPin->expires_at->isPast())
+                || $lockedPin->remainingRedemptions() <= 0
+                || $lockedPin->hasRedeemedPhone($validated['phone'])) {
+                return null;
+            }
+
+            $lockedPin->update([
                 'status' => 'processing',
                 'redeemed_phone' => $validated['phone'],
                 'redeemed_network' => $validated['network'],
                 'redeemed_price' => $chosenPrice,
                 'redemption_order_id' => Str::upper(Str::random(12)),
             ]);
+
+            return $lockedPin->fresh();
         });
 
-        // re-fetch chosenPrice variable scope: need chosenPrice in closure? already set above
+        if (! $pin) {
+            return redirect()->route('datapin')->withErrors(['pin' => 'This PIN is already being redeemed or is no longer available.']);
+        }
+
         $pin->refresh();
 
         try {

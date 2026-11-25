@@ -243,13 +243,19 @@ class AuthController extends Controller
             ? User::where('email', strtolower($account))->first()
             : User::where('number', $account)->first();
 
-        // Always answer with the same message so the endpoint cannot be used
-        // to discover which email addresses or phone numbers have accounts.
         if (! $user || empty($user->email)) {
-            return ApiResponse::message('If an account matches those details, a reset code has been sent.');
+            $verification = $this->fakeResetVerification();
+        } else {
+            try {
+                $verification = $this->sendOtp($user, 'reset_password');
+            } catch (ValidationException) {
+                // Keep the response shape consistent if delivery fails too.
+                $verification = $this->fakeResetVerification();
+            }
         }
 
-        $verification = $this->sendOtp($user, 'reset_password');
+        // Do not return an account-specific masked address from this endpoint.
+        $verification['email'] = null;
 
         return ApiResponse::success([
             'requires_verification' => true,
@@ -277,15 +283,31 @@ class AuthController extends Controller
             return ApiResponse::error('The reset code you entered is incorrect.', 422, [], 'otp_invalid');
         }
 
+        if (! Cache::add(
+            'v1_verified_reset_payload:'.hash('sha256', $data['payload']),
+            true,
+            now()->parse($payload['expires_at'])
+        )) {
+            return ApiResponse::error('This reset code has already been used. Request a new one.', 422, [], 'otp_used');
+        }
+
+        $completionId = Str::random(48);
+        $expiresAt = now()->addMinutes(5);
+        Cache::put('v1_password_reset:'.$completionId, [
+            'user_id' => $payload['user_id'],
+            'purpose' => 'reset_password',
+        ], $expiresAt);
+
         $resetToken = Crypt::encryptString(json_encode([
             'user_id' => $payload['user_id'],
             'purpose' => 'reset_password',
-            'expires_at' => now()->addMinutes(self::OTP_MINUTES)->toIso8601String(),
+            'completion_id' => $completionId,
+            'expires_at' => $expiresAt->toIso8601String(),
         ]));
 
         return ApiResponse::success([
             'reset_token' => $resetToken,
-            'expires_in' => self::OTP_MINUTES * 60,
+            'expires_in' => 5 * 60,
         ], 'Code verified. You can now choose a new password.');
     }
 
@@ -302,7 +324,11 @@ class AuthController extends Controller
             $payload = null;
         }
 
-        if (! is_array($payload) || ($payload['purpose'] ?? null) !== 'reset_password') {
+        if (! is_array($payload)
+            || ($payload['purpose'] ?? null) !== 'reset_password'
+            || empty($payload['user_id'])
+            || empty($payload['completion_id'])
+            || empty($payload['expires_at'])) {
             return ApiResponse::error('This password reset link is invalid.', 400, [], 'invalid_token');
         }
 
@@ -310,13 +336,28 @@ class AuthController extends Controller
             return ApiResponse::error('This password reset link has expired.', 419, [], 'token_expired');
         }
 
-        $user = User::find($payload['user_id'] ?? null);
+        $completion = Cache::get('v1_password_reset:'.$payload['completion_id']);
+        if (! is_array($completion)
+            || (int) ($completion['user_id'] ?? 0) !== (int) $payload['user_id']
+            || ($completion['purpose'] ?? null) !== 'reset_password') {
+            return ApiResponse::error('This password reset token is invalid or expired.', 400, [], 'invalid_token');
+        }
+
+        $user = User::find($payload['user_id']);
         if (! $user) {
             return ApiResponse::error('This account is no longer available.', 404, [], 'user_not_found');
         }
 
         if (Hash::check($data['password'], $user->password)) {
             return ApiResponse::error('Choose a password that is different from your current one.', 422, [], 'password_unchanged');
+        }
+
+        if (! Cache::add(
+            'v1_password_reset_used:'.$payload['completion_id'],
+            true,
+            now()->parse($payload['expires_at'])
+        )) {
+            return ApiResponse::error('This password reset token has already been used.', 400, [], 'token_used');
         }
 
         $user->forceFill(['password' => Hash::make($data['password'])])->save();
@@ -420,6 +461,21 @@ class AuthController extends Controller
 
     private function validateRegistration(Request $request): array
     {
+        // Store identifiers in their canonical form before uniqueness checks.
+        // Otherwise `User@Example.com` can pass validation and later collide
+        // with the lower-case value written to the users table.
+        $request->merge([
+            'email' => is_string($request->input('email'))
+                ? strtolower(trim($request->input('email')))
+                : $request->input('email'),
+            'phone' => is_string($request->input('phone'))
+                ? trim($request->input('phone'))
+                : $request->input('phone'),
+            'referral_code' => is_string($request->input('referral_code'))
+                ? strtoupper(trim($request->input('referral_code')))
+                : $request->input('referral_code'),
+        ]);
+
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:50', 'regex:/^[a-zA-Z\s\'-]+$/u'],
             'last_name' => ['required', 'string', 'max:50', 'regex:/^[a-zA-Z\s\'-]+$/u'],
@@ -444,12 +500,12 @@ class AuthController extends Controller
         $otp = (string) random_int(100000, 999999);
         $expiresAt = now()->addMinutes(self::OTP_MINUTES);
 
-        $payload = Crypt::encryptString(json_encode([
+        $payload = $this->encryptAuthPayload([
             'user_id' => $user->id,
             'otp_hash' => hash('sha256', $otp),
             'purpose' => $purpose,
             'expires_at' => $expiresAt->toIso8601String(),
-        ]));
+        ]);
 
         try {
             Mail::to($user->email)->send(new Mailer([
@@ -480,6 +536,26 @@ class AuthController extends Controller
         ];
     }
 
+    private function fakeResetVerification(): array
+    {
+        $expiresAt = now()->addMinutes(self::OTP_MINUTES);
+        $unmatchableOtp = (string) random_int(1000000, 9999999);
+        $payload = $this->encryptAuthPayload([
+            'user_id' => 0,
+            'otp_hash' => hash('sha256', $unmatchableOtp),
+            'purpose' => 'reset_password',
+            'expires_at' => $expiresAt->toIso8601String(),
+        ]);
+
+        return [
+            'payload' => $payload,
+            'purpose' => 'reset_password',
+            'email' => null,
+            'expires_at' => $expiresAt->toIso8601String(),
+            'expires_in' => self::OTP_MINUTES * 60,
+        ];
+    }
+
     private function decodePayload(string $payload): array
     {
         try {
@@ -495,6 +571,15 @@ class AuthController extends Controller
         }
 
         return $decoded;
+    }
+
+    private function encryptAuthPayload(array $payload): string
+    {
+        $payload['padding'] = '';
+        $baseLength = strlen(json_encode($payload));
+        $payload['padding'] = str_repeat('x', max(0, 512 - $baseLength));
+
+        return Crypt::encryptString(json_encode($payload));
     }
 
     private function uniqueReferralCode(): string

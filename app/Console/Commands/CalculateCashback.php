@@ -6,8 +6,7 @@ use Illuminate\Console\Command;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Wallet;
-use Illuminate\Support\Facades\Log;
-use App\Services\WhatsAppService;
+use App\Models\Dataprice;
 use App\Models\CashbackRule;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use App\Mail\Mailer;
@@ -41,7 +40,7 @@ class CalculateCashback extends Command
         );
 
         foreach ($users as $user) {
-            $cashbackAmount = DB::transaction(function () use ($user, $type) {
+            $cashbackAmount = DB::transaction(function () use ($user, $type, $minTransactions, $cashbackRate) {
                 $wallet = Wallet::where('user_id', $user->id)->lockForUpdate()->first();
                 if (!$wallet) {
                     return null;
@@ -52,7 +51,7 @@ class CalculateCashback extends Command
                     ->where('status', 'Approved')
                     ->where('cashback_processed', 0)
                     ->orderBy('created_at', 'asc')
-                    ->limit(5)
+                    ->limit($minTransactions)
                     ->lockForUpdate()
                     ->get();
 

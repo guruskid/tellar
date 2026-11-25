@@ -229,6 +229,37 @@ class ApiV1Test extends TestCase
             ->assertJsonPath('code', 'unauthenticated');
     }
 
+    public function test_forgot_password_response_does_not_disclose_account_existence(): void
+    {
+        Mail::fake();
+        $user = User::factory()->create([
+            'email' => 'known.v1.reset@example.com',
+            'status' => 'active',
+            'email_verified_at' => now(),
+        ]);
+
+        $known = $this->postJson('/api/v1/auth/forgot-password', ['account' => $user->email]);
+        $unknown = $this->postJson('/api/v1/auth/forgot-password', ['account' => 'missing.v1.reset@example.com']);
+
+        foreach ([$known, $unknown] as $response) {
+            $response->assertOk()
+                ->assertJsonPath('success', true)
+                ->assertJsonPath('message', 'If an account matches those details, a reset code has been sent.')
+                ->assertJsonPath('data.requires_verification', true)
+                ->assertJsonPath('data.verification.email', null)
+                ->assertJsonStructure(['data' => ['verification' => ['payload', 'expires_at', 'expires_in']]]);
+        }
+
+        $knownPayload = $known->json('data.verification.payload');
+        $unknownPayload = $unknown->json('data.verification.payload');
+        $this->assertSame(strlen($knownPayload), strlen($unknownPayload));
+
+        $this->postJson('/api/v1/auth/reset-password/verify', [
+            'payload' => $unknownPayload,
+            'otp' => '123456',
+        ])->assertStatus(422)->assertJsonPath('code', 'otp_invalid');
+    }
+
     public function test_validation_errors_use_the_error_envelope(): void
     {
         $this->postJson('/api/v1/auth/register', [])

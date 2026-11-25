@@ -95,6 +95,10 @@ class ScheduledPurchaseController extends Controller
             return ApiResponse::error('Scheduled purchase not found.', 404, [], 'schedule_not_found');
         }
 
+        if (! in_array($schedule->status, ['active', 'paused'], true)) {
+            return ApiResponse::error('This scheduled purchase can no longer be paused or resumed.', 422, [], 'schedule_not_toggleable');
+        }
+
         $status = $schedule->status === 'active' ? 'paused' : 'active';
         $schedule->update(['status' => $status]);
 

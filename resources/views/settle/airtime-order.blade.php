@@ -193,16 +193,28 @@
                                         <span class="small text-muted">@currency($teamWallet['team']->wallet_balance)</span>
                                     </div>
                                     <div class="d-grid">
-                                        <a href="{{ $payUrl . '?' . http_build_query(array_merge($promoQuery, ['pay_from' => 'team'])) }}"
-                                            class="btn btn-outline-primary">Pay with team wallet</a>
+                                        <form action="{{ $payUrl }}" method="POST">
+                                            @csrf
+                                            @foreach ($promoQuery as $key => $value)
+                                                <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                                            @endforeach
+                                            <input type="hidden" name="pay_from" value="team">
+                                            <button type="submit" class="btn btn-outline-primary w-100">Pay with team wallet</button>
+                                        </form>
                                     </div>
                                 </div>
                             @elseif ($teamWallet && $teamWallet['status'] === 'approval_required')
                                 <div class="alert alert-warning small mt-4">
                                     {{ $teamWallet['message'] }}
                                     <div class="mt-2">
-                                        <a href="{{ $payUrl . '?' . http_build_query(array_merge($promoQuery, ['pay_from' => 'team'])) }}"
-                                            class="btn btn-sm btn-outline-primary">Request owner approval</a>
+                                        <form action="{{ $payUrl }}" method="POST">
+                                            @csrf
+                                            @foreach ($promoQuery as $key => $value)
+                                                <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                                            @endforeach
+                                            <input type="hidden" name="pay_from" value="team">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Request owner approval</button>
+                                        </form>
                                     </div>
                                 </div>
                             @elseif ($teamWallet && in_array($teamWallet['status'], ['insufficient', 'disabled'], true))
@@ -210,8 +222,13 @@
                             @endif
 
                             <div class="d-grid mt-4">
-                                <a href="{{ $payUrl . ($promoQuery ? '?' . http_build_query($promoQuery) : '') }}"
-                                    class="btn btn-primary">Make Payment</a>
+                                <form action="{{ $payUrl }}" method="POST">
+                                    @csrf
+                                    @foreach ($promoQuery as $key => $value)
+                                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                                    @endforeach
+                                    <button type="submit" class="btn btn-primary w-100">Make Payment</button>
+                                </form>
                             </div>
                         </div>
                     </div>

@@ -324,7 +324,7 @@
           <section class="status-hero" aria-labelledby="status-title">
             <div class="status-eyebrow"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Transaction status</div>
             <h1 id="status-title">Check your transaction</h1>
-            <p class="status-hero-copy">Use your transaction ID, email, phone or meter number to see the latest status. No account is required.</p>
+            <p class="status-hero-copy">Use your transaction ID or provider reference to check its status. Contact details stay private.</p>
           </section>
 
           <section class="status-lookup" aria-labelledby="transaction-lookup-title">
@@ -332,14 +332,14 @@
               <div class="col-lg-5">
                 <div class="status-eyebrow mb-2"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Transaction lookup</div>
                 <h2 id="transaction-lookup-title" class="mb-2">Check a transaction</h2>
-                <p class="mb-0">Enter the transaction ID, the email used at checkout, or the phone / meter number for the purchase.</p>
+                <p class="mb-0">Enter the transaction ID or provider reference shown on your receipt.</p>
               </div>
               <div class="col-lg-7">
                 <form method="GET" action="{{ route('search') }}">
-                  <label for="transaction-id" class="form-label fw-semibold">Transaction ID, email, phone or meter</label>
+                  <label for="transaction-id" class="form-label fw-semibold">Transaction ID or reference</label>
                   <div class="input-group">
                     <input type="search" class="form-control" name="transid" id="transaction-id"
-                      value="{{ request('transid') }}" placeholder="e.g. TXN123456, you@example.com, 0803..."
+                      value="{{ request('transid') }}" placeholder="e.g. TXN123456 or provider reference"
                       autocomplete="off" required aria-describedby="transaction-lookup-error">
                     <button class="btn btn-primary px-4" type="submit"><i class="fas fa-magnifying-glass me-2" aria-hidden="true"></i>Check status</button>
                   </div>
